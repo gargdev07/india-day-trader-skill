@@ -78,6 +78,11 @@ DEFAULTS = {
     "paper": True, "blocked": [], "allow_options": False, "allow_margin": False, "allow_short": False,
     "pdt_guard": False, "require_news_gate": False, "min_paper_sessions": 20, "validation_max_age_days": 30,
 }
+# Live execution is out of scope. Same constant as india_quant/safety.py; while it is False,
+# "paper": false is refused outright. No config, flag or environment variable turns it on.
+LIVE_TRADING_ENABLED = False
+LIVE_REFUSED = ("live trading is disabled in this build (LIVE_TRADING_ENABLED = False): set \"paper\": true. "
+                "Live execution is out of scope.")
 ORDER_FIELDS = ("symbol", "side", "qty", "notional", "type", "time_in_force", "limit_price",
                  "stop_price", "trail_price", "trail_percent", "extended_hours", "client_order_id",
                  "order_class", "take_profit_limit_price", "stop_loss_stop_price",
@@ -434,6 +439,8 @@ def check(orders, cfg, portfolio=None, prices=None, state=None, today=None, now=
 
     for i, o in enumerate(orders, 1):
         reasons, warns, info = [], [], []
+        if c.get("paper", True) is not True and not LIVE_TRADING_ENABLED:
+            reasons.append("live: " + LIVE_REFUSED)
         later = []                       # entry-only reasons, turned into warnings for an exit
         sym = str(o.get("symbol", "")).strip().upper()
         side = str(o.get("side", "")).strip().lower()

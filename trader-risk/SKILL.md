@@ -66,6 +66,7 @@ batch that is fine order by order but breaks a limit together is caught.
 | asset | an NSE F&O contract (a symbol ending CE or PE) while `allow_options` is false; anything that is not an NSE stock or ETF symbol |
 | short | a sell of more than you hold (`allow_short` false) |
 | blocked | (entries) the symbol is on the `blocked` list |
+| live lock | (every order) `"paper": false` while `LIVE_TRADING_ENABLED = False` (always, in this build): refused outright |
 | go-live | (live entries, `"paper": false`) no PASSED go-live test (`trader/validation.json` from trader-backtest `validate`) for this strategy from the last `validation_max_age_days` (30), or fewer than `min_paper_sessions` (20) days of dry-run tickets in the broker log. Exits are never blocked by it |
 | news | (entries, with `require_news_gate` true) no trusted-news verdict for the symbol from today in `trader/newsgate.json`, or a BLOCK verdict (trader-news `--gate`); CAUTION is a warning |
 | size | (entries) under `min_order_inr` or over `max_order_inr` |

@@ -137,6 +137,20 @@ On Windows use `python` instead of `python3`. Quote symbols with `&`.
 python3 -m unittest discover -s tests -v
 ```
 
+## INDIA QUANT (in progress)
+
+The pack is being extended into a quantitative research and **paper-trading**
+system. Plan and status: `docs/ARCHITECTURE_AND_ROADMAP.md`; audit:
+`docs/INITIAL_REPOSITORY_AUDIT.md`; market rules with sources:
+`docs/INDIAN_MARKET_MICROSTRUCTURE.md`. Shared core in `india_quant/`
+(live-trading lock, NSE calendar, effective-dated cost engine), dated rules in
+`config/`.
+
+**Live trading is disabled in code** (`LIVE_TRADING_ENABLED = False` in
+`india_quant/safety.py`, trader-risk and trader-broker). With it off,
+`"paper": false` is refused outright; the go-live gate below stays in the code
+for a future, separately reviewed stage.
+
 ## Going live safely: the gate
 
 Real money is off until a strategy earns it. Three locks, all enforced by

@@ -1,4 +1,4 @@
-"""The go-live gate: live money only after a passed test and dry-run practice."""
+"""Live money: refused outright by the lock; the go-live gate below it is kept for the future."""
 
 import unittest
 
@@ -6,6 +6,7 @@ from _load import load
 
 bt = load("trader-backtest", "backtest")
 check = load("trader-risk", "check")
+ticket = load("trader-broker", "ticket")
 
 ORDER = {"symbol": "ABC", "side": "buy", "qty": "10", "type": "market", "time_in_force": "day",
          "order_class": "bracket", "stop_loss_stop_price": "99", "take_profit_limit_price": "103",
@@ -27,37 +28,55 @@ def verdict(cfg, validation=None, state=None, order=ORDER):
     return r["verdict"], " ".join(r["reasons"] + r["warnings"])
 
 
-class GoLive(unittest.TestCase):
+class LiveLock(unittest.TestCase):
     def test_paper_needs_nothing(self):
         self.assertEqual(verdict({"paper": True})[0], "PASS")
 
-    def test_live_without_a_passed_test_is_blocked(self):
-        v, why = verdict({"paper": False}, None, practice(30))
+    def test_live_is_refused_even_with_every_gate_passed(self):
+        v, why = verdict({"paper": False}, PASSED, practice(30))
         self.assertEqual(v, "BLOCK")
-        self.assertIn("no PASSED go-live test", why)
-        v, why = verdict({"paper": False}, dict(PASSED, passed=False), practice(30))
-        self.assertEqual(v, "BLOCK")
+        self.assertIn("LIVE_TRADING_ENABLED = False", why)
 
-    def test_live_needs_practice(self):
-        v, why = verdict({"paper": False}, PASSED, practice(5))
-        self.assertEqual(v, "BLOCK")
-        self.assertIn("5 of 20 dry-run sessions", why)
-
-    def test_live_with_both_passes(self):
-        self.assertEqual(verdict({"paper": False}, PASSED, practice(20))[0], "PASS")
-
-    def test_the_test_must_be_recent_and_for_this_strategy(self):
-        v, why = verdict({"paper": False}, dict(PASSED, date="2026-08-01"), practice(20))
-        self.assertIn("older than 30 days", why)
-        v, why = verdict({"paper": False}, dict(PASSED, setup="oversold"), practice(20))
-        self.assertIn("passed for oversold, but this trade is orb", why)
-
-    def test_an_exit_is_never_blocked_by_the_gate(self):
+    def test_live_exits_are_refused_too(self):
         sell = {"symbol": "ABC", "side": "sell", "qty": "10", "type": "market", "time_in_force": "day"}
         pf = {"cash": 90000, "positions": [{"ticker": "ABC", "shares": 10}]}
         r = check.check([sell], {"budget": 100000, "paper": False}, pf, {"ABC": 100}, None, None, NOW,
                         None, None, None)["results"][0]
-        self.assertEqual(r["verdict"], "PASS")
+        self.assertEqual(r["verdict"], "BLOCK")   # nothing live can exist, so nothing live is sent
+
+    def test_the_broker_refuses_to_render_live_tickets(self):
+        import json
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            p = lambda n: os.path.join(d, n)
+            json.dump({"orders": [ORDER]}, open(p("o.json"), "w"))
+            json.dump({"paper": False}, open(p("c.json"), "w"))
+            with self.assertRaises(ticket.TicketError):
+                ticket._load(type("A", (), {"orders": p("o.json"), "config": p("c.json"), "risk": p("r.json"),
+                                            "state": p("s.json"), "now": None, "today": None})())
+
+
+class GoLiveGateLogic(unittest.TestCase):
+    """The gate that would apply if the lock were ever lifted (after review). Tested directly."""
+
+    def gate(self, validation, state):
+        return check.live_gate(dict(check.DEFAULTS), validation, state, "2026-10-30", "orb")
+
+    def test_no_passed_test(self):
+        self.assertIn("no PASSED go-live test", " ".join(self.gate(None, practice(30))))
+        self.assertTrue(self.gate(dict(PASSED, passed=False), practice(30)))
+
+    def test_needs_practice(self):
+        self.assertIn("5 of 20 dry-run sessions", " ".join(self.gate(PASSED, practice(5))))
+
+    def test_both_passed(self):
+        self.assertEqual(self.gate(PASSED, practice(20)), [])
+
+    def test_recent_and_for_this_strategy(self):
+        self.assertIn("older than 30 days", " ".join(self.gate(dict(PASSED, date="2026-08-01"), practice(20))))
+        self.assertIn("passed for oversold, but this trade is orb",
+                      " ".join(self.gate(dict(PASSED, setup="oversold"), practice(20))))
 
 
 def t(r, date="2026-06-01"):

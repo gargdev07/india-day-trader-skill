@@ -62,6 +62,13 @@ flatten ticket, and keeps the log in `trader/state/broker.json`.
 | `trader/portfolio.json` | cash and shares, updated by `fill` and by `result --filled-qty` |
 | `trader/plan.json` | the flat-by time for `flatten` |
 
+## Live trading is disabled
+
+`LIVE_TRADING_ENABLED = False` is a constant in `ticket.py` (and in
+trader-risk and `india_quant/safety.py`). While it is False, any config with
+`"paper": false` is refused before a ticket is even shown. No setting, flag or
+request turns it on; it takes a reviewed code change. Never change it.
+
 ## Dry run first
 
 Kite has no paper-trading account. So `"paper": true` in `trader/config.json`

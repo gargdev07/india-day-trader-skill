@@ -51,6 +51,11 @@ import sys
 if hasattr(sys.stdout, "reconfigure"):  # the rupee sign on a Windows console
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+# Live execution is out of scope. Same constant as india_quant/safety.py; while it is False,
+# "paper": false is refused outright. No config, flag or environment variable turns it on.
+LIVE_TRADING_ENABLED = False
+LIVE_REFUSED = ("live trading is disabled in this build (LIVE_TRADING_ENABLED = False): set \"paper\": true. "
+                "Live execution is out of scope.")
 ORDER_FIELDS = ("symbol", "side", "qty", "notional", "type", "time_in_force", "limit_price",
                  "stop_price", "trail_price", "trail_percent", "extended_hours", "client_order_id",
                  "order_class", "take_profit_limit_price", "stop_loss_stop_price",
@@ -517,6 +522,8 @@ def _load(a):
     if not isinstance(orders, list) or not orders:
         raise TicketError("no orders in %s" % a.orders)
     cfg = read_json(a.config, "config", required=False) or {}
+    if cfg.get("paper", True) is not True and not LIVE_TRADING_ENABLED:
+        raise TicketError(LIVE_REFUSED)
     risk = read_json(a.risk, "risk check", required=False)
     state = load_state(a.state)
     now, today = _clock(a)
