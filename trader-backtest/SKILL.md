@@ -148,6 +148,14 @@ range reaches -0.04 and its last 12 months were -0.10. So live trading
 stays off. That is the gate working, not a bug: it keeps money away from a
 rule that has not shown an edge. Never weaken the checks to make one pass.
 
+Three swing strategies from published research were fixed in advance in
+`research/PREREGISTRATION.md` (committed before testing) and run once each:
+`rsi2_trend`, `momentum_12_1` and `high52_trend` (`validate --setup <name>`).
+All three FAILED (`research/RESULTS.md`). momentum_12_1 came closest:
++0.14R and +0.07R after costs on the two groups, range clear of zero, but
+-0.26R over the last 12 months. It is tracked forward in dry run; never try
+new variants of these on the same five years.
+
 ## Steps
 
 1. Run it before trusting a rule with money, and again when the rule or the

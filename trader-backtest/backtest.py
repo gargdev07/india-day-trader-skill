@@ -12,6 +12,7 @@ replayed on real NSE 5-minute bars, with real costs. Standard library only.
     python3 backtest.py daily --hold swing --days 5       # hold up to 5 sessions as delivery (CNC)
     python3 backtest.py daily --hold day                  # buy the next open, out by the close (MIS)
     python3 backtest.py validate --setup oversold         # the go-live test -> trader/validation.json
+    python3 backtest.py validate --setup rsi2_trend       # the pre-registered strategies (research/)
 
 The rule, exactly as trader-entry, trader-exit and trader-risk run it live:
   - Opening range: the 9:15, 9:20 and 9:25 five-minute bars (15 minutes).
@@ -640,6 +641,184 @@ def cmd_daily(a):
 NIFTY_NEXT50 = "https://nsearchives.nseindia.com/content/indices/ind_niftynext50list.csv"
 
 
+# ---------------------------------------------------------------- pre-registered strategies
+# research/PREREGISTRATION.md fixes these rules and settings; do not tune them after a result.
+
+STRATEGIES = ("rsi2_trend", "momentum_12_1", "high52_trend")
+
+
+def sma_series(vals, n):
+    out, run = [None] * len(vals), 0.0
+    for i, v in enumerate(vals):
+        run += v
+        if i >= n:
+            run -= vals[i - n]
+        if i >= n - 1:
+            out[i] = run / n
+    return out
+
+
+def rsi_series(closes, n):
+    """Wilder's RSI for every bar (None until n changes are in)."""
+    out = [None] * len(closes)
+    if len(closes) <= n:
+        return out
+    g = [max(0.0, closes[i] - closes[i - 1]) for i in range(1, len(closes))]
+    lo = [max(0.0, closes[i - 1] - closes[i]) for i in range(1, len(closes))]
+    ag, al = sum(g[:n]) / n, sum(lo[:n]) / n
+    out[n] = 100 - 100 / (1 + ag / al) if al else 100.0
+    for i in range(n, len(g)):
+        ag = (ag * (n - 1) + g[i]) / n
+        al = (al * (n - 1) + lo[i]) / n
+        out[i + 1] = 100 - 100 / (1 + ag / al) if al else 100.0
+    return out
+
+
+def atr_series(bars, n=14):
+    tr = [None] + [max(bars[j]["h"] - bars[j]["l"], abs(bars[j]["h"] - bars[j - 1]["c"]),
+                       abs(bars[j]["l"] - bars[j - 1]["c"])) for j in range(1, len(bars))]
+    out = [None] * len(bars)
+    for i in range(n, len(bars)):
+        out[i] = sum(tr[i - n + 1:i + 1]) / n
+    return out
+
+
+def market_filter(index_bars):
+    """{date: True when the Nifty 50 closed above its 200-day average}."""
+    closes = [b["c"] for b in index_bars]
+    ma = sma_series(closes, 200)
+    return {b["d"]: (ma[i] is not None and b["c"] > ma[i]) for i, b in enumerate(index_bars)}
+
+
+def run_trade(bars, i_sig, stop_dist, max_days=10 ** 6, exit_fn=None, hard_exit=None, slip_bps=3.0):
+    """Buy bars[i_sig + 1]'s open; out at the stop, at the open after exit_fn(j) turns true at j's
+    close, at the open of bar `hard_exit`, or at the close of the max_days-th session. None if the
+    data ends first (an unfinished trade is not counted)."""
+    e = i_sig + 1
+    if e >= len(bars) or stop_dist is None or stop_dist <= 0:
+        return None
+    slip = slip_bps / 1e4
+    o0 = bars[e]["o"]
+    entry = o0 * (1 + slip)
+    stop = to_tick(o0 - stop_dist, tick_size(o0), ROUND_FLOOR)
+    risk = entry - stop
+    if risk <= 0:
+        return None
+    exit_px = why = xi = None
+    j = e
+    while j < len(bars):
+        b = bars[j]
+        o = b["o"] if j > e else entry
+        if hard_exit is not None and j == hard_exit and j > e:
+            exit_px, why, xi = b["o"], "rebalance", j
+            break
+        if o <= stop:
+            exit_px, why, xi = b["o"], "stop (gap)", j
+            break
+        if b["l"] <= stop:
+            exit_px, why, xi = stop, "stop", j
+            break
+        if exit_fn is not None and exit_fn(j):
+            if j + 1 >= len(bars):
+                return None
+            exit_px, why, xi = bars[j + 1]["o"], "exit signal", j + 1
+            break
+        if j - e + 1 >= max_days:
+            exit_px, why, xi = b["c"], "time", j
+            break
+        j += 1
+    if why is None:
+        return None
+    exit_px *= (1 - slip)
+    return {"entry_date": bars[e]["d"].isoformat(), "exit_date": bars[xi]["d"].isoformat(), "exit_index": xi,
+            "entry": round(entry, 2), "stop": stop, "risk": round(risk, 4), "exit": round(exit_px, 2),
+            "exit_why": why, "r": round((exit_px - entry) / risk, 4)}
+
+
+def _finish(t, sym, name, i, bars, cfg):
+    rn, shares = r_net(t, cfg, DELIVERY)
+    if rn is None:
+        return None
+    t.update(symbol=sym, setup=name, signal_date=bars[i]["d"].isoformat(), shares=shares, r_net=round(rn, 4))
+    return t
+
+
+def per_stock_strategy(name, charts, mkt, cfg):
+    """rsi2_trend and high52_trend: signals stock by stock, one trade at a time per group."""
+    groups = {name: [], "baseline": []}
+    for sym, bars in charts.items():
+        c = [b["c"] for b in bars]
+        ma200, atr = sma_series(c, 200), atr_series(bars, 14)
+        if name == "rsi2_trend":
+            ma5, r2 = sma_series(c, 5), rsi_series(c, 2)
+            k_stop, max_days = 2.5, 10
+            exit_fn = lambda j, c=c, ma5=ma5: ma5[j] is not None and c[j] > ma5[j]
+            fires = lambda i: r2[i] is not None and r2[i] < 10
+        else:
+            ma20 = sma_series(c, 20)
+            k_stop, max_days = 3.0, 40
+            exit_fn = lambda j, c=c, ma20=ma20: ma20[j] is not None and c[j] < ma20[j]
+            fires = lambda i, c=c: i >= 251 and c[i] >= max(c[i - 251:i])
+        busy = {name: -1, "baseline": -1}
+        for i in range(200, len(bars) - 1):
+            if ma200[i] is None or c[i] <= ma200[i] or not mkt.get(bars[i]["d"]) or atr[i] is None:
+                continue
+            for g in ([name] if fires(i) else []) + ["baseline"]:
+                if i < busy[g]:
+                    continue
+                t = run_trade(bars, i, k_stop * atr[i], max_days, exit_fn)
+                if t and _finish(t, sym, g if g == "baseline" else name, i, bars, cfg):
+                    groups[g].append(t)
+                    busy[g] = t["exit_index"] + 1
+    return groups
+
+
+def momentum_strategy(charts, mkt, index_bars, cfg, top=10):
+    """momentum_12_1: monthly, the top 10 by the return from 252 to 21 sessions ago, above their 200-day."""
+    name = "momentum_12_1"
+    groups = {name: [], "baseline": []}
+    firsts, seen = [], set()
+    for b in index_bars:
+        key = (b["d"].year, b["d"].month)
+        if key not in seen:
+            seen.add(key)
+            firsts.append(b["d"])
+    idx = {sym: {b["d"]: i for i, b in enumerate(bars)} for sym, bars in charts.items()}
+    pre = {}
+    for sym, bars in charts.items():
+        c = [b["c"] for b in bars]
+        pre[sym] = (c, sma_series(c, 200), atr_series(bars, 14))
+    for k, d in enumerate(firsts[:-1]):
+        if not mkt.get(d):
+            continue
+        nxt = firsts[k + 1]
+        ranked = []
+        for sym, bars in charts.items():
+            i = idx[sym].get(d)
+            c, ma200, atr = pre[sym]
+            if i is None or i < 252 or ma200[i] is None or atr[i] is None or c[i] <= ma200[i]:
+                continue
+            ranked.append((c[i - 21] / c[i - 252] - 1, sym, i))
+        ranked.sort(reverse=True)
+        for rank, (_, sym, i) in enumerate(ranked):
+            bars = charts[sym]
+            hard = idx[sym].get(nxt)
+            if hard is None:
+                continue
+            for g in ([name] if rank < top else []) + ["baseline"]:
+                t = run_trade(bars, i, 3.0 * pre[sym][2][i], hard_exit=hard)
+                if t and _finish(t, sym, g if g == "baseline" else name, i, bars, cfg):
+                    groups[g].append(t)
+    return groups
+
+
+def run_strategy(name, charts, index_bars, cfg):
+    mkt = market_filter(index_bars)
+    if name == "momentum_12_1":
+        return momentum_strategy(charts, mkt, index_bars, cfg)
+    return per_stock_strategy(name, charts, mkt, cfg)
+
+
 def index_list(url, name, offline=None):
     p = os.path.join(offline, name) if offline else None
     if p and os.path.isfile(p):
@@ -703,9 +882,23 @@ def cmd_validate(a):
                     continue
             trades, _ = backtest(charts, cfg, "or-mid", a.target_r, 3.0, True)
             by_u[u] = {"orb": [dict(t, entry_date=t["date"]) for t in trades], "baseline": []}  # judged against 0
+    elif a.setup in STRATEGIES:
+        index_bars = [b for b in daily_bars(load_daily("^NSEI", a.years, a.offline, a.cache, today.isoformat()),
+                                            "^NSEI") if b["d"] < today]
+        for u, syms in universes.items():
+            charts = {}
+            for s_ in syms:
+                try:
+                    bars = [b for b in daily_bars(load_daily(s_, a.years, a.offline, a.cache, today.isoformat()), s_)
+                            if b["d"] < today]
+                except BTError:
+                    continue
+                if len(bars) > 260:
+                    charts[s_] = bars
+            by_u[u] = run_strategy(a.setup, charts, index_bars, cfg)
     else:
         if a.setup not in SETUP_KEYS:
-            raise BTError("--setup is one of %s, or orb" % ", ".join(SETUP_KEYS))
+            raise BTError("--setup is one of %s, %s, or orb" % (", ".join(SETUP_KEYS), ", ".join(STRATEGIES)))
         scan = load_scanner()
         for u, syms in universes.items():
             charts = {}
@@ -721,6 +914,10 @@ def cmd_validate(a):
             by_u[u] = daily_backtest(charts, scan, cfg, "swing", a.days, atr_stop, a.target_r, 3.0)
     year_ago = (today - datetime.timedelta(days=365)).isoformat()
     passed, checks, nums = judge(by_u, a.setup, a.min_trades, year_ago)
+    for u, g in by_u.items():  # the year-by-year picture, for the report
+        st = group_stats(g.get(a.setup) or [])
+        nums[u]["by_year"] = st.get("by_year")
+        nums[u]["win_rate"] = st.get("win_rate")
     doc = {"created_by": "trader-backtest validate", "date": today.isoformat(), "setup": a.setup,
            "params": {"days": a.days, "atr_stop": a.atr_stop, "target_r": a.target_r, "years": a.years},
            "passed": passed, "checks": [{"check": c, "ok": ok} for c, ok in checks], "numbers": nums}
@@ -737,6 +934,10 @@ def cmd_validate(a):
         print("Go-live test for %s (%s):" % (a.setup, "PASSED" if passed else "FAILED"))
         for c, ok in checks:
             print("  [%s] %s" % ("x" if ok else " ", c))
+        for u in by_u:
+            by = nums[u].get("by_year") or {}
+            print("  %s by year (trades, avg R net): %s" % (u, ", ".join("%s %d %+.2f" % (y, v[0], v[1])
+                                                                      for y, v in sorted(by.items()))))
         print("PASSED: trader-risk may allow live orders for %s, after %s dry-run sessions." % (
             a.setup, cfg.get("min_paper_sessions", 20)) if passed else
             "FAILED: trader-risk keeps refusing live orders. Keep it in dry run; the evidence is not there.")

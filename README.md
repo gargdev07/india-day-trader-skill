@@ -155,7 +155,10 @@ trade, ₹3,000 a day, 3 trades a day, the trusted-news check, your yes for
 each order and Claude's Allow once card. Exits are never blocked.
 
 As of Nov 1 2026 **no strategy in the pack passes**, so live trading stays
-locked. To change that, find a rule that passes honestly; never loosen the
+locked. That includes three swing strategies from published research,
+fixed in advance (`research/PREREGISTRATION.md`) and tested once each
+(`research/RESULTS.md`): monthly momentum came closest but lost over the
+last 12 months. To change that, find a rule that passes honestly; never loosen the
 test to fit a rule.
 
 ## What the backtests say (Nov 1 2026)
