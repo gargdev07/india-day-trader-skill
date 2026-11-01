@@ -1,0 +1,9 @@
+{
+  "rules": [
+    {"id": "opening-bell", "type": "opening_bell"},
+    {"id": "bajaj-auto-plan-stop", "symbol": "BAJAJ-AUTO", "type": "stop", "price": 10350, "note": "plan stop: opening-range midpoint", "date": "2026-10-30"},
+    {"id": "bajaj-auto-plan-target", "symbol": "BAJAJ-AUTO", "type": "target", "price": 10506, "note": "plan target: 2R (two times the risk)", "date": "2026-10-30"},
+    {"id": "bajaj-auto-flat-by", "symbol": "BAJAJ-AUTO", "type": "time", "at": "15:15", "label": "flat by close", "before_close": true, "date": "2026-10-30"},
+    {"id": "reliance-move-3", "symbol": "RELIANCE", "type": "pct_move", "pct": 3}
+  ]
+}

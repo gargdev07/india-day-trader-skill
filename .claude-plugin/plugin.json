@@ -1,0 +1,20 @@
+{
+  "name": "india-day-trader-skill",
+  "description": "13 Claude skills for day trading Indian stocks (NSE): backtest the rule, plan a money goal, scan thousands of charts, track NSE filings and news, time every entry and exit, replay every outcome before you risk a rupee, and send orders to Zerodha Kite only on your yes.",
+  "version": "1.0.0",
+  "author": {
+    "name": "gargdev07"
+  },
+  "license": "MIT",
+  "keywords": [
+    "claude-skills",
+    "day-trading",
+    "nse",
+    "india",
+    "zerodha",
+    "kite",
+    "opening-range-breakout",
+    "backtesting"
+  ],
+  "skills": "./"
+}
