@@ -83,7 +83,8 @@ india-day-trader-skill/
 | --- | --- | --- |
 | 0 | audit, market research, this plan | docs reviewed; baseline tests pass (done 2026-11-01) |
 | 1a | core: safety lock, config, calendar, dated cost engine; live lock wired into the skills | unit tests; skills unchanged in behaviour except the lock |
-| 1b | instrument master (cash + F&O from NSE files), data store (raw/validated/processed), bhavcopy ingestion with quality reports | completeness report for 5 years of NSE EOD data |
+| 1b | instrument master (cash + F&O from NSE files), data store (raw/validated/processed), bhavcopy ingestion with quality reports | completeness report for 5 years of NSE EOD data (see `docs/DATA.md`). **Done 2026-11-02**: 1,305 weekdays, 0 anomalies |
+| 1c | move the skills onto the core (calendar, costs, data) with their embedded copies as fallback; re-run every published backtest on the new costs | identical results except the documented cost change |
 | 2 | strategy interface + registry; port existing strategies; cash strategies from the directive list | each strategy has a versioned definition and unit tests |
 | 3 | research engine: holdout split frozen first, walk-forward, sensitivity, block bootstrap, stressed costs, PBO, experiment registry, lifecycle statuses | every run recorded; leaderboard from the registry |
 | 4 | futures research on EOD bhavcopies (index futures first) | as phase 3 |
