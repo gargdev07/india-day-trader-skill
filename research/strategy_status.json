@@ -1,0 +1,281 @@
+{
+ "breakout_20d": [
+  {
+   "date": "2026-11-01",
+   "evidence": null,
+   "reason": "defined in the original pack / pre-registered",
+   "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-01",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "backtested after costs on Nifty 50 + Next 50",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-02",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
+   "status": "REJECTED",
+   "version": "1"
+  }
+ ],
+ "bull_flag": [
+  {
+   "date": "2026-11-01",
+   "evidence": null,
+   "reason": "defined in the original pack / pre-registered",
+   "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-01",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "backtested after costs on Nifty 50 + Next 50",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-02",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
+   "status": "REJECTED",
+   "version": "1"
+  }
+ ],
+ "gap_and_go": [
+  {
+   "date": "2026-11-02",
+   "evidence": null,
+   "reason": "Phase 2: defined from the directive's cash strategy list; not yet tested",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "high52_trend": [
+  {
+   "date": "2026-11-01",
+   "evidence": null,
+   "reason": "defined in the original pack / pre-registered",
+   "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-01",
+   "evidence": "research/RESULTS.md",
+   "reason": "backtested after costs on Nifty 50 + Next 50",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-02",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
+   "status": "REJECTED",
+   "version": "1"
+  }
+ ],
+ "intraday_mean_reversion": [
+  {
+   "date": "2026-11-02",
+   "evidence": null,
+   "reason": "Phase 2: defined from the directive's cash strategy list; not yet tested",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "momentum_12_1": [
+  {
+   "date": "2026-11-01",
+   "evidence": null,
+   "reason": "defined in the original pack / pre-registered",
+   "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-01",
+   "evidence": "research/RESULTS.md",
+   "reason": "backtested after costs on Nifty 50 + Next 50",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-02",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
+   "status": "REJECTED",
+   "version": "1"
+  }
+ ],
+ "orb_15m": [
+  {
+   "date": "2026-11-01",
+   "evidence": null,
+   "reason": "defined in the original pack / pre-registered",
+   "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-01",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "backtested after costs on Nifty 50 + Next 50",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-02",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
+   "status": "REJECTED",
+   "version": "1"
+  }
+ ],
+ "oversold": [
+  {
+   "date": "2026-11-01",
+   "evidence": null,
+   "reason": "defined in the original pack / pre-registered",
+   "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-01",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "backtested after costs on Nifty 50 + Next 50",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-02",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
+   "status": "REJECTED",
+   "version": "1"
+  }
+ ],
+ "oversold_bounce": [
+  {
+   "date": "2026-11-01",
+   "evidence": null,
+   "reason": "defined in the original pack / pre-registered",
+   "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-01",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "backtested after costs on Nifty 50 + Next 50",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-02",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
+   "status": "REJECTED",
+   "version": "1"
+  }
+ ],
+ "reclaim_ma20": [
+  {
+   "date": "2026-11-01",
+   "evidence": null,
+   "reason": "defined in the original pack / pre-registered",
+   "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-01",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "backtested after costs on Nifty 50 + Next 50",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-02",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
+   "status": "REJECTED",
+   "version": "1"
+  }
+ ],
+ "rs_momentum": [
+  {
+   "date": "2026-11-02",
+   "evidence": null,
+   "reason": "Phase 2: defined from the directive's cash strategy list; not yet tested",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "rsi2_trend": [
+  {
+   "date": "2026-11-01",
+   "evidence": null,
+   "reason": "defined in the original pack / pre-registered",
+   "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-01",
+   "evidence": "research/RESULTS.md",
+   "reason": "backtested after costs on Nifty 50 + Next 50",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-02",
+   "evidence": "research/RERUN_PHASE1C.md",
+   "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
+   "status": "REJECTED",
+   "version": "1"
+  }
+ ],
+ "rvol_breakout": [
+  {
+   "date": "2026-11-02",
+   "evidence": null,
+   "reason": "Phase 2: defined from the directive's cash strategy list; not yet tested",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "sector_momentum": [
+  {
+   "date": "2026-11-02",
+   "evidence": null,
+   "reason": "Phase 2: defined from the directive's cash strategy list; not yet tested",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "trend_pullback": [
+  {
+   "date": "2026-11-02",
+   "evidence": null,
+   "reason": "Phase 2: defined from the directive's cash strategy list; not yet tested",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "volatility_expansion": [
+  {
+   "date": "2026-11-02",
+   "evidence": null,
+   "reason": "Phase 2: defined from the directive's cash strategy list; not yet tested",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "vwap_reclaim": [
+  {
+   "date": "2026-11-02",
+   "evidence": null,
+   "reason": "Phase 2: defined from the directive's cash strategy list; not yet tested",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ]
+}

@@ -1,0 +1,223 @@
+"""One execution model for every strategy (ported from trader-backtest, same conservative rules).
+
+Daily:     enter at the next bar's open (+ slippage); stop rounded DOWN onto NSE's tick grid; an open
+           through the stop fills at the open; a bar touching stop and target is the stop; exit_fn true
+           at a close sells at the next open; max_bars sells at that bar's close; a hard exit sells at
+           that bar's open. A trade the data cannot finish is not counted.
+Intraday:  enter at the signal bar's close (+ slippage), the live entry timer's price; same stop and
+           target rules inside the session; out at the close of the flat-by bar.
+Costs:     india_quant.costs, dated: a position closed the day it opened is cash_intraday, otherwise
+           cash_delivery (with the DP charge).
+Sizing:    whole shares = min(max loss / risk, budget x position cap / entry) - trader-budget's rule.
+"""
+
+import datetime as _dt
+from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
+
+from .. import costs
+
+TICK_BANDS = [(250, "0.01"), (1000, "0.05"), (5000, "0.10"), (10000, "0.50"), (20000, "1.00")]
+DEFAULT_SIZING = {"budget": 100000.0, "max_loss_per_trade_inr": 1000.0, "max_position_pct": 75.0}
+
+
+def tick_size(price):
+    for top, tick in TICK_BANDS:
+        if price < top:
+            return Decimal(tick)
+    return Decimal("5.00")
+
+
+def to_tick(x, tick, rounding):
+    return float((Decimal(repr(x)) / tick).quantize(Decimal(1), rounding=rounding) * tick)
+
+
+def _date(b):
+    v = b.get("d", b.get("t"))
+    return v.date() if isinstance(v, _dt.datetime) else v
+
+
+def run_daily(bars, i, plan, slip_bps=3.0):
+    """Simulate a position from signal bar i. -> trade dict, or None."""
+    e = i + 1
+    if e >= len(bars) or plan.stop_distance is None or plan.stop_distance <= 0:
+        return None
+    slip = slip_bps / 1e4
+    o0 = bars[e]["o"]
+    entry = o0 * (1 + slip)
+    tick = tick_size(o0)
+    stop = to_tick(o0 - plan.stop_distance, tick, ROUND_FLOOR)
+    risk = entry - stop
+    if risk <= 0:
+        return None
+    target = to_tick(o0 + plan.target_r * (o0 - stop), tick, ROUND_HALF_UP) if plan.target_r else None
+    exit_px = why = xi = None
+    j = e
+    while j < len(bars):
+        b = bars[j]
+        o = b["o"] if j > e else entry
+        if plan.hard_exit_index is not None and j == plan.hard_exit_index and j > e:
+            exit_px, why, xi = b["o"], "rebalance", j
+        elif o <= stop:
+            exit_px, why, xi = b["o"], "stop (gap)", j
+        elif b["l"] <= stop:
+            exit_px, why, xi = stop, "stop", j
+        elif target is not None and o >= target:
+            exit_px, why, xi = b["o"], "target (gap)", j
+        elif target is not None and b["h"] >= target:
+            exit_px, why, xi = target, "target", j
+        elif plan.exit_fn is not None and plan.exit_fn(j):
+            if j + 1 >= len(bars):
+                return None
+            exit_px, why, xi = bars[j + 1]["o"], "exit signal", j + 1
+        elif plan.max_bars is not None and j - e + 1 >= plan.max_bars:
+            exit_px, why, xi = b["c"], "time", j
+        if why:
+            break
+        j += 1
+    if why is None:
+        return None
+    exit_px *= (1 - slip)
+    return {"entry_index": e, "exit_index": xi, "entry_date": _date(bars[e]), "exit_date": _date(bars[xi]),
+            "entry": round(entry, 2), "stop": stop, "target": target, "risk": round(risk, 4),
+            "exit": round(exit_px, 2), "exit_why": why, "r": round((exit_px - entry) / risk, 4)}
+
+
+def run_intraday(day_bars, k, stop_price, target_r, flat_bar, slip_bps=3.0):
+    """A session's bars (list, None for a bar with no trade); entry at bar k's close."""
+    slip = slip_bps / 1e4
+    signal_px = day_bars[k]["c"]
+    entry = signal_px * (1 + slip)
+    tick = tick_size(signal_px)
+    stop = to_tick(stop_price, tick, ROUND_FLOOR)
+    risk = entry - stop
+    if risk <= 0 or risk < entry * 0.05 / 100:
+        return None
+    target = to_tick(signal_px + target_r * (signal_px - stop), tick, ROUND_HALF_UP) if target_r else None
+    exit_px = why = xk = None
+    for j in range(k + 1, flat_bar + 1):
+        b = day_bars[j]
+        if b is None:
+            continue
+        if b["o"] <= stop:
+            exit_px, why, xk = b["o"], "stop (gap)", j
+        elif b["l"] <= stop:
+            exit_px, why, xk = stop, "stop", j
+        elif target is not None and b["o"] >= target:
+            exit_px, why, xk = b["o"], "target (gap)", j
+        elif target is not None and b["h"] >= target:
+            exit_px, why, xk = target, "target", j
+        if why:
+            break
+    if why is None:
+        xk = flat_bar
+        while xk > k and day_bars[xk] is None:
+            xk -= 1
+        if xk <= k:
+            return None
+        exit_px, why = day_bars[xk]["c"], "flat by close"
+    exit_px *= (1 - slip)
+    return {"entry_index": k, "exit_index": xk, "entry": round(entry, 2), "stop": stop, "target": target,
+            "risk": round(risk, 4), "exit": round(exit_px, 2), "exit_why": why,
+            "r": round((exit_px - entry) / risk, 4)}
+
+
+def size_and_cost(t, sizing=None, schedule="zerodha_nse"):
+    """Shares, costs and net R for a simulated trade (in place). False if no whole share fits."""
+    s = dict(DEFAULT_SIZING, **(sizing or {}))
+    by_loss = int(s["max_loss_per_trade_inr"] // t["risk"]) if t["risk"] > 0 else 0
+    by_cap = int(s["budget"] * s["max_position_pct"] / 100 // t["entry"])
+    shares = max(0, min(by_loss, by_cap))
+    if shares <= 0:
+        return False
+    segment = "cash_intraday" if t["entry_date"] == t["exit_date"] else "cash_delivery"
+    cost = costs.round_trip(segment, t["entry_date"], t["entry"] * shares, t["exit"] * shares, t["exit_date"],
+                            schedule)[0]
+    gross = (t["exit"] - t["entry"]) * shares
+    t.update(shares=shares, segment=segment, gross=round(gross, 2), costs=round(cost, 2),
+             net=round(gross - cost, 2), r_net=round((gross - cost) / (t["risk"] * shares), 4))
+    return True
+
+
+# ---------------------------------------------------------------- engines
+
+def run_per_stock(strategy, charts, context=None, sizing=None, slip_bps=3.0):
+    """Every signal of a per-stock daily strategy, one open trade per stock at a time. -> (trades, signals)."""
+    context = context or {}
+    trades, signals = [], []
+    for sym in sorted(charts):
+        bars = charts[sym]
+        f = strategy.prepare(bars, context)
+        busy = -1
+        for i in range(len(bars) - 1):
+            if i < busy:
+                continue
+            sig = strategy.signal_at(i, bars, f, context)
+            if sig is None:
+                continue
+            sig.instrument = sym
+            plan = strategy.exit_plan(i, bars, f, context)
+            t = run_daily(bars, i, plan, slip_bps)
+            if t is None or not size_and_cost(t, sizing):
+                continue
+            t.update(symbol=sym, strategy=strategy.definition.key(), signal_date=_date(bars[i]),
+                     reason=sig.reason)
+            trades.append(t)
+            signals.append(sig)
+            busy = t["exit_index"] + 1
+    return trades, signals
+
+
+def run_cross_sectional(strategy, charts, calendar, context=None, sizing=None, slip_bps=3.0):
+    """A rebalancing strategy: at each rebalance date strategy.select() picks signals; each position
+    is held to the next rebalance (sold at its open) or its stop."""
+    context = context or {}
+    idx = {s: {_date(b): i for i, b in enumerate(bars)} for s, bars in charts.items()}
+    feats = {s: strategy.prepare(bars, context) for s, bars in charts.items()}
+    dates = strategy.rebalance_dates(calendar)
+    trades, signals = [], []
+    for k, d in enumerate(dates[:-1]):
+        snapshot = {s: (idx[s][d], charts[s], feats[s]) for s in charts if d in idx[s]}
+        for sig in strategy.select(d, snapshot, context):
+            s = sig.instrument
+            i = idx[s][d]
+            hard = idx[s].get(dates[k + 1])
+            if hard is None:
+                continue
+            plan = strategy.exit_plan(i, charts[s], feats[s], context)
+            plan = type(plan)(plan.stop_distance, plan.target_r, plan.max_bars, plan.exit_fn, hard)
+            t = run_daily(charts[s], i, plan, slip_bps)
+            if t is None or not size_and_cost(t, sizing):
+                continue
+            t.update(symbol=s, strategy=strategy.definition.key(), signal_date=d, reason=sig.reason)
+            trades.append(t)
+            signals.append(sig)
+    return trades, signals
+
+
+def run_intraday_strategy(strategy, sessions_by_symbol, context=None, sizing=None, slip_bps=3.0):
+    """sessions_by_symbol = {symbol: {date: [bar or None] * bars_per_session}}. One trade per symbol per day."""
+    context = context or {}
+    trades, signals = [], []
+    for sym in sorted(sessions_by_symbol):
+        prev_close = None
+        for d in sorted(sessions_by_symbol[sym]):
+            day = sessions_by_symbol[sym][d]
+            got = strategy.session_signal(day, dict(context, prev_close=prev_close))
+            last = [b for b in day if b is not None]
+            prev_close = last[-1]["c"] if last else prev_close   # the next session's "previous close"
+            if not got:
+                continue
+            k, stop_price, target_r, reason, feats = got
+            t = run_intraday(day, k, stop_price, target_r, strategy.flat_bar(context), slip_bps)
+            if t is None:
+                continue
+            t.update(entry_date=d, exit_date=d, symbol=sym, strategy=strategy.definition.key(), signal_date=d,
+                     reason=reason, date=d.isoformat())
+            if not size_and_cost(t, sizing):
+                continue
+            trades.append(t)
+            dfn = strategy.definition
+            from .base import Signal
+            signals.append(Signal(dfn.id, dfn.version, sym, (d, k), dfn.direction, day[k]["c"],
+                                  t["entry"] - t["stop"], target_r, reason, feats))
+    return trades, signals
