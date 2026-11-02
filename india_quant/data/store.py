@@ -1,0 +1,84 @@
+"""The raw store: every downloaded file kept exactly as received, never overwritten.
+
+    data/raw/<provider>/<dataset>/<key>            the bytes as downloaded
+    data/raw/<provider>/<dataset>/<key>.meta.json  provider, dataset, key, url, retrieved_at (UTC),
+                                                   sha256, bytes, status, version
+
+A key that was "not published" (an HTTP 404 from the source) is recorded with a
+meta file only, so completeness reports can tell "the exchange published
+nothing that day" from "we never asked". If a later download of the same key
+differs, it is stored as a new version (<key>.v2, ...) and both are kept.
+"""
+
+import datetime as _dt
+import hashlib
+import json
+from pathlib import Path
+
+STATUS_OK = "ok"
+STATUS_NOT_PUBLISHED = "not_published"
+
+
+class StoreError(RuntimeError):
+    pass
+
+
+class RawStore:
+    def __init__(self, root):
+        self.root = Path(root) / "raw"
+
+    def _dir(self, provider, dataset):
+        d = self.root / provider / dataset
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    def meta(self, provider, dataset, key):
+        """The latest meta record for a key, or None if never fetched."""
+        d = self.root / provider / dataset
+        best = None
+        for p in sorted(d.glob(key + "*.meta.json")) if d.exists() else []:
+            m = json.loads(p.read_text(encoding="utf-8"))
+            if m.get("key") == key and (best is None or m.get("version", 1) > best.get("version", 1)):
+                best = m
+        return best
+
+    def read(self, provider, dataset, key):
+        """The bytes of the latest stored version, verified against its sha256."""
+        m = self.meta(provider, dataset, key)
+        if m is None or m["status"] != STATUS_OK:
+            return None
+        data = (self.root / provider / dataset / m["file"]).read_bytes()
+        if hashlib.sha256(data).hexdigest() != m["sha256"]:
+            raise StoreError("raw file %s/%s/%s does not match its recorded sha256: the raw store was "
+                             "modified" % (provider, dataset, m["file"]))
+        return data
+
+    def put(self, provider, dataset, key, data, url, status=STATUS_OK, retrieved_at=None):
+        """Store bytes (or a not-published marker). Returns the meta record. Never overwrites."""
+        if status not in (STATUS_OK, STATUS_NOT_PUBLISHED):
+            raise StoreError("unknown status %r" % status)
+        d = self._dir(provider, dataset)
+        prev = self.meta(provider, dataset, key)
+        sha = hashlib.sha256(data).hexdigest() if status == STATUS_OK else None
+        if prev is not None and status == STATUS_OK and prev["status"] == STATUS_OK and prev["sha256"] == sha:
+            return prev                                      # the same content again: nothing to do
+        # a repeated "not published" is recorded again, so the newer check time is known
+        version = 1 if prev is None else prev.get("version", 1) + 1
+        fname = key if version == 1 else "%s.v%d" % (key, version)
+        meta = {"provider": provider, "dataset": dataset, "key": key, "file": fname if status == STATUS_OK else None,
+                "url": url, "retrieved_at": (retrieved_at or _dt.datetime.now(_dt.timezone.utc)).isoformat(),
+                "status": status, "sha256": sha, "bytes": len(data) if status == STATUS_OK else 0,
+                "version": version}
+        if status == STATUS_OK:
+            target = d / fname
+            if target.exists():
+                raise StoreError("refusing to overwrite raw file %s" % target)
+            target.write_bytes(data)
+        (d / (fname + ".meta.json")).write_text(json.dumps(meta, indent=1), encoding="utf-8")
+        return meta
+
+    def keys(self, provider, dataset):
+        d = self.root / provider / dataset
+        if not d.exists():
+            return []
+        return sorted({json.loads(p.read_text(encoding="utf-8"))["key"] for p in d.glob("*.meta.json")})
