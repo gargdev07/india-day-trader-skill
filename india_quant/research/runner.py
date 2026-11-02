@@ -1,0 +1,427 @@
+"""The three research stages, each judged by the frozen protocol (config/research/protocol.json).
+
+    development(id)  base rules on the development period          -> BACKTESTED or REJECTED
+    validation(id)   bootstrap, stressed costs, walk-forward,
+                     parameter sensitivity, PBO, breadth           -> VALIDATION or REJECTED
+    holdout(id)      once per id@version, only from VALIDATION,
+                     only from a committed tree                    -> PAPER_APPROVED or REJECTED
+
+Every stage writes an experiment record (experiments.py), a report (research/reports/) and the
+trades (data root, reports/experiments/), and moves the lifecycle status (strategy/registry.py).
+No stage can be repeated to get a different answer: a rejected strategy comes back only as a
+new version with new rules, and its old runs stay in the registry.
+"""
+
+import csv
+import dataclasses
+import datetime as _dt
+import gzip
+import hashlib
+import itertools
+import json
+from pathlib import Path
+
+from ..strategy import registry, sim
+from . import data as D
+from . import experiments as X
+from . import stats as S
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+PROTOCOL = ROOT / "config" / "research" / "protocol.json"
+PROTOCOL_LOCK = ROOT / "research" / "protocol_lock.json"
+REPORTS = ROOT / "research" / "reports"
+
+
+class ResearchError(RuntimeError):
+    pass
+
+
+# ---------------------------------------------------------------- protocol
+
+def _canon(doc):
+    return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()
+
+
+def load_protocol(path=PROTOCOL, lock_path=PROTOCOL_LOCK, require_lock=True):
+    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    sha = _canon(doc)
+    if require_lock:
+        if not Path(lock_path).exists():
+            raise ResearchError("the protocol is not locked: python -m india_quant.research lock-protocol")
+        lock = json.loads(Path(lock_path).read_text(encoding="utf-8"))
+        if lock.get("sha256") != sha:
+            raise ResearchError("config/research/protocol.json differs from its lock (%s... vs %s...): a protocol "
+                                "change needs a new version and a new lock" % (sha[:10], lock.get("sha256", "")[:10]))
+    return doc, sha
+
+
+def lock_protocol(path=PROTOCOL, lock_path=PROTOCOL_LOCK, now=None):
+    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    sha = _canon(doc)
+    lp = Path(lock_path)
+    if lp.exists():
+        old = json.loads(lp.read_text(encoding="utf-8"))
+        if old.get("sha256") == sha:
+            return old
+        if old.get("version") == doc.get("version"):
+            raise ResearchError("protocol version %s is already locked with other content: bump its version"
+                                % doc.get("version"))
+    rec = {"version": doc.get("version"), "sha256": sha,
+           "locked_at": (now or _dt.datetime.now(_dt.timezone.utc)).isoformat()}
+    lp.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+    return rec
+
+
+# ---------------------------------------------------------------- running a strategy
+
+class Gated:
+    """Wraps a strategy so it signals only on universe members, and only inside [lo, hi] (no trade is
+    simulated, or costed, outside the period)."""
+
+    def __init__(self, inner, lo=None, hi=None):
+        self.inner, self.lo, self.hi = inner, lo, hi
+
+    def _in(self, d):
+        return (self.lo is None or d >= self.lo) and (self.hi is None or d <= self.hi)
+
+    @property
+    def definition(self):
+        return self.inner.definition
+
+    def prepare(self, bars, ctx):
+        return self.inner.prepare(bars, ctx)
+
+    def signal_at(self, i, bars, f, ctx):
+        return self.inner.signal_at(i, bars, f, ctx) if bars[i].get("u") and self._in(bars[i]["d"]) else None
+
+    def exit_plan(self, i, bars, f, ctx):
+        return self.inner.exit_plan(i, bars, f, ctx)
+
+    def rebalance_dates(self, calendar):
+        return self.inner.rebalance_dates(calendar)
+
+    def select(self, d, snapshot, ctx):
+        if not self._in(d):
+            return []
+        return self.inner.select(d, {s: v for s, v in snapshot.items() if v[1][v[0]].get("u")}, ctx)
+
+
+def variant(strategy_id, overrides=None):
+    """A strategy instance with some parameters changed (a research variant, never registered)."""
+    base = registry.get(strategy_id)
+    if not overrides:
+        return base
+    dfn = base.definition
+    p = dict(dfn.params)
+    for k in overrides:
+        if k not in p:
+            raise ResearchError("%s has no parameter %s" % (strategy_id, k))
+    p.update(overrides)
+    tag = ",".join("%s=%s" % (k, overrides[k]) for k in sorted(overrides))
+    inst = type(base)()
+    inst.DEFINITION = dataclasses.replace(dfn, params=tuple((k, p[k]) for k, _ in dfn.params),
+                                          version="%s+%s" % (dfn.version, tag))
+    return inst
+
+
+def run(strategy, ds, protocol, slip_bps=None, sizing=None):
+    """Trades whose signal lies in the dataset's period, suspect windows removed, each tagged with its
+    universe half."""
+    ex = protocol["execution"]
+    slip = ex["slippage_bps"] if slip_bps is None else slip_bps
+    sizing = sizing or ex["sizing"]
+    lo, hi, _ = D.periods(protocol)[ds.period]
+    g = Gated(strategy, lo, hi)
+    kind = strategy.definition.kind
+    if kind == "per_stock":
+        trades, _ = sim.run_per_stock(g, ds.bars, ds.context, sizing, slip, ds.force_end)
+    elif kind == "cross_sectional":
+        trades, _ = sim.run_cross_sectional(g, ds.bars, ds.calendar, ds.context, sizing, slip, ds.force_end)
+    else:
+        raise ResearchError("%s is intraday: not testable on daily data" % strategy.definition.key())
+    out = []
+    for t in trades:
+        if not lo <= t["signal_date"] <= hi:
+            continue
+        bars = ds.bars[t["symbol"]]
+        si = t["entry_index"] - 1
+        bad = ds.suspect.get(t["symbol"])
+        if bad:
+            w0, w1 = bars[max(0, si - 63)]["d"], bars[t["exit_index"]]["d"]
+            if any(w0 <= d <= w1 for d in bad):
+                continue
+        rank = bars[si].get("rank")
+        t["half"] = "top100" if rank is not None and rank <= 100 else "next100"
+        out.append(t)
+    return out
+
+
+def grid_variants(strategy_id, protocol):
+    """[(name, overrides)] for the pre-registered grid; the base rules first."""
+    grid = protocol["grids"].get(strategy_id)
+    base = registry.get(strategy_id).definition.p
+    out = [("base", {})]
+    if not grid:
+        return out
+    keys = sorted(grid)
+    for vals in itertools.product(*(grid[k] for k in keys)):
+        ov = {k: v for k, v in zip(keys, vals) if v != base[k]}
+        if ov:
+            out.append((",".join("%s=%s" % (k, ov[k]) for k in sorted(ov)), ov))
+    return out
+
+
+# ---------------------------------------------------------------- outputs
+
+def save_trades(root, name, trades):
+    d = Path(root) / "reports" / "experiments"
+    d.mkdir(parents=True, exist_ok=True)
+    p = d / (name + ".csv.gz")
+    cols = ["symbol", "signal_date", "entry_date", "exit_date", "entry", "stop", "target", "exit", "exit_why", "shares",
+            "segment", "r", "r_net", "gross", "costs", "net", "half", "reason"]
+    with gzip.open(p, "wt", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(cols)
+        for t in sorted(trades, key=lambda t: (t["signal_date"], t["symbol"])):
+            w.writerow([t.get(c) for c in cols])
+    return str(p), hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def _fname(key):
+    return key.replace("@", "_v")
+
+
+def write_report(key, stage, verdict, checks, numbers, notes, exp_id):
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    p = REPORTS / ("%s_%s.md" % (_fname(key), stage))
+    lines = ["# %s: %s stage" % (key, stage), "",
+             "Experiment %s, %s. Verdict: **%s**." % (exp_id, _dt.date.today().isoformat(), verdict), "",
+             "| check | rule | value | pass |", "| --- | --- | --- | --- |"]
+    for c in checks:
+        lines.append("| %s | %s | %s | %s |" % (c["name"], c["rule"], c["value"], "yes" if c["pass"] else "**no**"))
+    lines += ["", "```json", json.dumps(numbers, indent=1, default=str), "```", ""]
+    lines += ["- " + n for n in notes]
+    p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return str(p.relative_to(ROOT)).replace("\\", "/")
+
+
+def _check(name, rule, value, ok):
+    return {"name": name, "rule": rule, "value": value, "pass": bool(ok)}
+
+
+NOTES = [
+    "Universe liquid200 is point in time (no survivorship from today's index lists); a stock whose data stops "
+    "is closed at its last close and counted.",
+    "Results are backtests on end-of-day data with modelled costs and slippage; they are evidence, not a forecast "
+    "of profit.",
+]
+
+
+def _min_trades(kind, gate):
+    return gate["min_trades_cross_sectional"] if kind == "cross_sectional" else gate["min_trades"]
+
+
+def _set_status(sid, new, reason, evidence, status_path):
+    registry.set_status(sid, new, reason, evidence, status_path=status_path)
+
+
+# ---------------------------------------------------------------- stages
+
+def development(strategy_id, root, reference=False, exp_path=X.PATH, status_path=registry.STATUS):
+    protocol, psha = load_protocol()
+    s = registry.get(strategy_id)
+    key = s.definition.key()
+    cur = registry.status(strategy_id, status_path)
+    if not reference and cur != "RESEARCH":
+        raise ResearchError("%s is %s: the development stage runs once, from RESEARCH" % (strategy_id, cur))
+    if reference and X.find(exp_path, kind="reference", strategy=key):
+        raise ResearchError("%s already has its reference run" % key)
+    ds = D.load(root, protocol, "development")
+    trades = run(s, ds, protocol)
+    st = S.summary(trades)
+    gate = protocol["gates"]["development"]
+    mt = _min_trades(s.definition.kind, gate)
+    checks = [_check("trades", ">= %d" % mt, st["trades"], st["trades"] >= mt),
+              _check("average net R", "> %s" % gate["avg_r_net_gt"], st.get("avg_r_net"),
+                     (st.get("avg_r_net") or 0) > gate["avg_r_net_gt"]),
+              _check("profit factor (net)", ">= %s" % gate["profit_factor_ge"], st.get("profit_factor"),
+                     (st.get("profit_factor") or 0) >= gate["profit_factor_ge"])]
+    passed = all(c["pass"] for c in checks)
+    verdict = "PASS" if passed else "FAIL"
+    path, sha = save_trades(root, "%s_development_%s" % (_fname(key), _dt.datetime.now().strftime("%Y%m%d%H%M%S")),
+                            trades)
+    rec = X.append("reference" if reference else "development", key,
+                   {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha, "data": ds.manifest,
+                    "period": "development", "variants": 1, "verdict": verdict, "checks": checks, "metrics": st,
+                    "trades_file": path, "trades_sha256": sha}, path=exp_path)
+    notes = NOTES + (["Reference run of an already rejected strategy: its status does not change."] if reference else [])
+    rep = write_report(key, "reference" if reference else "development", verdict, checks, st, notes, rec["id"])
+    if not reference:
+        _set_status(strategy_id, "BACKTESTED" if passed else "REJECTED",
+                    "development stage %s (%s)" % (verdict, rec["id"]), rep, status_path)
+    return rec, rep
+
+
+def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS):
+    protocol, psha = load_protocol()
+    s = registry.get(strategy_id)
+    key = s.definition.key()
+    if registry.status(strategy_id, status_path) != "BACKTESTED":
+        raise ResearchError("%s must be BACKTESTED to enter validation (it is %s)" %
+                            (strategy_id, registry.status(strategy_id, status_path)))
+    ds = D.load(root, protocol, "development")
+    lo, hi, _ = D.periods(protocol)["development"]
+    base = run(s, ds, protocol)
+    vs = {name: (base if not ov else run(variant(strategy_id, ov), ds, protocol))
+          for name, ov in grid_variants(strategy_id, protocol)}
+    g = protocol["gates"]["validation"]
+    st = S.summary(base)
+    bs = S.block_bootstrap(base, **{k: protocol["bootstrap"][k] for k in ("resamples", "seed", "lower_pct")})
+    stress = protocol["stress"]
+    s_cost = S.summary(S.recost(base, stress["cost_multiplier"]))
+    s_slip = S.summary(run(s, ds, protocol, slip_bps=stress["slippage_bps"]))
+    s_slip20 = S.summary(run(s, ds, protocol, slip_bps=stress["info_slippage_bps"]))
+    # walk-forward: anchored selection over the grid, and the frozen base rule per year
+    wf_oos, folds, chosen = [], {}, {}
+    for y in map(int, protocol["walk_forward"]["folds"]):
+        best, best_v = "base", None
+        for name, tr in vs.items():
+            train = [t for t in tr if lo.year <= t["signal_date"].year < y]
+            if len(train) < 30:
+                continue
+            m = S.mean([t["r_net"] for t in train])
+            if best_v is None or m > best_v + 1e-12:
+                best, best_v = name, m
+        chosen[y] = best
+        wf_oos += [t for t in vs[best] if t["signal_date"].year == y]
+        yb = [t["r_net"] for t in base if t["signal_date"].year == y]
+        folds[y] = round(S.mean(yb), 4) if yb else None
+    pos_folds = sum(1 for v in folds.values() if v is not None and v > 0)
+    wf = S.summary(wf_oos)
+    sens = {name: S.summary(tr).get("avg_r_net") for name, tr in vs.items()}
+    share = sum(1 for v in sens.values() if v is not None and v > 0) / len(sens)
+    pbo = S.pbo_cscv(vs, lo, hi, protocol["pbo"]["blocks"])
+    halves = {h: S.summary([t for t in base if t["half"] == h]).get("avg_r_net") for h in ("top100", "next100")}
+    by_sym = {}
+    for t in base:
+        by_sym[t["symbol"]] = by_sym.get(t["symbol"], 0) + t["r_net"]
+    top5 = sorted(by_sym, key=lambda k: -by_sym[k])[:5]
+    wo = S.summary([t for t in base if t["symbol"] not in top5]).get("avg_r_net")
+    checks = [
+        _check("bootstrap lower 5 %", "> 0", bs["lower"], (bs["lower"] or 0) > g["bootstrap_lower_gt"]),
+        _check("costs x%s" % stress["cost_multiplier"], "avg net R > 0", s_cost.get("avg_r_net"),
+               (s_cost.get("avg_r_net") or 0) > g["stress_avg_r_net_gt"]),
+        _check("slippage %s bps" % stress["slippage_bps"], "avg net R > 0", s_slip.get("avg_r_net"),
+               (s_slip.get("avg_r_net") or 0) > g["stress_avg_r_net_gt"]),
+        _check("walk-forward out of sample", "avg net R > 0", wf.get("avg_r_net"),
+               (wf.get("avg_r_net") or 0) > g["walk_forward_oos_avg_r_net_gt"]),
+        _check("positive years (base rules)", ">= %d of %d" % (g["walk_forward_positive_folds_ge"], len(folds)),
+               pos_folds, pos_folds >= g["walk_forward_positive_folds_ge"]),
+        _check("parameter neighbours positive", ">= %.0f %%" % (g["sensitivity_positive_share_ge"] * 100),
+               "%.0f %%" % (share * 100), share >= g["sensitivity_positive_share_ge"]),
+        _check("PBO (CSCV)", "<= %s" % g["pbo_le"], pbo["pbo"],
+               pbo["pbo"] is not None and pbo["pbo"] <= g["pbo_le"]),
+        _check("both universe halves", "avg net R > 0", halves,
+               all((v or 0) > g["both_halves_avg_r_net_gt"] for v in halves.values())),
+        _check("without the 5 best stocks", "avg net R > 0", wo, (wo or 0) > g["without_top5_symbols_avg_r_net_gt"]),
+    ]
+    passed = all(c["pass"] for c in checks)
+    verdict = "PASS" if passed else "FAIL"
+    numbers = {"base": st, "bootstrap": bs, "stress_costs": s_cost, "stress_slippage": s_slip,
+               "info_slippage_20bps": s_slip20, "walk_forward": {"chosen": chosen, "oos": wf, "base_by_year": folds},
+               "sensitivity": sens, "pbo": pbo, "halves": halves, "top5_symbols": top5}
+    path, sha = save_trades(root, "%s_validation_%s" % (_fname(key), _dt.datetime.now().strftime("%Y%m%d%H%M%S")),
+                            base)
+    rec = X.append("validation", key, {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha,
+                                        "data": ds.manifest, "period": "development", "variants": len(vs),
+                                        "verdict": verdict, "checks": checks, "metrics": numbers,
+                                        "trades_file": path, "trades_sha256": sha}, path=exp_path)
+    rep = write_report(key, "validation", verdict, checks, numbers,
+                       NOTES + ["%d variants were run for this strategy (the trials PBO accounts for)." % len(vs)],
+                       rec["id"])
+    _set_status(strategy_id, "VALIDATION" if passed else "REJECTED", "validation stage %s (%s)" % (verdict, rec["id"]),
+                rep, status_path)
+    return rec, rep
+
+
+def holdout(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, git=None):
+    """The single look at the holdout for this id@version."""
+    protocol, psha = load_protocol()
+    s = registry.get(strategy_id)
+    key = s.definition.key()
+    if registry.status(strategy_id, status_path) != "VALIDATION":
+        raise ResearchError("%s must have passed validation (status VALIDATION) before its holdout; it is %s" %
+                            (strategy_id, registry.status(strategy_id, status_path)))
+    if X.find(exp_path, kind="holdout_opened", strategy=key):
+        raise ResearchError("%s has already used its holdout: a new look needs a new version with new rules "
+                            "(and then the holdout is no longer unseen for it)" % key)
+    commit, dirty = git if git is not None else X.git_state()
+    if dirty or not commit:
+        raise ResearchError("commit every change before a holdout run, so the exact code is on record")
+    X.append("holdout_opened", key, {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha},
+             path=exp_path, git=(commit, dirty))
+    ds = D.load(root, protocol, "holdout")
+    trades = run(s, ds, protocol)
+    st = S.summary(trades)
+    g = protocol["gates"]["holdout"]
+    stressed = S.summary(S.recost(trades, g["cost_multiplier"]))
+    mt = _min_trades(s.definition.kind, g)
+    checks = [_check("trades", ">= %d" % mt, st["trades"], st["trades"] >= mt),
+              _check("average net R", "> 0", st.get("avg_r_net"), (st.get("avg_r_net") or 0) > g["avg_r_net_gt"]),
+              _check("costs x%s" % g["cost_multiplier"], "avg net R > 0", stressed.get("avg_r_net"),
+                     (stressed.get("avg_r_net") or 0) > g["stressed_avg_r_net_gt"])]
+    passed = all(c["pass"] for c in checks)
+    verdict = "PASS" if passed else "FAIL"
+    path, sha = save_trades(root, "%s_holdout" % _fname(key), trades)
+    rec = X.append("holdout", key, {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha,
+                                     "data": ds.manifest, "period": "holdout", "variants": 1, "verdict": verdict,
+                                     "checks": checks, "metrics": {"base": st, "stressed": stressed},
+                                     "trades_file": path, "trades_sha256": sha}, path=exp_path, git=(commit, dirty))
+    rep = write_report(key, "holdout", verdict, checks, {"base": st, "stressed": stressed},
+                       NOTES + ["PAPER_APPROVED allows paper trading only (Phase 6+). Live trading stays disabled."],
+                       rec["id"])
+    _set_status(strategy_id, "PAPER_APPROVED" if passed else "REJECTED", "holdout %s (%s)" % (verdict, rec["id"]),
+                rep, status_path)
+    return rec, rep
+
+
+def not_testable(strategy_id, reason, exp_path=X.PATH):
+    protocol, psha = load_protocol()
+    key = registry.get(strategy_id).definition.key()
+    if X.find(exp_path, kind="not_testable", strategy=key):
+        return None
+    return X.append("not_testable", key, {"protocol_sha256": psha, "reason": reason, "variants": 0},
+                    path=exp_path)
+
+
+# ---------------------------------------------------------------- leaderboard
+
+def leaderboard(exp_path=X.PATH, status_path=registry.STATUS, out=ROOT / "research" / "LEADERBOARD.md"):
+    rows = {}
+    for r in X.read(exp_path):
+        e = rows.setdefault(r["strategy"], {})
+        e[r["kind"]] = r
+    lines = ["# Leaderboard", "",
+             "Built from research/experiments.jsonl (every run, hash-chained) and research/strategy_status.json. "
+             "Development-period figures, net of modelled costs, universe liquid200. Not a forecast of profit.", "",
+             "| strategy | status | stage reached | trades | avg net R | profit factor | max DD (R) | validation "
+             "| holdout | runs |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    order = {"PAPER_ACTIVE": 0, "PAPER_APPROVED": 1, "VALIDATION": 2, "BACKTESTED": 3, "RESEARCH": 4,
+             "SUSPENDED": 5, "REJECTED": 6, None: 7}
+    table = []
+    for key, e in rows.items():
+        sid = key.split("@")[0]
+        dev = e.get("development") or e.get("reference")
+        m = (dev or {}).get("metrics", {})
+        stage = "not testable" if "not_testable" in e else ("holdout" if "holdout" in e else
+                ("validation" if "validation" in e else ("development" if dev else "-")))
+        runs = sum(1 for r in X.read(exp_path) if r["strategy"] == key)
+        st = registry.status(sid, status_path)
+        table.append((order.get(st, 7), -(m.get("avg_r_net") or -9), key, st, stage, m.get("trades", "-"),
+                      m.get("avg_r_net", "-"), m.get("profit_factor", "-"), m.get("max_drawdown_r", "-"),
+                      (e.get("validation") or {}).get("verdict", "-"), (e.get("holdout") or {}).get("verdict", "-"),
+                      runs))
+    for row in sorted(table):
+        lines.append("| %s |" % " | ".join(str(x) for x in row[2:]))
+    Path(out).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return str(out)

@@ -36,8 +36,9 @@ def _date(b):
     return v.date() if isinstance(v, _dt.datetime) else v
 
 
-def run_daily(bars, i, plan, slip_bps=3.0):
-    """Simulate a position from signal bar i. -> trade dict, or None."""
+def run_daily(bars, i, plan, slip_bps=3.0, force_close=False):
+    """Simulate a position from signal bar i. -> trade dict, or None. With force_close a position the data
+    cannot finish is closed at the last close (for a stock whose data stops: suspended or delisted)."""
     e = i + 1
     if e >= len(bars) or plan.stop_distance is None or plan.stop_distance <= 0:
         return None
@@ -67,7 +68,10 @@ def run_daily(bars, i, plan, slip_bps=3.0):
             exit_px, why, xi = target, "target", j
         elif plan.exit_fn is not None and plan.exit_fn(j):
             if j + 1 >= len(bars):
-                return None
+                if not force_close:
+                    return None
+                exit_px, why, xi = b["c"], "data ended", j
+                break
             exit_px, why, xi = bars[j + 1]["o"], "exit signal", j + 1
         elif plan.max_bars is not None and j - e + 1 >= plan.max_bars:
             exit_px, why, xi = b["c"], "time", j
@@ -75,7 +79,10 @@ def run_daily(bars, i, plan, slip_bps=3.0):
             break
         j += 1
     if why is None:
-        return None
+        if not force_close or e >= len(bars):
+            return None
+        xi = len(bars) - 1
+        exit_px, why = bars[xi]["c"], "data ended"
     exit_px *= (1 - slip)
     return {"entry_index": e, "exit_index": xi, "entry_date": _date(bars[e]), "exit_date": _date(bars[xi]),
             "entry": round(entry, 2), "stop": stop, "target": target, "risk": round(risk, 4),
@@ -140,8 +147,9 @@ def size_and_cost(t, sizing=None, schedule="zerodha_nse"):
 
 # ---------------------------------------------------------------- engines
 
-def run_per_stock(strategy, charts, context=None, sizing=None, slip_bps=3.0):
-    """Every signal of a per-stock daily strategy, one open trade per stock at a time. -> (trades, signals)."""
+def run_per_stock(strategy, charts, context=None, sizing=None, slip_bps=3.0, force_end=()):
+    """Every signal of a per-stock daily strategy, one open trade per stock at a time. -> (trades, signals).
+    force_end: symbols whose data stops early; their last open position is closed at the last close."""
     context = context or {}
     trades, signals = [], []
     for sym in sorted(charts):
@@ -156,7 +164,7 @@ def run_per_stock(strategy, charts, context=None, sizing=None, slip_bps=3.0):
                 continue
             sig.instrument = sym
             plan = strategy.exit_plan(i, bars, f, context)
-            t = run_daily(bars, i, plan, slip_bps)
+            t = run_daily(bars, i, plan, slip_bps, sym in force_end)
             if t is None or not size_and_cost(t, sizing):
                 continue
             t.update(symbol=sym, strategy=strategy.definition.key(), signal_date=_date(bars[i]),
@@ -167,7 +175,7 @@ def run_per_stock(strategy, charts, context=None, sizing=None, slip_bps=3.0):
     return trades, signals
 
 
-def run_cross_sectional(strategy, charts, calendar, context=None, sizing=None, slip_bps=3.0):
+def run_cross_sectional(strategy, charts, calendar, context=None, sizing=None, slip_bps=3.0, force_end=()):
     """A rebalancing strategy: at each rebalance date strategy.select() picks signals; each position
     is held to the next rebalance (sold at its open) or its stop."""
     context = context or {}
@@ -181,11 +189,11 @@ def run_cross_sectional(strategy, charts, calendar, context=None, sizing=None, s
             s = sig.instrument
             i = idx[s][d]
             hard = idx[s].get(dates[k + 1])
-            if hard is None:
+            if hard is None and s not in force_end:
                 continue
             plan = strategy.exit_plan(i, charts[s], feats[s], context)
             plan = type(plan)(plan.stop_distance, plan.target_r, plan.max_bars, plan.exit_fn, hard)
-            t = run_daily(charts[s], i, plan, slip_bps)
+            t = run_daily(charts[s], i, plan, slip_bps, s in force_end)
             if t is None or not size_and_cost(t, sizing):
                 continue
             t.update(symbol=s, strategy=strategy.definition.key(), signal_date=d, reason=sig.reason)
