@@ -41,9 +41,9 @@ python -m india_quant.research verify                       # experiment registr
 
 - **Membership.** On the first session of each month, take the 200 EQ stocks
   with the highest median traded value (unadjusted close × volume) over the
-  previous 63 sessions. Each needs at least 63 sessions of history and an
-  unadjusted close of at least ₹50. Membership holds for the month, and only
-  members can signal.
+  previous 63 sessions. Each needs at least 63 sessions of history, a trade in
+  the 5 sessions before the month starts, and an unadjusted close of at least
+  ₹50. Membership holds for the month, and only members can signal.
 - **No survivorship from today's lists.** The universe is built from every NSE
   EQ row, so stocks that later fell, were suspended or were delisted are in
   it while they traded.
@@ -118,6 +118,13 @@ retried. Pass → PAPER_APPROVED (paper trading only), fail → REJECTED.
 - **The eight daily strategies rejected earlier** get one reference run each,
   for the leaderboard. Their status does not change, and their holdout is
   spent.
+
+## Protocol versions
+
+| version | date | change |
+| --- | --- | --- |
+| 1 | 2026-11-02 | first version (never used for a run) |
+| 2 | 2026-11-02, before any run | a stock must have traded in the 5 sessions before the month start to be eligible. Version 1 let a delisted stock keep its place on stale volume; the loader test found it |
 
 ## Records
 

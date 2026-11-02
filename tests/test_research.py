@@ -90,12 +90,17 @@ class TestProtocol(unittest.TestCase):
             self.assertEqual(len(vs), n)
 
 
+def cols(rows):
+    """[(date, close, volume)] -> (dates, closes, traded values), the loader's layout."""
+    return [r[0] for r in rows], [r[1] for r in rows], [r[1] * r[2] for r in rows]
+
+
 class TestUniverse(unittest.TestCase):
     def test_point_in_time_and_ranked_by_traded_value(self):
         cal = sessions(dt.date(2020, 1, 1), 140)
-        raw = {"BIG": [(d, 100.0, 10000) for d in cal], "MID": [(d, 100.0, 5000) for d in cal],
-               "CHEAP": [(d, 20.0, 10 ** 6) for d in cal],        # under the minimum price
-               "NEW": [(d, 100.0, 10 ** 6) for d in cal[100:]]}   # too little history at first
+        raw = {"BIG": cols([(d, 100.0, 10000) for d in cal]), "MID": cols([(d, 100.0, 5000) for d in cal]),
+               "CHEAP": cols([(d, 20.0, 10 ** 6) for d in cal]),         # under the minimum price
+               "NEW": cols([(d, 100.0, 10 ** 6) for d in cal[100:]])}    # too little history at first
         u = D.liquid_universe(raw, cal, size=2, lookback=63, min_price=50.0)
         months = sorted(u)
         early = [m for m in months if m < cal[63]]
@@ -109,9 +114,9 @@ class TestUniverse(unittest.TestCase):
 
     def test_a_future_volume_spike_does_not_change_the_past(self):
         cal = sessions(dt.date(2020, 1, 1), 200)
-        raw = {"A": [(d, 100.0, 10000) for d in cal], "B": [(d, 100.0, 9000) for d in cal]}
+        raw = {"A": cols([(d, 100.0, 10000) for d in cal]), "B": cols([(d, 100.0, 9000) for d in cal])}
         u1 = D.liquid_universe(raw, cal, 1, 63, 50.0)
-        raw2 = {"A": raw["A"], "B": [(d, 100.0, 9000 if k < 150 else 10 ** 7) for k, (d, _, _) in enumerate(raw["B"])]}
+        raw2 = {"A": raw["A"], "B": cols([(d, 100.0, 9000 if k < 150 else 10 ** 7) for k, d in enumerate(cal)])}
         u2 = D.liquid_universe(raw2, cal, 1, 63, 50.0)
         for m in u1:
             if m <= cal[150]:
@@ -312,6 +317,59 @@ class TestRunFilters(unittest.TestCase):
         for t in tr2:                                      # no kept trade's window touches the bad day
             si = t["entry_index"] - 1
             self.assertFalse(bars[max(0, si - 63)]["d"] <= bad_day <= bars[t["exit_index"]]["d"])
+
+
+class TestLoader(unittest.TestCase):
+    """End to end on a tiny NSE-shaped dataset: the development load holds no holdout bar."""
+
+    def setUp(self):
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        from india_quant.data.store import RawStore
+        self.root = tempfile.mkdtemp()
+        cal = sessions(dt.date(2019, 1, 1), 2050)              # runs past the holdout end
+        cal = [d for d in cal if d <= dt.date(2026, 10, 30)]
+        rows = []
+        for sym, vol in (("AAA", 50000), ("BBB", 20000), ("GONE", 90000)):
+            for k, d in enumerate(cal):
+                if sym == "GONE" and d > dt.date(2023, 3, 1):
+                    break                                       # delisted
+                c = 100.0 + (k % 7)
+                rows.append({"date": d, "symbol": sym, "open": c, "high": c + 1, "low": c - 1, "close": c,
+                             "close_raw": c, "volume": vol, "suspect_jump": sym == "BBB" and k == 500})
+        os.makedirs(os.path.join(self.root, "processed"))
+        pq.write_table(pa.Table.from_pylist(rows), os.path.join(self.root, "processed", "cash_eq_adjusted.parquet"))
+        st = RawStore(self.root)
+        ts = [int(dt.datetime(d.year, d.month, d.day, 4, tzinfo=dt.timezone.utc).timestamp()) for d in cal]
+        st.put("yahoo", "index", "NSEI_test.json", json.dumps({"chart": {"result": [
+            {"timestamp": ts, "indicators": {"quote": [{"close": [20000.0 + k for k in range(len(ts))]}]}}]}}).encode(),
+            "test")
+        st.put("nse", "reference", "ind_nifty500list_test.csv", b"Company Name,Industry,Symbol\nA,Banks,AAA\n", "test")
+
+    def tearDown(self):
+        D.load.__defaults__[0].clear()
+        shutil.rmtree(self.root)
+
+    def test_development_never_contains_a_holdout_bar(self):
+        proto = dict(PROTOCOL, universe=dict(PROTOCOL["universe"], size=2))
+        ds = D.load(self.root, proto, "development")
+        dev_end = D.periods(proto)["development"][2]
+        self.assertTrue(ds.bars)
+        for bl in ds.bars.values():
+            self.assertLessEqual(bl[-1]["d"], dev_end)
+        self.assertLessEqual(ds.calendar[-1], dev_end)
+        self.assertLessEqual(max(ds.context["market_up"]), dev_end)
+        self.assertEqual(ds.force_end, {"GONE"})              # its data stops early
+        self.assertIn("BBB", ds.suspect)
+        self.assertEqual(ds.context["industry"], {"AAA": "Banks"})
+        hold = D.load(self.root, proto, "holdout")
+        self.assertGreater(max(bl[-1]["d"] for bl in hold.bars.values()), dev_end)
+        # the two biggest by traded value are members; membership is per month
+        m = [b for b in ds.bars["GONE"] if b["u"]]
+        self.assertTrue(m and all(b["rank"] in (1, 2) for b in m))
+        # once GONE stops trading it leaves the universe and BBB takes its place
+        self.assertTrue(any(b["u"] for b in ds.bars["BBB"] if b["d"] > dt.date(2023, 4, 30)))
+        self.assertFalse(any(b["u"] for b in ds.bars["BBB"] if b["d"] < dt.date(2023, 3, 1)))
 
 
 if __name__ == "__main__":

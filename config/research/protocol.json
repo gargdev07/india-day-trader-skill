@@ -1,6 +1,7 @@
 {
- "version": "1",
+ "version": "2",
  "written": "2026-11-02",
+ "changes": {"2": "2026-11-02, before any run: a stock must have traded in the 5 sessions before the month start to be eligible (version 1 let a delisted stock keep its place on stale volume; found by tests/test_research.py)"},
  "note": "Frozen before any Phase 3 run. The sha256 of this file is locked in research/protocol_lock.json; the research engine refuses to run validation or a holdout under a different protocol. Changing a rule means a new version, a new lock and a written reason in docs/VALIDATION_PROTOCOL.md.",
  "data": {
   "source": "NSE CM bhavcopies (EQ series), split/bonus-adjusted by india_quant.data (processed/cash_eq_adjusted.parquet)",
@@ -16,7 +17,7 @@
  },
  "universe": {
   "id": "liquid200",
-  "rule": "On the first session of each month, the 200 EQ stocks with the highest median daily traded value (unadjusted close x volume) over the previous 63 sessions, among stocks with at least 63 sessions of history and an unadjusted close of at least Rs 50 on the session before. Membership holds for that calendar month. Computed only from data before the first session of the month.",
+  "rule": "On the first session of each month, the 200 EQ stocks with the highest median daily traded value (unadjusted close x volume) over the previous 63 sessions, among stocks with at least 63 sessions of history, a trade in the 5 sessions before, and an unadjusted close of at least Rs 50 on the session before. Membership holds for that calendar month. Computed only from data before the first session of the month.",
   "size": 200,
   "lookback": 63,
   "min_price": 50.0,

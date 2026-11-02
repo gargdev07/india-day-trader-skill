@@ -121,20 +121,21 @@ def first_sessions(dates):
 
 
 def liquid_universe(raw, calendar, size=200, lookback=63, min_price=50.0):
-    """raw = {symbol: [(date, close_raw, volume)]} sorted. -> {month first session: {symbol: rank}}.
-    Uses only rows dated before the first session of the month."""
+    """raw = {symbol: (dates, unadjusted closes, traded values)}, each sorted by date.
+    -> {month first session: {symbol: rank}}. Uses only rows dated before the first session of the month;
+    a stock with no trade in the 5 sessions before it (suspended, delisted) is not eligible."""
     import bisect
     months = first_sessions(calendar)
-    dates = {s: [r[0] for r in rows] for s, rows in raw.items()}
+    pos = {d: n for n, d in enumerate(calendar)}
     out = {}
     for m in months:
+        recent = calendar[max(0, pos[m] - 5)]           # must have traded in the last 5 sessions
         scored = []
-        for s, rows in raw.items():
-            k = bisect.bisect_left(dates[s], m)          # rows[:k] are strictly before m
-            if k < lookback or rows[k - 1][1] < min_price:
+        for s, (dates, closes, tv) in raw.items():
+            k = bisect.bisect_left(dates, m)             # rows [:k] are strictly before m
+            if k < lookback or dates[k - 1] < recent or closes[k - 1] < min_price:
                 continue
-            tv = [r[1] * r[2] for r in rows[k - lookback:k]]
-            scored.append((-statistics.median(tv), s))
+            scored.append((-statistics.median(tv[k - lookback:k]), s))
         scored.sort()
         out[m] = {s: n + 1 for n, (_, s) in enumerate(scored[:size])}
     return out
@@ -170,42 +171,54 @@ def load(root, protocol, period, _cache={}):
     ck = (str(path), period, bars_to)
     if ck in _cache:
         return _cache[ck]
-    import pyarrow.parquet as pq
+    import numpy as np
     import pyarrow.compute as pc
+    import pyarrow.parquet as pq
     t = pq.read_table(path, columns=["date", "symbol", "open", "high", "low", "close", "close_raw", "volume",
                                      "suspect_jump"])
     t = t.filter(pc.and_(pc.greater_equal(t["date"], first), pc.less_equal(t["date"], bars_to)))
+    t = t.sort_by([("symbol", "ascending"), ("date", "ascending")])
     store = RawStore(root)
     index, index_key = read_index(store)
     index = [b for b in index if first <= b["d"] <= bars_to]
     industry, industry_key = read_industry(store)
     calendar = [b["d"] for b in index]
-    bars, raw, suspect = {}, {}, {}
-    cols = t.to_pydict()
-    for d, s, o, h, l, c, cr, v, sj in zip(cols["date"], cols["symbol"], cols["open"], cols["high"], cols["low"],
-                                            cols["close"], cols["close_raw"], cols["volume"], cols["suspect_jump"]):
-        bars.setdefault(s, []).append({"d": d, "o": o, "h": h, "l": l, "c": c, "v": v or 0})
-        raw.setdefault(s, []).append((d, cr, v or 0))
-        if sj:
-            suspect.setdefault(s, set()).add(d)
-    for s in bars:
-        order = sorted(range(len(bars[s])), key=lambda k: bars[s][k]["d"])
-        bars[s] = [bars[s][k] for k in order]
-        raw[s] = [raw[s][k] for k in order]
+    sym = t["symbol"].to_numpy(zero_copy_only=False)
+    cuts = [0] + (np.flatnonzero(sym[1:] != sym[:-1]) + 1).tolist() + [len(sym)]
+    dates = t["date"].to_pylist()
+    cr = t["close_raw"].to_numpy(zero_copy_only=False).astype(float)
+    vol = pc.fill_null(t["volume"], 0).to_numpy(zero_copy_only=False).astype(float)
+    tv = cr * vol
+    spans, raw = {}, {}
+    for a, b in zip(cuts[:-1], cuts[1:]):
+        if b > a:
+            spans[sym[a]] = (a, b)
+            raw[sym[a]] = (dates[a:b], cr[a:b].tolist(), tv[a:b].tolist())
     u = protocol["universe"]
     uni = liquid_universe(raw, calendar, u["size"], u["lookback"], u["min_price"])
-    months = sorted(uni)
+    del raw
     members = set()
-    for s, bl in bars.items():
-        mi = -1
-        for b in bl:
-            while mi + 1 < len(months) and months[mi + 1] <= b["d"]:
+    for m in uni.values():
+        members.update(m)
+    months = sorted(uni)
+    cols = {c: t[c].to_numpy(zero_copy_only=False) for c in ("open", "high", "low", "close")}
+    sj = pc.fill_null(t["suspect_jump"], False).to_numpy(zero_copy_only=False)
+    bars, suspect = {}, {}
+    for s_ in sorted(members):
+        a, b = spans[s_]
+        o, h, l, c = (cols[k][a:b].tolist() for k in ("open", "high", "low", "close"))
+        v = vol[a:b].tolist()
+        bl, mi = [], -1
+        for k in range(b - a):
+            d = dates[a + k]
+            while mi + 1 < len(months) and months[mi + 1] <= d:
                 mi += 1
-            r = uni[months[mi]].get(s) if mi >= 0 else None
-            b["u"], b["rank"] = r is not None, r
-            if r is not None:
-                members.add(s)
-    bars = {s: bl for s, bl in bars.items() if s in members}   # never a member: never tradable
+            r = uni[months[mi]].get(s_) if mi >= 0 else None
+            bl.append({"d": d, "o": o[k], "h": h[k], "l": l[k], "c": c[k], "v": int(v[k]), "u": r is not None,
+                       "rank": r})
+            if sj[a + k]:
+                suspect.setdefault(s_, set()).add(d)
+        bars[s_] = bl
     last_session = calendar[-1]
     force_end = {s for s, bl in bars.items() if bl[-1]["d"] < last_session}
     up = F.sma([b["c"] for b in index], 200)
@@ -215,7 +228,6 @@ def load(root, protocol, period, _cache={}):
     manifest = {"cash_eq_adjusted_sha256": _sha(path), "index": index_key, "industry": industry_key,
                 "bars_to": bars_to.isoformat(), "symbols": len(bars), "sessions": len(calendar),
                 "universe_months": len(months), "force_end_symbols": len(force_end)}
-    ds = Dataset(period, bars, index, ctx, calendar, {s: v for s, v in suspect.items() if s in bars}, force_end,
-                 manifest)
+    ds = Dataset(period, bars, index, ctx, calendar, suspect, force_end, manifest)
     _cache[ck] = ds
     return ds
