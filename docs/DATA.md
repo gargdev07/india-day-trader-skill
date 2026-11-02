@@ -98,6 +98,19 @@ identical on close, settlement, contracts and open interest.
    `close_outside_traded_range`). Both are kept as valid. Traded rows with zero
    OHLC (172, thin far-month futures) are errors and excluded.
 
+## Renamed companies (Phase 1c)
+
+NSE's `content/equities/symbolchange.csv` (free, stored in the raw store as
+`reference/symbolchange_<date>.csv`) maps old to new symbols with effective
+dates. Processing stitches each company's history under its current symbol
+(`symbol`), keeping the traded one (`symbol_as_traded`). A change applies only
+to rows before its effective date, so a symbol later reused by another company
+is not merged. 258 renames stitched (e.g. ZOMATO -> ETERNAL 2025-04-09; LTI ->
+LTIM 2022-12-05 -> LTM 2026-02-27). TATAMOTORS -> TMPV (2025-10-24) was a
+demerger: the price drop has no split behind it, so it stays an unconfirmed,
+suspect jump. After stitching: 3,113 symbols, 415 confirmed splits/bonuses,
+134 unconfirmed jumps.
+
 ## Phase 1b result (run 2026-11-02)
 
 Full report: `docs/reports/NSE_EOD_2021-11_to_2026-10.md`.

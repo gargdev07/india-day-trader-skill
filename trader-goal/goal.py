@@ -30,6 +30,7 @@ The odds are from a short history of one rule. They are not a forecast and not a
 """
 
 import argparse
+import datetime
 import json
 import math
 import os
@@ -44,6 +45,37 @@ COSTS = {"brokerage_pct": 0.03, "brokerage_cap": 20.0, "stt_sell_pct": 0.025, "t
          "sebi_per_crore": 10.0, "gst_pct": 18.0, "stamp_buy_pct": 0.003}
 NOTE = ("These odds come from about 60 sessions of one rule on free data, without news. They describe "
         "that past; they are not a forecast. Not financial advice.")
+
+
+def _core():
+    """The shared india_quant core: installed, or the repository this skill sits in; None otherwise."""
+    for attempt in (0, 1):
+        try:
+            import india_quant.costs  # noqa: F401
+            import india_quant
+            return india_quant
+        except ImportError:
+            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            if attempt or not os.path.isfile(os.path.join(root, "india_quant", "__init__.py")):
+                return None
+            sys.path.insert(0, root)
+    return None
+
+
+def _core_costs():
+    if _core() is None:
+        return None
+    try:
+        from india_quant import costs as _c
+        _c.schedule()
+        return _c
+    except Exception as e:  # noqa: BLE001
+        print("note: india_quant cost schedule unreadable (%s); using embedded flat rates" % e, file=sys.stderr)
+        return None
+
+
+CORE_COSTS = _core_costs()
+COST_SOURCE = "india_quant dated schedule" if CORE_COSTS else "embedded flat rates (Nov 2026 cash; no dates)"
 
 
 class GoalError(Exception):
@@ -87,7 +119,12 @@ class Goal(object):
 
     def pnl(self, t, shares):
         gross = (t["exit"] - t["entry"]) * shares
-        cost = order_costs(t["entry"] * shares, "buy", self.costs) + order_costs(t["exit"] * shares, "sell", self.costs)
+        if CORE_COSTS is not None and self.costs is COSTS and t.get("date"):
+            d = datetime.date.fromisoformat(str(t["date"])[:10])
+            cost = CORE_COSTS.round_trip("cash_intraday", d, t["entry"] * shares, t["exit"] * shares)[0]
+        else:
+            cost = order_costs(t["entry"] * shares, "buy", self.costs) + order_costs(t["exit"] * shares, "sell",
+                                                                                  self.costs)
         return gross, cost
 
     def run_days(self, days, record=False):
@@ -211,7 +248,7 @@ def cmd_backtest(a):
                        "median_sessions_to_target": statistics.median(sess_to_target) if sess_to_target else None,
                        "median_trades": statistics.median(trades_n),
                        "median_end_equity": round(statistics.median(ends), 2)},
-           "warning": warn, "note": NOTE}
+           "warning": warn, "note": NOTE, "cost_source": COST_SOURCE}
     if a.json:
         print(json.dumps(res, indent=2, default=str))
         return 0

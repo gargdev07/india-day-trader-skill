@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "india-quant"
+version = "0.1.0"
+description = "Shared core for the India day-trader skills: live-trading lock, NSE calendar, dated cost engine, NSE data layer. Paper trading only."
+requires-python = ">=3.8"
+license = {text = "MIT"}
+
+[project.optional-dependencies]
+research = ["pyarrow>=12"]
+
+[tool.setuptools]
+packages = ["india_quant", "india_quant.data"]
+
+# Install editable from the repository so the dated rules in config/ stay next to the code:
+#   pip install -e .

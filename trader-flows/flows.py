@@ -84,6 +84,45 @@ NSE_HOLIDAYS = {  # NSE circular 212/2025 (Dec 12, 2025) + CMTR 07/2026
 }
 
 
+def _core():
+    """The shared india_quant core: installed (pip install -e .), or the repository this skill sits in.
+    None when neither is there; the skill then keeps using its embedded copies."""
+    for attempt in (0, 1):
+        try:
+            import india_quant.config  # noqa: F401
+            import india_quant
+            return india_quant
+        except ImportError:
+            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            if attempt or not os.path.isfile(os.path.join(root, "india_quant", "__init__.py")):
+                return None
+            sys.path.insert(0, root)
+    return None
+
+
+def _core_holidays(embedded):
+    """(holidays, years, source): from the core's config/calendar/nse.json when available, else the
+    embedded table. A broken core config falls back loudly, never silently."""
+    core = _core()
+    if core is None:
+        return embedded, None, "embedded"
+    try:
+        from india_quant import config as _cfg
+        doc = _cfg.load("calendar/nse.json")
+        hol = {}
+        for y in doc["years"].values():
+            hol.update(y["holidays"])
+        return (set(hol) if isinstance(embedded, set) else hol), tuple(sorted(int(y) for y in doc["years"])), \
+            "india_quant"
+    except Exception as e:  # noqa: BLE001  the skill must keep working; the note says why
+        print("note: india_quant calendar unreadable (%s); using this skill's embedded holiday list" % e,
+              file=sys.stderr)
+        return embedded, None, "embedded (core config unreadable)"
+
+
+NSE_HOLIDAYS, _CORE_YEARS, HOLIDAY_SOURCE = _core_holidays(NSE_HOLIDAYS)
+
+
 class FlowsError(Exception):
     pass
 

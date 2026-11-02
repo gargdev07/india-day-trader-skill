@@ -78,10 +78,11 @@ class Goal(unittest.TestCase):
 
     def test_winners_reach_the_target_losers_the_max_loss(self):
         g = goal.Goal(3000, 2000, 800, leverage=5)
-        win = [[sig("d%d" % i, 100, 110, 5)] for i in range(200)]
+        day = lambda i: (__import__("datetime").date(2026, 1, 1) + __import__("datetime").timedelta(days=i)).isoformat()
+        win = [[sig(day(i), 100, 110, 5)] for i in range(200)]
         r = g.run_days(win)
         self.assertEqual(r["outcome"], "target")
-        lose = [[sig("d%d" % i, 100, 95, 5)] for i in range(200)]
+        lose = [[sig(day(i), 100, 95, 5)] for i in range(200)]
         r = g.run_days(lose)
         self.assertEqual(r["outcome"], "max loss")
         self.assertLessEqual(r["equity"], 2200)

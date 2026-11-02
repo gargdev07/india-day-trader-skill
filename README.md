@@ -146,6 +146,15 @@ system. Plan and status: `docs/ARCHITECTURE_AND_ROADMAP.md`; audit:
 (live-trading lock, NSE calendar, effective-dated cost engine), dated rules in
 `config/`.
 
+Install the core once, from the repository, so every skill (including the
+copies in `~/.claude/skills`) uses the shared calendar and dated costs:
+
+```bash
+pip install -e .
+```
+
+Without it the skills still run on their embedded copies and say so.
+
 **Live trading is disabled in code** (`LIVE_TRADING_ENABLED = False` in
 `india_quant/safety.py`, trader-risk and trader-broker). With it off,
 `"paper": false` is refused outright; the go-live gate below stays in the code

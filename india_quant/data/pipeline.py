@@ -87,6 +87,56 @@ def ingest(store, fetcher, start, end, segments=("cm", "fo"), log=print, today=N
     return done, failed
 
 
+# ---------------------------------------------------------------- reference: symbol changes
+
+SYMBOL_CHANGES_URL = nse.BASE + "content/equities/symbolchange.csv"
+
+
+def fetch_symbol_changes(store, fetcher, today=None):
+    """NSE's symbol-change list (company, old, new, effective date), stored once per day it is fetched."""
+    key = "symbolchange_%s.csv" % (today or today_ist()).isoformat()
+    if store.meta("nse", "reference", key) is None:
+        status, data = fetcher.get(SYMBOL_CHANGES_URL)
+        if status != 200:
+            raise nse.NSEDataError("symbolchange.csv answered %d" % status)
+        store.put("nse", "reference", key, data, SYMBOL_CHANGES_URL)
+    return key
+
+
+def symbol_changes(store):
+    """The latest stored list -> {old: [(effective date, new)]}, or {} if none was fetched."""
+    import csv
+    import io
+    keys = [k for k in store.keys("nse", "reference") if k.startswith("symbolchange_")]
+    if not keys:
+        return {}
+    text = store.read("nse", "reference", sorted(keys)[-1]).decode("utf-8-sig", "replace")
+    out = {}
+    for r in csv.reader(io.StringIO(text)):
+        if len(r) < 4 or r[1].strip().upper() == "OLD SYMBOL":
+            continue
+        try:
+            d = _dt.datetime.strptime(r[3].strip(), "%d-%b-%Y").date()
+        except ValueError:
+            continue
+        out.setdefault(r[1].strip(), []).append((d, r[2].strip()))
+    return out
+
+
+def current_symbol(sym, d, changes):
+    """The symbol a company trades under today, for a row traded as `sym` on date `d`. A change counts
+    only for rows before its effective date, so a symbol later reused by another company is not merged."""
+    seen = set()
+    while sym in changes and sym not in seen:
+        seen.add(sym)
+        nxt = [(e, new) for e, new in changes[sym] if e > d]
+        if not nxt:
+            break
+        e, sym = min(nxt)
+        d = e                     # from the rename on, follow any later rename of the new symbol
+    return sym
+
+
 # ---------------------------------------------------------------- build (validated layer)
 
 def _schema(pa, segment):
@@ -161,10 +211,18 @@ def process_cash(root, series=("EQ",), log=print, store=None, fetcher=None):
     is reported as unconfirmed."""
     pa, pq = _pa()
     by_sym, master, any_series = {}, {}, {}
+    changes = symbol_changes(store) if store is not None else {}
+    renamed = set()
     for p in _validated(root, "cm"):
         t = pq.read_table(p, columns=["date", "symbol", "series", "isin", "open", "high", "low", "close",
                                       "prev_close", "volume", "valid"]).to_pylist()
         for r in t:
+            r["symbol_as_traded"] = r["symbol"]
+            if changes:
+                cur = current_symbol(r["symbol"], r["date"], changes)
+                if cur != r["symbol"]:
+                    renamed.add((r["symbol"], cur))
+                    r["symbol"] = cur
             m = master.setdefault((r["symbol"], r["series"]), {"symbol": r["symbol"], "series": r["series"],
                                                                "isins": set(), "first": r["date"], "last": r["date"],
                                                                "days": 0})
@@ -199,7 +257,8 @@ def process_cash(root, series=("EQ",), log=print, store=None, fetcher=None):
         f = quality.adjustment_factors([(r["date"],) for r in rows], ev_by.get(s, []))
         for r in rows:
             k = f[r["date"]]
-            adj.append({"date": r["date"], "symbol": s, "open": r["open"] * k, "high": r["high"] * k,
+            adj.append({"date": r["date"], "symbol": s, "symbol_as_traded": r["symbol_as_traded"],
+                        "open": r["open"] * k, "high": r["high"] * k,
                         "low": r["low"] * k, "close": r["close"] * k, "close_raw": r["close"],
                         "volume": int(round((r["volume"] or 0) / k)) if k else r["volume"], "adj_factor": k,
                         "suspect_jump": (s, r["date"]) in suspect})   # unconfirmed split/bonus: exclude trades over it
@@ -217,6 +276,7 @@ def process_cash(root, series=("EQ",), log=print, store=None, fetcher=None):
             "isin_follow_ons": sum(1 for e in events if e["kind"] == "isin_change_after_event"),
             "isin_changes_no_price_effect": sum(1 for e in events if e["kind"] == "isin_change_no_price_effect"),
             "candidates_unconfirmed": len(unconfirmed),
+            "renamed_symbols_stitched": len(renamed),
             "isin_change_unconfirmed": sum(1 for c in unconfirmed if c["isin_changed"]),
             "instruments": len(master)}
 
@@ -339,6 +399,10 @@ def main(argv=None):
     bs = ps = None
     if a.cmd in ("ingest", "all"):
         n, failed = ingest(store, nse.Fetcher(pause=a.pause), a.start, a.end, segs)
+        try:
+            fetch_symbol_changes(store, nse.Fetcher(pause=a.pause))
+        except nse.NSEDataError as e:
+            failed["reference/symbolchange"] = str(e)
         print("ingest: %d new files, %d failed%s" % (n, len(failed), (": " + ", ".join(sorted(failed))) if failed else ""))
         if failed and a.cmd == "ingest":
             return 1

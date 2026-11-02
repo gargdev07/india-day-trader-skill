@@ -128,6 +128,24 @@ index lists flatter every long. A candidate to watch with paper tickets, not
 a proven edge. Every number here is in R; at a ₹1,000 risk, +0.05R is ₹50 a
 trade before tax.
 
+## Reproducible runs, costs and data sources
+
+- `--asof YYYY-MM-DD` replays the data cached on that day (Yahoo caches are
+  keyed by date). A past date only reads the cache: it never fetches today's
+  data under an old label. Without it, a re-run tomorrow uses a different
+  60-day window.
+- Costs come from the shared core (`india_quant`, `config/costs/zerodha_nse.json`):
+  each trade is charged the rates in force on its own dates (cash intraday at
+  the trade date; a swing at its buy and sell dates). Without the core the tool
+  falls back to its embedded flat rates and says so in `cost_source`.
+- `--source nse --data-root DIR` (on `daily` and `validate`) runs on NSE's
+  official end-of-day data, split/bonus-adjusted by the core's data layer, with
+  renamed companies stitched (ZOMATO -> ETERNAL, LTI -> LTIM -> LTM). Trades
+  whose look-back or holding period touches an unconfirmed price jump are
+  removed and counted (`suspect_trades_removed`). The intraday ORB stays on
+  Yahoo 5-minute bars (NSE's files are end of day). The Nifty 50 market filter
+  still uses Yahoo's `^NSEI`.
+
 ## The go-live test (`validate`): the only way to live money
 
 ```bash

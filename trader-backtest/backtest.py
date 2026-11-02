@@ -126,6 +126,45 @@ NSE_HOLIDAYS = {  # NSE circular 212/2025 (Dec 12, 2025) + CMTR 07/2026
     "2026-05-01", "2026-05-28", "2026-06-26", "2026-09-14", "2026-10-02", "2026-10-20", "2026-11-10",
     "2026-11-24", "2026-12-25",
 }
+
+
+def _core():
+    """The shared india_quant core: installed (pip install -e .), or the repository this skill sits in.
+    None when neither is there; the skill then keeps using its embedded copies."""
+    for attempt in (0, 1):
+        try:
+            import india_quant.config  # noqa: F401
+            import india_quant
+            return india_quant
+        except ImportError:
+            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            if attempt or not os.path.isfile(os.path.join(root, "india_quant", "__init__.py")):
+                return None
+            sys.path.insert(0, root)
+    return None
+
+
+def _core_holidays(embedded):
+    """(holidays, years, source): from the core's config/calendar/nse.json when available, else the
+    embedded table. A broken core config falls back loudly, never silently."""
+    core = _core()
+    if core is None:
+        return embedded, None, "embedded"
+    try:
+        from india_quant import config as _cfg
+        doc = _cfg.load("calendar/nse.json")
+        hol = {}
+        for y in doc["years"].values():
+            hol.update(y["holidays"])
+        return (set(hol) if isinstance(embedded, set) else hol), tuple(sorted(int(y) for y in doc["years"])), \
+            "india_quant"
+    except Exception as e:  # noqa: BLE001  the skill must keep working; the note says why
+        print("note: india_quant calendar unreadable (%s); using this skill's embedded holiday list" % e,
+              file=sys.stderr)
+        return embedded, None, "embedded (core config unreadable)"
+
+
+NSE_HOLIDAYS, _CORE_YEARS, HOLIDAY_SOURCE = _core_holidays(NSE_HOLIDAYS)
 NOTE = ("A backtest of about 60 sessions is a small sample, without news, on free bars: "
         "it describes the past, it does not predict the next trade.")
 
@@ -162,6 +201,37 @@ def order_costs(value, side, c=COSTS):
     return brokerage + txn + sebi + gst + stt + stamp + dp
 
 
+def _core_costs():
+    """india_quant's effective-dated cost schedule, or None (then the embedded flat rates are used)."""
+    if _core() is None:
+        return None
+    try:
+        from india_quant import costs as _c
+        _c.schedule()
+        return _c
+    except Exception as e:  # noqa: BLE001  keep working; say why
+        print("note: india_quant cost schedule unreadable (%s); using embedded flat rates" % e, file=sys.stderr)
+        return None
+
+
+CORE_COSTS = _core_costs()
+COST_SOURCE = "india_quant dated schedule (config/costs/zerodha_nse.json)" if CORE_COSTS else \
+    "embedded flat rates (Nov 2026 cash; no dates)"
+
+
+def _as_date(d):
+    return d if isinstance(d, datetime.date) else datetime.date.fromisoformat(str(d)[:10])
+
+
+def trade_costs(segment, buy_date, sell_date, buy_value, sell_value, override=None):
+    """Rupees for one round trip. The core's dated schedule (rates in force on each order's date) when
+    available; the embedded flat rates otherwise, or when the config overrides the rates."""
+    if CORE_COSTS is not None and override is None:
+        return CORE_COSTS.round_trip(segment, _as_date(buy_date), buy_value, sell_value, _as_date(sell_date))[0]
+    c = override or (DELIVERY if segment == "cash_delivery" else COSTS)
+    return order_costs(buy_value, "buy", c) + order_costs(sell_value, "sell", c)
+
+
 def round_trip(entry, exit_, shares, c=COSTS):
     return order_costs(entry * shares, "buy", c) + order_costs(exit_ * shares, "sell", c)
 
@@ -195,6 +265,22 @@ def nifty50(offline=None):
     return syms
 
 
+def real_today():
+    return (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + IST).date()
+
+
+def asof_date(a):
+    """--asof pins the data: the cache files of that day and the cutoff. Default: today (IST)."""
+    d = datetime.date.fromisoformat(a.asof) if getattr(a, "asof", None) else real_today()
+    if d > real_today():
+        raise BTError("--asof %s is in the future" % d)
+    return d
+
+
+def _may_fetch(today):
+    return today is None or today == real_today().isoformat()
+
+
 def load_chart(sym, offline=None, cache=None, today=None):
     """-> raw Yahoo chart JSON text for 60 days of 5-minute bars."""
     if offline:
@@ -211,6 +297,8 @@ def load_chart(sym, offline=None, cache=None, today=None):
     if cpath and os.path.isfile(cpath):
         with open(cpath, encoding="utf-8") as fh:
             return fh.read()
+    if not _may_fetch(today):
+        raise BTError("no cached 5-minute data for %s as of %s (a past --asof only reads the cache)" % (sym, today))
     q = urllib.parse.quote(yahoo_symbol(sym), safe=".-")
     last = None
     for host in ("query2", "query1"):
@@ -362,7 +450,8 @@ def backtest(charts, cfg, stop_rule="or-mid", target_r=2.0, slip_bps=3.0, all_si
                                     day_risk + shares * t["risk"] > cfg["max_daily_loss_inr"] + 1e-9):
                 continue
             gross = (t["exit"] - t["entry"]) * shares
-            cost = round_trip(t["entry"], t["exit"], shares, costs)
+            cost = trade_costs("cash_intraday", d, d, t["entry"] * shares, t["exit"] * shares,
+                               None if costs is COSTS else costs)
             net = gross - cost
             t.update(shares=shares, gross=round(gross, 2), costs=round(cost, 2), net=round(net, 2),
                      r_net=round(net / (t["risk"] * shares), 4))
@@ -511,7 +600,9 @@ def r_net(t, cfg, costs):
     if shares <= 0:
         return None, 0
     gross = (t["exit"] - t["entry"]) * shares
-    cost = round_trip(t["entry"], t["exit"], shares, costs)
+    segment = "cash_delivery" if costs is DELIVERY else "cash_intraday"
+    cost = trade_costs(segment, t["entry_date"], t["exit_date"], t["entry"] * shares, t["exit"] * shares,
+                       None if costs in (DELIVERY, COSTS) else costs)
     return (gross - cost) / (t["risk"] * shares), shares
 
 
@@ -596,20 +687,80 @@ def render_daily(doc):
     return "\n".join(out)
 
 
+_NSE = {}
+
+
+def nse_daily(root):
+    """NSE's official EQ series, split/bonus-adjusted by india_quant's data layer
+    (processed/cash_eq_adjusted.parquet). -> ({symbol: [bars]}, {symbol: set of suspect dates})."""
+    if root not in _NSE:
+        path = os.path.join(root, "processed", "cash_eq_adjusted.parquet")
+        if not os.path.isfile(path):
+            raise BTError("no %s: build it with python -m india_quant.data all --root %s" % (path, root))
+        try:
+            import pyarrow.parquet as pq
+        except ImportError:
+            raise BTError("--source nse reads Parquet: pip install pyarrow")
+        cols = ["date", "symbol", "open", "high", "low", "close", "volume", "suspect_jump"]
+        bars, suspect = {}, {}
+        for r in pq.read_table(path, columns=cols).to_pylist():
+            bars.setdefault(r["symbol"], []).append({"d": r["date"], "o": r["open"], "h": r["high"], "l": r["low"],
+                                                     "c": r["close"], "v": r["volume"] or 0})
+            if r["suspect_jump"]:
+                suspect.setdefault(r["symbol"], set()).add(r["date"])
+        for v in bars.values():
+            v.sort(key=lambda b: b["d"])
+        _NSE[root] = (bars, suspect)
+    return _NSE[root]
+
+
+def get_daily(sym, a, today):
+    """Daily bars before `today` from the chosen source: Yahoo (cached per day) or NSE's official data."""
+    if getattr(a, "source", "yahoo") == "nse":
+        bars, _ = nse_daily(a.data_root)
+        if sym not in bars:
+            raise BTError("%s is not in the NSE EQ data" % sym)
+        start = today - datetime.timedelta(days=int(365.25 * a.years))
+        return [b for b in bars[sym] if start <= b["d"] < today]
+    return [b for b in daily_bars(load_daily(sym, a.years, a.offline, a.cache, today.isoformat()), sym)
+            if b["d"] < today]
+
+
+def drop_suspect(groups, charts, suspect, lookback):
+    """Remove trades whose look-back window or holding period touches a suspect (unconfirmed) price
+    jump: an unadjusted split there would be a false move. -> {group: trades removed}."""
+    if not suspect:
+        return {}
+    idx = {s: {b["d"]: i for i, b in enumerate(bars)} for s, bars in charts.items() if s in suspect}
+    bad = {s: sorted(idx[s][d] for d in suspect[s] if d in idx[s]) for s in idx}
+    removed = {}
+    for g, trades in groups.items():
+        keep = []
+        for t in trades:
+            s_ = t["symbol"]
+            if s_ in bad and bad[s_]:
+                i = idx[s_][_as_date(t["signal_date"])]
+                if any(i - lookback <= k <= t["exit_index"] for k in bad[s_]):
+                    removed[g] = removed.get(g, 0) + 1
+                    continue
+            keep.append(t)
+        groups[g] = keep
+    return removed
+
+
 def cmd_daily(a):
     cfg = read_cfg(a.config)
     scan = load_scanner()
     syms = [s.strip().upper() for s in a.symbols.split(",")] if a.symbols else nifty50(a.offline)
     if a.limit:
         syms = syms[:a.limit]
-    today = (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + IST).date()
+    today = asof_date(a)
     charts, failed = {}, {}
     for i, sym in enumerate(syms):
         if not a.offline and not a.quiet and i and i % 10 == 0:
             print("  fetched %d of %d charts..." % (i, len(syms)), file=sys.stderr)
         try:
-            text = load_daily(sym, a.years, a.offline, a.cache, today.isoformat())
-            bars = [b for b in daily_bars(text, sym) if b["d"] < today]
+            bars = get_daily(sym, a, today)
         except BTError as e:
             failed[sym] = str(e)
             continue
@@ -619,8 +770,10 @@ def cmd_daily(a):
         raise BTError("no daily charts: " + "; ".join("%s %s" % kv for kv in list(failed.items())[:3]))
     atr_stop = a.atr_stop if a.atr_stop is not None else (0.5 if a.hold == "day" else 1.5)
     groups = daily_backtest(charts, scan, cfg, a.hold, a.days, atr_stop, a.target_r, a.slip_bps, a.window)
+    removed = drop_suspect(groups, charts, nse_daily(a.data_root)[1] if a.source == "nse" else {}, a.window)
     doc = {"created_by": "trader-backtest daily",
-           "settings": {"symbols": sorted(charts), "failed": failed, "hold": a.hold, "days": a.days,
+           "settings": {"source": a.source, "suspect_trades_removed": removed, "cost_source": COST_SOURCE,
+                        "symbols": sorted(charts), "failed": failed, "hold": a.hold, "days": a.days,
                         "atr_stop": atr_stop, "target_r": a.target_r, "slip_bps": a.slip_bps, "window": a.window,
                         "years": a.years, "first": min(b[0]["d"] for b in charts.values()).isoformat(),
                         "last": max(b[-1]["d"] for b in charts.values()).isoformat(),
@@ -866,11 +1019,13 @@ def judge(groups_by_universe, setup, min_trades=300, last_year_from=None):
 
 def cmd_validate(a):
     cfg = read_cfg(a.config)
-    today = (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + IST).date()
+    today = asof_date(a)
     universes = {"Nifty 50": nifty50(a.offline), "Nifty Next 50": index_list(NIFTY_NEXT50, "ind_niftynext50list.csv",
                                                                              a.offline)}
-    by_u = {}
+    by_u, removed = {}, {}
     if a.setup == "orb":
+        if a.source == "nse":
+            raise BTError("the intraday ORB needs 5-minute bars; NSE's bhavcopies are end of day: use --source yahoo")
         for u, syms in universes.items():
             charts = {}
             for s_ in syms:
@@ -889,13 +1044,14 @@ def cmd_validate(a):
             charts = {}
             for s_ in syms:
                 try:
-                    bars = [b for b in daily_bars(load_daily(s_, a.years, a.offline, a.cache, today.isoformat()), s_)
-                            if b["d"] < today]
+                    bars = get_daily(s_, a, today)
                 except BTError:
                     continue
                 if len(bars) > 260:
                     charts[s_] = bars
             by_u[u] = run_strategy(a.setup, charts, index_bars, cfg)
+            if a.source == "nse":
+                removed[u] = drop_suspect(by_u[u], charts, nse_daily(a.data_root)[1], 252)
     else:
         if a.setup not in SETUP_KEYS:
             raise BTError("--setup is one of %s, %s, or orb" % (", ".join(SETUP_KEYS), ", ".join(STRATEGIES)))
@@ -904,14 +1060,15 @@ def cmd_validate(a):
             charts = {}
             for s_ in syms:
                 try:
-                    bars = [b for b in daily_bars(load_daily(s_, a.years, a.offline, a.cache, today.isoformat()), s_)
-                            if b["d"] < today]
+                    bars = get_daily(s_, a, today)
                 except BTError:
                     continue
                 if len(bars) > 83:
                     charts[s_] = bars
             atr_stop = a.atr_stop if a.atr_stop is not None else 1.5
             by_u[u] = daily_backtest(charts, scan, cfg, "swing", a.days, atr_stop, a.target_r, 3.0)
+            if a.source == "nse":
+                removed[u] = drop_suspect(by_u[u], charts, nse_daily(a.data_root)[1], 63)
     year_ago = (today - datetime.timedelta(days=365)).isoformat()
     passed, checks, nums = judge(by_u, a.setup, a.min_trades, year_ago)
     for u, g in by_u.items():  # the year-by-year picture, for the report
@@ -919,6 +1076,7 @@ def cmd_validate(a):
         nums[u]["by_year"] = st.get("by_year")
         nums[u]["win_rate"] = st.get("win_rate")
     doc = {"created_by": "trader-backtest validate", "date": today.isoformat(), "setup": a.setup,
+           "source": a.source, "suspect_trades_removed": removed, "cost_source": COST_SOURCE,
            "params": {"days": a.days, "atr_stop": a.atr_stop, "target_r": a.target_r, "years": a.years},
            "passed": passed, "checks": [{"check": c, "ok": ok} for c, ok in checks], "numbers": nums}
     if not a.no_write:
@@ -958,6 +1116,8 @@ def load_daily(sym, years, offline=None, cache=None, today=None):
     if cpath and os.path.isfile(cpath):
         with open(cpath, encoding="utf-8") as fh:
             return fh.read()
+    if not _may_fetch(today):
+        raise BTError("no cached daily data for %s as of %s (a past --asof only reads the cache)" % (sym, today))
     url = "https://query2.finance.yahoo.com/v8/finance/chart/%s?range=%dy&interval=1d" % (
         urllib.parse.quote(yahoo_symbol(sym), safe=".-"), years)
     try:
@@ -1039,9 +1199,11 @@ def cmd_run(a):
         syms = nifty50(a.offline)
     if a.limit:
         syms = syms[:a.limit]
-    before = datetime.date.fromisoformat(a.before) if a.before else \
-        (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + IST).date() + datetime.timedelta(days=1)
-    today = (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + IST).date().isoformat()
+    if a.source == "nse":
+        raise BTError("the intraday ORB needs 5-minute bars; NSE's bhavcopies are end of day: use --source yahoo")
+    asof = asof_date(a)
+    before = datetime.date.fromisoformat(a.before) if a.before else asof + datetime.timedelta(days=1)
+    today = asof.isoformat()
     charts, failed = {}, {}
     for i, s in enumerate(syms):
         if not a.offline and not a.quiet and i and i % 10 == 0:
@@ -1054,7 +1216,7 @@ def cmd_run(a):
         charts[s] = {d: b for d, b in days.items() if d.weekday() < 5 and d.isoformat() not in NSE_HOLIDAYS}
     if not charts:
         raise BTError("no charts: " + "; ".join("%s %s" % kv for kv in list(failed.items())[:3]))
-    costs = dict(COSTS, **(cfg.get("costs") or {}))
+    costs = dict(COSTS, **cfg["costs"]) if cfg.get("costs") else COSTS  # COSTS itself = the dated core schedule
     capital = a.capital if a.capital is not None else cfg["budget"]
     trades, summary = backtest(charts, cfg, a.stop, a.target_r, a.slip_bps, a.all_signals, capital, a.leverage, costs)
     doc = {"created_by": "trader-backtest", "created_at": datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -1064,7 +1226,8 @@ def cmd_run(a):
                         "max_loss_per_trade_inr": cfg["max_loss_per_trade_inr"],
                         "max_daily_loss_inr": cfg["max_daily_loss_inr"],
                         "max_trades_per_day": cfg["max_trades_per_day"],
-                        "no_entries_after": cfg["no_entries_after"], "flat_by": cfg["flat_by"], "costs": costs},
+                        "no_entries_after": cfg["no_entries_after"], "flat_by": cfg["flat_by"], "costs": costs,
+                        "cost_source": COST_SOURCE if costs is COSTS else "config override"},
            "summary": summary, "by_symbol": by_symbol(trades), "avg_r_net_90": bootstrap_avg_r(trades),
            "note": NOTE, "trades": trades}
     if not a.no_write:
@@ -1113,6 +1276,10 @@ def main(argv=None):
     p.add_argument("--all-signals", action="store_true", help="every signal, no daily limits")
     p.add_argument("--before", help="only sessions before this date, YYYY-MM-DD (default: through today)")
     p.add_argument("--offline", metavar="DIR")
+    p.add_argument("--asof", help="replay the data cached on this date, YYYY-MM-DD (default: today)")
+    p.add_argument("--source", choices=["yahoo", "nse"], default="yahoo",
+                   help="daily bars: Yahoo (cached) or NSE's official adjusted data (needs --data-root)")
+    p.add_argument("--data-root", default="data", help="india_quant data folder for --source nse")
     p.add_argument("--cache", default="trader/cache")
     p.add_argument("--out", default="trader/backtest.json")
     p.add_argument("--no-write", action="store_true")
@@ -1130,6 +1297,10 @@ def main(argv=None):
     p.add_argument("--window", type=int, default=63, help="closes the setups look at (63, the scanner's 3 months)")
     p.add_argument("--config", default="trader/config.json")
     p.add_argument("--offline", metavar="DIR")
+    p.add_argument("--asof", help="replay the data cached on this date, YYYY-MM-DD (default: today)")
+    p.add_argument("--source", choices=["yahoo", "nse"], default="yahoo",
+                   help="daily bars: Yahoo (cached) or NSE's official adjusted data (needs --data-root)")
+    p.add_argument("--data-root", default="data", help="india_quant data folder for --source nse")
     p.add_argument("--cache", default="trader/cache")
     p.add_argument("--out", default="trader/backtest-daily.json")
     p.add_argument("--no-write", action="store_true")
@@ -1144,6 +1315,10 @@ def main(argv=None):
     p.add_argument("--min-trades", type=int, default=300)
     p.add_argument("--config", default="trader/config.json")
     p.add_argument("--offline", metavar="DIR")
+    p.add_argument("--asof", help="replay the data cached on this date, YYYY-MM-DD (default: today)")
+    p.add_argument("--source", choices=["yahoo", "nse"], default="yahoo",
+                   help="daily bars: Yahoo (cached) or NSE's official adjusted data (needs --data-root)")
+    p.add_argument("--data-root", default="data", help="india_quant data folder for --source nse")
     p.add_argument("--cache", default="trader/cache")
     p.add_argument("--out", default="trader/validation.json")
     p.add_argument("--no-write", action="store_true")
