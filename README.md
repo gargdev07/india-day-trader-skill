@@ -155,6 +155,13 @@ pip install -e .
 
 Without it the skills still run on their embedded copies and say so.
 
+Strategies (`docs/STRATEGIES.md`) are versioned definitions with locked
+fingerprints. The research engine (`docs/VALIDATION_PROTOCOL.md`) judges them
+by a protocol frozen before any run: a development period, validation
+(bootstrap, stressed costs, walk-forward, sensitivity, PBO), and a holdout that
+each strategy version may use once. Every run is in `research/experiments.jsonl`
+(hash-chained); the standings are in `research/LEADERBOARD.md`.
+
 **Live trading is disabled in code** (`LIVE_TRADING_ENABLED = False` in
 `india_quant/safety.py`, trader-risk and trader-broker). With it off,
 `"paper": false` is refused outright; the go-live gate below stays in the code

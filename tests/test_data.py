@@ -105,6 +105,20 @@ class Parsers(unittest.TestCase):
         self.assertTrue(errs and max(errs) < 0.02)
         self.assertTrue(any(e > 0.001 for e in errs))
 
+    def test_legacy_date_formats(self):
+        import datetime as _d
+        for x in ("2020-07-13", "13-JUL-2020", "13-Jul-2020", "13-July-2020", "13-Jul-20"):
+            self.assertEqual(nse._date(x), _d.date(2020, 7, 13), x)
+        with self.assertRaises(nse.NSEDataError):
+            nse._date("2020/07/13")
+
+    def test_legacy_date_formats(self):
+        import datetime as _d
+        for x in ("2020-07-13", "13-JUL-2020", "13-Jul-2020", "13-July-2020", "13-Jul-20"):
+            self.assertEqual(nse._date(x), _d.date(2020, 7, 13), x)
+        with self.assertRaises(nse.NSEDataError):
+            nse._date("2020/07/13")
+
     def test_instrument_names_are_normalised(self):
         _, u = nse.parse_fo(fx("fo_u_20240705.zip"))
         self.assertTrue({r["instrument"] for r in u} <= {"FUTIDX", "FUTSTK", "OPTIDX"})

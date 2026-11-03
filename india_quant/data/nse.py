@@ -142,7 +142,7 @@ def _i(x):
 @functools.lru_cache(maxsize=4096)   # a day's file repeats the same few dates tens of thousands of times
 def _date(x):
     x = (x or "").strip()
-    for fmt in ("%Y-%m-%d", "%d-%b-%Y", "%d-%B-%Y"):
+    for fmt in ("%Y-%m-%d", "%d-%b-%Y", "%d-%B-%Y", "%d-%b-%y"):   # some 2020 legacy files: 13-Jul-20
         try:
             return _dt.datetime.strptime(x, fmt).date()
         except ValueError:
