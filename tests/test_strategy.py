@@ -274,10 +274,20 @@ class Registry(unittest.TestCase):
                              ["RESEARCH", "BACKTESTED", "REJECTED"])
 
     def test_the_published_record(self):
+        import re
+        from india_quant.research import experiments as X
         self.assertEqual(R.status("momentum_12_1"), "REJECTED")
-        self.assertEqual(R.status("trend_pullback"), "RESEARCH")
+        ids = {r["id"]: r for r in X.read()}
         for k in R.keys():
-            self.assertIsNotNone(R.status(k.split("@")[0]), k)
+            sid = k.split("@")[0]
+            self.assertIsNotNone(R.status(sid), k)
+            for h in R.history(sid):
+                m = re.search(r"\((E\d{5})\)", h["reason"])
+                if m:                                           # a research-stage change: evidence on record
+                    self.assertIn(m.group(1), ids, k)
+                    self.assertTrue((R.ROOT / h["evidence"]).exists(), h["evidence"])
+            if R.status(sid) in ("PAPER_APPROVED", "PAPER_ACTIVE"):
+                self.assertTrue(X.find(kind="holdout", strategy=k), "%s is paper-approved without a holdout" % k)
 
 
 if __name__ == "__main__":
