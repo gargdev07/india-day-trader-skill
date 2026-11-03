@@ -275,6 +275,19 @@ class Quality(unittest.TestCase):
         events, unconfirmed = quality.confirm(quality.split_candidates(rows), {})
         self.assertEqual(([e["kind"] for e in events], unconfirmed), (["isin_change_no_price_effect"], []))
 
+    def test_SYNTHETIC_a_1_for_2_bonus_is_found_and_confirmed(self):
+        # like OIL 2018-03-27: a 1:2 bonus, NSE close down 37 % (ratio 0.63), missed by the old 0.6 band
+        rows = {"X": [(D(2018, 3, 26), 100.0, "A"), (D(2018, 3, 27), 63.0, "A")]}
+        cands = quality.split_candidates(rows)
+        self.assertEqual(len(cands), 1)
+        events, unconfirmed = quality.confirm(cands, {"X": [(D(2018, 3, 27), 2 / 3)]})
+        self.assertEqual(([e["kind"] for e in events], unconfirmed), (["split_bonus"], []))
+
+    def test_SYNTHETIC_an_unconfirmed_large_fall_is_suspect_and_a_normal_one_is_not(self):
+        rows = {"X": [(D(2020, 3, 20), 100.0, "A"), (D(2020, 3, 23), 75.0, "A"), (D(2020, 3, 24), 61.0, "A")]}
+        events, unconfirmed = quality.confirm(quality.split_candidates(rows), {})
+        self.assertEqual([u["date"] for u in unconfirmed], [D(2020, 3, 23)])     # -25 % yes, -18.7 % no
+
     def test_SYNTHETIC_a_mismatched_ratio_is_not_confirmed(self):
         rows = {"X": [(D(2024, 1, 1), 100.0, "A"), (D(2024, 1, 2), 50.0, "A")]}
         events, unconfirmed = quality.confirm(quality.split_candidates(rows), {"X": [(D(2024, 1, 2), 0.2)]})

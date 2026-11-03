@@ -124,8 +124,9 @@ def variant(strategy_id, overrides=None):
     return inst
 
 
-def run(strategy, ds, protocol, slip_bps=None, sizing=None):
-    """Trades whose signal lies in the dataset's period, suspect windows removed, each tagged with its
+def run(strategy, ds, protocol, slip_bps=None, sizing=None, keep_suspect=False):
+    """Trades whose signal lies in the dataset's period, suspect windows removed (kept and tagged
+    suspect=True with keep_suspect, to measure what dropping them changes), each tagged with its
     universe half."""
     ex = protocol["execution"]
     slip = ex["slippage_bps"] if slip_bps is None else slip_bps
@@ -149,7 +150,9 @@ def run(strategy, ds, protocol, slip_bps=None, sizing=None):
         if bad:
             w0, w1 = bars[max(0, si - 63)]["d"], bars[t["exit_index"]]["d"]
             if any(w0 <= d <= w1 for d in bad):
-                continue
+                if not keep_suspect:
+                    continue
+                t["suspect"] = True
         rank = bars[si].get("rank")
         t["half"] = "top100" if rank is not None and rank <= 100 else "next100"
         out.append(t)
@@ -307,6 +310,9 @@ def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS):
         by_sym[t["symbol"]] = by_sym.get(t["symbol"], 0) + t["r_net"]
     top5 = sorted(by_sym, key=lambda k: -by_sym[k])[:5]
     wo = S.summary([t for t in base if t["symbol"] not in top5]).get("avg_r_net")
+    dropped = [t for t in run(s, ds, protocol, keep_suspect=True) if t.get("suspect")]
+    suspect_info = {"trades_dropped": len(dropped), "their_avg_r_net": S.summary(dropped).get("avg_r_net"),
+                    "avg_r_net_if_kept": S.summary(base + dropped).get("avg_r_net")}
     checks = [
         _check("bootstrap lower 5 %", "> 0", bs["lower"], (bs["lower"] or 0) > g["bootstrap_lower_gt"]),
         _check("costs x%s" % stress["cost_multiplier"], "avg net R > 0", s_cost.get("avg_r_net"),
@@ -329,7 +335,8 @@ def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS):
     verdict = "PASS" if passed else "FAIL"
     numbers = {"base": st, "bootstrap": bs, "stress_costs": s_cost, "stress_slippage": s_slip,
                "info_slippage_20bps": s_slip20, "walk_forward": {"chosen": chosen, "oos": wf, "base_by_year": folds},
-               "sensitivity": sens, "pbo": pbo, "halves": halves, "top5_symbols": top5}
+               "sensitivity": sens, "pbo": pbo, "halves": halves, "top5_symbols": top5,
+               "suspect_windows": suspect_info}
     path, sha = save_trades(root, "%s_validation_%s" % (_fname(key), _dt.datetime.now().strftime("%Y%m%d%H%M%S")),
                             base)
     rec = X.append("validation", key, {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha,

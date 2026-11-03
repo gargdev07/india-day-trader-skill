@@ -25,7 +25,7 @@ from pathlib import Path
 from . import nse, quality, yahoo
 from .store import RawStore, STATUS_OK
 
-PROCESS_VERSION = "process-1"
+PROCESS_VERSION = "process-2"   # 2: split/bonus candidates below 0.78 (was 0.6)
 FO_MASTER_INSTRUMENTS = ("FUTIDX", "FUTSTK", "OPTIDX")   # stock options are added in Phase 5
 
 

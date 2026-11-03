@@ -55,19 +55,25 @@ identical on close, settlement, contracts and open interest.
    ex-dates (checked: NESTLEIND 1:10 on 2024-01-05 in a legacy file, and
    BAJFINANCE on 2025-06-16 in UDiFF, both report the unadjusted close). So:
    - a **candidate** is a day where the ISIN changed or the close moved by a
-     factor under 0.6 or over 1/0.6 from the stock's last close, followed
+     factor under 0.78 or over 1/0.6 from the stock's last close (0.78 since
+     process-2: a 0.6 band missed 1:2 and 1:3 bonuses such as OIL on
+     2018-03-27), followed
      across series (a stock moving EQ -> BE -> EQ is not an event; an earlier
      version of this rule produced 205 false events in six months from
      exactly that);
    - it is **confirmed** only when Yahoo's split list (unofficial, kept in the
      raw store) shows a split within one day whose factor matches NSE's price
-     ratio within 15 %; the adjustment uses that factor;
+     ratio within 25 % (an ex-date can move a volatile stock 20 % on top of
+     the factor); the adjustment uses that factor;
    - an ISIN change with no price jump within 4 days after a confirmed event
      is the same event (NSE moves the stock to its new ISIN a session later);
    - everything else stays **unconfirmed**: never adjusted, flagged
      `suspect_jump` on that day in `cash_eq_adjusted.parquet`, listed in
      `split_candidates_unconfirmed.parquet`. Backtests must not hold a trade
-     across a suspect day. Known gaps: ETF unit splits and some bonuses
+     across a suspect day. With the wider band a real fall of 22 % or more
+     that Yahoo does not explain is also suspect, so dropping those trades
+     can hide real losses; research validation reports the dropped trades
+     and what they would have made. Known gaps: ETF unit splits and some bonuses
      (e.g. INFIBEAM, March 2022) are missing from Yahoo.
    - Dividends are not adjusted: these are price series, not total return.
    Full 5 years: 991 candidates; 404 splits/bonuses confirmed and adjusted

@@ -90,7 +90,10 @@ def is_valid(r):
     return not (set(r.get("flags") or ()) & ERROR_FLAGS)
 
 
-CANDIDATE_LOW, CANDIDATE_HIGH = 0.6, 1.0 / 0.6   # overnight moves price bands rarely allow
+# Down moves under 0.78 catch 1:2 and 1:3 bonuses (x0.667, x0.75), which a 0.6 band missed (OIL 2018-03-27).
+# The price of the wider band: an unconfirmed real fall of 22 % or more is also marked suspect; research
+# reports how many trades that removes and what they would have made.
+CANDIDATE_LOW, CANDIDATE_HIGH = 0.78, 1.0 / 0.6
 
 
 def split_candidates(series_by_symbol):
@@ -99,7 +102,7 @@ def split_candidates(series_by_symbol):
     NSE's bhavcopies do NOT adjust the previous close on split / bonus ex-dates (checked on
     NESTLEIND 2024-01-05 legacy and BAJFINANCE 2025-06-16 UDiFF: both report the unadjusted close).
     So a candidate is a day where the ISIN changed (a face-value split changes it) or the close moved
-    by a factor under 0.6 or over 1/0.6 from the last close. -> [{symbol, date, ratio, last_close,
+    by a factor under 0.78 or over 1/0.6 from the last close. -> [{symbol, date, ratio, last_close,
     close, isin_changed}]. Candidates are evidence to confirm, not adjustments.
     """
     out = []

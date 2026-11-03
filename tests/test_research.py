@@ -314,6 +314,9 @@ class TestRunFilters(unittest.TestCase):
         ds2 = D.Dataset("development", {"A": bars}, [], {}, [b["d"] for b in bars], {"A": {bad_day}}, set())
         tr2 = R.run(Every10(), ds2, PROTOCOL)
         self.assertLess(len(tr2), len(tr))
+        kept = R.run(Every10(), ds2, PROTOCOL, keep_suspect=True)     # measured, never silently dropped
+        self.assertEqual(len(kept), len(tr))
+        self.assertEqual(sum(1 for t in kept if t.get("suspect")), len(tr) - len(tr2))
         for t in tr2:                                      # no kept trade's window touches the bad day
             si = t["entry_index"] - 1
             self.assertFalse(bars[max(0, si - 63)]["d"] <= bad_day <= bars[t["exit_index"]]["d"])
