@@ -231,3 +231,25 @@ def load(root, protocol, period, _cache={}):
     ds = Dataset(period, bars, index, ctx, calendar, suspect, force_end, manifest)
     _cache[ck] = ds
     return ds
+
+
+def load_futures(root, protocol, period, _cache={}):
+    """Index-futures continuous series for a period: bars to the period's end only (the holdout cut)."""
+    from ..futures import series as FS
+    if period not in ("development", "holdout"):
+        raise DataError("period is development or holdout")
+    _, _, bars_to = periods(protocol)[period]
+    fu = protocol["futures"]
+    path = Path(root) / "processed" / "futidx.parquet"
+    ck = (str(path), period, bars_to)
+    if ck in _cache:
+        return _cache[ck]
+    first = _dt.date.fromisoformat(protocol["data"]["first_bar"])
+    bars = FS.load(root, tuple(fu["instruments"]), first, bars_to, fu["roll_weekdays"])
+    calendar = sorted({b["d"] for bl in bars.values() for b in bl})
+    manifest = {"futidx_sha256": _sha(path), "bars_to": bars_to.isoformat(),
+                "instruments": {s: [str(bl[0]["d"]), str(bl[-1]["d"]), len(bl)] for s, bl in bars.items()},
+                "rolls": sum(1 for bl in bars.values() for b in bl if b["roll"])}
+    ds = Dataset(period, bars, [], {}, calendar, {}, set(), manifest)
+    _cache[ck] = ds
+    return ds

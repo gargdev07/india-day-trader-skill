@@ -52,7 +52,7 @@ def main(argv=None):
             key = registry.get(sid).definition.key()
             if not X.find(kind="reference", strategy=key):
                 _show(*R.development(sid, a.root, reference=True))
-        for sid in sorted(protocol["grids"]):
+        for sid in sorted(protocol["grids"]) + sorted(protocol.get("futures", {}).get("grids", {})):
             if registry.status(sid) == "RESEARCH":
                 _show(*R.development(sid, a.root))
             if registry.status(sid) == "BACKTESTED":

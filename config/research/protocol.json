@@ -1,7 +1,10 @@
 {
- "version": "2",
+ "version": "3",
  "written": "2026-11-02",
- "changes": {"2": "2026-11-02, before any run: a stock must have traded in the 5 sessions before the month start to be eligible (version 1 let a delisted stock keep its place on stale volume; found by tests/test_research.py)"},
+ "changes": {
+  "2": "2026-11-02, before any run: a stock must have traded in the 5 sessions before the month start to be eligible (version 1 let a delisted stock keep its place on stale volume; found by tests/test_research.py)",
+  "3": "2026-11-03: adds the index-futures section (Phase 4), written before any futures run. The cash-equity sections are unchanged."
+ },
  "note": "Frozen before any Phase 3 run. The sha256 of this file is locked in research/protocol_lock.json; the research engine refuses to run validation or a holdout under a different protocol. Changing a rule means a new version, a new lock and a written reason in docs/VALIDATION_PROTOCOL.md.",
  "data": {
   "source": "NSE CM bhavcopies (EQ series), split/bonus-adjusted by india_quant.data (processed/cash_eq_adjusted.parquet)",
@@ -11,8 +14,16 @@
   "warm_up_only": "bars before 2020-07-01 feed indicators and the universe only: india_quant.costs has sourced rules from 2020-07-01, and pre-July-2020 stamp duty (state-wise), SEBI and NSE fees could not be confirmed from primary sources"
  },
  "periods": {
-  "development": {"signals_from": "2020-07-01", "signals_to": "2025-10-31", "bars_to": "2025-10-31"},
-  "holdout": {"signals_from": "2025-11-01", "signals_to": "2026-10-30", "bars_to": "2026-10-30"},
+  "development": {
+   "signals_from": "2020-07-01",
+   "signals_to": "2025-10-31",
+   "bars_to": "2025-10-31"
+  },
+  "holdout": {
+   "signals_from": "2025-11-01",
+   "signals_to": "2026-10-30",
+   "bars_to": "2026-10-30"
+  },
   "forward_paper_from": "2026-11-02"
  },
  "universe": {
@@ -26,45 +37,128 @@
  "execution": {
   "engine": "india_quant.strategy.sim (Phase 2), unchanged",
   "slippage_bps": 3.0,
-  "sizing": {"budget": 100000.0, "max_loss_per_trade_inr": 1000.0, "max_position_pct": 75.0},
+  "sizing": {
+   "budget": 100000.0,
+   "max_loss_per_trade_inr": 1000.0,
+   "max_position_pct": 75.0
+  },
   "costs": "india_quant.costs, schedule zerodha_nse, dated",
   "suspect_jumps": "a trade is dropped when an unconfirmed price jump lies between 63 sessions before the signal and the exit",
   "data_end": "a position in a stock whose data stops before the period end (suspended, delisted, moved out of EQ) is closed at its last close and counted, flagged data_ended"
  },
  "walk_forward": {
-  "folds": ["2021", "2022", "2023", "2024", "2025"],
+  "folds": [
+   "2021",
+   "2022",
+   "2023",
+   "2024",
+   "2025"
+  ],
   "train": "anchored: every development signal from 2020-07-01 to the end of the year before the fold",
   "select": "the grid variant with the highest average net R in the train window, among variants with at least 30 train trades; ties to the base variant"
  },
- "bootstrap": {"block": "calendar month of the exit", "resamples": 5000, "seed": 20261102, "lower_pct": 5},
- "pbo": {"method": "CSCV (Bailey, Borwein, Lopez de Prado, Zhu 2014)", "blocks": 10, "metric": "average net R per trade"},
- "stress": {"cost_multiplier": 2.0, "slippage_bps": 10.0, "info_slippage_bps": 20.0},
+ "bootstrap": {
+  "block": "calendar month of the exit",
+  "resamples": 5000,
+  "seed": 20261102,
+  "lower_pct": 5
+ },
+ "pbo": {
+  "method": "CSCV (Bailey, Borwein, Lopez de Prado, Zhu 2014)",
+  "blocks": 10,
+  "metric": "average net R per trade"
+ },
+ "stress": {
+  "cost_multiplier": 2.0,
+  "slippage_bps": 10.0,
+  "info_slippage_bps": 20.0
+ },
  "gates": {
   "development": {
-   "min_trades": 200, "min_trades_cross_sectional": 100,
-   "avg_r_net_gt": 0.0, "profit_factor_ge": 1.10
+   "min_trades": 200,
+   "min_trades_cross_sectional": 100,
+   "avg_r_net_gt": 0.0,
+   "profit_factor_ge": 1.1
   },
   "validation": {
    "bootstrap_lower_gt": 0.0,
    "stress_avg_r_net_gt": 0.0,
    "walk_forward_oos_avg_r_net_gt": 0.0,
    "walk_forward_positive_folds_ge": 3,
-   "sensitivity_positive_share_ge": 0.70,
-   "pbo_le": 0.30,
+   "sensitivity_positive_share_ge": 0.7,
+   "pbo_le": 0.3,
    "both_halves_avg_r_net_gt": 0.0,
    "without_top5_symbols_avg_r_net_gt": 0.0
   },
   "holdout": {
-   "min_trades": 30, "min_trades_cross_sectional": 20,
-   "avg_r_net_gt": 0.0, "cost_multiplier": 1.5, "stressed_avg_r_net_gt": 0.0
+   "min_trades": 30,
+   "min_trades_cross_sectional": 20,
+   "avg_r_net_gt": 0.0,
+   "cost_multiplier": 1.5,
+   "stressed_avg_r_net_gt": 0.0
   }
  },
  "grids": {
-  "trend_pullback": {"rsi_level": [35.0, 40.0, 45.0], "atr_stop": [1.5, 2.0, 2.5]},
-  "rvol_breakout": {"rvol_min": [1.5, 2.0, 2.5], "lookback": [10, 20, 40]},
-  "volatility_expansion": {"nr": [4, 7, 10], "target_r": [1.5, 2.0, 3.0]},
-  "rs_momentum": {"lookback": [42, 63, 126], "top": [5, 10, 15]},
-  "sector_momentum": {"lookback": [42, 63, 126], "top_industries": [1, 2, 3]}
+  "trend_pullback": {
+   "rsi_level": [
+    35.0,
+    40.0,
+    45.0
+   ],
+   "atr_stop": [
+    1.5,
+    2.0,
+    2.5
+   ]
+  },
+  "rvol_breakout": {
+   "rvol_min": [
+    1.5,
+    2.0,
+    2.5
+   ],
+   "lookback": [
+    10,
+    20,
+    40
+   ]
+  },
+  "volatility_expansion": {
+   "nr": [
+    4,
+    7,
+    10
+   ],
+   "target_r": [
+    1.5,
+    2.0,
+    3.0
+   ]
+  },
+  "rs_momentum": {
+   "lookback": [
+    42,
+    63,
+    126
+   ],
+   "top": [
+    5,
+    10,
+    15
+   ]
+  },
+  "sector_momentum": {
+   "lookback": [
+    42,
+    63,
+    126
+   ],
+   "top_industries": [
+    1,
+    2,
+    3
+   ]
+  }
  },
  "not_testable_in_development": {
   "vwap_reclaim": "needs 5-minute bars; the only free history (Yahoo, ~60 sessions) lies inside the holdout",
@@ -72,5 +166,112 @@
   "gap_and_go": "same",
   "orb_15m": "same (already rejected in earlier phases)"
  },
- "reference_only": ["breakout_20d", "bull_flag", "reclaim_ma20", "oversold", "oversold_bounce", "rsi2_trend", "high52_trend", "momentum_12_1"]
+ "reference_only": [
+  "breakout_20d",
+  "bull_flag",
+  "reclaim_ma20",
+  "oversold",
+  "oversold_bounce",
+  "rsi2_trend",
+  "high52_trend",
+  "momentum_12_1"
+ ],
+ "futures": {
+  "instruments": [
+   "NIFTY",
+   "BANKNIFTY",
+   "FINNIFTY",
+   "MIDCPNIFTY"
+  ],
+  "data": "processed/futidx.parquet: traded FUTIDX rows from the validated NSE F&O bhavcopies, 2019-07-01 onward (warm-up before 2020-07-01)",
+  "roll": "hold the nearest-expiry traded contract with more than 3 weekdays to expiry; roll at the close of the last session before that; difference back-adjusted series for signals, real contract prices for costs",
+  "roll_weekdays": 3,
+  "features": "shift-invariant only (point differences, average and channel comparisons, RSI, ATR, calendar): the adjusted level depends on later rolls",
+  "execution": {
+   "engine": "india_quant.futures.sim",
+   "slippage_bps": 2.0,
+   "tick": 0.05,
+   "size": "one lot",
+   "lot": "NSE's lot where the file has one (from 2024-07-05); before, a lot worth Rs 5 lakh (SEBI's minimum contract value then), which overstates the brokerage share",
+   "costs": "india_quant.costs 'futures', dated, per order, rolls included"
+  },
+  "stress": {
+   "cost_multiplier": 2.0,
+   "slippage_bps": 5.0,
+   "info_slippage_bps": 10.0
+  },
+  "gates": {
+   "development": {
+    "min_trades": 100,
+    "avg_r_net_gt": 0.0,
+    "profit_factor_ge": 1.1
+   },
+   "validation": {
+    "bootstrap_lower_gt": 0.0,
+    "stress_avg_r_net_gt": 0.0,
+    "walk_forward_oos_avg_r_net_gt": 0.0,
+    "walk_forward_positive_folds_ge": 3,
+    "sensitivity_positive_share_ge": 0.7,
+    "pbo_le": 0.3,
+    "breadth": "average net R > 0 on NIFTY and on BANKNIFTY separately",
+    "without_top5_trades_avg_r_net_gt": 0.0
+   },
+   "holdout": {
+    "min_trades": 15,
+    "avg_r_net_gt": 0.0,
+    "cost_multiplier": 1.5,
+    "stressed_avg_r_net_gt": 0.0
+   }
+  },
+  "grids": {
+   "fut_tsmom": {
+    "lookback": [
+     63,
+     126,
+     252
+    ],
+    "atr_stop": [
+     2.0,
+     3.0,
+     4.0
+    ]
+   },
+   "fut_donchian": {
+    "entry_n": [
+     20,
+     55,
+     100
+    ],
+    "exit_n": [
+     10,
+     20,
+     40
+    ]
+   },
+   "fut_rsi2": {
+    "rsi_below": [
+     5.0,
+     10.0,
+     15.0
+    ],
+    "atr_stop": [
+     1.5,
+     2.5,
+     3.5
+    ]
+   },
+   "fut_turn_of_month": {
+    "days_before": [
+     2,
+     3,
+     4
+    ],
+    "days_after": [
+     2,
+     3,
+     4
+    ]
+   }
+  }
+ }
 }

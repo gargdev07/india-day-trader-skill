@@ -45,6 +45,42 @@
    "version": "1"
   }
  ],
+ "fut_donchian": [
+  {
+   "date": "2026-11-03",
+   "evidence": null,
+   "reason": "defined and pre-registered before any run (docs/FUTURES.md)",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "fut_rsi2": [
+  {
+   "date": "2026-11-03",
+   "evidence": null,
+   "reason": "defined and pre-registered before any run (docs/FUTURES.md)",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "fut_tsmom": [
+  {
+   "date": "2026-11-03",
+   "evidence": null,
+   "reason": "defined and pre-registered before any run (docs/FUTURES.md)",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "fut_turn_of_month": [
+  {
+   "date": "2026-11-03",
+   "evidence": null,
+   "reason": "defined and pre-registered before any run (docs/FUTURES.md)",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
  "gap_and_go": [
   {
    "date": "2026-11-02",

@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 from .base import STATUSES
+from .futures_library import FUTURES
 from .library import ALL
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -34,7 +35,7 @@ class RegistryError(ValueError):
 
 
 REGISTRY = {}
-for _cls in ALL:
+for _cls in ALL + FUTURES:
     _k = _cls.DEFINITION.key()
     if _k in REGISTRY:
         raise RegistryError("duplicate strategy %s" % _k)

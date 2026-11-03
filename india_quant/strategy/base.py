@@ -19,7 +19,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 TIMEFRAMES = ("daily", "intraday_5m")
-KINDS = ("per_stock", "cross_sectional", "intraday")
+KINDS = ("per_stock", "cross_sectional", "intraday", "futures")
 STATUSES = ("RESEARCH", "BACKTESTED", "VALIDATION", "PAPER_APPROVED", "PAPER_ACTIVE", "SUSPENDED", "REJECTED")
 
 

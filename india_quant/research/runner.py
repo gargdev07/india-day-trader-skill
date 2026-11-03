@@ -21,6 +21,7 @@ import itertools
 import json
 from pathlib import Path
 
+from ..futures import sim as fsim
 from ..strategy import registry, sim
 from . import data as D
 from . import experiments as X
@@ -106,6 +107,38 @@ class Gated:
         return self.inner.select(d, {s: v for s, v in snapshot.items() if v[1][v[0]].get("u")}, ctx)
 
 
+class FutGated:
+    """Wraps a futures strategy so it signals only inside [lo, hi]."""
+
+    def __init__(self, inner, lo, hi):
+        self.inner, self.lo, self.hi = inner, lo, hi
+
+    @property
+    def definition(self):
+        return self.inner.definition
+
+    def prepare(self, bars, ctx):
+        return self.inner.prepare(bars, ctx)
+
+    def signal_at(self, i, bars, f, ctx):
+        return self.inner.signal_at(i, bars, f, ctx) if self.lo <= bars[i]["d"] <= self.hi else None
+
+    def exit_plan(self, i, bars, f, ctx, direction):
+        return self.inner.exit_plan(i, bars, f, ctx, direction)
+
+
+def section(kind, protocol):
+    """The protocol parts a strategy kind is judged by: (gates, grids, stress, slippage_bps)."""
+    if kind == "futures":
+        fu = protocol["futures"]
+        return fu["gates"], fu["grids"], fu["stress"], fu["execution"]["slippage_bps"]
+    return protocol["gates"], protocol["grids"], protocol["stress"], protocol["execution"]["slippage_bps"]
+
+
+def dataset(kind, root, protocol, period):
+    return D.load_futures(root, protocol, period) if kind == "futures" else D.load(root, protocol, period)
+
+
 def variant(strategy_id, overrides=None):
     """A strategy instance with some parameters changed (a research variant, never registered)."""
     base = registry.get(strategy_id)
@@ -129,11 +162,19 @@ def run(strategy, ds, protocol, slip_bps=None, sizing=None, keep_suspect=False):
     suspect=True with keep_suspect, to measure what dropping them changes), each tagged with its
     universe half."""
     ex = protocol["execution"]
-    slip = ex["slippage_bps"] if slip_bps is None else slip_bps
+    kind = strategy.definition.kind
+    slip = section(kind, protocol)[3] if slip_bps is None else slip_bps
     sizing = sizing or ex["sizing"]
     lo, hi, _ = D.periods(protocol)[ds.period]
+    if kind == "futures":
+        trades, _ = fsim.run_futures(FutGated(strategy, lo, hi), ds.bars, ds.context, slip)
+        out = []
+        for t in trades:
+            if lo <= t["signal_date"] <= hi:
+                t["half"] = t["symbol"]
+                out.append(t)
+        return out
     g = Gated(strategy, lo, hi)
-    kind = strategy.definition.kind
     if kind == "per_stock":
         trades, _ = sim.run_per_stock(g, ds.bars, ds.context, sizing, slip, ds.force_end)
     elif kind == "cross_sectional":
@@ -161,8 +202,9 @@ def run(strategy, ds, protocol, slip_bps=None, sizing=None, keep_suspect=False):
 
 def grid_variants(strategy_id, protocol):
     """[(name, overrides)] for the pre-registered grid; the base rules first."""
-    grid = protocol["grids"].get(strategy_id)
-    base = registry.get(strategy_id).definition.p
+    base_s = registry.get(strategy_id)
+    grid = section(base_s.definition.kind, protocol)[1].get(strategy_id)
+    base = base_s.definition.p
     out = [("base", {})]
     if not grid:
         return out
@@ -180,8 +222,8 @@ def save_trades(root, name, trades):
     d = Path(root) / "reports" / "experiments"
     d.mkdir(parents=True, exist_ok=True)
     p = d / (name + ".csv.gz")
-    cols = ["symbol", "signal_date", "entry_date", "exit_date", "entry", "stop", "target", "exit", "exit_why", "shares",
-            "segment", "r", "r_net", "gross", "costs", "net", "half", "reason"]
+    cols = ["symbol", "signal_date", "entry_date", "exit_date", "direction", "entry", "stop", "target", "exit",
+            "exit_why", "shares", "segment", "rolls", "r", "r_net", "gross", "costs", "net", "half", "reason"]
     with gzip.open(p, "wt", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(cols)
@@ -239,10 +281,10 @@ def development(strategy_id, root, reference=False, exp_path=X.PATH, status_path
         raise ResearchError("%s is %s: the development stage runs once, from RESEARCH" % (strategy_id, cur))
     if reference and X.find(exp_path, kind="reference", strategy=key):
         raise ResearchError("%s already has its reference run" % key)
-    ds = D.load(root, protocol, "development")
+    ds = dataset(s.definition.kind, root, protocol, "development")
     trades = run(s, ds, protocol)
     st = S.summary(trades)
-    gate = protocol["gates"]["development"]
+    gate = section(s.definition.kind, protocol)[0]["development"]
     mt = _min_trades(s.definition.kind, gate)
     checks = [_check("trades", ">= %d" % mt, st["trades"], st["trades"] >= mt),
               _check("average net R", "> %s" % gate["avg_r_net_gt"], st.get("avg_r_net"),
@@ -272,15 +314,16 @@ def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS):
     if registry.status(strategy_id, status_path) != "BACKTESTED":
         raise ResearchError("%s must be BACKTESTED to enter validation (it is %s)" %
                             (strategy_id, registry.status(strategy_id, status_path)))
-    ds = D.load(root, protocol, "development")
+    kind = s.definition.kind
+    gates, _, stress, _ = section(kind, protocol)
+    ds = dataset(kind, root, protocol, "development")
     lo, hi, _ = D.periods(protocol)["development"]
     base = run(s, ds, protocol)
     vs = {name: (base if not ov else run(variant(strategy_id, ov), ds, protocol))
           for name, ov in grid_variants(strategy_id, protocol)}
-    g = protocol["gates"]["validation"]
+    g = gates["validation"]
     st = S.summary(base)
     bs = S.block_bootstrap(base, **{k: protocol["bootstrap"][k] for k in ("resamples", "seed", "lower_pct")})
-    stress = protocol["stress"]
     s_cost = S.summary(S.recost(base, stress["cost_multiplier"]))
     s_slip = S.summary(run(s, ds, protocol, slip_bps=stress["slippage_bps"]))
     s_slip20 = S.summary(run(s, ds, protocol, slip_bps=stress["info_slippage_bps"]))
@@ -304,13 +347,21 @@ def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS):
     sens = {name: S.summary(tr).get("avg_r_net") for name, tr in vs.items()}
     share = sum(1 for v in sens.values() if v is not None and v > 0) / len(sens)
     pbo = S.pbo_cscv(vs, lo, hi, protocol["pbo"]["blocks"])
-    halves = {h: S.summary([t for t in base if t["half"] == h]).get("avg_r_net") for h in ("top100", "next100")}
-    by_sym = {}
-    for t in base:
-        by_sym[t["symbol"]] = by_sym.get(t["symbol"], 0) + t["r_net"]
-    top5 = sorted(by_sym, key=lambda k: -by_sym[k])[:5]
-    wo = S.summary([t for t in base if t["symbol"] not in top5]).get("avg_r_net")
-    dropped = [t for t in run(s, ds, protocol, keep_suspect=True) if t.get("suspect")]
+    groups = ("NIFTY", "BANKNIFTY") if kind == "futures" else ("top100", "next100")
+    halves = {h: S.summary([t for t in base if t["half"] == h]).get("avg_r_net") for h in groups}
+    if kind == "futures":                     # four instruments: concentration is in single trades
+        best = sorted(base, key=lambda t: -t["r_net"])[:5]
+        top5 = ["%s %s" % (t["symbol"], t["signal_date"]) for t in best]
+        wo = S.summary([t for t in base if t not in best]).get("avg_r_net")
+        wo_gate, wo_name = g["without_top5_trades_avg_r_net_gt"], "without the 5 best trades"
+    else:
+        by_sym = {}
+        for t in base:
+            by_sym[t["symbol"]] = by_sym.get(t["symbol"], 0) + t["r_net"]
+        top5 = sorted(by_sym, key=lambda k: -by_sym[k])[:5]
+        wo = S.summary([t for t in base if t["symbol"] not in top5]).get("avg_r_net")
+        wo_gate, wo_name = g["without_top5_symbols_avg_r_net_gt"], "without the 5 best stocks"
+    dropped = [] if kind == "futures" else [t for t in run(s, ds, protocol, keep_suspect=True) if t.get("suspect")]
     suspect_info = {"trades_dropped": len(dropped), "their_avg_r_net": S.summary(dropped).get("avg_r_net"),
                     "avg_r_net_if_kept": S.summary(base + dropped).get("avg_r_net")}
     checks = [
@@ -327,9 +378,9 @@ def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS):
                "%.0f %%" % (share * 100), share >= g["sensitivity_positive_share_ge"]),
         _check("PBO (CSCV)", "<= %s" % g["pbo_le"], pbo["pbo"],
                pbo["pbo"] is not None and pbo["pbo"] <= g["pbo_le"]),
-        _check("both universe halves", "avg net R > 0", halves,
-               all((v or 0) > g["both_halves_avg_r_net_gt"] for v in halves.values())),
-        _check("without the 5 best stocks", "avg net R > 0", wo, (wo or 0) > g["without_top5_symbols_avg_r_net_gt"]),
+        _check("NIFTY and BANKNIFTY" if kind == "futures" else "both universe halves", "avg net R > 0", halves,
+               all((v or 0) > 0 for v in halves.values())),
+        _check(wo_name, "avg net R > 0", wo, (wo or 0) > wo_gate),
     ]
     passed = all(c["pass"] for c in checks)
     verdict = "PASS" if passed else "FAIL"
@@ -367,10 +418,10 @@ def holdout(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, git
         raise ResearchError("commit every change before a holdout run, so the exact code is on record")
     X.append("holdout_opened", key, {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha},
              path=exp_path, git=(commit, dirty))
-    ds = D.load(root, protocol, "holdout")
+    ds = dataset(s.definition.kind, root, protocol, "holdout")
     trades = run(s, ds, protocol)
     st = S.summary(trades)
-    g = protocol["gates"]["holdout"]
+    g = section(s.definition.kind, protocol)[0]["holdout"]
     stressed = S.summary(S.recost(trades, g["cost_multiplier"]))
     mt = _min_trades(s.definition.kind, g)
     checks = [_check("trades", ">= %d" % mt, st["trades"], st["trades"] >= mt),
