@@ -52,6 +52,13 @@
    "reason": "defined and pre-registered before any run (docs/FUTURES.md)",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/fut_donchian_v1_development.md",
+   "reason": "development stage FAIL (E00021)",
+   "status": "REJECTED",
+   "version": "1"
   }
  ],
  "fut_rsi2": [
@@ -60,6 +67,13 @@
    "evidence": null,
    "reason": "defined and pre-registered before any run (docs/FUTURES.md)",
    "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/fut_rsi2_v1_development.md",
+   "reason": "development stage FAIL (E00022)",
+   "status": "REJECTED",
    "version": "1"
   }
  ],
@@ -70,6 +84,13 @@
    "reason": "defined and pre-registered before any run (docs/FUTURES.md)",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/fut_tsmom_v1_development.md",
+   "reason": "development stage FAIL (E00023)",
+   "status": "REJECTED",
+   "version": "1"
   }
  ],
  "fut_turn_of_month": [
@@ -78,6 +99,20 @@
    "evidence": null,
    "reason": "defined and pre-registered before any run (docs/FUTURES.md)",
    "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/fut_turn_of_month_v1_development.md",
+   "reason": "development stage PASS (E00024)",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/fut_turn_of_month_v1_validation.md",
+   "reason": "validation stage FAIL (E00025)",
+   "status": "REJECTED",
    "version": "1"
   }
  ],

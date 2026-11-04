@@ -87,7 +87,7 @@ india-day-trader-skill/
 | 1c | move the skills onto the core (calendar, costs, data) with their embedded copies as fallback; re-run every published backtest on the new costs | identical results except the documented cost change. **Done 2026-11-02**: met; NSE data confirms every conclusion (`research/RERUN_PHASE1C.md`) |
 | 2 | strategy interface + registry; port existing strategies; cash strategies from the directive list | each strategy has a versioned definition and unit tests. **Done 2026-11-02**: 17 strategies, parity OK (`docs/STRATEGIES.md`) |
 | 3 | research engine: holdout split frozen first, walk-forward, sensitivity, block bootstrap, stressed costs, PBO, experiment registry, lifecycle statuses | every run recorded; leaderboard from the registry. **Done 2026-11-03**: protocol frozen first, 20 runs recorded (hash-chained), no strategy passed validation, holdout unused (`research/PHASE3_RESULTS.md`) |
-| 4 | futures research on EOD bhavcopies (index futures first) | as phase 3 |
+| 4 | futures research on EOD bhavcopies (index futures first) | as phase 3. **Done 2026-11-05**: rules committed first, NIFTY and BANKNIFTY only (on liquidity), all 4 strategies rejected, holdout unused (`research/PHASE4_RESULTS.md`). Stock futures not studied |
 | 5 | options: contract selection on real bhavcopy contracts, EOD research; intraday marked NOT TESTABLE | as phase 3 |
 | 6 | paper broker (orders, partial fills, rejections, margin, ledger) + portfolio risk engine + kill switch | failure tests (stale data, duplicates, rejects) pass |
 | 7 | Streamlit dashboard, Docker | every chart labelled backtest / out-of-sample / paper |
