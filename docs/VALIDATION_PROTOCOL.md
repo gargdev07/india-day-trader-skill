@@ -125,6 +125,8 @@ retried. Pass → PAPER_APPROVED (paper trading only), fail → REJECTED.
 | --- | --- | --- |
 | 1 | 2026-11-02 | first version (never used for a run) |
 | 2 | 2026-11-02, before any run | a stock must have traded in the 5 sessions before the month start to be eligible. Version 1 let a delisted stock keep its place on stale volume; the loader test found it |
+| 3 | 2026-11-03, before any futures run | adds the index-futures section (`docs/FUTURES.md`); cash sections unchanged |
+| 4 | 2026-11-04, before any futures run | futures instruments cut to NIFTY and BANKNIFTY on liquidity alone; a contract is its calendar month; roll at the latest session both months traded; gates and grids unchanged |
 
 ## Records
 

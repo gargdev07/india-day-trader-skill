@@ -74,11 +74,55 @@ class Roll(unittest.TestCase):
         last = self.bars[-1]
         self.assertAlmostEqual(last["c"], last["raw_c"])
 
-    def test_a_missing_next_contract_on_a_roll_day_is_an_error(self):
+    def test_rolls_on_the_latest_session_both_months_traded(self):
         roll = next(b for b in self.bars if b["roll"])
         rows = contracts(skip={(roll["d"], roll["next_expiry"])})
+        bars = FS.continuous(rows, 3)
+        early = next(b for b in bars if b["roll"])
+        self.assertLess(early["d"], roll["d"])
+        self.assertEqual(early["next_expiry"], roll["next_expiry"])
+        for b in bars:                                        # the next day's bar is the new month
+            if b["roll"]:
+                self.assertIsNotNone(b["next_raw_c"])
+
+    def test_no_common_session_is_an_error(self):
+        rows = contracts(n=60)
+        first = next(b for b in FS.continuous(rows, 3) if b["roll"])
+        bad = [r for r in rows if not (r["expiry"] == first["next_expiry"] and r["date"] <= first["d"])]
         with self.assertRaises(FS.SeriesError):
-            FS.continuous(rows, 3)
+            FS.continuous(bad, 3)
+
+    def test_a_redated_contract_is_not_a_roll(self):
+        # like BANKNIFTY January 2025: the live contract's expiry moves within its month
+        rows = contracts()
+        e = sorted({r["expiry"] for r in rows})[3]
+        cut = e - dt.timedelta(days=20)
+        moved = [dict(r, expiry=e + dt.timedelta(days=-1)) if r["expiry"] == e and r["date"] >= cut else r for r in rows]
+        a, b = FS.continuous(rows, 3), FS.continuous(moved, 3)
+        self.assertEqual(sum(x["roll"] for x in a), sum(x["roll"] for x in b))
+        same = [x for x in b if x["d"] == cut or x["d"] == cut + dt.timedelta(days=1)]
+        self.assertTrue(same)
+        self.assertFalse(any(x["d"] < cut and x["roll"] and x["next_expiry"] == e - dt.timedelta(days=1) and
+                             x["expiry"].month == e.month for x in b))
+
+    def test_weekly_futures_are_not_the_monthly_contract(self):
+        # like FINNIFTY: weekly futures listed and traded beside the monthly
+        rows = contracts()
+        weekly = []
+        for r in rows:
+            if r["expiry"] > r["date"] + dt.timedelta(days=8):
+                w = dict(r, expiry=r["expiry"] - dt.timedelta(days=7), close=r["close"] + 50, open=r["open"] + 50,
+                         high=r["high"] + 50, low=r["low"] + 50)
+                weekly.append(w)
+        with_weekly = FS.continuous(rows + weekly, 3)
+        plain = FS.continuous(rows, 3)
+        self.assertEqual([(b["d"], b["expiry"], b["raw_c"]) for b in plain],
+                         [(b["d"], b["expiry"], b["raw_c"]) for b in with_weekly])
+        # and an untraded monthly is not replaced by a traded weekly
+        day = plain[100]["d"]
+        untraded = [dict(r, contracts=0, open=0.0) if r["date"] == day and r["expiry"] == plain[100]["expiry"] else r
+                    for r in rows + weekly]
+        self.assertNotIn(day, [b["d"] for b in FS.continuous(untraded, 3)])
 
 
 class Engine(unittest.TestCase):

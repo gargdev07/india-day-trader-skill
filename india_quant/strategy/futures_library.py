@@ -1,4 +1,4 @@
-"""Index-futures strategies (Phase 4): NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY monthly futures.
+"""Index-futures strategies (Phase 4): NIFTY and BANKNIFTY monthly futures.
 
 Defined and committed before any of them was run (docs/FUTURES.md). They trade the continuous
 back-adjusted series of india_quant.futures.series, whose absolute level depends on later rolls.
@@ -14,7 +14,7 @@ import datetime as _dt
 from . import features as F
 from .base import Definition, ExitPlan, Signal, Strategy
 
-UNIVERSE = "NSE index futures, near month, rolled 3 weekdays before expiry: NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY"
+UNIVERSE = "NSE index futures, near month, rolled 3 weekdays before expiry: NIFTY, BANKNIFTY"
 DATA = ("NSE F&O bhavcopy FUTIDX daily OHLC",)
 
 

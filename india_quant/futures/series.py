@@ -1,12 +1,18 @@
 """Index futures from NSE's F&O bhavcopies: contract extraction, the roll rule, continuous series.
 
-    extract(root)                    validated fo days -> processed/futidx.parquet (traded FUTIDX rows)
+    extract(root)                    validated fo days -> processed/futidx.parquet (all listed FUTIDX rows)
     continuous(rows, roll_weekdays)  one symbol's contract rows -> back-adjusted daily bars
 
-Roll rule (causal: expiry dates are announced in advance): on each session the series holds the
-nearest-expiry contract that traded that day and has MORE than `roll_weekdays` weekdays left
-until its expiry. The last session before the switch is a roll day: a position held over its
-close is rolled at that close (sell the old contract's close, buy the new one's close).
+A contract is its calendar month, and each day its row is that month's LAST listed expiry:
+  - NSE sometimes re-dates a live contract (BANKNIFTY January 2025: 29th to 30th; the September
+    2025 move to Tuesdays). That is the same contract, not a roll.
+  - FINNIFTY and MIDCPNIFTY list weekly futures as well; those are not the monthly contract.
+Untraded listings are kept in the extract so a traded weekly cannot pass for an untraded monthly.
+
+Roll rule: a month is wanted while it has MORE than `roll_weekdays` weekdays to expiry (expiry
+dates are announced in advance). The roll happens at the close of the latest session, before the
+next month becomes the wanted one, on which both months traded; on NIFTY and BANKNIFTY that is
+always the last wanted session. A session on which the held month did not trade has no bar.
 
 Back-adjustment (difference, "Panama"): every earlier segment is shifted by the gap between the
 two contracts' closes on the roll day, so a day-to-day change in the series is always a change
@@ -42,7 +48,7 @@ def traded(r):
 
 
 def extract(root, symbols=INDEX_FUTURES, log=print):
-    """Traded index-future rows from every validated fo day -> processed/futidx.parquet. -> row count."""
+    """Listed index-future rows from every validated fo day -> processed/futidx.parquet. -> row count."""
     import pyarrow as pa
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
@@ -56,10 +62,9 @@ def extract(root, symbols=INDEX_FUTURES, log=print):
         t = t.filter(pc.is_in(t["symbol"], pa.array(list(symbols))))
         parts.append(t.select(COLUMNS))
     t = pa.concat_tables(parts)
-    t = t.filter(pc.and_(pc.greater(t["contracts"], 0), pc.greater(t["open"], 0)))
     out = Path(root) / "processed" / "futidx.parquet"
     out.parent.mkdir(parents=True, exist_ok=True)
-    meta = {"source": "validated/fo FUTIDX, traded rows (contracts > 0)", "days": str(len(files)),
+    meta = {"source": "validated/fo FUTIDX, all listed rows", "days": str(len(files)),
             "first": files[0].stem, "last": files[-1].stem,
             "built_at": _dt.datetime.now(_dt.timezone.utc).isoformat()}
     pq.write_table(t.replace_schema_metadata(meta), out)
@@ -67,33 +72,64 @@ def extract(root, symbols=INDEX_FUTURES, log=print):
     return t.num_rows
 
 
-def continuous(rows, roll_weekdays=3):
-    """rows = one symbol's contract rows (dicts with COLUMNS). -> [bar] sorted by date, where
-    bar = {d, o, h, l, c (adjusted), raw_c, expiry, roll, next_raw_c, next_expiry, lot}."""
+def monthly_rows(rows):
+    """{date: {(year, month): row}}: each month's last listed expiry that day, expired rows left out."""
     by_day = {}
     for r in rows:
-        if traded(r):
-            by_day.setdefault(r["date"], {})[r["expiry"]] = r
+        if r["expiry"] < r["date"]:
+            continue
+        months = by_day.setdefault(r["date"], {})
+        k = (r["expiry"].year, r["expiry"].month)
+        if k not in months or r["expiry"] > months[k]["expiry"]:
+            months[k] = r
+    return by_day
+
+
+def continuous(rows, roll_weekdays=3):
+    """rows = one symbol's listed contract rows (dicts with COLUMNS). -> [bar] sorted by date, where
+    bar = {d, o, h, l, c (adjusted), raw_c, expiry, month, roll, next_raw_c, next_expiry, lot}."""
+    name = rows[0]["symbol"] if rows else "?"
+    by_day = monthly_rows(rows)
     days = sorted(by_day)
-    active = []
+    wanted = {}
     for d in days:
-        live = sorted(e for e in by_day[d] if e >= d and weekdays_after(d, e) > roll_weekdays)
+        live = sorted(k for k, r in by_day[d].items() if weekdays_after(d, r["expiry"]) > roll_weekdays)
         if live:
-            active.append((d, live[0]))
+            wanted[d] = live[0]
+    days = [d for d in days if d in wanted]
+    held, start = {}, 0
+    for n, d in enumerate(days):
+        if n and wanted[d] != wanted[days[n - 1]]:
+            old, new = wanted[days[n - 1]], wanted[d]
+            common = None
+            for m in range(n - 1, start - 1, -1):
+                pair = by_day[days[m]]
+                if old in pair and new in pair and traded(pair[old]) and traded(pair[new]):
+                    common = m
+                    break
+            if common is None:
+                if any(traded(by_day[days[m]][old]) for m in range(start, n) if old in by_day[days[m]]):
+                    raise SeriesError("%s: no session on which %s and %s both traded before %s" % (name, old, new, d))
+                common = start - 1                # nothing held yet: the series simply starts on the new month
+            for m in range(common + 1, n):
+                held[days[m]] = new
+            start = common + 1
+        held[d] = wanted[d]
     bars = []
-    for k, (d, e) in enumerate(active):
-        r = by_day[d][e]
-        bars.append({"d": d, "o": r["open"], "h": r["high"], "l": r["low"], "c": r["close"], "raw_c": r["close"],
-                     "expiry": e, "roll": False, "next_raw_c": None, "next_expiry": None, "lot": r.get("lot")})
+    for d in days:
+        r = by_day[d].get(held[d])
+        if r is not None and traded(r):
+            bars.append({"d": d, "o": r["open"], "h": r["high"], "l": r["low"], "c": r["close"], "raw_c": r["close"],
+                         "expiry": r["expiry"], "month": held[d], "roll": False, "next_raw_c": None,
+                         "next_expiry": None, "lot": r.get("lot")})
     # roll days and the back-adjustment, walking backwards
     offset = 0.0
     for k in range(len(bars) - 1, -1, -1):
         b = bars[k]
-        if k + 1 < len(bars) and bars[k + 1]["expiry"] != b["expiry"]:
-            nxt = by_day[b["d"]].get(bars[k + 1]["expiry"])
-            if nxt is None:
-                raise SeriesError("%s: the next contract %s did not trade on the roll day %s" %
-                                  (rows[0]["symbol"] if rows else "?", bars[k + 1]["expiry"], b["d"]))
+        if k + 1 < len(bars) and bars[k + 1]["month"] != b["month"]:
+            nxt = by_day[b["d"]].get(bars[k + 1]["month"])
+            if nxt is None or not traded(nxt):
+                raise SeriesError("%s: %s did not trade on the roll day %s" % (name, bars[k + 1]["month"], b["d"]))
             b["roll"], b["next_raw_c"], b["next_expiry"] = True, nxt["close"], nxt["expiry"]
             offset += nxt["close"] - b["raw_c"]
         for f in ("o", "h", "l", "c"):

@@ -1,9 +1,10 @@
 # Index futures (Phase 4)
 
 These four strategies and their judging rules were written and committed on
-2026-11-03, **before any of them was run**:
+2026-11-03, and the data rules amended on 2026-11-04, **before any of them was
+run**:
 
-- protocol v3, `futures` section of `config/research/protocol.json`;
+- protocol v4, `futures` section of `config/research/protocol.json`;
 - strategy fingerprints in `research/strategy_lock.json`.
 
 Judging is the same staged process as Phase 3
@@ -18,17 +19,31 @@ python -m india_quant.research pipeline --root ../qdata     # adds the futures s
 
 ## Data and the continuous series
 
-- **Source.** NSE F&O bhavcopies, FUTIDX rows that traded (contracts > 0),
-  2019-07-01 onward. The first year is warm-up only: costs are sourced from
-  2020-07-01.
-- **Instruments.** NIFTY, BANKNIFTY, FINNIFTY (futures from January 2021)
-  and MIDCPNIFTY (from January 2022), each from its own first contract.
-  NIFTYNXT50 is left out: its futures barely trade.
-- **Roll.** Hold the nearest-expiry contract that traded and has more than 3
-  weekdays to expiry, and roll at the close of the last session before that.
-  Expiry dates are published in advance, so the rule is causal. It follows
-  NSE's expiry changes (Thursday to the last Tuesday in 2025) from the files
-  themselves.
+- **Source.** NSE F&O bhavcopies, all listed FUTIDX rows, 2019-07-01 onward.
+  The first year is warm-up only: costs are sourced from 2020-07-01.
+- **Instruments: NIFTY and BANKNIFTY only**, chosen on liquidity before any
+  strategy ran. The rule: a median of at least 10,000 near-month contracts a
+  day and no no-trade day in the development period.
+
+  | instrument | median near-month contracts a day | no-trade days | included |
+  | --- | --- | --- | --- |
+  | NIFTY | 138,552 | 0 | yes |
+  | BANKNIFTY | 138,987 | 0 | yes |
+  | FINNIFTY | 526 | 0 | no |
+  | MIDCPNIFTY | 3,102 (2 a day in 2022) | 158 | no |
+
+  Slippage of 2 bps would be fiction on the two that fail, and MIDCPNIFTY's
+  months sometimes never trade on the same day, so it cannot always be rolled.
+- **What a contract is.** A contract is its calendar month, and its row is
+  that month's last listed expiry. NSE sometimes re-dates a live contract
+  (BANKNIFTY January 2025 from the 29th to the 30th; the September 2025 move to
+  Tuesdays), which is the same contract and not a roll. Weekly futures, listed
+  for FINNIFTY and MIDCPNIFTY, are not the monthly contract.
+- **Roll.** A month is wanted while it has more than 3 weekdays to expiry.
+  Roll at the close of the latest session, before the next month becomes
+  wanted, on which both months traded; on NIFTY and BANKNIFTY that is always
+  the last wanted session. Expiry dates are published in advance, so the rule
+  is causal.
 - **Back-adjustment.** Each earlier contract segment is shifted by the gap
   between the old and new contract on the roll day ("Panama", difference
   method). A day's change in the series is then always one real contract's
@@ -76,7 +91,7 @@ The futures gates differ from the cash ones only where the futures setup
 requires it:
 
 - **Fewer trades.** At least 100 trades in development and 15 in the
-  holdout. Four instruments cannot produce cash-equity trade counts.
+  holdout. Two instruments cannot produce cash-equity trade counts.
 - **Breadth by instrument.** The breadth check is average net R > 0 on NIFTY
   and on BANKNIFTY separately.
 - **Concentration by trade.** Average net R must stay > 0 without the 5 best
@@ -95,8 +110,10 @@ requires it:
 
 ## Known limits
 
-- **Few independent instruments.** The four indices are highly correlated,
-  so the statistics are weaker than the trade counts suggest.
+- **Few independent instruments.** NIFTY and BANKNIFTY are highly
+  correlated, so the statistics are weaker than the trade counts suggest. The
+  100-trade minimum was kept when the universe shrank, so a slow strategy can
+  fail on trade count alone: that means "not enough evidence", not "no edge".
 - **End-of-day data only.** Fills at the open and the stop are modelled, and
   no bid/ask history exists.
 - **Short positions need margin, not borrowing.** The engine treats a short

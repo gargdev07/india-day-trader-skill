@@ -1,9 +1,10 @@
 {
- "version": "3",
+ "version": "4",
  "written": "2026-11-02",
  "changes": {
   "2": "2026-11-02, before any run: a stock must have traded in the 5 sessions before the month start to be eligible (version 1 let a delisted stock keep its place on stale volume; found by tests/test_research.py)",
-  "3": "2026-11-03: adds the index-futures section (Phase 4), written before any futures run. The cash-equity sections are unchanged."
+  "3": "2026-11-03: adds the index-futures section (Phase 4), written before any futures run. The cash-equity sections are unchanged.",
+  "4": "2026-11-04, before any futures run: (a) instruments cut to NIFTY and BANKNIFTY, on liquidity alone: development-period median near-month contracts a day NIFTY 138,552, BANKNIFTY 138,987, FINNIFTY 526, MIDCPNIFTY 3,102 with 158 no-trade days; (b) a contract is its calendar month, its row that month's last listed expiry, because NSE re-dates live contracts and FINNIFTY/MIDCPNIFTY list weekly futures; (c) the roll is at the latest session both months traded. Gates and grids are unchanged."
  },
  "note": "Frozen before any Phase 3 run. The sha256 of this file is locked in research/protocol_lock.json; the research engine refuses to run validation or a holdout under a different protocol. Changing a rule means a new version, a new lock and a written reason in docs/VALIDATION_PROTOCOL.md.",
  "data": {
@@ -179,12 +180,10 @@
  "futures": {
   "instruments": [
    "NIFTY",
-   "BANKNIFTY",
-   "FINNIFTY",
-   "MIDCPNIFTY"
+   "BANKNIFTY"
   ],
-  "data": "processed/futidx.parquet: traded FUTIDX rows from the validated NSE F&O bhavcopies, 2019-07-01 onward (warm-up before 2020-07-01)",
-  "roll": "hold the nearest-expiry traded contract with more than 3 weekdays to expiry; roll at the close of the last session before that; difference back-adjusted series for signals, real contract prices for costs",
+  "data": "processed/futidx.parquet: all listed FUTIDX rows from the validated NSE F&O bhavcopies, 2019-07-01 onward (warm-up before 2020-07-01)",
+  "roll": "a contract is its calendar month, its row that month's last listed expiry (a re-dated contract is the same contract; weekly futures are not monthly contracts); a month is wanted while it has more than 3 weekdays to expiry; roll at the close of the latest session, before the next month becomes wanted, on which both months traded; difference back-adjusted series for signals, real contract prices for costs",
   "roll_weekdays": 3,
   "features": "shift-invariant only (point differences, average and channel comparisons, RSI, ATR, calendar): the adjusted level depends on later rolls",
   "execution": {
@@ -272,6 +271,7 @@
      4
     ]
    }
-  }
+  },
+  "liquidity_rule": "median near-month contracts a day of at least 10,000 and no no-trade day in the development period, measured before any strategy run"
  }
 }
