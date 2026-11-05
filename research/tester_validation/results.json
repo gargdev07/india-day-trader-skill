@@ -1,0 +1,313 @@
+{
+ "criteria": {
+  "T1": {
+   "pass": true,
+   "required": ">= 24 of 30",
+   "value": 26
+  },
+  "T2": {
+   "pass": true,
+   "required": "<= 3 of 30 each",
+   "value": {
+    "random_on_edge": 0,
+    "random_on_zero": 0,
+    "zero": 0,
+    "zero_thin": 0
+   }
+  },
+  "T3": {
+   "pass": true,
+   "required": "0 of 30, avg net R < 0 on every seed",
+   "value": {
+    "highest_avg_r_net": -0.2761,
+    "passes": 0
+   }
+  },
+  "T4": {
+   "pass": true,
+   "required": "identical on a repeat",
+   "value": {
+    "identical": true,
+    "pairs": 10
+   }
+  },
+  "T5": {
+   "pass": true,
+   "required": "|gross R + slippage| <= max(0.01, 2 SE)",
+   "value": {
+    "gap": 0.004175708276640993,
+    "gross_r": -0.009723333333333334,
+    "se": 0.005626633470785118,
+    "slippage_only_r": -0.013899041609974327
+   }
+  },
+  "T6": {
+   "pass": true,
+   "required": "60 % to 110 %",
+   "value": {
+    "captured_share": 0.9703771421727742,
+    "gross_strong": 0.25778666666666666,
+    "gross_zero": -0.009723333333333334,
+    "planted_r": 0.27567632044693224
+   }
+  }
+ },
+ "git_commit": "a1e2ccd7d819e0add02cb6a26bd25f9e9c1dc3bd",
+ "git_dirty": false,
+ "run_at": "2026-11-05T16:58:22.960881+00:00",
+ "scenarios": {
+  "loser": {
+   "avg_bootstrap_lower": -0.3672666666666667,
+   "avg_pbo": 0.01072,
+   "avg_r": -0.2586866666666667,
+   "avg_r_net": -0.32578,
+   "avg_trades": 1464.3333333333333,
+   "development_pass": 0,
+   "failed_checks": {
+    "average net R": 30,
+    "bootstrap lower 5 %": 30,
+    "both universe halves": 30,
+    "costs x2.0": 30,
+    "parameter neighbours positive": 30,
+    "positive years (base rules)": 30,
+    "profit factor (net)": 30,
+    "slippage 10.0 bps": 30,
+    "walk-forward out of sample": 30,
+    "without the 5 best stocks": 30
+   },
+   "full_pass": 0,
+   "seeds": 30,
+   "validation_pass": 0
+  },
+  "medium": {
+   "avg_bootstrap_lower": 0.007493333333333334,
+   "avg_pbo": 0.32314666666666664,
+   "avg_r": 0.12273,
+   "avg_r_net": 0.05500333333333333,
+   "avg_trades": 1462.0333333333333,
+   "development_pass": 24,
+   "failed_checks": {
+    "PBO (CSCV)": 12,
+    "average net R": 3,
+    "bootstrap lower 5 %": 11,
+    "both universe halves": 5,
+    "costs x2.0": 19,
+    "parameter neighbours positive": 4,
+    "positive years (base rules)": 4,
+    "profit factor (net)": 6,
+    "slippage 10.0 bps": 7,
+    "walk-forward out of sample": 4,
+    "without the 5 best stocks": 5
+   },
+   "full_pass": 9,
+   "seeds": 30,
+   "validation_pass": 9
+  },
+  "medium_thin": {
+   "avg_bootstrap_lower": -0.04296333333333333,
+   "avg_pbo": 0.5137533333333333,
+   "avg_r": 0.10258666666666666,
+   "avg_r_net": 0.03485,
+   "avg_trades": 322.1333333333333,
+   "development_pass": 15,
+   "failed_checks": {
+    "PBO (CSCV)": 22,
+    "average net R": 9,
+    "bootstrap lower 5 %": 25,
+    "both universe halves": 16,
+    "costs x2.0": 23,
+    "parameter neighbours positive": 14,
+    "positive years (base rules)": 10,
+    "profit factor (net)": 15,
+    "slippage 10.0 bps": 17,
+    "walk-forward out of sample": 7,
+    "without the 5 best stocks": 20
+   },
+   "full_pass": 3,
+   "seeds": 30,
+   "validation_pass": 3
+  },
+  "random_on_edge": {
+   "avg_bootstrap_lower": -0.10507333333333334,
+   "avg_pbo": 0.52884,
+   "avg_r": 0.006840000000000001,
+   "avg_r_net": -0.060790000000000004,
+   "avg_trades": 1584.6,
+   "development_pass": 0,
+   "failed_checks": {
+    "PBO (CSCV)": 25,
+    "average net R": 30,
+    "bootstrap lower 5 %": 30,
+    "both universe halves": 30,
+    "costs x2.0": 30,
+    "parameter neighbours positive": 30,
+    "positive years (base rules)": 30,
+    "profit factor (net)": 30,
+    "slippage 10.0 bps": 30,
+    "walk-forward out of sample": 29,
+    "without the 5 best stocks": 30
+   },
+   "full_pass": 0,
+   "seeds": 30,
+   "validation_pass": 0
+  },
+  "random_on_zero": {
+   "avg_bootstrap_lower": -0.11772999999999999,
+   "avg_pbo": 0.5521100000000001,
+   "avg_r": -0.006209999999999999,
+   "avg_r_net": -0.07369666666666667,
+   "avg_trades": 1584.8666666666666,
+   "development_pass": 0,
+   "failed_checks": {
+    "PBO (CSCV)": 24,
+    "average net R": 30,
+    "bootstrap lower 5 %": 30,
+    "both universe halves": 30,
+    "costs x2.0": 30,
+    "parameter neighbours positive": 30,
+    "positive years (base rules)": 30,
+    "profit factor (net)": 30,
+    "slippage 10.0 bps": 30,
+    "walk-forward out of sample": 29,
+    "without the 5 best stocks": 30
+   },
+   "full_pass": 0,
+   "seeds": 30,
+   "validation_pass": 0
+  },
+  "strong": {
+   "avg_bootstrap_lower": 0.14073,
+   "avg_pbo": 0.15344333333333332,
+   "avg_r": 0.25778666666666666,
+   "avg_r_net": 0.18984666666666666,
+   "avg_trades": 1461.4333333333334,
+   "development_pass": 30,
+   "failed_checks": {
+    "PBO (CSCV)": 4
+   },
+   "full_pass": 26,
+   "seeds": 30,
+   "validation_pass": 26
+  },
+  "strong_thin": {
+   "avg_bootstrap_lower": 0.08296666666666666,
+   "avg_pbo": 0.22341666666666665,
+   "avg_r": 0.23075333333333334,
+   "avg_r_net": 0.16287,
+   "avg_trades": 322.1333333333333,
+   "development_pass": 30,
+   "failed_checks": {
+    "PBO (CSCV)": 9
+   },
+   "full_pass": 21,
+   "seeds": 30,
+   "validation_pass": 21
+  },
+  "weak": {
+   "avg_bootstrap_lower": -0.07993666666666667,
+   "avg_pbo": 0.53492,
+   "avg_r": 0.03404666666666667,
+   "avg_r_net": -0.03354666666666666,
+   "avg_trades": 1462.3666666666666,
+   "development_pass": 0,
+   "failed_checks": {
+    "PBO (CSCV)": 24,
+    "average net R": 27,
+    "bootstrap lower 5 %": 30,
+    "both universe halves": 30,
+    "costs x2.0": 30,
+    "parameter neighbours positive": 27,
+    "positive years (base rules)": 26,
+    "profit factor (net)": 30,
+    "slippage 10.0 bps": 30,
+    "walk-forward out of sample": 25,
+    "without the 5 best stocks": 29
+   },
+   "full_pass": 0,
+   "seeds": 30,
+   "validation_pass": 0
+  },
+  "zero": {
+   "avg_bootstrap_lower": -0.12312666666666666,
+   "avg_pbo": 0.5631,
+   "avg_r": -0.009723333333333334,
+   "avg_r_net": -0.07725,
+   "avg_trades": 1462.5666666666666,
+   "development_pass": 0,
+   "failed_checks": {
+    "PBO (CSCV)": 25,
+    "average net R": 30,
+    "bootstrap lower 5 %": 30,
+    "both universe halves": 30,
+    "costs x2.0": 30,
+    "parameter neighbours positive": 30,
+    "positive years (base rules)": 28,
+    "profit factor (net)": 30,
+    "slippage 10.0 bps": 30,
+    "walk-forward out of sample": 30,
+    "without the 5 best stocks": 30
+   },
+   "full_pass": 0,
+   "seeds": 30,
+   "validation_pass": 0
+  },
+  "zero_thin": {
+   "avg_bootstrap_lower": -0.16412666666666667,
+   "avg_pbo": 0.59299,
+   "avg_r": -0.02114,
+   "avg_r_net": -0.08871,
+   "avg_trades": 322.1333333333333,
+   "development_pass": 0,
+   "failed_checks": {
+    "PBO (CSCV)": 29,
+    "average net R": 28,
+    "bootstrap lower 5 %": 30,
+    "both universe halves": 28,
+    "costs x2.0": 30,
+    "parameter neighbours positive": 30,
+    "positive years (base rules)": 25,
+    "profit factor (net)": 30,
+    "slippage 10.0 bps": 30,
+    "walk-forward out of sample": 29,
+    "without the 5 best stocks": 30
+   },
+   "full_pass": 0,
+   "seeds": 30,
+   "validation_pass": 0
+  }
+ },
+ "seeds": [
+  1000,
+  1001,
+  1002,
+  1003,
+  1004,
+  1005,
+  1006,
+  1007,
+  1008,
+  1009,
+  1010,
+  1011,
+  1012,
+  1013,
+  1014,
+  1015,
+  1016,
+  1017,
+  1018,
+  1019,
+  1020,
+  1021,
+  1022,
+  1023,
+  1024,
+  1025,
+  1026,
+  1027,
+  1028,
+  1029
+ ],
+ "study": "tester validation 1",
+ "tester_passes_all": true
+}

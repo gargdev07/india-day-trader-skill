@@ -46,6 +46,25 @@ class Separation(unittest.TestCase):
             self.assertTrue(cls.DEFINITION.id.startswith("syn_"))
 
 
+class RecordedStudy(unittest.TestCase):
+    """The published evidence: it must exist, agree with itself, and come from a clean commit."""
+
+    def test_the_recorded_study_met_its_criteria_from_a_clean_commit(self):
+        folder = os.path.join(ROOT, "research", "tester_validation")
+        with open(os.path.join(folder, "results.json"), encoding="utf-8") as fh:
+            doc = json.load(fh)
+        self.assertFalse(doc["git_dirty"])
+        self.assertEqual(set(doc["criteria"]), {"T1", "T2", "T3", "T4", "T5", "T6"})
+        self.assertTrue(all(c["pass"] for c in doc["criteria"].values()))
+        self.assertEqual(sum(v["seeds"] for v in doc["scenarios"].values()), 300)
+        log = os.path.join(folder, "experiments.jsonl")
+        self.assertEqual(R.X.verify(log), [])
+        rows = R.X.read(log)
+        self.assertEqual(len(rows), 300)
+        self.assertEqual(sum(r["full_pass"] for r in rows if r["scenario"] == "strong"),
+                         doc["scenarios"]["strong"]["full_pass"])
+
+
 class Markets(unittest.TestCase):
     def test_same_seed_same_market_other_seed_other_market(self):
         a, _ = Y.market_dataset(Y.Market(seed=SEED, stocks=5))
