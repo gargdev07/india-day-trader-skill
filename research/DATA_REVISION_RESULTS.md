@@ -74,10 +74,12 @@ Reference strategies are re-run through development only, as they were originall
   trades moved, and its total went from 17.843 R to 17.841 R. opt_weekly_condor's 518
   trades are identical: it exits by date, not by counting sessions, and no weekend
   session fell on a day it acted.
-- **The PBO swaps are a warning, not a finding.** Six extra sessions out of about 1,300
-  moved rs_momentum's overfitting check from pass to fail, and sector_momentum's from
-  fail to pass. An outcome that a handful of days can flip shows how close to the limit
-  those two were. Neither changes a verdict, because each fails other checks as well.
+- **The PBO swings are a warning, not a finding.** Six extra sessions out of about 1,300
+  moved rs_momentum's PBO from 0.22 to 0.48, sector_momentum's from 0.40 to 0.21 and
+  trend_pullback's from 0.69 to 0.85, against a limit of 0.30. Swings that large from a
+  handful of days show that this check is unstable on these samples, so a single PBO
+  reading should not carry much weight. Neither pass/fail flip changes a verdict, because
+  each of those two strategies fails other checks as well.
 - **The closest strategy is unchanged.** opt_bull_put_spread still fails only PBO.
 - **Same code apart from the data.** Between the originals and these runs, the only
   engine changes add reporting fields (`turnover_inr`, a performance block). All
