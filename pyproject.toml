@@ -13,7 +13,8 @@ license = {text = "MIT"}
 research = ["pyarrow>=12"]
 
 [tool.setuptools]
-packages = ["india_quant", "india_quant.data"]
+packages = ["india_quant", "india_quant.data", "india_quant.futures", "india_quant.options", "india_quant.paper",
+            "india_quant.research", "india_quant.risk", "india_quant.strategy"]
 
 # Install editable from the repository so the dated rules in config/ stay next to the code:
 #   pip install -e .

@@ -89,10 +89,40 @@ india-day-trader-skill/
 | 3 | research engine: holdout split frozen first, walk-forward, sensitivity, block bootstrap, stressed costs, PBO, experiment registry, lifecycle statuses | every run recorded; leaderboard from the registry. **Done 2026-11-03**: protocol frozen first, 20 runs recorded (hash-chained), no strategy passed validation, holdout unused (`research/PHASE3_RESULTS.md`) |
 | 4 | futures research on EOD bhavcopies (index futures first) | as phase 3. **Done 2026-11-05**: rules committed first, NIFTY and BANKNIFTY only (on liquidity), all 4 strategies rejected, holdout unused (`research/PHASE4_RESULTS.md`). Stock futures not studied |
 | 5 | options: contract selection on real bhavcopy contracts, EOD research; intraday marked NOT TESTABLE | as phase 3. **Done 2026-11-05**: rules committed first, all 4 strategies rejected, holdout unused, intraday NOT TESTABLE (`research/PHASE5_RESULTS.md`) |
-| 6 | paper broker (orders, partial fills, rejections, margin, ledger) + portfolio risk engine + kill switch | failure tests (stale data, duplicates, rejects) pass |
+| 6 | paper broker (orders, partial fills, rejections, margin, ledger) + portfolio risk engine + kill switch | failure tests (stale data, duplicates, rejects) pass. **Done 2026-11-05**: the directive's failure list passes; no strategy is approved to use it yet (`docs/PAPER_BROKER.md`) |
 | 7 | Streamlit dashboard, Docker | every chart labelled backtest / out-of-sample / paper |
 | 8 | Claude research-assistant skills over the structured outputs | skills read registry outputs only |
 | 9 | extended paper trading of anything that reached PAPER_APPROVED | monthly health reports |
+
+## 5b. Open items against the directive (recorded 2026-11-05)
+
+Marking a phase done means its exit criterion was met, not that everything the
+directive lists was covered. Still open:
+
+- **Weekend sessions are missing from the data.** The ingest only asks for
+  weekdays, but NSE traded some weekends, and these files exist on NSE: 2020-02-01,
+  2020-11-14, 2023-11-12, 2024-01-20, 2024-03-02, 2024-05-18, 2025-02-01 (the Budget,
+  in the development period) and 2026-02-01. The list is not exhaustive: no full scan
+  has been done. The "0 anomalies" in the Phase 1b report did not check weekends.
+  Every result in Phases 3 to 5 was run without these sessions.
+- **Research not done:**
+  - futures: Index Futures ORB, VWAP trend following, intraday momentum and
+    volatility breakout (the intraday ones lack data), and futures basis;
+  - options: directional long calls and puts, debit spreads, and expiry-specific
+    research;
+  - stock futures and stock options;
+  - ML research (section 10 of the directive), and regime analysis.
+- **Metrics not reported** from the directive's list: Sharpe, Sortino, recovery
+  factor, tail loss, turnover, cost-to-gross-profit, exposure, consecutive losses,
+  monthly performance.
+- **Status.** The directive's INSUFFICIENT EVIDENCE label is not used: a strategy
+  under the trade minimum is REJECTED, with the reason in its report.
+- **Gates differ from the directive's suggested ones.** Its suggestion of profit
+  factor above 1.20 and 50 out-of-sample trades was not used: the development gate is
+  1.10 and the futures and options holdouts need 15 trades. Stricter gates would not
+  change any outcome so far, since nothing has passed.
+- **Instrument master.** Eligibility, F&O ban lists and lot sizes are not yet checked
+  live against a current exchange master.
 
 ## 6. Phase 1a tasks (started 2026-11-01)
 
