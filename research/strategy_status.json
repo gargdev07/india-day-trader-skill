@@ -187,6 +187,20 @@
    "reason": "defined and pre-registered before any run (docs/OPTIONS.md)",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/opt_bull_put_spread_v1_development.md",
+   "reason": "development stage PASS (E00026)",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/opt_bull_put_spread_v1_validation.md",
+   "reason": "validation stage FAIL (E00027)",
+   "status": "REJECTED",
+   "version": "1"
   }
  ],
  "opt_monthly_condor": [
@@ -195,6 +209,13 @@
    "evidence": null,
    "reason": "defined and pre-registered before any run (docs/OPTIONS.md)",
    "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/opt_monthly_condor_v1_development.md",
+   "reason": "development stage FAIL (E00028)",
+   "status": "REJECTED",
    "version": "1"
   }
  ],
@@ -205,6 +226,13 @@
    "reason": "defined and pre-registered before any run (docs/OPTIONS.md)",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/opt_straddle_low_iv_v1_development.md",
+   "reason": "development stage FAIL (E00029)",
+   "status": "REJECTED",
+   "version": "1"
   }
  ],
  "opt_weekly_condor": [
@@ -213,6 +241,13 @@
    "evidence": null,
    "reason": "defined and pre-registered before any run (docs/OPTIONS.md)",
    "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/opt_weekly_condor_v1_development.md",
+   "reason": "development stage FAIL (E00030)",
+   "status": "REJECTED",
    "version": "1"
   }
  ],

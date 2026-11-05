@@ -21,7 +21,7 @@ python -m india_quant.strategy history oversold
 | `sim` | one execution model: next-open (daily) or signal-close (intraday) entries, gaps through the stop fill at the open, stop beats target in the same bar, NSE tick grid, dated costs (a same-day exit is charged as intraday), whole-share sizing |
 | `registry` | the lock file and the append-only lifecycle history (`research/strategy_status.json`): RESEARCH, BACKTESTED, VALIDATION, PAPER_APPROVED, PAPER_ACTIVE, SUSPENDED, REJECTED. Transitions are checked; promotions need evidence; a rejected strategy returns only as a new version |
 
-## The library (21 strategies)
+## The library (25 strategies)
 
 | id | kind | status | notes |
 | --- | --- | --- | --- |
@@ -42,7 +42,8 @@ Statuses in this table are as of Phase 2. Current statuses are in
 `research/LEADERBOARD.md`: Phases 3 and 4 rejected every testable strategy
 (`research/PHASE3_RESULTS.md`, `research/PHASE4_RESULTS.md`). The four index-futures
 strategies (fut_tsmom, fut_donchian, fut_rsi2, fut_turn_of_month) are described in
-`docs/FUTURES.md`.
+`docs/FUTURES.md`, and the four index-options strategies in `docs/OPTIONS.md`
+(`research/PHASE5_RESULTS.md`).
 
 Each new strategy has a written hypothesis and source, exact rules and unit
 tests that build scenarios where it must fire and where it must not.

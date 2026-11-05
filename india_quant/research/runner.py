@@ -247,7 +247,8 @@ def save_trades(root, name, trades):
     d.mkdir(parents=True, exist_ok=True)
     p = d / (name + ".csv.gz")
     cols = ["symbol", "signal_date", "entry_date", "exit_date", "direction", "entry", "stop", "target", "exit",
-            "exit_why", "shares", "segment", "rolls", "r", "r_net", "gross", "costs", "net", "half", "reason"]
+            "exit_why", "shares", "segment", "rolls", "expiry", "strikes", "stale_legs", "r", "r_net", "gross", "costs",
+            "net", "half", "reason"]
     with gzip.open(p, "wt", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(cols)

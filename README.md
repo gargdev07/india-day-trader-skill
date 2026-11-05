@@ -161,8 +161,9 @@ by a protocol frozen before any run: a development period, validation
 (bootstrap, stressed costs, walk-forward, sensitivity, PBO), and a holdout that
 each strategy version may use once. Every run is in `research/experiments.jsonl`
 (hash-chained); the standings are in `research/LEADERBOARD.md`. Index futures
-are covered in `docs/FUTURES.md`. So far no strategy has passed validation
-(`research/PHASE3_RESULTS.md`, `research/PHASE4_RESULTS.md`).
+are covered in `docs/FUTURES.md`, index options in `docs/OPTIONS.md`. So far no
+strategy has passed validation (`research/PHASE3_RESULTS.md`,
+`research/PHASE4_RESULTS.md`, `research/PHASE5_RESULTS.md`).
 
 **Live trading is disabled in code** (`LIVE_TRADING_ENABLED = False` in
 `india_quant/safety.py`, trader-risk and trader-broker). With it off,
