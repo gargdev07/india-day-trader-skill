@@ -1,5 +1,8 @@
 # Phase 3 results (2026-11-03)
 
+> These figures are from before 10 missing weekend sessions were added. Re-running changed no
+> verdict: see `DATA_REVISION_RESULTS.md`.
+
 These results come from protocol v2 (`docs/VALIDATION_PROTOCOL.md`). The
 protocol was committed before any run (commits `fa521b2` and `6e19dfd`).
 

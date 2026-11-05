@@ -43,7 +43,9 @@
     "2025-11-05": "no NSE cash bhavcopy published",
     "2025-12-25": "no NSE cash bhavcopy published"
    },
-   "special_sessions": {}
+   "special_sessions": {
+    "2025-02-01": "Budget day session, found in NSE's published files; not modelled by the paper broker"
+   }
   },
   "2026": {
    "source": "NSE circular 212/2025 (NSE/FAOP/71777, 2025-12-12) and NSE/CMTR/72260 (2026-01-12)",
@@ -74,7 +76,8 @@
     "2026-12-25": "Christmas"
    },
    "special_sessions": {
-    "2026-11-08": "Muhurat trading (timings by separate NSE circular; not modelled)"
+    "2026-11-08": "Muhurat trading (timings by separate NSE circular; not modelled)",
+    "2026-02-01": "Budget day session, found in NSE's published files; not modelled by the paper broker"
    }
   }
  }

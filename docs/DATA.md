@@ -76,9 +76,12 @@ identical on close, settlement, contracts and open interest.
      and what they would have made. Known gaps: ETF unit splits and some bonuses
      (e.g. INFIBEAM, March 2022) are missing from Yahoo.
    - Dividends are not adjusted: these are price series, not total return.
-   - **Known gap: weekend sessions are missing.** The ingest asks for weekdays only,
-     but NSE traded some weekends, including the Budget session of 2025-02-01. See
-     `docs/ARCHITECTURE_AND_ROADMAP.md`, section 5b.
+   - **Weekend sessions.** NSE sometimes trades at weekends (10 sessions from 2016 to
+     2026, including the Budget of 2025-02-01). The ingest asks about every day and NSE's
+     answer decides. An earlier version asked for weekdays only; see
+     `research/DATA_REVISION_RESULTS.md`.
+   - **Known gap: no F&O file for 2021-03-30.** Cash published that day, and NSE answers
+     404 for F&O in both file formats.
    Full 5 years: 991 candidates; 404 splits/bonuses confirmed and adjusted
    (e.g. NESTLEIND 1:10 2024-01-05, ADANIPOWER 1:5 2025-09-22 on a +20 % ex-date,
    TTKPRESTIG 1:10); 42 follow-on ISIN switches; 401 ISIN changes with a

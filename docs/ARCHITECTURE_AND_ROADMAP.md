@@ -99,12 +99,10 @@ india-day-trader-skill/
 Marking a phase done means its exit criterion was met, not that everything the
 directive lists was covered. Still open:
 
-- **Weekend sessions are missing from the data.** The ingest only asks for
-  weekdays, but NSE traded some weekends, and these files exist on NSE: 2020-02-01,
-  2020-11-14, 2023-11-12, 2024-01-20, 2024-03-02, 2024-05-18, 2025-02-01 (the Budget,
-  in the development period) and 2026-02-01. The list is not exhaustive: no full scan
-  has been done. The "0 anomalies" in the Phase 1b report did not check weekends.
-  Every result in Phases 3 to 5 was run without these sessions.
+- **Weekend sessions: fixed 2026-11-05.** The ingest asked for weekdays only and missed
+  10 NSE sessions. They are now in the data, every tested strategy was re-run, and no
+  verdict changed (`research/DATA_REVISION_RESULTS.md`). NSE has no F&O file for
+  2021-03-30, so that one session stays missing.
 - **Research not done:**
   - futures: Index Futures ORB, VWAP trend following, intraday momentum and
     volatility breakout (the intraday ones lack data), and futures basis;

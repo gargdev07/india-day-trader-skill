@@ -1,5 +1,8 @@
 # Phase 4 results (2026-11-05)
 
+> These figures are from before 10 missing weekend sessions were added. Re-running changed no
+> verdict: see `DATA_REVISION_RESULTS.md`.
+
 These results come from protocol v4 (`docs/FUTURES.md`). The rules were
 committed before any futures run (commits `fe45b74` and `51fbb9f`).
 

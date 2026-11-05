@@ -1,5 +1,8 @@
 # Phase 5 results (2026-11-05)
 
+> These figures are from before 10 missing weekend sessions were added. Re-running changed no
+> verdict: see `DATA_REVISION_RESULTS.md`.
+
 These results come from protocol v5 (`docs/OPTIONS.md`). The rules were
 committed before any options run (commit `d27a3d7`).
 

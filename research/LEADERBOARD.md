@@ -1,31 +1,31 @@
 # Leaderboard
 
-Built from research/experiments.jsonl (every run, hash-chained) and research/strategy_status.json. Development-period figures, net of modelled costs, universe liquid200. Not a forecast of profit.
+Built from research/experiments.jsonl (every run, hash-chained) and research/strategy_status.json. Development-period figures, net of modelled costs, universe liquid200 for cash stocks; the latest data revision where one exists. Not a forecast of profit.
 
 | strategy | status | stage reached | trades | avg net R | profit factor | max DD (R) | validation | holdout | runs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | gap_and_go@1 | RESEARCH | not testable | - | - | - | - | - | - | 1 |
 | intraday_mean_reversion@1 | RESEARCH | not testable | - | - | - | - | - | - | 1 |
 | vwap_reclaim@1 | RESEARCH | not testable | - | - | - | - | - | - | 1 |
-| momentum_12_1@1 | REJECTED | development | 499 | 0.1572 | 1.433 | 23.45 | - | - | 1 |
-| fut_turn_of_month@1 | REJECTED | validation | 114 | 0.1565 | 1.539 | 8.36 | FAIL | - | 2 |
-| trend_pullback@1 | REJECTED | validation | 314 | 0.1408 | 1.457 | 17.29 | FAIL | - | 2 |
-| high52_trend@1 | REJECTED | development | 2873 | 0.1128 | 1.305 | 121.3 | - | - | 1 |
-| rs_momentum@1 | REJECTED | validation | 491 | 0.1084 | 1.308 | 16.02 | FAIL | - | 2 |
-| sector_momentum@1 | REJECTED | validation | 266 | 0.0867 | 1.222 | 19.84 | FAIL | - | 2 |
-| oversold@1 | REJECTED | development | 2635 | 0.0643 | 1.178 | 76.57 | - | - | 1 |
-| opt_bull_put_spread@1 | REJECTED | validation | 103 | 0.0509 | 2.477 | 1.06 | FAIL | - | 2 |
-| oversold_bounce@1 | REJECTED | development | 2353 | 0.0415 | 1.127 | 72.28 | - | - | 1 |
-| rsi2_trend@1 | REJECTED | development | 7684 | 0.0073 | 1.039 | 158.47 | - | - | 1 |
-| rvol_breakout@1 | REJECTED | development | 3416 | -0.0248 | 0.957 | 215.91 | - | - | 1 |
-| opt_straddle_low_iv@1 | REJECTED | development | 55 | -0.0324 | 0.83 | 4.2 | - | - | 1 |
-| reclaim_ma20@1 | REJECTED | development | 11941 | -0.0333 | 0.919 | 590.01 | - | - | 1 |
-| volatility_expansion@1 | REJECTED | development | 10460 | -0.042 | 0.921 | 638.88 | - | - | 1 |
-| fut_rsi2@1 | REJECTED | development | 135 | -0.0487 | 0.825 | 14.95 | - | - | 1 |
-| opt_monthly_condor@1 | REJECTED | development | 128 | -0.0506 | 0.742 | 9.34 | - | - | 1 |
-| breakout_20d@1 | REJECTED | development | 13734 | -0.0572 | 0.871 | 978.04 | - | - | 1 |
-| bull_flag@1 | REJECTED | development | 5031 | -0.0576 | 0.857 | 434.32 | - | - | 1 |
-| opt_weekly_condor@1 | REJECTED | development | 518 | -0.0805 | 0.619 | 42.71 | - | - | 1 |
-| fut_donchian@1 | REJECTED | development | 67 | -0.2243 | 0.651 | 24.07 | - | - | 1 |
-| fut_tsmom@1 | REJECTED | development | 126 | -0.3504 | 0.425 | 44.21 | - | - | 1 |
+| fut_turn_of_month@1 | REJECTED | validation | 114 | 0.1565 | 1.539 | 8.46 | FAIL | - | 4 |
+| momentum_12_1@1 | REJECTED | development | 498 | 0.1525 | 1.415 | 21.76 | - | - | 2 |
+| trend_pullback@1 | REJECTED | validation | 313 | 0.1309 | 1.414 | 17.29 | FAIL | - | 4 |
+| rs_momentum@1 | REJECTED | validation | 490 | 0.1135 | 1.322 | 16.45 | FAIL | - | 4 |
+| high52_trend@1 | REJECTED | development | 2886 | 0.1118 | 1.303 | 128.59 | - | - | 2 |
+| sector_momentum@1 | REJECTED | validation | 265 | 0.085 | 1.217 | 18.22 | FAIL | - | 4 |
+| oversold@1 | REJECTED | development | 2633 | 0.0627 | 1.173 | 76.57 | - | - | 2 |
+| opt_bull_put_spread@1 | REJECTED | validation | 103 | 0.051 | 2.48 | 1.06 | FAIL | - | 4 |
+| oversold_bounce@1 | REJECTED | development | 2359 | 0.0394 | 1.12 | 77.45 | - | - | 2 |
+| rsi2_trend@1 | REJECTED | development | 7727 | 0.0069 | 1.037 | 158.23 | - | - | 2 |
+| rvol_breakout@1 | REJECTED | development | 3446 | -0.0241 | 0.958 | 211.25 | - | - | 2 |
+| reclaim_ma20@1 | REJECTED | development | 11998 | -0.033 | 0.92 | 595.95 | - | - | 2 |
+| fut_rsi2@1 | REJECTED | development | 137 | -0.0355 | 0.869 | 13.24 | - | - | 2 |
+| opt_straddle_low_iv@1 | REJECTED | development | 55 | -0.0358 | 0.815 | 4.2 | - | - | 2 |
+| volatility_expansion@1 | REJECTED | development | 10540 | -0.0408 | 0.923 | 620.04 | - | - | 2 |
+| opt_monthly_condor@1 | REJECTED | development | 128 | -0.0478 | 0.753 | 8.97 | - | - | 2 |
+| bull_flag@1 | REJECTED | development | 5045 | -0.055 | 0.863 | 413.98 | - | - | 2 |
+| breakout_20d@1 | REJECTED | development | 13813 | -0.0577 | 0.869 | 973.08 | - | - | 2 |
+| opt_weekly_condor@1 | REJECTED | development | 518 | -0.0805 | 0.619 | 42.71 | - | - | 2 |
+| fut_donchian@1 | REJECTED | development | 67 | -0.2258 | 0.649 | 24.16 | - | - | 2 |
+| fut_tsmom@1 | REJECTED | development | 126 | -0.3391 | 0.437 | 42.81 | - | - | 2 |
 | orb_15m@1 | REJECTED | not testable | - | - | - | - | - | - | 1 |
