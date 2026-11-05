@@ -20,7 +20,8 @@ PATH = ROOT / "research" / "experiments.jsonl"
 GENESIS = "0" * 64
 # files the research runner itself writes; they do not make a run "uncommitted"
 OWN_FILES = ("research/experiments.jsonl", "research/strategy_status.json", "research/LEADERBOARD.md",
-             "research/reports/")
+             "research/reports/", "research/tester_validation/results.json", "research/tester_validation/experiments.jsonl",
+             "research/tester_validation/lookahead_")
 
 
 class RegistryError(RuntimeError):

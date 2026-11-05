@@ -163,7 +163,8 @@ def check_refactor(root):
         ds = R.dataset(kind, root, protocol, "development")
         trades, st, checks, verdict = R.judge_development(s, ds, protocol)
         rec = latest(key, "revision_development")
-        ok = (verdict == rec["verdict"] and checks == rec["checks"] and st["avg_r_net"] == rec["metrics"]["avg_r_net"] and
+        ok = (verdict == rec["verdict"] and [c for c in checks if c["name"] != "no look-ahead"] == rec["checks"] and
+              st["avg_r_net"] == rec["metrics"]["avg_r_net"] and
               same_trades(key, "revision_development", trades))
         compared += len(trades)
         print("%-24s development: %s, %d trades, avg %s: %s" % (key, verdict, len(trades), st["avg_r_net"], "same" if ok else "DIFFERENT"))

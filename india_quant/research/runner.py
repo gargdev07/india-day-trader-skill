@@ -24,6 +24,7 @@ from pathlib import Path
 from ..futures import sim as fsim
 from ..options import sim as osim
 from ..strategy import registry, sim
+from . import causality as C
 from . import data as D
 from . import experiments as X
 from . import stats as S
@@ -305,10 +306,11 @@ def _set_status(sid, new, reason, evidence, status_path):
 
 # ---------------------------------------------------------------- stages
 
-def judge_development(s, ds, protocol):
+def judge_development(s, ds, protocol, look_ahead=True):
     """The development gate on a strategy and a dataset, with no side effects: nothing is recorded and no
     status moves. The research stages and the synthetic tester validation both judge through this function,
-    so what the validation proves is about the real gate. -> (trades, summary, checks, verdict)."""
+    so what the validation proves is about the real gate. look_ahead=False leaves out the look-ahead audit, only
+    to measure what the performance checks see without it. -> (trades, summary, checks, verdict)."""
     trades = run(s, ds, protocol)
     st = S.summary(trades)
     st["performance"] = S.performance(trades, *D.periods(protocol)[ds.period][:2])
@@ -322,6 +324,10 @@ def judge_development(s, ds, protocol):
                      (st.get("avg_r_net") or 0) > gate["avg_r_net_gt"]),
               _check("profit factor (net)", ">= %s" % gate["profit_factor_ge"], st.get("profit_factor"),
                      (st.get("profit_factor") or 0) >= gate["profit_factor_ge"])]
+    if look_ahead:
+        au = C.audit(s, ds, protocol, run)
+        st["look_ahead_audit"] = au
+        checks.append(_check("no look-ahead", "0 differences on data cut at the decision", au["by_test"], au["clean"]))
     return trades, st, checks, "PASS" if all(c["pass"] for c in checks) else "FAIL"
 
 

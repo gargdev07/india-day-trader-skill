@@ -12,6 +12,7 @@ a total log drift of `edge_pct` spread over the K sessions after an event. With 
 edge, by construction.
 """
 
+import dataclasses
 import datetime as _dt
 import hashlib
 import json
@@ -100,7 +101,8 @@ def market_dataset(m):
         sym = "SYN%03d" % k
         bars[sym], events[sym] = _stock_bars(m, days, market_steps, market_night, np.random.default_rng([m.seed, k]), k)
     manifest = {"synthetic": True, "market": {k: str(v) for k, v in m.__dict__.items()}, "sessions": len(days)}
-    return D.Dataset("development", bars, [], {}, days, {}, set(), manifest), events
+    context = {"index_close": {b["d"]: b["c"] for b in bars["SYN000"]}}     # stands in for the market index
+    return D.Dataset("development", bars, [], context, days, {}, set(), manifest), events
 
 
 def trades_fingerprint(trades):
@@ -108,6 +110,25 @@ def trades_fingerprint(trades):
     rows = sorted((t["symbol"], str(t["signal_date"]), str(t["entry_date"]), str(t["exit_date"]), t["entry"], t["exit"],
                    t["stop"], t["shares"], t["r"], t["r_net"], t["exit_why"]) for t in trades)
     return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+
+def intraday_sessions(seed=4, days=25, symbol="SYN"):
+    """Random 5-minute sessions, for checking the logic of intraday rules. {symbol: {date: [bar]}}."""
+    rng = Random(seed)
+    out, px = {}, 1000.0
+    d = _dt.date(2025, 1, 6)
+    for _ in range(days):
+        px *= 1 + rng.gauss(0, 0.012)
+        bars = []
+        vol = rng.choice([0.0007, 0.0015, 0.0025])
+        for k in range(75):
+            o = px
+            px *= 1 + rng.gauss(0, vol)
+            bars.append({"t": _dt.datetime(d.year, d.month, d.day, 9, 15) + _dt.timedelta(minutes=5 * k), "o": o, "h": max(o, px) * 1.0005,
+                         "l": min(o, px) * 0.9995, "c": px, "v": rng.randint(1000, 9000)})
+        out[d] = bars
+        d += _dt.timedelta(days=1 if d.weekday() < 4 else 3)
+    return {symbol: out}
 
 
 # ---------------------------------------------------------------- strategies with a known truth
@@ -151,7 +172,7 @@ class SynRandomStrategy(_Timed):
 
     def prepare(self, bars, ctx):
         p = self.definition.p
-        rng = Random(zlib.crc32(repr((p["flip_seed"], p["entry_prob"], round(bars[0]["o"], 6))).encode()))
+        rng = Random(zlib.crc32(repr((p["flip_seed"], p["entry_prob"], bars[0]["v"])).encode()))      # not a price
         return {"flip": [rng.random() < p["entry_prob"] for _ in bars], "atr": F.atr(bars, 14)}
 
     def signal_at(self, i, bars, f, ctx):
@@ -159,6 +180,143 @@ class SynRandomStrategy(_Timed):
             return None
         return self._signal(None, bars, i, self.definition.p["atr_stop"] * f["atr"][i], None, "coin flip", {})
 
+
+# ---------------------------------------------------------------- planted cheats: each uses the future on purpose
+
+
+_PEEK_PARAMS = (("atr_stop", 2.0), ("max_bars", 5), ("entry_prob", 0.01), ("vol_mult", 3.0))
+
+
+def _peek(id_, name, entry):
+    return _definition(id_, name, "None: it cheats by reading the future. A correct tester must catch it.", _PEEK_PARAMS, entry)
+
+
+class _Peek(_Timed):
+    def prepare(self, bars, ctx):
+        c = [b["c"] for b in bars]
+        return {"c": c, "atr": F.atr(bars, 14), "rvol": F.relative_volume(bars, 20)}
+
+    def _go(self, i, bars, f, reason):
+        return self._signal(None, bars, i, self.definition.p["atr_stop"] * f["atr"][i], None, reason, {})
+
+    def _spike(self, i, f):
+        return f["atr"][i] is not None and f["rvol"][i] is not None and f["rvol"][i] >= self.definition.p["vol_mult"]
+
+
+class SynPeekFeature(_Peek):
+    """A feature array that holds the future: the classic centred window."""
+    DEFINITION = _peek("syn_peek_feature", "Cheat: future return as a feature", "Buy when the next 5 sessions' return is positive.")
+
+    def prepare(self, bars, ctx):
+        f = super().prepare(bars, ctx)
+        c = f["c"]
+        f["future"] = [c[i + 5] / c[i] - 1 if i + 5 < len(c) else None for i in range(len(c))]
+        return f
+
+    def signal_at(self, i, bars, f, ctx):
+        if f["atr"][i] is None or f["future"][i] is None or f["future"][i] <= 0.02:
+            return None
+        return self._go(i, bars, f, "future return")
+
+
+class SynPeekBars(_Peek):
+    """Reads tomorrow directly, in the signal."""
+    DEFINITION = _peek("syn_peek_bars", "Cheat: reads tomorrow's bar", "Buy when tomorrow closes above tomorrow's open by 1 %.")
+
+    def signal_at(self, i, bars, f, ctx):
+        if f["atr"][i] is None or i + 1 >= len(bars) or bars[i + 1]["c"] < bars[i + 1]["o"] * 1.01:
+            return None
+        return self._go(i, bars, f, "tomorrow rises")
+
+
+class SynPeekContext(_Peek):
+    """Reads tomorrow's market index from the context."""
+    DEFINITION = _peek("syn_peek_context", "Cheat: reads tomorrow's index", "Buy when the index is up by 0.5 % tomorrow.")
+
+    def signal_at(self, i, bars, f, ctx):
+        if f["atr"][i] is None or i + 1 >= len(bars):
+            return None
+        idx = ctx.get("index_close") or {}
+        now, nxt = idx.get(bars[i]["d"]), idx.get(bars[i + 1]["d"])
+        if now is None or nxt is None or nxt < now * 1.005:
+            return None
+        return self._go(i, bars, f, "index rises tomorrow")
+
+
+class SynPeekFilter(_Peek):
+    """A real signal, skipped when tomorrow falls. It only ever removes trades, so signal days look clean."""
+    DEFINITION = _peek("syn_peek_filter", "Cheat: skips days before a fall", "A volume spike, unless tomorrow falls.")
+
+    def signal_at(self, i, bars, f, ctx):
+        if not self._spike(i, f):
+            return None
+        if i + 1 < len(bars) and bars[i + 1]["c"] < bars[i + 1]["o"]:
+            return None
+        return self._go(i, bars, f, "volume spike")
+
+
+class SynPeekExit(_Peek):
+    """A clean entry with an exit that sells the day before a fall."""
+    DEFINITION = _peek("syn_peek_exit", "Cheat: exits before a fall", "A volume spike, the honest entry.")
+
+    def signal_at(self, i, bars, f, ctx):
+        return self._go(i, bars, f, "volume spike") if self._spike(i, f) else None
+
+    def exit_plan(self, i, bars, f, ctx):
+        p = self.definition.p
+
+        def leaves(j):
+            return j + 2 < len(bars) and bars[j + 2]["c"] < bars[j + 1]["c"] * 0.995
+        return ExitPlan(p["atr_stop"] * f["atr"][i], max_bars=p["max_bars"], exit_fn=leaves)
+
+
+class SynPeekGlobal(_Peek):
+    """A z-score against the whole series' mean and spread: subtle, common, and no use for profit."""
+    DEFINITION = _peek("syn_peek_global", "Cheat: whole-series statistics", "Volume over 3 standard deviations of the whole series' mean.")
+
+    def prepare(self, bars, ctx):
+        f = super().prepare(bars, ctx)
+        v = np.array([b["v"] for b in bars], dtype=float)
+        f["z"] = ((v - v.mean()) / (v.std() or 1.0)).tolist()
+        return f
+
+    def signal_at(self, i, bars, f, ctx):
+        if f["atr"][i] is None or f["z"][i] < 3.0:
+            return None
+        return self._go(i, bars, f, "volume z-score")
+
+
+class SynPeekCross(Strategy):
+    """A monthly rank on the next 21 sessions' return."""
+    DEFINITION = dataclasses.replace(
+        _peek("syn_peek_cross", "Cheat: ranks on the future", "Each month, buy the 5 stocks with the best next 21 sessions."),
+        kind="cross_sectional", exit="The next rebalance, or the stop.")
+
+    def prepare(self, bars, ctx):
+        return {"atr": F.atr(bars, 14)}
+
+    def rebalance_dates(self, calendar):
+        return D.first_sessions(calendar)
+
+    def select(self, d, snapshot, ctx):
+        scored = []
+        for s, (i, bars, f) in snapshot.items():
+            if f["atr"][i] is not None and i + 21 < len(bars):
+                scored.append((bars[i + 21]["c"] / bars[i]["c"], s, i, bars, f))
+        out = []
+        for _, s, i, bars, f in sorted(scored, key=lambda x: (-x[0], x[1]))[:5]:
+            sig = self._signal(s, bars, i, self.definition.p["atr_stop"] * f["atr"][i], None, "best future return", {})
+            sig.instrument = s
+            out.append(sig)
+        return out
+
+    def exit_plan(self, i, bars, f, ctx):
+        return ExitPlan(self.definition.p["atr_stop"] * f["atr"][i])
+
+
+PEEK_GRID = {"atr_stop": [1.5, 2.0, 2.5], "max_bars": [4, 5, 6]}
+CHEATS = {c.DEFINITION.id: c for c in (SynPeekFeature, SynPeekBars, SynPeekContext, SynPeekFilter, SynPeekExit, SynPeekGlobal,
+                                       SynPeekCross)}
 
 EVENT_GRID = {"vol_mult": [2.5, 3.0, 3.5], "max_bars": [4, 5, 6]}
 RANDOM_GRID = {"entry_prob": [0.005, 0.01, 0.015], "max_bars": [4, 5, 6]}
