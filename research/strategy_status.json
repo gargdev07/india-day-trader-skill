@@ -52,6 +52,13 @@
    "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/fut_basis_carry_v1_development.md",
+   "reason": "development stage FAIL (E00057)",
+   "status": "REJECTED",
+   "version": "1"
   }
  ],
  "fut_basis_reversion": [
@@ -60,6 +67,20 @@
    "evidence": null,
    "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
    "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/fut_basis_reversion_v1_development.md",
+   "reason": "development stage PASS (E00058)",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/fut_basis_reversion_v1_validation.md",
+   "reason": "validation stage FAIL (E00059)",
+   "status": "REJECTED",
    "version": "1"
   }
  ],
@@ -141,6 +162,20 @@
    "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/fut_vol_breakout_v1_development.md",
+   "reason": "development stage PASS (E00060)",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/fut_vol_breakout_v1_validation.md",
+   "reason": "validation stage FAIL (E00061)",
+   "status": "REJECTED",
+   "version": "1"
   }
  ],
  "fut_weekly_momentum": [
@@ -149,6 +184,13 @@
    "evidence": null,
    "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
    "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/fut_weekly_momentum_v1_development.md",
+   "reason": "development stage FAIL (E00062)",
+   "status": "REJECTED",
    "version": "1"
   }
  ],
@@ -223,6 +265,13 @@
    "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/opt_breakout_long_weekly_v1_development.md",
+   "reason": "development stage FAIL (E00063)",
+   "status": "REJECTED",
+   "version": "1"
   }
  ],
  "opt_bull_put_spread": [
@@ -255,6 +304,13 @@
    "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/opt_expiry_day_condor_v1_development.md",
+   "reason": "development stage FAIL (E00064)",
+   "status": "REJECTED",
+   "version": "1"
   }
  ],
  "opt_expiry_straddle": [
@@ -263,6 +319,13 @@
    "evidence": null,
    "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
    "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/opt_expiry_straddle_v1_development.md",
+   "reason": "development stage FAIL (E00065)",
+   "status": "REJECTED",
    "version": "1"
   }
  ],
@@ -305,6 +368,13 @@
    "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/opt_tsmom_debit_spread_v1_development.md",
+   "reason": "development stage FAIL (E00066)",
+   "status": "REJECTED",
+   "version": "1"
   }
  ],
  "opt_tsmom_long_option": [
@@ -313,6 +383,13 @@
    "evidence": null,
    "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
    "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-05",
+   "evidence": "research/reports/opt_tsmom_long_option_v1_development.md",
+   "reason": "development stage FAIL (E00067)",
+   "status": "REJECTED",
    "version": "1"
   }
  ],

@@ -103,16 +103,24 @@ directive lists was covered. Still open:
   10 NSE sessions. They are now in the data, every tested strategy was re-run, and no
   verdict changed (`research/DATA_REVISION_RESULTS.md`). NSE has no F&O file for
   2021-03-30, so that one session stays missing.
+- **End-of-day gaps: tested 2026-11-05.** Futures basis, futures momentum, directional
+  long calls and puts, debit spreads and expiry-day research were pre-registered under
+  protocol v7 and run. All nine strategies are REJECTED and no holdout was used
+  (`research/GAP_RESEARCH_RESULTS.md`). The expiry-day condor's rejection depends heavily
+  on the lot assumed before 2024-07-05; that file says how much.
 - **Research not done:**
-  - futures: Index Futures ORB, VWAP trend following, intraday momentum and
-    volatility breakout (the intraday ones lack data), and futures basis;
-  - options: directional long calls and puts, debit spreads, and expiry-specific
-    research;
+  - intraday, with no free data: Index Futures ORB, VWAP trend following, intraday
+    momentum, and the intraday form of volatility breakout (fut_vol_breakout is only a
+    daily proxy), and all intraday option research;
   - stock futures and stock options;
   - ML research (section 10 of the directive), and regime analysis.
-- **Metrics not reported** from the directive's list: Sharpe, Sortino, recovery
-  factor, tail loss, turnover, cost-to-gross-profit, exposure, consecutive losses,
-  monthly performance.
+- **Historical lot sizes.** Option and futures results before 2024-07-05 use an assumed
+  lot worth ₹5 lakh, because NSE's files of that time carry none. It errs towards higher
+  costs, and for high-turnover option structures the size of that error matters.
+- **Metrics: added 2026-11-05.** Sharpe, Sortino, recovery factor, tail loss, turnover,
+  cost-to-gross-profit, exposure, consecutive losses and monthly performance are in
+  every run record, and in `research/METRICS.md` for all 30 strategies. They are
+  reported, and no gate uses them.
 - **Status.** The directive's INSUFFICIENT EVIDENCE label is not used: a strategy
   under the trade minimum is REJECTED, with the reason in its report.
 - **Gates differ from the directive's suggested ones.** Its suggestion of profit

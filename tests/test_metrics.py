@@ -106,5 +106,33 @@ class TestPerformance(unittest.TestCase):
         self.assertIsNone(p["recovery_factor"])
 
 
+class TestReport(unittest.TestCase):
+    def report(self):
+        import importlib.util
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "research", "metrics_report.py")
+        spec = importlib.util.spec_from_file_location("metrics_report", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_a_data_revision_wins_over_the_first_run(self):
+        m = self.report()
+        recs = [{"strategy": "a@1", "kind": "development", "id": 1}, {"strategy": "a@1", "kind": "revision_development", "id": 2},
+                {"strategy": "b@1", "kind": "reference", "id": 3}, {"strategy": "c@1", "kind": "holdout", "id": 4}]
+        self.assertEqual({k: v["id"] for k, v in m.latest_runs(recs).items()}, {"a@1": 2, "b@1": 3})
+
+    def test_a_changed_trade_file_is_refused(self):
+        import gzip
+        import tempfile
+        m = self.report()
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "t.csv.gz")
+            with gzip.open(p, "wt") as fh:
+                fh.write("symbol,entry,r_net\nX,100,1.5\n")
+            self.assertEqual(m.read_trades(p)[0]["r_net"], 1.5)
+            with self.assertRaises(SystemExit):
+                m.read_trades(p, sha="0" * 64)
+
+
 if __name__ == "__main__":
     unittest.main()

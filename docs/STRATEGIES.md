@@ -43,7 +43,9 @@ Statuses in this table are as of Phase 2. Current statuses are in
 (`research/PHASE3_RESULTS.md`, `research/PHASE4_RESULTS.md`). The four index-futures
 strategies (fut_tsmom, fut_donchian, fut_rsi2, fut_turn_of_month) are described in
 `docs/FUTURES.md`, and the four index-options strategies in `docs/OPTIONS.md`
-(`research/PHASE5_RESULTS.md`).
+(`research/PHASE5_RESULTS.md`). Nine more, covering futures basis and momentum,
+directional options, debit spreads and expiry-day trades, are described in the same two
+files and were rejected too (`research/GAP_RESEARCH_RESULTS.md`).
 
 Each new strategy has a written hypothesis and source, exact rules and unit
 tests that build scenarios where it must fire and where it must not.

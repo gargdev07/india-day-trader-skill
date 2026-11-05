@@ -163,7 +163,8 @@ each strategy version may use once. Every run is in `research/experiments.jsonl`
 (hash-chained); the standings are in `research/LEADERBOARD.md`. Index futures
 are covered in `docs/FUTURES.md`, index options in `docs/OPTIONS.md`. So far no
 strategy has passed validation (`research/PHASE3_RESULTS.md`,
-`research/PHASE4_RESULTS.md`, `research/PHASE5_RESULTS.md`). The paper broker and
+`research/PHASE4_RESULTS.md`, `research/PHASE5_RESULTS.md`,
+`research/GAP_RESEARCH_RESULTS.md`); fuller metrics are in `research/METRICS.md`. The paper broker and
 risk engine are in `docs/PAPER_BROKER.md`.
 
 **Live trading is disabled in code** (`LIVE_TRADING_ENABLED = False` in
