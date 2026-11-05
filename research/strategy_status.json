@@ -180,6 +180,42 @@
    "version": "1"
   }
  ],
+ "opt_bull_put_spread": [
+  {
+   "date": "2026-11-05",
+   "evidence": null,
+   "reason": "defined and pre-registered before any run (docs/OPTIONS.md)",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "opt_monthly_condor": [
+  {
+   "date": "2026-11-05",
+   "evidence": null,
+   "reason": "defined and pre-registered before any run (docs/OPTIONS.md)",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "opt_straddle_low_iv": [
+  {
+   "date": "2026-11-05",
+   "evidence": null,
+   "reason": "defined and pre-registered before any run (docs/OPTIONS.md)",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "opt_weekly_condor": [
+  {
+   "date": "2026-11-05",
+   "evidence": null,
+   "reason": "defined and pre-registered before any run (docs/OPTIONS.md)",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
  "orb_15m": [
   {
    "date": "2026-11-01",

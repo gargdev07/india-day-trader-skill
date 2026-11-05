@@ -253,3 +253,25 @@ def load_futures(root, protocol, period, _cache={}):
     ds = Dataset(period, bars, [], {}, calendar, {}, set(), manifest)
     _cache[ck] = ds
     return ds
+
+
+def load_options(root, protocol, period, _cache={}):
+    """Option chains and the futures series for a period: rows to the period's end only (the holdout cut)."""
+    from ..futures import series as FS
+    from ..options import chain as OC
+    if period not in ("development", "holdout"):
+        raise DataError("period is development or holdout")
+    _, _, bars_to = periods(protocol)[period]
+    path = Path(root) / "processed" / "optidx.parquet"
+    ck = (str(path), period, bars_to)
+    if ck in _cache:
+        return _cache[ck]
+    op = protocol["options"]
+    first = _dt.date.fromisoformat(protocol["data"]["first_bar"])
+    bars = FS.load(root, tuple(op["instruments"]), first, bars_to, protocol["futures"]["roll_weekdays"])
+    ch = OC.load(root, first, bars_to)
+    manifest = {"optidx_sha256": _sha(path), "futidx_sha256": _sha(Path(root) / "processed" / "futidx.parquet"),
+                "bars_to": bars_to.isoformat(), "redated_expiries": {s: len(m) for s, m in ch.moves.items()}}
+    ds = Dataset(period, bars, [], {"chain": ch}, sorted({b["d"] for bl in bars.values() for b in bl}), {}, set(), manifest)
+    _cache[ck] = ds
+    return ds

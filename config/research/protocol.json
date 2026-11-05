@@ -1,10 +1,11 @@
 {
- "version": "4",
+ "version": "5",
  "written": "2026-11-02",
  "changes": {
   "2": "2026-11-02, before any run: a stock must have traded in the 5 sessions before the month start to be eligible (version 1 let a delisted stock keep its place on stale volume; found by tests/test_research.py)",
   "3": "2026-11-03: adds the index-futures section (Phase 4), written before any futures run. The cash-equity sections are unchanged.",
-  "4": "2026-11-04, before any futures run: (a) instruments cut to NIFTY and BANKNIFTY, on liquidity alone: development-period median near-month contracts a day NIFTY 138,552, BANKNIFTY 138,987, FINNIFTY 526, MIDCPNIFTY 3,102 with 158 no-trade days; (b) a contract is its calendar month, its row that month's last listed expiry, because NSE re-dates live contracts and FINNIFTY/MIDCPNIFTY list weekly futures; (c) the roll is at the latest session both months traded. Gates and grids are unchanged."
+  "4": "2026-11-04, before any futures run: (a) instruments cut to NIFTY and BANKNIFTY, on liquidity alone: development-period median near-month contracts a day NIFTY 138,552, BANKNIFTY 138,987, FINNIFTY 526, MIDCPNIFTY 3,102 with 158 no-trade days; (b) a contract is its calendar month, its row that month's last listed expiry, because NSE re-dates live contracts and FINNIFTY/MIDCPNIFTY list weekly futures; (c) the roll is at the latest session both months traded. Gates and grids are unchanged.",
+  "5": "2026-11-05: adds the index-options section (Phase 5), written before any options run. The cash and futures sections are unchanged."
  },
  "note": "Frozen before any Phase 3 run. The sha256 of this file is locked in research/protocol_lock.json; the research engine refuses to run validation or a holdout under a different protocol. Changing a rule means a new version, a new lock and a written reason in docs/VALIDATION_PROTOCOL.md.",
  "data": {
@@ -273,5 +274,103 @@
    }
   },
   "liquidity_rule": "median near-month contracts a day of at least 10,000 and no no-trade day in the development period, measured before any strategy run"
+ },
+ "options": {
+  "instruments": [
+   "NIFTY",
+   "BANKNIFTY"
+  ],
+  "data": "processed/optidx.parquet: OPTIDX rows within 45 days of expiry and 20 % of the near future, from the validated NSE F&O bhavcopies",
+  "scope": "end-of-day only, defined-risk structures only; intraday option research is NOT TESTABLE on free data",
+  "forward": "put-call parity at the signal day's closes, at the strike with the smallest call-put gap",
+  "execution": {
+   "engine": "india_quant.options.sim",
+   "slippage_bps": 100.0,
+   "min_slippage_points": 0.1,
+   "size": "one lot",
+   "lot": "NSE's lot where the file has one (from 2024-07-05); before, a lot worth Rs 5 lakh of the forward",
+   "liquidity": "every leg traded at least 100 contracts on the signal day",
+   "costs": "india_quant.costs 'options', dated, per order, every leg both ways",
+   "risk": "R is the structure's largest possible loss at expiry; a structure with unlimited loss is refused"
+  },
+  "stress": {
+   "cost_multiplier": 2.0,
+   "slippage_bps": 200.0,
+   "info_slippage_bps": 400.0
+  },
+  "gates": {
+   "development": {
+    "min_trades": 100,
+    "avg_r_net_gt": 0.0,
+    "profit_factor_ge": 1.1
+   },
+   "validation": {
+    "bootstrap_lower_gt": 0.0,
+    "stress_avg_r_net_gt": 0.0,
+    "walk_forward_oos_avg_r_net_gt": 0.0,
+    "walk_forward_positive_folds_ge": 3,
+    "sensitivity_positive_share_ge": 0.7,
+    "pbo_le": 0.3,
+    "breadth": "average net R > 0 on NIFTY and on BANKNIFTY separately",
+    "without_top5_trades_avg_r_net_gt": 0.0
+   },
+   "holdout": {
+    "min_trades": 15,
+    "avg_r_net_gt": 0.0,
+    "cost_multiplier": 1.5,
+    "stressed_avg_r_net_gt": 0.0
+   }
+  },
+  "grids": {
+   "opt_monthly_condor": {
+    "short_mult": [
+     0.75,
+     1.0,
+     1.25
+    ],
+    "wing_mult": [
+     1.5,
+     1.75,
+     2.0
+    ]
+   },
+   "opt_weekly_condor": {
+    "short_mult": [
+     0.75,
+     1.0,
+     1.25
+    ],
+    "wing_mult": [
+     1.5,
+     1.75,
+     2.0
+    ]
+   },
+   "opt_bull_put_spread": {
+    "short_mult": [
+     0.75,
+     1.0,
+     1.25
+    ],
+    "wing_mult": [
+     1.5,
+     1.75,
+     2.0
+    ]
+   },
+   "opt_straddle_low_iv": {
+    "ratio_below": [
+     0.9,
+     1.0,
+     1.1
+    ],
+    "rv_n": [
+     10,
+     20,
+     40
+    ]
+   }
+  },
+  "known_limit": "the development period starts 2020-07-01, after the March 2020 crash: short-volatility results contain no market crash of that size"
  }
 }

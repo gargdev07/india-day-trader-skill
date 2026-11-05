@@ -13,6 +13,7 @@ from pathlib import Path
 from .base import STATUSES
 from .futures_library import FUTURES
 from .library import ALL
+from .options_library import OPTIONS
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 LOCK = ROOT / "research" / "strategy_lock.json"
@@ -35,7 +36,7 @@ class RegistryError(ValueError):
 
 
 REGISTRY = {}
-for _cls in ALL + FUTURES:
+for _cls in ALL + FUTURES + OPTIONS:
     _k = _cls.DEFINITION.key()
     if _k in REGISTRY:
         raise RegistryError("duplicate strategy %s" % _k)

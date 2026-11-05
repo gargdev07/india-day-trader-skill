@@ -22,6 +22,7 @@ import json
 from pathlib import Path
 
 from ..futures import sim as fsim
+from ..options import sim as osim
 from ..strategy import registry, sim
 from . import data as D
 from . import experiments as X
@@ -107,6 +108,23 @@ class Gated:
         return self.inner.select(d, {s: v for s, v in snapshot.items() if v[1][v[0]].get("u")}, ctx)
 
 
+class OptGated:
+    """Wraps an options strategy so it signals only inside [lo, hi]."""
+
+    def __init__(self, inner, lo, hi):
+        self.inner, self.lo, self.hi = inner, lo, hi
+
+    @property
+    def definition(self):
+        return self.inner.definition
+
+    def prepare(self, bars, ctx):
+        return self.inner.prepare(bars, ctx)
+
+    def structure_at(self, i, bars, f, chain, sym, ctx):
+        return self.inner.structure_at(i, bars, f, chain, sym, ctx) if self.lo <= bars[i]["d"] <= self.hi else None
+
+
 class FutGated:
     """Wraps a futures strategy so it signals only inside [lo, hi]."""
 
@@ -129,13 +147,15 @@ class FutGated:
 
 def section(kind, protocol):
     """The protocol parts a strategy kind is judged by: (gates, grids, stress, slippage_bps)."""
-    if kind == "futures":
-        fu = protocol["futures"]
+    if kind in ("futures", "options"):
+        fu = protocol[kind]
         return fu["gates"], fu["grids"], fu["stress"], fu["execution"]["slippage_bps"]
     return protocol["gates"], protocol["grids"], protocol["stress"], protocol["execution"]["slippage_bps"]
 
 
 def dataset(kind, root, protocol, period):
+    if kind == "options":
+        return D.load_options(root, protocol, period)
     return D.load_futures(root, protocol, period) if kind == "futures" else D.load(root, protocol, period)
 
 
@@ -166,8 +186,12 @@ def run(strategy, ds, protocol, slip_bps=None, sizing=None, keep_suspect=False):
     slip = section(kind, protocol)[3] if slip_bps is None else slip_bps
     sizing = sizing or ex["sizing"]
     lo, hi, _ = D.periods(protocol)[ds.period]
-    if kind == "futures":
-        trades, _ = fsim.run_futures(FutGated(strategy, lo, hi), ds.bars, ds.context, slip)
+    if kind in ("futures", "options"):
+        if kind == "futures":
+            trades, _ = fsim.run_futures(FutGated(strategy, lo, hi), ds.bars, ds.context, slip)
+        else:
+            trades, ds.manifest["unfilled_attempts"] = osim.run_options(OptGated(strategy, lo, hi), ds.bars,
+                                                                        ds.context["chain"], ds.context, slip)
         out = []
         for t in trades:
             if lo <= t["signal_date"] <= hi:
@@ -284,6 +308,9 @@ def development(strategy_id, root, reference=False, exp_path=X.PATH, status_path
     ds = dataset(s.definition.kind, root, protocol, "development")
     trades = run(s, ds, protocol)
     st = S.summary(trades)
+    if "unfilled_attempts" in ds.manifest:
+        st["unfilled_attempts"] = ds.manifest.pop("unfilled_attempts")
+        st["stale_legs"] = sum(t.get("stale_legs", 0) for t in trades)
     gate = section(s.definition.kind, protocol)[0]["development"]
     mt = _min_trades(s.definition.kind, gate)
     checks = [_check("trades", ">= %d" % mt, st["trades"], st["trades"] >= mt),
@@ -319,10 +346,15 @@ def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS):
     ds = dataset(kind, root, protocol, "development")
     lo, hi, _ = D.periods(protocol)["development"]
     base = run(s, ds, protocol)
+    base_unfilled = ds.manifest.pop("unfilled_attempts", None)
     vs = {name: (base if not ov else run(variant(strategy_id, ov), ds, protocol))
           for name, ov in grid_variants(strategy_id, protocol)}
     g = gates["validation"]
     st = S.summary(base)
+    ds.manifest.pop("unfilled_attempts", None)
+    if base_unfilled is not None:
+        st["unfilled_attempts"] = base_unfilled
+        st["stale_legs"] = sum(t.get("stale_legs", 0) for t in base)
     bs = S.block_bootstrap(base, **{k: protocol["bootstrap"][k] for k in ("resamples", "seed", "lower_pct")})
     s_cost = S.summary(S.recost(base, stress["cost_multiplier"]))
     s_slip = S.summary(run(s, ds, protocol, slip_bps=stress["slippage_bps"]))
@@ -347,9 +379,10 @@ def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS):
     sens = {name: S.summary(tr).get("avg_r_net") for name, tr in vs.items()}
     share = sum(1 for v in sens.values() if v is not None and v > 0) / len(sens)
     pbo = S.pbo_cscv(vs, lo, hi, protocol["pbo"]["blocks"])
-    groups = ("NIFTY", "BANKNIFTY") if kind == "futures" else ("top100", "next100")
+    derivative = kind in ("futures", "options")
+    groups = ("NIFTY", "BANKNIFTY") if derivative else ("top100", "next100")
     halves = {h: S.summary([t for t in base if t["half"] == h]).get("avg_r_net") for h in groups}
-    if kind == "futures":                     # four instruments: concentration is in single trades
+    if derivative:                            # few instruments: concentration is in single trades
         best = sorted(base, key=lambda t: -t["r_net"])[:5]
         top5 = ["%s %s" % (t["symbol"], t["signal_date"]) for t in best]
         wo = S.summary([t for t in base if t not in best]).get("avg_r_net")
@@ -361,7 +394,7 @@ def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS):
         top5 = sorted(by_sym, key=lambda k: -by_sym[k])[:5]
         wo = S.summary([t for t in base if t["symbol"] not in top5]).get("avg_r_net")
         wo_gate, wo_name = g["without_top5_symbols_avg_r_net_gt"], "without the 5 best stocks"
-    dropped = [] if kind == "futures" else [t for t in run(s, ds, protocol, keep_suspect=True) if t.get("suspect")]
+    dropped = [] if derivative else [t for t in run(s, ds, protocol, keep_suspect=True) if t.get("suspect")]
     suspect_info = {"trades_dropped": len(dropped), "their_avg_r_net": S.summary(dropped).get("avg_r_net"),
                     "avg_r_net_if_kept": S.summary(base + dropped).get("avg_r_net")}
     checks = [
@@ -378,7 +411,7 @@ def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS):
                "%.0f %%" % (share * 100), share >= g["sensitivity_positive_share_ge"]),
         _check("PBO (CSCV)", "<= %s" % g["pbo_le"], pbo["pbo"],
                pbo["pbo"] is not None and pbo["pbo"] <= g["pbo_le"]),
-        _check("NIFTY and BANKNIFTY" if kind == "futures" else "both universe halves", "avg net R > 0", halves,
+        _check("NIFTY and BANKNIFTY" if derivative else "both universe halves", "avg net R > 0", halves,
                all((v or 0) > 0 for v in halves.values())),
         _check(wo_name, "avg net R > 0", wo, (wo or 0) > wo_gate),
     ]
@@ -388,6 +421,7 @@ def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS):
                "info_slippage_20bps": s_slip20, "walk_forward": {"chosen": chosen, "oos": wf, "base_by_year": folds},
                "sensitivity": sens, "pbo": pbo, "halves": halves, "top5_symbols": top5,
                "suspect_windows": suspect_info}
+    ds.manifest.pop("unfilled_attempts", None)
     path, sha = save_trades(root, "%s_validation_%s" % (_fname(key), _dt.datetime.now().strftime("%Y%m%d%H%M%S")),
                             base)
     rec = X.append("validation", key, {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha,
@@ -421,6 +455,9 @@ def holdout(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, git
     ds = dataset(s.definition.kind, root, protocol, "holdout")
     trades = run(s, ds, protocol)
     st = S.summary(trades)
+    if "unfilled_attempts" in ds.manifest:
+        st["unfilled_attempts"] = ds.manifest.pop("unfilled_attempts")
+        st["stale_legs"] = sum(t.get("stale_legs", 0) for t in trades)
     g = section(s.definition.kind, protocol)[0]["holdout"]
     stressed = S.summary(S.recost(trades, g["cost_multiplier"]))
     mt = _min_trades(s.definition.kind, g)
