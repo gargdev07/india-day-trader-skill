@@ -10,7 +10,7 @@ requires-python = ">=3.8"
 license = {text = "MIT"}
 
 [project.optional-dependencies]
-research = ["pyarrow>=12"]
+research = ["pyarrow>=12", "numpy>=1.24"]
 
 [tool.setuptools]
 packages = ["india_quant", "india_quant.data", "india_quant.futures", "india_quant.options", "india_quant.paper",

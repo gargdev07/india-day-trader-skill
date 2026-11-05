@@ -1,0 +1,166 @@
+"""Synthetic markets with a known truth, for testing the tester. NOT trading strategies.
+
+Nothing here is registered: the strategy registry, the lock file and the research pipeline never see
+these classes (tests/test_tester_validation.py checks that). A result on this data says something about
+the test procedure and nothing about any market.
+
+The market: every stock's price is a martingale, built from 78 intraday steps a session (the number
+of 5-minute bars in an NSE day) plus an overnight gap, with a shared market factor. So high and low come
+from a real path, and a stop hit intraday is consistent with the close. A short-lived 'event' raises a
+stock's volume to about 5x on one session. The planted edge is the only predictable thing in the data:
+a total log drift of `edge_pct` spread over the K sessions after an event. With edge_pct = 0 no rule has an
+edge, by construction.
+"""
+
+import datetime as _dt
+import hashlib
+import json
+import zlib
+from dataclasses import dataclass
+from random import Random
+
+import numpy as np
+
+from ..strategy import features as F
+from ..strategy.base import Definition, ExitPlan, Strategy
+from . import data as D
+
+STEPS = 78
+FIRST = _dt.date(2019, 1, 1)
+
+
+@dataclass(frozen=True)
+class Market:
+    """A recipe for one synthetic market. The seed fixes every number it produces."""
+    seed: int
+    edge_pct: float = 0.0        # total drift over the K sessions after an event, in percent; negative loses
+    event_prob: float = 0.01     # chance of an event, per stock and session
+    stocks: int = 120
+    edge_sessions: int = 5
+    last: _dt.date = _dt.date(2025, 10, 31)
+    market_vol: float = 0.008    # daily, the shared factor
+    stock_vol: float = 0.013     # daily, each stock's own
+    overnight_share: float = 0.2  # of each day's variance
+    event_volume: float = 5.0
+    volume_noise: float = 0.3
+
+
+def sessions(first, last):
+    d, out = first, []
+    while d <= last:
+        if d.weekday() < 5:
+            out.append(d)
+        d += _dt.timedelta(days=1)
+    return out
+
+
+def _stock_bars(m, days, market_steps, market_night, rng, index):
+    """One stock's bars and the session indexes of its events."""
+    n = len(days)
+    sd_night = m.stock_vol * np.sqrt(m.overnight_share)
+    sd_step = m.stock_vol * np.sqrt((1 - m.overnight_share) / STEPS)
+    night = market_night + rng.normal(0, sd_night, n)
+    steps = market_steps + rng.normal(0, sd_step, (n, STEPS))
+    events = np.flatnonzero(rng.random(n) < m.event_prob)
+    if m.edge_pct:
+        per_step = np.log1p(m.edge_pct / 100.0) / (m.edge_sessions * STEPS)
+        for e in events:
+            steps[e + 1:e + 1 + m.edge_sessions] += per_step
+    # martingale: take off the convexity of each log step, so that only the planted drift is predictable
+    var_step = (m.market_vol ** 2 * (1 - m.overnight_share) / STEPS + sd_step ** 2)
+    var_night = m.market_vol ** 2 * m.overnight_share + sd_night ** 2
+    steps -= var_step / 2
+    night = night - var_night / 2
+    price = float(rng.uniform(200, 3000))
+    log_p = np.log(price)
+    volume = 1e6 * np.exp(rng.normal(0, m.volume_noise, n))
+    volume[events] *= m.event_volume
+    bars = []
+    rank = index + 1 if index < m.stocks // 2 else 100 + index + 1 - m.stocks // 2      # half in each universe half
+    for i, d in enumerate(days):
+        log_p += night[i]
+        o = float(np.exp(log_p))
+        path = log_p + np.cumsum(steps[i])
+        log_p = float(path[-1])
+        c = float(np.exp(log_p))
+        h, l = max(o, float(np.exp(path.max()))), min(o, float(np.exp(path.min())))
+        bars.append({"d": d, "o": o, "h": h, "l": l, "c": c, "v": int(volume[i]), "u": True, "rank": rank})
+    return bars, events
+
+
+def market_dataset(m):
+    """-> (research Dataset for the development period, {symbol: [event session indexes]})."""
+    days = sessions(FIRST, m.last)
+    rng = np.random.default_rng(m.seed)
+    # a path shared by all stocks, not a straight line: a move earlier today says nothing about later today
+    market_steps = rng.normal(0, m.market_vol * np.sqrt((1 - m.overnight_share) / STEPS), (len(days), STEPS))
+    market_night = rng.normal(0, m.market_vol * np.sqrt(m.overnight_share), len(days))
+    bars, events = {}, {}
+    for k in range(m.stocks):
+        sym = "SYN%03d" % k
+        bars[sym], events[sym] = _stock_bars(m, days, market_steps, market_night, np.random.default_rng([m.seed, k]), k)
+    manifest = {"synthetic": True, "market": {k: str(v) for k, v in m.__dict__.items()}, "sessions": len(days)}
+    return D.Dataset("development", bars, [], {}, days, {}, set(), manifest), events
+
+
+def trades_fingerprint(trades):
+    """sha256 of the trades' identifying numbers, in a fixed order: equal only if every trade is equal."""
+    rows = sorted((t["symbol"], str(t["signal_date"]), str(t["entry_date"]), str(t["exit_date"]), t["entry"], t["exit"],
+                   t["stop"], t["shares"], t["r"], t["r_net"], t["exit_why"]) for t in trades)
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+
+# ---------------------------------------------------------------- strategies with a known truth
+
+
+def _definition(id_, name, hypothesis, params, entry):
+    return Definition(id=id_, version="1", name=name, hypothesis=hypothesis, source="Synthetic tester validation: not a trading idea",
+                      kind="per_stock", timeframe="daily", universe="synthetic stocks only", required_data=("synthetic OHLCV",),
+                      params=params, entry=entry, exit="The close of the max_bars-th session.",
+                      stop="atr_stop x ATR(14) below the entry open.", data_status="SYNTHETIC")
+
+
+class _Timed(Strategy):
+    def exit_plan(self, i, bars, f, ctx):
+        p = self.definition.p
+        return ExitPlan(p["atr_stop"] * f["atr"][i], max_bars=p["max_bars"])
+
+
+class SynEventStrategy(_Timed):
+    """Buys the session after a volume spike: it sees the planted edge when one exists."""
+    DEFINITION = _definition(
+        "syn_event", "Synthetic event follower", "Planted: stocks drift after a volume spike, when the market was built with an edge.",
+        (("vol_mult", 3.0), ("rvol_n", 20), ("atr_stop", 2.0), ("max_bars", 5)),
+        "Volume at least vol_mult x its previous 20-session average: buy the next open.")
+
+    def prepare(self, bars, ctx):
+        return {"rvol": F.relative_volume(bars, self.definition.p["rvol_n"]), "atr": F.atr(bars, 14)}
+
+    def signal_at(self, i, bars, f, ctx):
+        if f["atr"][i] is None or f["rvol"][i] is None or f["rvol"][i] < self.definition.p["vol_mult"]:
+            return None
+        return self._signal(None, bars, i, self.definition.p["atr_stop"] * f["atr"][i], None, "volume spike", {})
+
+
+class SynRandomStrategy(_Timed):
+    """Buys on coin flips unrelated to anything, however the market was built."""
+    DEFINITION = _definition(
+        "syn_random", "Synthetic coin flip", "None: entries are random, so there is no edge to find.",
+        (("entry_prob", 0.01), ("flip_seed", 1), ("atr_stop", 2.0), ("max_bars", 5)),
+        "A seeded coin flip with chance entry_prob each session: buy the next open.")
+
+    def prepare(self, bars, ctx):
+        p = self.definition.p
+        rng = Random(zlib.crc32(repr((p["flip_seed"], p["entry_prob"], round(bars[0]["o"], 6))).encode()))
+        return {"flip": [rng.random() < p["entry_prob"] for _ in bars], "atr": F.atr(bars, 14)}
+
+    def signal_at(self, i, bars, f, ctx):
+        if f["atr"][i] is None or not f["flip"][i]:
+            return None
+        return self._signal(None, bars, i, self.definition.p["atr_stop"] * f["atr"][i], None, "coin flip", {})
+
+
+EVENT_GRID = {"vol_mult": [2.5, 3.0, 3.5], "max_bars": [4, 5, 6]}
+RANDOM_GRID = {"entry_prob": [0.005, 0.01, 0.015], "max_bars": [4, 5, 6]}
+GRIDS = {"syn_event": EVENT_GRID, "syn_random": RANDOM_GRID}
+SYNTHETIC = {"syn_event": SynEventStrategy, "syn_random": SynRandomStrategy}

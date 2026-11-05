@@ -160,15 +160,19 @@ def dataset(kind, root, protocol, period):
 
 
 def variant(strategy_id, overrides=None):
-    """A strategy instance with some parameters changed (a research variant, never registered)."""
-    base = registry.get(strategy_id)
+    """A registered strategy with some parameters changed (a research variant, never registered)."""
+    return variant_of(registry.get(strategy_id), overrides)
+
+
+def variant_of(base, overrides=None):
+    """Any strategy instance with some parameters changed."""
     if not overrides:
         return base
     dfn = base.definition
     p = dict(dfn.params)
     for k in overrides:
         if k not in p:
-            raise ResearchError("%s has no parameter %s" % (strategy_id, k))
+            raise ResearchError("%s has no parameter %s" % (dfn.id, k))
     p.update(overrides)
     tag = ",".join("%s=%s" % (k, overrides[k]) for k in sorted(overrides))
     inst = type(base)()
@@ -227,8 +231,12 @@ def run(strategy, ds, protocol, slip_bps=None, sizing=None, keep_suspect=False):
 def grid_variants(strategy_id, protocol):
     """[(name, overrides)] for the pre-registered grid; the base rules first."""
     base_s = registry.get(strategy_id)
-    grid = section(base_s.definition.kind, protocol)[1].get(strategy_id)
-    base = base_s.definition.p
+    return variants_for(base_s, section(base_s.definition.kind, protocol)[1].get(strategy_id))
+
+
+def variants_for(strategy, grid):
+    """[(name, overrides)] for a grid around a strategy's own parameters; the base rules first."""
+    base = strategy.definition.p
     out = [("base", {})]
     if not grid:
         return out
@@ -297,21 +305,13 @@ def _set_status(sid, new, reason, evidence, status_path):
 
 # ---------------------------------------------------------------- stages
 
-def development(strategy_id, root, reference=False, exp_path=X.PATH, status_path=registry.STATUS, revision=False):
-    """revision: the same rules re-run on corrected data (protocol "data_revision"). Recorded under its own
-    kind beside the original, and it never moves a status."""
-    protocol, psha = load_protocol()
-    s = registry.get(strategy_id)
-    key = s.definition.key()
-    cur = registry.status(strategy_id, status_path)
-    if not reference and not revision and cur != "RESEARCH":
-        raise ResearchError("%s is %s: the development stage runs once, from RESEARCH" % (strategy_id, cur))
-    if reference and not revision and X.find(exp_path, kind="reference", strategy=key):
-        raise ResearchError("%s already has its reference run" % key)
-    ds = dataset(s.definition.kind, root, protocol, "development")
+def judge_development(s, ds, protocol):
+    """The development gate on a strategy and a dataset, with no side effects: nothing is recorded and no
+    status moves. The research stages and the synthetic tester validation both judge through this function,
+    so what the validation proves is about the real gate. -> (trades, summary, checks, verdict)."""
     trades = run(s, ds, protocol)
     st = S.summary(trades)
-    st["performance"] = S.performance(trades, *D.periods(protocol)["development"][:2])
+    st["performance"] = S.performance(trades, *D.periods(protocol)[ds.period][:2])
     if "unfilled_attempts" in ds.manifest:
         st["unfilled_attempts"] = ds.manifest.pop("unfilled_attempts")
         st["stale_legs"] = sum(t.get("stale_legs", 0) for t in trades)
@@ -322,41 +322,18 @@ def development(strategy_id, root, reference=False, exp_path=X.PATH, status_path
                      (st.get("avg_r_net") or 0) > gate["avg_r_net_gt"]),
               _check("profit factor (net)", ">= %s" % gate["profit_factor_ge"], st.get("profit_factor"),
                      (st.get("profit_factor") or 0) >= gate["profit_factor_ge"])]
-    passed = all(c["pass"] for c in checks)
-    verdict = "PASS" if passed else "FAIL"
-    path, sha = save_trades(root, "%s_development_%s" % (_fname(key), _dt.datetime.now().strftime("%Y%m%d%H%M%S")),
-                            trades)
-    kind_name = "revision_development" if revision else ("reference" if reference else "development")
-    rec = X.append(kind_name, key,
-                   {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha, "data": ds.manifest,
-                    "period": "development", "variants": 1, "verdict": verdict, "checks": checks, "metrics": st,
-                    "trades_file": path, "trades_sha256": sha}, path=exp_path)
-    notes = NOTES + (["Reference run of an already rejected strategy: its status does not change."] if reference else [])
-    if revision:
-        notes = notes + ["Data revision: the same rules on corrected data. Its status does not change."]
-    rep = write_report(key, kind_name if revision else ("reference" if reference else "development"), verdict, checks, st,
-                       notes, rec["id"])
-    if not reference and not revision:
-        _set_status(strategy_id, "BACKTESTED" if passed else "REJECTED",
-                    "development stage %s (%s)" % (verdict, rec["id"]), rep, status_path)
-    return rec, rep
+    return trades, st, checks, "PASS" if all(c["pass"] for c in checks) else "FAIL"
 
 
-def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, revision=False):
-    protocol, psha = load_protocol()
-    s = registry.get(strategy_id)
-    key = s.definition.key()
-    if not revision and registry.status(strategy_id, status_path) != "BACKTESTED":
-        raise ResearchError("%s must be BACKTESTED to enter validation (it is %s)" %
-                            (strategy_id, registry.status(strategy_id, status_path)))
+def judge_validation(s, ds, protocol, grid):
+    """The validation gate on a strategy, its grid and a dataset, with no side effects.
+    -> (base trades, numbers, checks, verdict, number of variants)."""
     kind = s.definition.kind
     gates, _, stress, _ = section(kind, protocol)
-    ds = dataset(kind, root, protocol, "development")
     lo, hi, _ = D.periods(protocol)["development"]
     base = run(s, ds, protocol)
     base_unfilled = ds.manifest.pop("unfilled_attempts", None)
-    vs = {name: (base if not ov else run(variant(strategy_id, ov), ds, protocol))
-          for name, ov in grid_variants(strategy_id, protocol)}
+    vs = {name: (base if not ov else run(variant_of(s, ov), ds, protocol)) for name, ov in variants_for(s, grid)}
     g = gates["validation"]
     st = S.summary(base)
     st["performance"] = S.performance(base, lo, hi)
@@ -424,21 +401,66 @@ def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, 
                all((v or 0) > 0 for v in halves.values())),
         _check(wo_name, "avg net R > 0", wo, (wo or 0) > wo_gate),
     ]
-    passed = all(c["pass"] for c in checks)
-    verdict = "PASS" if passed else "FAIL"
+    verdict = "PASS" if all(c["pass"] for c in checks) else "FAIL"
     numbers = {"base": st, "bootstrap": bs, "stress_costs": s_cost, "stress_slippage": s_slip,
                "info_slippage_20bps": s_slip20, "walk_forward": {"chosen": chosen, "oos": wf, "base_by_year": folds},
                "sensitivity": sens, "pbo": pbo, "halves": halves, "top5_symbols": top5,
                "suspect_windows": suspect_info}
     ds.manifest.pop("unfilled_attempts", None)
+    return base, numbers, checks, verdict, len(vs)
+
+
+def development(strategy_id, root, reference=False, exp_path=X.PATH, status_path=registry.STATUS, revision=False):
+    """revision: the same rules re-run on corrected data (protocol "data_revision"). Recorded under its own
+    kind beside the original, and it never moves a status."""
+    protocol, psha = load_protocol()
+    s = registry.get(strategy_id)
+    key = s.definition.key()
+    cur = registry.status(strategy_id, status_path)
+    if not reference and not revision and cur != "RESEARCH":
+        raise ResearchError("%s is %s: the development stage runs once, from RESEARCH" % (strategy_id, cur))
+    if reference and not revision and X.find(exp_path, kind="reference", strategy=key):
+        raise ResearchError("%s already has its reference run" % key)
+    ds = dataset(s.definition.kind, root, protocol, "development")
+    trades, st, checks, verdict = judge_development(s, ds, protocol)
+    passed = verdict == "PASS"
+    path, sha = save_trades(root, "%s_development_%s" % (_fname(key), _dt.datetime.now().strftime("%Y%m%d%H%M%S")),
+                            trades)
+    kind_name = "revision_development" if revision else ("reference" if reference else "development")
+    rec = X.append(kind_name, key,
+                   {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha, "data": ds.manifest,
+                    "period": "development", "variants": 1, "verdict": verdict, "checks": checks, "metrics": st,
+                    "trades_file": path, "trades_sha256": sha}, path=exp_path)
+    notes = NOTES + (["Reference run of an already rejected strategy: its status does not change."] if reference else [])
+    if revision:
+        notes = notes + ["Data revision: the same rules on corrected data. Its status does not change."]
+    rep = write_report(key, kind_name if revision else ("reference" if reference else "development"), verdict, checks, st,
+                       notes, rec["id"])
+    if not reference and not revision:
+        _set_status(strategy_id, "BACKTESTED" if passed else "REJECTED",
+                    "development stage %s (%s)" % (verdict, rec["id"]), rep, status_path)
+    return rec, rep
+
+
+def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, revision=False):
+    protocol, psha = load_protocol()
+    s = registry.get(strategy_id)
+    key = s.definition.key()
+    if not revision and registry.status(strategy_id, status_path) != "BACKTESTED":
+        raise ResearchError("%s must be BACKTESTED to enter validation (it is %s)" %
+                            (strategy_id, registry.status(strategy_id, status_path)))
+    kind = s.definition.kind
+    ds = dataset(kind, root, protocol, "development")
+    base, numbers, checks, verdict, n_variants = judge_validation(s, ds, protocol, section(kind, protocol)[1].get(strategy_id))
+    passed = verdict == "PASS"
     path, sha = save_trades(root, "%s_validation_%s" % (_fname(key), _dt.datetime.now().strftime("%Y%m%d%H%M%S")),
                             base)
     rec = X.append("revision_validation" if revision else "validation", key,
                    {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha,
-                                        "data": ds.manifest, "period": "development", "variants": len(vs),
+                                        "data": ds.manifest, "period": "development", "variants": n_variants,
                                         "verdict": verdict, "checks": checks, "metrics": numbers,
                                         "trades_file": path, "trades_sha256": sha}, path=exp_path)
-    notes = NOTES + ["%d variants were run for this strategy (the trials PBO accounts for)." % len(vs)]
+    notes = NOTES + ["%d variants were run for this strategy (the trials PBO accounts for)." % n_variants]
     if revision:
         notes = notes + ["Data revision: the same rules on corrected data. Its status does not change."]
     rep = write_report(key, "revision_validation" if revision else "validation", verdict, checks, numbers, notes, rec["id"])
