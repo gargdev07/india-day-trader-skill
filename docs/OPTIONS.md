@@ -155,8 +155,10 @@ largest possible loss.
   session before its open, so strikes can be far from where it opens.
 - **The close is not settlement.** The exit is at the session's close, as a trade in
   the market, so settlement charges are not modelled.
-- **A weekend session can fall between the eve and expiry.** "1 weekday to expiry"
-  then enters at that weekend session's open and holds until the expiry close.
+- **Weekend sessions and expiry.** "1 weekday to expiry" counts weekdays, so a
+  weekend session between the eve and expiry would enter a session early. Checked
+  before any run: in the development data the session after every expiry eve is the
+  expiry itself, on both indices.
 - **BANKNIFTY's weeklies end in late 2024**, so its expiry-day and weekly-breakout
   trades get much rarer after that.
 - **Monthly trades are few.** Two monthly strategies on two indices can only just

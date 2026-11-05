@@ -211,11 +211,15 @@ def annualised_basis(bars):
 
 
 def _trailing(x, n, i):
-    """The n values before i (i itself left out), or None when any is missing."""
-    if i < n:
-        return None
-    w = x[i - n:i]
-    return None if any(v is None for v in w) else w
+    """The last n values before i that exist (i itself left out), or None when there are fewer. A session with
+    no cash close (Yahoo lacks most weekend sessions) is skipped, so one gap does not blank the next n sessions."""
+    w = []
+    for k in range(i - 1, -1, -1):
+        if x[k] is not None:
+            w.append(x[k])
+            if len(w) == n:
+                return w[::-1]
+    return None
 
 
 def basis_z(basis, n):
@@ -290,8 +294,14 @@ class FutBasisCarry(FuturesStrategy):
         direction="long_short")
 
     def prepare(self, bars, ctx):
-        return {"basis": annualised_basis(bars), "atr": F.atr(bars, self.definition.p["atr_n"]),
-                "first": _first_session_flags(bars)}
+        basis = annualised_basis(bars)
+        first, seen = [], set()               # a month starts on its first session with a basis
+        for b, x in zip(bars, basis):
+            k = (b["d"].year, b["d"].month)
+            first.append(x is not None and k not in seen)
+            if x is not None:
+                seen.add(k)
+        return {"basis": basis, "atr": F.atr(bars, self.definition.p["atr_n"]), "first": first}
 
     def signal_at(self, i, bars, f, ctx):
         p = self.definition.p

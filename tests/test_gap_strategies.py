@@ -86,8 +86,22 @@ class Basis(unittest.TestCase):
         self.assertEqual(z[:3], [None, None, None])
         self.assertAlmostEqual(z[3], (100.0 - 2.0) / 1.0)
 
-    def test_a_gap_in_the_window_means_no_score(self):
-        self.assertEqual(FL.basis_z([1.0, None, 3.0, 4.0], 3)[3], None)
+    def test_a_session_with_no_cash_close_is_skipped_not_fatal(self):
+        z = FL.basis_z([1.0, None, 3.0, 5.0, 9.0], 3)
+        self.assertIsNone(z[1])                                       # no basis, no score
+        self.assertIsNone(z[3])                                       # only two earlier values exist
+        self.assertAlmostEqual(z[4], (9.0 - 3.0) / 2.0)               # window 1, 3, 5: the gap costs one session
+
+    def test_carry_month_starts_on_its_first_session_with_a_basis(self):
+        bars = with_spot(FS.continuous(contracts(n=300), 3))
+        s = FL.FutBasisCarry()
+        k = next(i for i, b in enumerate(bars) if i > 150 and bars[i - 1]["d"].month != b["d"].month)
+        bars[k]["spot"] = None
+        f = s.prepare(bars, {})
+        self.assertFalse(f["first"][k])
+        self.assertTrue(f["first"][k + 1])
+        self.assertIsNone(s.signal_at(k, bars, f, {}))
+        self.assertEqual(sum(f["first"][k:k + 15]), 1)
 
     def test_reversion_goes_long_a_cheap_future_and_short_a_rich_one(self):
         bars = with_spot(FS.continuous(contracts(n=500), 3))

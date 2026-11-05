@@ -133,6 +133,14 @@ unchanged.
   has a cash close.
 - **Basis.** (future / cash index − 1) × 365 / days to expiry, on the real contract
   price, so later rolls and a constant shift cannot change it.
+- **Sessions with no cash close.** Yahoo has only one of the eight weekend sessions
+  in these futures bars (NIFTY on 2025-02-01). A basis rule cannot signal on such a
+  day. "The previous n sessions" means the last n that have a cash close, and a month
+  starts on its first session with a basis, so BANKNIFTY's February 2025 starts on
+  the 3rd. The first code treated any gap as no score, which would have blanked 255
+  of 1,327 development sessions on NIFTY and 319 on BANKNIFTY. A coverage check found
+  that and it was fixed before any run. A position already open still exits by its
+  stop or at the next rebalance.
 
 | id | idea | rules (base) | source |
 | --- | --- | --- | --- |
