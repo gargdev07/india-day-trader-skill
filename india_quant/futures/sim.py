@@ -100,13 +100,16 @@ def cost_trade(t, bars, schedule="zerodha_nse"):
     side_in, side_out = ("buy", "sell") if s > 0 else ("sell", "buy")
     c = costs.order_costs("futures", t["entry_date"], side_in, e_real * lot, schedule).total
     c += costs.order_costs("futures", t["exit_date"], side_out, x_real * lot, schedule).total
+    traded = e_real + x_real
     for k in t["roll_indices"]:
         b = bars[k]
         c += costs.order_costs("futures", b["d"], side_out, b["raw_c"] * lot, schedule).total
         c += costs.order_costs("futures", b["d"], side_in, b["next_raw_c"] * lot, schedule).total
+        traded += b["raw_c"] + b["next_raw_c"]
     gross = t["points"] * lot
     t.update(shares=lot, lot_source=src, segment="futures", gross=round(gross, 2), costs=round(c, 2),
-             net=round(gross - c, 2), r_net=round((gross - c) / (t["risk"] * lot), 4))
+             net=round(gross - c, 2), r_net=round((gross - c) / (t["risk"] * lot), 4),
+             turnover_inr=round(traded * lot, 2))
     return t
 
 

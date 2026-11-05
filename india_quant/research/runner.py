@@ -248,7 +248,7 @@ def save_trades(root, name, trades):
     p = d / (name + ".csv.gz")
     cols = ["symbol", "signal_date", "entry_date", "exit_date", "direction", "entry", "stop", "target", "exit",
             "exit_why", "shares", "segment", "rolls", "expiry", "strikes", "stale_legs", "r", "r_net", "gross", "costs",
-            "net", "half", "reason"]
+            "net", "half", "reason", "turnover_inr"]
     with gzip.open(p, "wt", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(cols)
@@ -311,6 +311,7 @@ def development(strategy_id, root, reference=False, exp_path=X.PATH, status_path
     ds = dataset(s.definition.kind, root, protocol, "development")
     trades = run(s, ds, protocol)
     st = S.summary(trades)
+    st["performance"] = S.performance(trades, *D.periods(protocol)["development"][:2])
     if "unfilled_attempts" in ds.manifest:
         st["unfilled_attempts"] = ds.manifest.pop("unfilled_attempts")
         st["stale_legs"] = sum(t.get("stale_legs", 0) for t in trades)
@@ -358,6 +359,7 @@ def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, 
           for name, ov in grid_variants(strategy_id, protocol)}
     g = gates["validation"]
     st = S.summary(base)
+    st["performance"] = S.performance(base, lo, hi)
     ds.manifest.pop("unfilled_attempts", None)
     if base_unfilled is not None:
         st["unfilled_attempts"] = base_unfilled
@@ -465,6 +467,7 @@ def holdout(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, git
     ds = dataset(s.definition.kind, root, protocol, "holdout")
     trades = run(s, ds, protocol)
     st = S.summary(trades)
+    st["performance"] = S.performance(trades, *D.periods(protocol)["holdout"][:2])
     if "unfilled_attempts" in ds.manifest:
         st["unfilled_attempts"] = ds.manifest.pop("unfilled_attempts")
         st["stale_legs"] = sum(t.get("stale_legs", 0) for t in trades)

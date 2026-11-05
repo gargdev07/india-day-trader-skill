@@ -132,7 +132,8 @@ def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule="zerodha
             "risk": round(risk, 4), "points": round(points, 4), "r": round(points / risk, 4), "shares": lot,
             "lot_source": src, "segment": "options", "gross": round(gross, 2), "costs": round(c, 2),
             "net": round(gross - c, 2), "r_net": round((gross - c) / (risk * lot), 4), "stale_legs": stale,
-            "rolls": 0, "expiry": st.expiry, "strikes": ",".join("%+d%s%g" % (l.qty, l.kind, l.strike) for l in st.legs)}
+            "rolls": 0, "expiry": st.expiry, "strikes": ",".join("%+d%s%g" % (l.qty, l.kind, l.strike) for l in st.legs),
+            "turnover_inr": round((sum(fills) + sum(exit_fills)) * lot, 2)}
 
 
 def _at_close(legs, qs, slip_bps):

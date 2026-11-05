@@ -60,6 +60,112 @@ def mean(xs):
     return sum(xs) / len(xs) if xs else 0.0
 
 
+def _months(a, b):
+    """Every (year, month) from a to b inclusive."""
+    y, m, out = a.year, a.month, []
+    while (y, m) <= (b.year, b.month):
+        out.append((y, m))
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def _merged_days(spans):
+    """Calendar days covered by inclusive (from, to) date spans, overlaps counted once."""
+    total, end = 0, None
+    for a, b in sorted(spans):
+        if end is None or a > end:
+            total += (b - a).days + 1
+            end = b
+        elif b > end:
+            total += (b - end).days
+            end = b
+    return total
+
+
+def tail_loss(rs, pct=5):
+    """Mean of the worst pct % of the values (at least one), the expected shortfall. None without values."""
+    if not rs:
+        return None
+    worst = sorted(rs)[:max(1, int(math.ceil(len(rs) * pct / 100.0)))]
+    return sum(worst) / len(worst)
+
+
+def performance(trades, start=None, end=None):
+    """The directive's fuller metric list, from realised trades. Definitions, all net of costs:
+
+    monthly        {YYYY-MM: trades, sum_r_net, net_inr}, by exit month, empty months included
+    sharpe         mean / sd of monthly sum R x sqrt(12), no risk-free rate taken off (R is not capital)
+    sortino        the same over the downside deviation below 0, taken over all months
+    recovery       sum of net R / maximum drawdown in R, exit-date order
+    tail loss      worst trade, mean of the worst 5 % of trades, and worst month, all in R
+    turnover       round trips a year, and rupees traded a year (every order, rolls included) where the
+                   engine records them; for cash, entry and exit value when it does not
+    cost share     costs / gross profit of the winning trades, and costs / total gross P&L when that is positive
+    exposure       share of calendar days with any position open; average open positions
+    consecutive    longest run of losing trades, exit-date order
+
+    start and end fix the period (dates); by default it runs from the first entry to the last exit. P&L counts
+    when a trade closes, so Sharpe and Sortino miss swings inside a holding period and flatter long holds."""
+    if not trades:
+        return {"trades": 0}
+    entries = [_d(t["entry_date"]) for t in trades]
+    exits = [_d(t["exit_date"]) for t in trades]
+    lo, hi = (_d(start) if start else min(entries)), (_d(end) if end else max(exits))
+    lo, hi = min(lo, min(entries)), max(hi, max(exits))
+    months = {k: {"trades": 0, "sum_r_net": 0.0, "net_inr": 0.0} for k in _months(lo, hi)}
+    for t, x in zip(trades, exits):
+        m = months[(x.year, x.month)]
+        m["trades"] += 1
+        m["sum_r_net"] += t["r_net"]
+        m["net_inr"] += t["net"]
+    series = [months[k]["sum_r_net"] for k in sorted(months)]
+    avg = mean(series)
+    sd = math.sqrt(sum((x - avg) ** 2 for x in series) / (len(series) - 1)) if len(series) > 1 else 0.0
+    down = math.sqrt(sum(min(x, 0.0) ** 2 for x in series) / len(series))
+    ordered = sorted(trades, key=lambda t: (_d(t["exit_date"]), t["symbol"]))
+    eq = peak = dd = 0.0
+    run = longest = 0
+    for t in ordered:
+        eq += t["r_net"]
+        peak = max(peak, eq)
+        dd = max(dd, peak - eq)
+        run = run + 1 if t["r_net"] <= 0 else 0
+        longest = max(longest, run)
+    rn = [t["r_net"] for t in trades]
+    years = ((hi - lo).days + 1) / 365.25
+    known = []
+    for t in trades:
+        v = t.get("turnover_inr")
+        if v in (None, "") and t.get("segment") not in ("futures", "options"):
+            v = (t["entry"] + t["exit"]) * t["shares"]    # cash prices are real; futures ones are back-adjusted
+        known.append(None if v in (None, "") else float(v))
+    win_gross = sum(t["gross"] for t in trades if t["gross"] > 0)
+    tot_gross = sum(t["gross"] for t in trades)
+    tot_cost = sum(t["costs"] for t in trades)
+    period_days = (hi - lo).days + 1
+    held = [(a, b) for a, b in zip(entries, exits)]
+    return {
+        "trades": len(trades),
+        "period": [lo.isoformat(), hi.isoformat()],
+        "sharpe": round(avg / sd * math.sqrt(12), 3) if sd > 0 else None,
+        "sortino": round(avg / down * math.sqrt(12), 3) if down > 0 else None,
+        "recovery_factor": round(eq / dd, 3) if dd > 0 else None,
+        "worst_trade_r": round(min(rn), 4),
+        "tail_loss_5pct_r": round(tail_loss(rn), 4),
+        "worst_month_r": round(min(series), 3),
+        "round_trips_per_year": round(len(trades) / years, 1),
+        "turnover_inr_per_year": round(sum(known) / years, 0) if all(v is not None for v in known) else None,
+        "cost_to_gross_profit": round(tot_cost / win_gross, 4) if win_gross > 0 else None,
+        "cost_to_total_gross": round(tot_cost / tot_gross, 4) if tot_gross > 0 else None,
+        "exposure": round(_merged_days(held) / period_days, 4),
+        "avg_open_positions": round(sum((b - a).days + 1 for a, b in held) / period_days, 3),
+        "max_consecutive_losses": longest,
+        "positive_months": round(sum(1 for x in series if x > 0) / len(series), 4),
+        "monthly": {"%04d-%02d" % k: {"trades": v["trades"], "sum_r_net": round(v["sum_r_net"], 3),
+                                      "net_inr": round(v["net_inr"], 2)} for k, v in sorted(months.items())},
+    }
+
+
 def block_bootstrap(trades, resamples=5000, seed=20261102, lower_pct=5):
     """Mean net R with calendar months of the exit as blocks (keeps a month's correlated trades
     together). -> {mean, lower, upper, p_le_0}."""
