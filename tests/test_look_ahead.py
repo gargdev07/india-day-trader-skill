@@ -1,6 +1,7 @@
 """The look-ahead audit: it catches each planted cheat, passes clean rules, and checks every strategy kind."""
 
 import datetime as dt
+import json
 import os
 import random
 import sys
@@ -190,6 +191,34 @@ class Intraday(unittest.TestCase):
                 got = super().session_signal(day, ctx)
                 return got if got and last["c"] > day[0]["o"] else None     # only on days that end up
         self.assertFalse(C.audit_intraday(Peek(), sess)["clean"])
+
+
+class RecordedStudy(unittest.TestCase):
+    """The published evidence: it must exist, agree with itself, and cover every real strategy."""
+
+    def test_the_recorded_study_met_its_criteria_from_a_clean_commit(self):
+        folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "research", "tester_validation")
+        with open(os.path.join(folder, "lookahead_results.json"), encoding="utf-8") as fh:
+            doc = json.load(fh)
+        self.assertFalse(doc["git_dirty"])
+        self.assertTrue(all(c["pass"] for c in doc["criteria"].values()))
+        log = os.path.join(folder, "lookahead_experiments.jsonl")
+        self.assertEqual(R.X.verify(log), [])
+        rows = R.X.read(log)
+        self.assertEqual(len(rows), 45)
+        self.assertTrue(all(r["flagged"] for r in rows if r["cheat"]))
+        self.assertFalse(any(r["flagged"] for r in rows if not r["cheat"]))
+
+    def test_every_real_strategy_has_an_audit_record_and_no_status_moved(self):
+        audits = {r["strategy"]: r for r in R.X.read() if r["kind"] == "causality_audit"}
+        self.assertEqual(set(audits), set(registry.keys()))
+        self.assertFalse([k for k in registry.keys() if registry.status(k.split("@")[0]) in
+                          ("VALIDATION", "PAPER_APPROVED", "PAPER_ACTIVE")])
+
+    def test_no_audit_record_holds_pnl(self):
+        for r in R.X.read():
+            if r["kind"] == "causality_audit":
+                self.assertNotIn("avg_r_net", json.dumps(r))
 
 
 class Boundaries(unittest.TestCase):

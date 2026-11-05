@@ -1,0 +1,145 @@
+{
+ "by_strategy": {
+  "syn_event": {
+   "avg_r_net": -0.0629,
+   "by_test": {},
+   "flagged": 0,
+   "performance_gates_alone": 0,
+   "runs": 5
+  },
+  "syn_peek_bars": {
+   "avg_r_net": 0.33521999999999996,
+   "by_test": {
+    "signal": 67130
+   },
+   "flagged": 5,
+   "performance_gates_alone": 5,
+   "runs": 5
+  },
+  "syn_peek_context": {
+   "avg_r_net": 0.0012200000000000002,
+   "by_test": {
+    "signal": 104186
+   },
+   "flagged": 5,
+   "performance_gates_alone": 1,
+   "runs": 5
+  },
+  "syn_peek_cross": {
+   "avg_r_net": 2.7292,
+   "by_test": {
+    "engine prefix": 4,
+    "signal": 50
+   },
+   "flagged": 5,
+   "performance_gates_alone": 5,
+   "runs": 5
+  },
+  "syn_peek_exit": {
+   "avg_r_net": 0.10851999999999999,
+   "by_test": {
+    "engine prefix": 3,
+    "exit": 2209
+   },
+   "flagged": 5,
+   "performance_gates_alone": 5,
+   "runs": 5
+  },
+  "syn_peek_feature": {
+   "avg_r_net": 0.69178,
+   "by_test": {
+    "feature": 3983,
+    "signal": 2818
+   },
+   "flagged": 5,
+   "performance_gates_alone": 5,
+   "runs": 5
+  },
+  "syn_peek_filter": {
+   "avg_r_net": 0.19278,
+   "by_test": {
+    "signal": 1310
+   },
+   "flagged": 5,
+   "performance_gates_alone": 5,
+   "runs": 5
+  },
+  "syn_peek_global": {
+   "avg_r_net": -0.06614,
+   "by_test": {
+    "engine prefix": 1144,
+    "feature": 3910,
+    "signal": 36
+   },
+   "flagged": 5,
+   "performance_gates_alone": 0,
+   "runs": 5
+  },
+  "syn_random": {
+   "avg_r_net": -0.0744,
+   "by_test": {},
+   "flagged": 0,
+   "performance_gates_alone": 0,
+   "runs": 5
+  }
+ },
+ "criteria": {
+  "L1": {
+   "pass": true,
+   "required": "each of 7 cheats flagged 5 of 5",
+   "value": {
+    "syn_peek_bars": 5,
+    "syn_peek_context": 5,
+    "syn_peek_cross": 5,
+    "syn_peek_exit": 5,
+    "syn_peek_feature": 5,
+    "syn_peek_filter": 5,
+    "syn_peek_global": 5
+   }
+  },
+  "L2": {
+   "pass": true,
+   "required": "0 of 10 clean runs flagged",
+   "value": 0
+  },
+  "L3": {
+   "pass": true,
+   "required": "35 of 35 cheats fail development through this check",
+   "value": 35
+  },
+  "L4": {
+   "pass": true,
+   "required": "planted engine peek flagged, real engine not",
+   "value": {
+    "example": [
+     "SYN067 2022-08-03: exit 2022-08-05 at 3915.31 becomes 2022-08-11 at 3947.85 on the full data",
+     "SYN031 2022-10-20: exit 2022-10-26 at 1710.16 becomes 2022-11-04 at 1755.79 on the full data"
+    ],
+    "peeking_engine_problems": 21,
+    "peeking_trades_compared": 14167,
+    "real_engine_problems": 0,
+    "real_trades_compared": 14362
+   }
+  },
+  "L5": {
+   "pass": true,
+   "required": "identical on a repeat in new processes",
+   "value": {
+    "identical": true,
+    "pairs": 9
+   }
+  }
+ },
+ "git_commit": "84a4d6f051115c591dd0a32312736ecb85bc9740",
+ "git_dirty": false,
+ "passes_L1_to_L5": true,
+ "run_at": "2026-11-05T17:21:46.087123+00:00",
+ "seeds": [
+  2000,
+  2001,
+  2002,
+  2003,
+  2004
+ ],
+ "study": "tester validation 2: look-ahead"
+}

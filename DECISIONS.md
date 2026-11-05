@@ -2,6 +2,19 @@
 
 Newest first. Each records what was chosen, why, and what would reverse it.
 
+## 2026-11-05: The audit stays strict; the engine gets repaired
+
+**Decision.** When 9 real strategies were flagged because of engine behaviour, the audit was not given exceptions. The flags stand
+on record, and the fix belongs in the engine, in a separate task. **Why.** Exempting them would hide a real look-ahead: RELINFRA
+was the case that showed the "harmless" explanation was incomplete. **Cost.** Until the repair, a clean new strategy
+can be flagged, so new research waits. **Reverse if.** Never for convenience; only if a flag is shown to be wrong.
+
+## 2026-11-05: The look-ahead audit joins the development gate
+
+**Decision.** Protocol v8 adds the audit as a development check. **Why.** 26 of 35 cheating runs passed every performance
+check, so performance checks cannot do this job. It only adds a way to fail, and no earlier verdict moves. Runs recorded
+before v8 did not have it, and their later audit records (E00068 to E00101) sit beside them.
+
 ## 2026-11-05: Judge through the real gate, separate from recording
 
 **Decision.** Split `development` and `validation` into pure `judge_*` functions plus recording and status steps.

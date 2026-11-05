@@ -52,9 +52,9 @@
    }
   }
  },
- "git_commit": "a1e2ccd7d819e0add02cb6a26bd25f9e9c1dc3bd",
+ "git_commit": "84a4d6f051115c591dd0a32312736ecb85bc9740",
  "git_dirty": false,
- "run_at": "2026-11-05T16:58:22.960881+00:00",
+ "run_at": "2026-11-05T17:54:48.279842+00:00",
  "scenarios": {
   "loser": {
    "avg_bootstrap_lower": -0.3672666666666667,
@@ -128,23 +128,23 @@
    "validation_pass": 3
   },
   "random_on_edge": {
-   "avg_bootstrap_lower": -0.10507333333333334,
-   "avg_pbo": 0.52884,
-   "avg_r": 0.006840000000000001,
-   "avg_r_net": -0.060790000000000004,
-   "avg_trades": 1584.6,
+   "avg_bootstrap_lower": -0.10662333333333333,
+   "avg_pbo": 0.5538333333333333,
+   "avg_r": 0.006683333333333333,
+   "avg_r_net": -0.06095,
+   "avg_trades": 1596.7333333333333,
    "development_pass": 0,
    "failed_checks": {
-    "PBO (CSCV)": 25,
+    "PBO (CSCV)": 23,
     "average net R": 30,
     "bootstrap lower 5 %": 30,
     "both universe halves": 30,
     "costs x2.0": 30,
     "parameter neighbours positive": 30,
-    "positive years (base rules)": 30,
+    "positive years (base rules)": 29,
     "profit factor (net)": 30,
     "slippage 10.0 bps": 30,
-    "walk-forward out of sample": 29,
+    "walk-forward out of sample": 28,
     "without the 5 best stocks": 30
    },
    "full_pass": 0,
@@ -152,14 +152,14 @@
    "validation_pass": 0
   },
   "random_on_zero": {
-   "avg_bootstrap_lower": -0.11772999999999999,
-   "avg_pbo": 0.5521100000000001,
-   "avg_r": -0.006209999999999999,
-   "avg_r_net": -0.07369666666666667,
-   "avg_trades": 1584.8666666666666,
+   "avg_bootstrap_lower": -0.11968000000000001,
+   "avg_pbo": 0.5689133333333333,
+   "avg_r": -0.00671,
+   "avg_r_net": -0.07419666666666667,
+   "avg_trades": 1596.8,
    "development_pass": 0,
    "failed_checks": {
-    "PBO (CSCV)": 24,
+    "PBO (CSCV)": 23,
     "average net R": 30,
     "bootstrap lower 5 %": 30,
     "both universe halves": 30,

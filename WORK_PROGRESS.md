@@ -8,7 +8,7 @@ blocker. Nothing in this log has been independently verified: the tests and revi
 
 | gate | state |
 | --- | --- |
-| A. Research engine trustworthy | **Not passed.** 3 of 8 synthetic items tested, plus reproducibility; `BACKTEST_VALIDATION.md` |
+| A. Research engine trustworthy | **Not passed.** 4 of 8 synthetic items tested, plus reproducibility; engine defects found under item 4 are open; `BACKTEST_VALIDATION.md` |
 | B. Genuine strategy validated | Not passed: 0 of 30 daily strategies |
 | C. Paper infrastructure operational | Not passed: paper broker built but not connected |
 | D. Genuine paper trading demonstrated | Blocked by B and C |
@@ -51,6 +51,40 @@ only, and no test of lucky noise at low cost or of picking the best of many vari
 **Finding.** The gate rejects most real edges near +0.05 R (3 to 9 of 30 pass). Rejections at that size mean an
 edge was not confirmed, not that none exists.
 
+## 2026-11-05: Phase 1, item 4, look-ahead bias
+
+**Task.** Does the tester catch a strategy that reads the future?
+
+**Files changed**
+
+| file | change |
+| --- | --- |
+| `india_quant/research/causality.py` | New: the look-ahead audit |
+| `india_quant/research/runner.py` | The development gate runs the audit |
+| `india_quant/research/synthetic.py` | 7 planted cheats; `syn_random` no longer seeds from a price; `intraday_sessions` |
+| `india_quant/research/experiments.py` | Study output files do not count as an uncommitted tree |
+| `config/research/protocol.json`, `research/protocol_lock.json` | Protocol v8 |
+| `research/tester_validation/PREREGISTRATION_2_lookahead.md`, `run_lookahead.py` | New: criteria, committed before the run, and the study |
+| `research/tester_validation/lookahead_results.json`, `lookahead_experiments.jsonl` | New: results and 45 records |
+| `research/tester_validation/results.json`, `experiments.jsonl` | Validation 1 re-run |
+| `research/experiments.jsonl`, `research/LEADERBOARD.md` | 34 audit records, E00068 to E00101 |
+| `tests/test_look_ahead.py`, `tests/test_tester_validation.py` | New tests |
+
+**Status**
+
+| item | state | evidence |
+| --- | --- | --- |
+| Cheats caught | Tested | 35 of 35, and 26 of them had passed every performance check |
+| No false alarm on clean controls | Tested | 0 of 10 |
+| Engine peek caught | Tested | 21 differences, against 0 on the real engine |
+| Real strategies audited | Tested | 34 of 34: 20 clean, 14 flagged |
+| Real findings investigated | Tested for cash; futures and options flags read the same but were not traced one by one | `BACKTEST_VALIDATION.md` |
+| Validation 1 still passes with the audit in the gate | Tested | Same values on all six criteria |
+
+**Finding.** The engine has a real look-ahead: monthly picks are dropped when the stock has no bar on the next rebalance
+date (2 % to 4 % of trades). Five scanner rules read adjusted price levels through `min_price`. Neither can turn a rejection into
+a pass by itself, and the first may be flattering three results. No rule, lock or status changed.
+
 ## Not created yet
 
 `STRATEGY_STATUS.md`, `DATA_SOURCE_STATUS.md`, `PAPER_TRADING_STATUS.md`, `RISK_MANAGEMENT.md` and
@@ -59,8 +93,8 @@ edge was not confirmed, not that none exists.
 
 ## Next task
 
-**Phase 1, item 4: look-ahead bias.** Add a synthetic strategy that peeks at future prices, and check whether the
-tester notices. The audit found that causality checks exist only as per-strategy unit tests, and that the research
-stages do not run one. So the expected work is an automatic check in the gate: re-compute each signal on data truncated at
-that bar, and reject on any difference. Pre-register it first, and confirm that it flags the peeking strategy and
-clears the 34 real ones.
+**Repair the engine defects found by the look-ahead audit, then measure their effect.** In `strategy/sim.py`, `futures/sim.py`
+and `options/sim.py`: a monthly pick is no longer dropped for lacking a bar on the next rebalance date; an unfinished position
+keeps its instrument busy; the final rebalance runs. Pre-register the repair, re-run every recorded strategy through the
+data-revision path, and report which numbers move. The audit should then flag only the five `min_price` rules, which are
+locked rejected strategies and stay as they are. Then Phase 1, item 5, survivorship bias.
