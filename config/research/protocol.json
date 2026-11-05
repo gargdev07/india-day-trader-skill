@@ -1,11 +1,12 @@
 {
- "version": "5",
+ "version": "6",
  "written": "2026-11-02",
  "changes": {
   "2": "2026-11-02, before any run: a stock must have traded in the 5 sessions before the month start to be eligible (version 1 let a delisted stock keep its place on stale volume; found by tests/test_research.py)",
   "3": "2026-11-03: adds the index-futures section (Phase 4), written before any futures run. The cash-equity sections are unchanged.",
   "4": "2026-11-04, before any futures run: (a) instruments cut to NIFTY and BANKNIFTY, on liquidity alone: development-period median near-month contracts a day NIFTY 138,552, BANKNIFTY 138,987, FINNIFTY 526, MIDCPNIFTY 3,102 with 158 no-trade days; (b) a contract is its calendar month, its row that month's last listed expiry, because NSE re-dates live contracts and FINNIFTY/MIDCPNIFTY list weekly futures; (c) the roll is at the latest session both months traded. Gates and grids are unchanged.",
-  "5": "2026-11-05: adds the index-options section (Phase 5), written before any options run. The cash and futures sections are unchanged."
+  "5": "2026-11-05: adds the index-options section (Phase 5), written before any options run. The cash and futures sections are unchanged.",
+  "6": "2026-11-05, before any re-run: adds the data_revision rule. NSE's weekend sessions were missing from the data because the ingest asked for weekdays only. No gate, grid, period or strategy changes."
  },
  "note": "Frozen before any Phase 3 run. The sha256 of this file is locked in research/protocol_lock.json; the research engine refuses to run validation or a holdout under a different protocol. Changing a rule means a new version, a new lock and a written reason in docs/VALIDATION_PROTOCOL.md.",
  "data": {
@@ -372,5 +373,12 @@
    }
   },
   "known_limit": "the development period starts 2020-07-01, after the March 2020 crash: short-volatility results contain no market crash of that size"
+ },
+ "data_revision": {
+  "reason": "weekend sessions NSE published were never downloaded, so Phases 3 to 5 ran without them",
+  "rule": "every strategy with a recorded development or reference run is re-run once per dataset, with the same rules and gates, on the corrected data; validation is re-run where the staged strategy passes development on the new data",
+  "records": "kinds revision_development and revision_validation, beside the originals, which stay",
+  "status": "a revision never moves a lifecycle status. A verdict that changes is reported to the user, whose decision it is. A REJECTED strategy can only return as a new version with rules written first",
+  "holdout": "no holdout is run; the holdout period's data is rebuilt but not read by any run"
  }
 }

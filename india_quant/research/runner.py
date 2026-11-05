@@ -297,14 +297,16 @@ def _set_status(sid, new, reason, evidence, status_path):
 
 # ---------------------------------------------------------------- stages
 
-def development(strategy_id, root, reference=False, exp_path=X.PATH, status_path=registry.STATUS):
+def development(strategy_id, root, reference=False, exp_path=X.PATH, status_path=registry.STATUS, revision=False):
+    """revision: the same rules re-run on corrected data (protocol "data_revision"). Recorded under its own
+    kind beside the original, and it never moves a status."""
     protocol, psha = load_protocol()
     s = registry.get(strategy_id)
     key = s.definition.key()
     cur = registry.status(strategy_id, status_path)
-    if not reference and cur != "RESEARCH":
+    if not reference and not revision and cur != "RESEARCH":
         raise ResearchError("%s is %s: the development stage runs once, from RESEARCH" % (strategy_id, cur))
-    if reference and X.find(exp_path, kind="reference", strategy=key):
+    if reference and not revision and X.find(exp_path, kind="reference", strategy=key):
         raise ResearchError("%s already has its reference run" % key)
     ds = dataset(s.definition.kind, root, protocol, "development")
     trades = run(s, ds, protocol)
@@ -323,23 +325,27 @@ def development(strategy_id, root, reference=False, exp_path=X.PATH, status_path
     verdict = "PASS" if passed else "FAIL"
     path, sha = save_trades(root, "%s_development_%s" % (_fname(key), _dt.datetime.now().strftime("%Y%m%d%H%M%S")),
                             trades)
-    rec = X.append("reference" if reference else "development", key,
+    kind_name = "revision_development" if revision else ("reference" if reference else "development")
+    rec = X.append(kind_name, key,
                    {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha, "data": ds.manifest,
                     "period": "development", "variants": 1, "verdict": verdict, "checks": checks, "metrics": st,
                     "trades_file": path, "trades_sha256": sha}, path=exp_path)
     notes = NOTES + (["Reference run of an already rejected strategy: its status does not change."] if reference else [])
-    rep = write_report(key, "reference" if reference else "development", verdict, checks, st, notes, rec["id"])
-    if not reference:
+    if revision:
+        notes = notes + ["Data revision: the same rules on corrected data. Its status does not change."]
+    rep = write_report(key, kind_name if revision else ("reference" if reference else "development"), verdict, checks, st,
+                       notes, rec["id"])
+    if not reference and not revision:
         _set_status(strategy_id, "BACKTESTED" if passed else "REJECTED",
                     "development stage %s (%s)" % (verdict, rec["id"]), rep, status_path)
     return rec, rep
 
 
-def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS):
+def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, revision=False):
     protocol, psha = load_protocol()
     s = registry.get(strategy_id)
     key = s.definition.key()
-    if registry.status(strategy_id, status_path) != "BACKTESTED":
+    if not revision and registry.status(strategy_id, status_path) != "BACKTESTED":
         raise ResearchError("%s must be BACKTESTED to enter validation (it is %s)" %
                             (strategy_id, registry.status(strategy_id, status_path)))
     kind = s.definition.kind
@@ -425,15 +431,18 @@ def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS):
     ds.manifest.pop("unfilled_attempts", None)
     path, sha = save_trades(root, "%s_validation_%s" % (_fname(key), _dt.datetime.now().strftime("%Y%m%d%H%M%S")),
                             base)
-    rec = X.append("validation", key, {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha,
+    rec = X.append("revision_validation" if revision else "validation", key,
+                   {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha,
                                         "data": ds.manifest, "period": "development", "variants": len(vs),
                                         "verdict": verdict, "checks": checks, "metrics": numbers,
                                         "trades_file": path, "trades_sha256": sha}, path=exp_path)
-    rep = write_report(key, "validation", verdict, checks, numbers,
-                       NOTES + ["%d variants were run for this strategy (the trials PBO accounts for)." % len(vs)],
-                       rec["id"])
-    _set_status(strategy_id, "VALIDATION" if passed else "REJECTED", "validation stage %s (%s)" % (verdict, rec["id"]),
-                rep, status_path)
+    notes = NOTES + ["%d variants were run for this strategy (the trials PBO accounts for)." % len(vs)]
+    if revision:
+        notes = notes + ["Data revision: the same rules on corrected data. Its status does not change."]
+    rep = write_report(key, "revision_validation" if revision else "validation", verdict, checks, numbers, notes, rec["id"])
+    if not revision:
+        _set_status(strategy_id, "VALIDATION" if passed else "REJECTED",
+                    "validation stage %s (%s)" % (verdict, rec["id"]), rep, status_path)
     return rec, rep
 
 
@@ -481,6 +490,40 @@ def holdout(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, git
     return rec, rep
 
 
+def revise(root, log=print, exp_path=X.PATH, status_path=registry.STATUS):
+    """The data revision: every strategy with a recorded development or reference run, same rules, corrected
+    data. Validation only where development passes now, and only for strategies that went through the staged
+    process (reference runs never had one). A strategy already revised on this exact data is skipped. Statuses
+    do not move. -> [{strategy, was, now, was_validation, now_validation, was_avg, now_avg, trades}]"""
+    recs = X.read(exp_path)
+    out = []
+    for key in sorted({r["strategy"] for r in recs if r["kind"] in ("development", "reference")}):
+        sid = key.split("@")[0]
+        kinds = {r["kind"]: r for r in recs if r["strategy"] == key}
+        first = kinds.get("development") or kinds.get("reference")
+        reference = "development" not in kinds
+        protocol, _ = load_protocol()
+        ds = dataset(registry.get(sid).definition.kind, root, protocol, "development")
+        sha = {k: v for k, v in ds.manifest.items() if k.endswith("sha256")}
+        done = [r for r in recs if r["strategy"] == key and r["kind"] == "revision_development" and
+                {k: r["data"].get(k) for k in sha} == sha]
+        if done:
+            log("%s already revised on this data" % key)
+            continue
+        rec, _ = development(sid, root, reference=reference, exp_path=exp_path, status_path=status_path, revision=True)
+        row = {"strategy": key, "was": first["verdict"], "now": rec["verdict"], "trades_was": first["metrics"].get("trades"),
+               "trades_now": rec["metrics"].get("trades"), "avg_was": first["metrics"].get("avg_r_net"),
+               "avg_now": rec["metrics"].get("avg_r_net"),
+               "validation_was": (kinds.get("validation") or {}).get("verdict"), "validation_now": None}
+        if rec["verdict"] == "PASS" and not reference:
+            vrec, _ = validation(sid, root, exp_path=exp_path, status_path=status_path, revision=True)
+            row["validation_now"] = vrec["verdict"]
+            row["failed_now"] = [c["name"] for c in vrec["checks"] if not c["pass"]]
+        out.append(row)
+        log(json.dumps(row, default=str))
+    return out
+
+
 def not_testable(strategy_id, reason, exp_path=X.PATH):
     protocol, psha = load_protocol()
     key = registry.get(strategy_id).definition.key()
@@ -499,7 +542,8 @@ def leaderboard(exp_path=X.PATH, status_path=registry.STATUS, out=ROOT / "resear
         e[r["kind"]] = r
     lines = ["# Leaderboard", "",
              "Built from research/experiments.jsonl (every run, hash-chained) and research/strategy_status.json. "
-             "Development-period figures, net of modelled costs, universe liquid200. Not a forecast of profit.", "",
+             "Development-period figures, net of modelled costs, universe liquid200 for cash stocks; the latest data "
+             "revision where one exists. Not a forecast of profit.", "",
              "| strategy | status | stage reached | trades | avg net R | profit factor | max DD (R) | validation "
              "| holdout | runs |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     order = {"PAPER_ACTIVE": 0, "PAPER_APPROVED": 1, "VALIDATION": 2, "BACKTESTED": 3, "RESEARCH": 4,
@@ -507,7 +551,7 @@ def leaderboard(exp_path=X.PATH, status_path=registry.STATUS, out=ROOT / "resear
     table = []
     for key, e in rows.items():
         sid = key.split("@")[0]
-        dev = e.get("development") or e.get("reference")
+        dev = e.get("revision_development") or e.get("development") or e.get("reference")
         m = (dev or {}).get("metrics", {})
         stage = "not testable" if "not_testable" in e else ("holdout" if "holdout" in e else
                 ("validation" if "validation" in e else ("development" if dev else "-")))
@@ -515,7 +559,8 @@ def leaderboard(exp_path=X.PATH, status_path=registry.STATUS, out=ROOT / "resear
         st = registry.status(sid, status_path)
         table.append((order.get(st, 7), -(m.get("avg_r_net") or -9), key, st, stage, m.get("trades", "-"),
                       m.get("avg_r_net", "-"), m.get("profit_factor", "-"), m.get("max_drawdown_r", "-"),
-                      (e.get("validation") or {}).get("verdict", "-"), (e.get("holdout") or {}).get("verdict", "-"),
+                      (e.get("revision_validation") or e.get("validation") or {}).get("verdict", "-"),
+                      (e.get("holdout") or {}).get("verdict", "-"),
                       runs))
     for row in sorted(table):
         lines.append("| %s |" % " | ".join(str(x) for x in row[2:]))

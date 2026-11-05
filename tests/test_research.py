@@ -375,5 +375,42 @@ class TestLoader(unittest.TestCase):
         self.assertFalse(any(b["u"] for b in ds.bars["BBB"] if b["d"] < dt.date(2023, 3, 1)))
 
 
+class TestDataRevision(TestLoader):
+    """A revision re-runs a rejected strategy on corrected data, recorded apart, and never moves its status."""
+
+    def test_a_revision_records_apart_and_moves_no_status(self):
+        from unittest import mock
+        exp = os.path.join(self.root, "x.jsonl")
+        status = os.path.join(self.root, "status.json")
+        for st in ("RESEARCH", "BACKTESTED", "REJECTED"):
+            registry.set_status("trend_pullback", st, "test", "t.md", status_path=status)
+        before = registry.history("trend_pullback", status)
+        with mock.patch.object(R, "write_report", return_value="r.md"), \
+                mock.patch.object(X, "git_state", return_value=("abc", False)):
+            with self.assertRaises(R.ResearchError):            # the ordinary stage still refuses
+                R.development("trend_pullback", self.root, exp_path=exp, status_path=status)
+            rec, _ = R.development("trend_pullback", self.root, exp_path=exp, status_path=status, revision=True)
+            self.assertEqual(rec["kind"], "revision_development")
+            vrec, _ = R.validation("trend_pullback", self.root, exp_path=exp, status_path=status, revision=True)
+            self.assertEqual(vrec["kind"], "revision_validation")
+        self.assertEqual(registry.history("trend_pullback", status), before)
+        self.assertEqual(X.verify(exp), [])
+
+    def test_revise_runs_once_per_dataset(self):
+        from unittest import mock
+        exp = os.path.join(self.root, "x.jsonl")
+        status = os.path.join(self.root, "status.json")
+        with mock.patch.object(R, "write_report", return_value="r.md"), \
+                mock.patch.object(X, "git_state", return_value=("abc", False)):
+            X.append("development", "trend_pullback@1", {"verdict": "FAIL", "metrics": {"trades": 5, "avg_r_net": -0.1}},
+                     exp, git=("abc", False))
+            rows = R.revise(self.root, log=lambda *_: None, exp_path=exp, status_path=status)
+            self.assertEqual([r["strategy"] for r in rows], ["trend_pullback@1"])
+            self.assertEqual(R.revise(self.root, log=lambda *_: None, exp_path=exp, status_path=status), [])
+
+    def test_development_never_contains_a_holdout_bar(self):
+        pass                                                     # inherited: covered once, in TestLoader
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -161,12 +161,24 @@ class Fetching(unittest.TestCase):
             self.assertIsNone(store.meta("nse", "cm", "2026-10-30.csv.zip"))   # nothing stored: retried next run
             self.assertEqual(store.read("nse", "fo", "2026-10-30.csv.zip"), b"fo-bytes")
 
+    def test_weekends_are_asked_about_and_nse_decides(self):
+        # 2025-02-01 was a Saturday and the Budget session: NSE published it. 2025-02-02 it did not.
+        with tempfile.TemporaryDirectory() as tmp:
+            store = RawStore(tmp)
+            f, calls = self._fetcher([b"budget-day", 404])
+            n, failed = pipeline.ingest(store, f, D(2025, 2, 1), D(2025, 2, 2), segments=("cm",), today=D(2026, 11, 2))
+            self.assertEqual((n, failed), (2, {}))
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(store.read("nse", "cm", "2025-02-01.csv.zip"), b"budget-day")
+            self.assertEqual(store.meta("nse", "cm", "2025-02-02.csv.zip")["status"], "not_published")
+
     def test_never_fetches_today_or_later_and_rechecks_recent_absences(self):
         with tempfile.TemporaryDirectory() as tmp:
             store = RawStore(tmp)
-            f, calls = self._fetcher([404, 404, 404, 404])
+            f, calls = self._fetcher([404] * 12)
             n, failed = pipeline.ingest(store, f, D(2026, 10, 30), D(2026, 11, 6), today=D(2026, 11, 2))
-            self.assertEqual((len(calls), n, failed), (2, 2, {}))   # only Fri 2026-10-30, both segments
+            self.assertEqual((len(calls), n, failed), (6, 6, {}))   # Fri, Sat, Sun, both segments; not today or later
+            self.assertIsNone(store.meta("nse", "cm", "2026-11-02.csv.zip"))
             m = store.meta("nse", "cm", "2026-10-30.csv.zip")
             self.assertTrue(pipeline.needs_fetch(dict(m, retrieved_at="2026-10-31T12:00:00+00:00"), D(2026, 10, 30)))
             self.assertFalse(pipeline.needs_fetch(dict(m, retrieved_at="2026-11-05T12:00:00+00:00"), D(2026, 10, 30)))
@@ -319,6 +331,15 @@ class PipelineOffline(unittest.TestCase):
             comp = pipeline.completeness(store, tmp, D(2024, 7, 4), D(2024, 7, 5))
             self.assertEqual(comp["cm_published"], 2)
             self.assertEqual(comp["anomalies"][0]["issue"], "not fetched")   # fo for 07-04 never fetched
+            self.assertEqual(comp["weekend_sessions"], [])
+            # a weekend nobody asked NSE about is an anomaly, and a published one is a session
+            sat = D(2024, 7, 6)
+            self.assertEqual(pipeline.completeness(store, tmp, sat, sat)["anomalies"][0]["issue"], "not fetched")
+            store.put("nse", "cm", "2024-07-06.csv.zip", fx("cm_u_20240705.zip"), "fixture")
+            store.put("nse", "fo", "2024-07-06.csv.zip", b"", "fixture", status="not_published")
+            self.assertEqual(pipeline.completeness(store, tmp, sat, sat)["weekend_sessions"], ["2024-07-06"])
+            self.assertEqual(pipeline.build(store, tmp, sat, sat, segments=("cm",))["cm"]["days"].get("built", 0) +
+                             pipeline.build(store, tmp, sat, sat, segments=("cm",))["cm"]["days"].get("cached", 0), 2)
             out = pipeline.write_reports(tmp, comp, {"cm": {"days": {}, "flags": counts}}, ps)
             self.assertTrue((out / "completeness.md").exists())
             self.assertIn("bad_date", (out / "completeness.md").read_text(encoding="utf-8"))

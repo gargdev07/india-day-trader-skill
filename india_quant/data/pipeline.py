@@ -38,11 +38,12 @@ def _pa():
     return pa, pq
 
 
-def weekdays(start, end):
+def all_days(start, end):
+    """Every calendar day. NSE sometimes trades at weekends (Budget days, Muhurat, special sessions), so
+    a day is never skipped for being a Saturday or Sunday: NSE's own answer decides."""
     d, out = start, []
     while d <= end:
-        if d.weekday() < 5:
-            out.append(d)
+        out.append(d)
         d += _dt.timedelta(days=1)
     return out
 
@@ -67,11 +68,11 @@ def needs_fetch(meta, d):
 
 
 def ingest(store, fetcher, start, end, segments=("cm", "fo"), log=print, today=None):
-    """Fetch every weekday before today (IST) that is not yet settled in the raw store. A file that
+    """Fetch every day before today (IST) that is not yet settled in the raw store. A file that
     still fails after the fetcher's retries is logged and skipped (nothing is stored, so the next
     run tries it again); the run goes on. -> (files fetched, {segment/date: error})."""
     done, failed, today = 0, {}, today or today_ist()
-    for d in weekdays(start, min(end, today - _dt.timedelta(days=1))):
+    for d in all_days(start, min(end, today - _dt.timedelta(days=1))):
         for seg in segments:
             m = store.meta("nse", seg, "%s.csv.zip" % d.isoformat())
             if needs_fetch(m, d):
@@ -188,7 +189,7 @@ def build_day(store, root, segment, d, force=False):
 
 def build(store, root, start, end, segments=("cm", "fo"), log=print):
     summary = {}
-    for d in weekdays(start, end):
+    for d in all_days(start, end):
         for seg in segments:
             st, counts = build_day(store, root, seg, d)
             s = summary.setdefault(seg, {"days": {}, "flags": {}})
@@ -317,11 +318,12 @@ def _write(pa, pq, path, rows, meta):
 # ---------------------------------------------------------------- reports
 
 def completeness(store, root, start, end, holidays=None):
-    """Per weekday: was each segment published? Both absent = a holiday per NSE; one absent = anomaly.
+    """Per day: was each segment published? Both absent = a holiday per NSE; one absent = anomaly.
+    A weekend day nobody asked NSE about is an anomaly too: that is how weekend sessions were once missed.
     holidays = {date: name} from a verified calendar, to cross-check where known."""
     pa, pq = _pa()
     days, anomalies = [], []
-    for d in weekdays(start, end):
+    for d in all_days(start, end):
         st = {}
         for seg in ("cm", "fo"):
             m = store.meta("nse", seg, "%s.csv.zip" % d.isoformat())
@@ -341,7 +343,7 @@ def completeness(store, root, start, end, holidays=None):
             hol = holidays[d.isoformat()[:4]].get(d.isoformat())
             if hol and any(published):
                 rec["issue"] = "NSE published data on a listed holiday (%s)" % hol
-            if not hol and not any(published) and "issue" not in rec:
+            if not hol and not any(published) and "issue" not in rec and d.weekday() < 5:
                 rec["issue"] = "no data on a day the calendar says is a trading day"
         if "issue" in rec:
             anomalies.append(rec)
@@ -349,7 +351,9 @@ def completeness(store, root, start, end, holidays=None):
     traded = [r for r in days if r["cm"] == STATUS_OK]
     med = sorted(r["rows"].get("cm", 0) for r in traded)[len(traded) // 2] if traded else 0
     thin = [r["date"] for r in traded if med and r["rows"].get("cm", med) < 0.5 * med]
-    return {"start": start.isoformat(), "end": end.isoformat(), "weekdays": len(days),
+    return {"start": start.isoformat(), "end": end.isoformat(), "days_checked": len(days),
+            "weekend_sessions": [r["date"] for r in days if r["cm"] == STATUS_OK and
+                                 _dt.date.fromisoformat(r["date"]).weekday() >= 5],
             "cm_published": sum(1 for r in days if r["cm"] == STATUS_OK),
             "fo_published": sum(1 for r in days if r["fo"] == STATUS_OK),
             "both_absent": sum(1 for r in days if r["cm"] != STATUS_OK and r["fo"] != STATUS_OK),
@@ -363,7 +367,8 @@ def write_reports(root, comp, build_summary, process_summary=None):
     (out / "quality.json").write_text(json.dumps({"build": build_summary, "process": process_summary},
                                                  indent=1, default=str), encoding="utf-8")
     lines = ["# NSE end-of-day data: completeness and quality", "",
-             "Range %s to %s: %d weekdays." % (comp["start"], comp["end"], comp["weekdays"]), "",
+             "Range %s to %s: %d days checked, weekends included; weekend sessions: %s." %
+             (comp["start"], comp["end"], comp["days_checked"], ", ".join(comp["weekend_sessions"]) or "none"), "",
              "| | count |", "| --- | --- |",
              "| cash bhavcopy published | %d |" % comp["cm_published"],
              "| F&O bhavcopy published | %d |" % comp["fo_published"],
@@ -420,7 +425,8 @@ def main(argv=None):
         hol = {y: v["holidays"] for y, v in cal["years"].items()}
         comp = completeness(store, a.root, a.start, a.end, hol)
         out = write_reports(a.root, comp, bs, ps)
-        print("report: %d weekdays, %d anomalies -> %s" % (comp["weekdays"], len(comp["anomalies"]), out))
+        print("report: %d days, %d weekend sessions, %d anomalies -> %s" % (comp["days_checked"], len(comp["weekend_sessions"]),
+                                                                            len(comp["anomalies"]), out))
     return 0
 
 

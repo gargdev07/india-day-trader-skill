@@ -7,6 +7,7 @@
   holdout ID        the single holdout run (from VALIDATION, committed tree only)
   pipeline          every testable strategy: reference runs for the rejected ports, development for
                     the new ones, validation for those that pass; never the holdout
+  revise            every tested strategy again, same rules, on corrected data; statuses do not move
   leaderboard       write research/LEADERBOARD.md
   verify            check the experiment registry's hash chain
 """
@@ -26,7 +27,7 @@ def _show(rec, rep):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m india_quant.research")
-    ap.add_argument("cmd", choices=["fetch", "lock-protocol", "develop", "validate", "holdout", "pipeline",
+    ap.add_argument("cmd", choices=["fetch", "lock-protocol", "develop", "validate", "holdout", "pipeline", "revise",
                                     "leaderboard", "verify"])
     ap.add_argument("strategy", nargs="?")
     ap.add_argument("--root", default="data")
@@ -58,6 +59,9 @@ def main(argv=None):
                 _show(*R.development(sid, a.root))
             if registry.status(sid) == "BACKTESTED":
                 _show(*R.validation(sid, a.root))
+        print(R.leaderboard())
+    elif a.cmd == "revise":
+        R.revise(a.root)
         print(R.leaderboard())
     elif a.cmd == "leaderboard":
         print(R.leaderboard())
