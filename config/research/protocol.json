@@ -1,12 +1,13 @@
 {
- "version": "6",
+ "version": "7",
  "written": "2026-11-02",
  "changes": {
   "2": "2026-11-02, before any run: a stock must have traded in the 5 sessions before the month start to be eligible (version 1 let a delisted stock keep its place on stale volume; found by tests/test_research.py)",
   "3": "2026-11-03: adds the index-futures section (Phase 4), written before any futures run. The cash-equity sections are unchanged.",
   "4": "2026-11-04, before any futures run: (a) instruments cut to NIFTY and BANKNIFTY, on liquidity alone: development-period median near-month contracts a day NIFTY 138,552, BANKNIFTY 138,987, FINNIFTY 526, MIDCPNIFTY 3,102 with 158 no-trade days; (b) a contract is its calendar month, its row that month's last listed expiry, because NSE re-dates live contracts and FINNIFTY/MIDCPNIFTY list weekly futures; (c) the roll is at the latest session both months traded. Gates and grids are unchanged.",
   "5": "2026-11-05: adds the index-options section (Phase 5), written before any options run. The cash and futures sections are unchanged.",
-  "6": "2026-11-05, before any re-run: adds the data_revision rule. NSE's weekend sessions were missing from the data because the ingest asked for weekdays only. No gate, grid, period or strategy changes."
+  "6": "2026-11-05, before any re-run: adds the data_revision rule. NSE's weekend sessions were missing from the data because the ingest asked for weekdays only. No gate, grid, period or strategy changes.",
+  "7": "2026-11-05, before any of these runs: adds nine strategies from the directive's research list that end-of-day data can test (docs/OPTIONS.md, docs/FUTURES.md), five option and four futures, and the cash index closes for the basis. Existing gates, grids, periods and strategies are unchanged; the new strategies are judged by the same options and futures gates."
  },
  "note": "Frozen before any Phase 3 run. The sha256 of this file is locked in research/protocol_lock.json; the research engine refuses to run validation or a holdout under a different protocol. Changing a rule means a new version, a new lock and a written reason in docs/VALIDATION_PROTOCOL.md.",
  "data": {
@@ -272,9 +273,58 @@
      3,
      4
     ]
+   },
+   "fut_basis_reversion": {
+    "lookback": [
+     42,
+     63,
+     126
+    ],
+    "z_entry": [
+     1.0,
+     1.5,
+     2.0
+    ]
+   },
+   "fut_basis_carry": {
+    "lookback": [
+     63,
+     126,
+     252
+    ],
+    "atr_stop": [
+     2.0,
+     3.0,
+     4.0
+    ]
+   },
+   "fut_weekly_momentum": {
+    "lookback": [
+     10,
+     21,
+     42
+    ],
+    "atr_stop": [
+     2.0,
+     3.0,
+     4.0
+    ]
+   },
+   "fut_vol_breakout": {
+    "k": [
+     0.75,
+     1.0,
+     1.25
+    ],
+    "max_bars": [
+     3,
+     5,
+     10
+    ]
    }
   },
-  "liquidity_rule": "median near-month contracts a day of at least 10,000 and no no-trade day in the development period, measured before any strategy run"
+  "liquidity_rule": "median near-month contracts a day of at least 10,000 and no no-trade day in the development period, measured before any strategy run",
+  "spot": "Yahoo ^NSEI and ^NSEBANK daily closes, used only for the basis (annualised future / cash index - 1 on the real contract price); checked against NSE's underlying column where the file has one (from 2024-07-05)"
  },
  "options": {
   "instruments": [
@@ -370,9 +420,70 @@
      20,
      40
     ]
+   },
+   "opt_tsmom_long_option": {
+    "lookback": [
+     63,
+     126,
+     252
+    ],
+    "exit_left": [
+     1,
+     5,
+     10
+    ]
+   },
+   "opt_tsmom_debit_spread": {
+    "lookback": [
+     63,
+     126,
+     252
+    ],
+    "short_mult": [
+     0.5,
+     1.0,
+     1.5
+    ]
+   },
+   "opt_breakout_long_weekly": {
+    "channel": [
+     10,
+     20,
+     40
+    ],
+    "entry_left": [
+     4,
+     5,
+     6
+    ]
+   },
+   "opt_expiry_day_condor": {
+    "short_mult": [
+     0.75,
+     1.0,
+     1.25
+    ],
+    "wing_mult": [
+     1.5,
+     1.75,
+     2.0
+    ]
+   },
+   "opt_expiry_straddle": {
+    "entry_left": [
+     1,
+     2,
+     3
+    ],
+    "otm_mult": [
+     0.0,
+     0.25,
+     0.5
+    ]
    }
   },
-  "known_limit": "the development period starts 2020-07-01, after the March 2020 crash: short-volatility results contain no market crash of that size"
+  "known_limit": "the development period starts 2020-07-01, after the March 2020 crash: short-volatility results contain no market crash of that size",
+  "expiry_exit": "the expiry-day strategies exit at the expiry session's close, in the market, at the same modelled slippage; none is held to settlement"
  },
  "data_revision": {
   "reason": "weekend sessions NSE published were never downloaded, so Phases 3 to 5 ran without them",

@@ -45,6 +45,24 @@
    "version": "1"
   }
  ],
+ "fut_basis_carry": [
+  {
+   "date": "2026-11-05",
+   "evidence": null,
+   "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "fut_basis_reversion": [
+  {
+   "date": "2026-11-05",
+   "evidence": null,
+   "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
  "fut_donchian": [
   {
    "date": "2026-11-03",
@@ -116,6 +134,24 @@
    "version": "1"
   }
  ],
+ "fut_vol_breakout": [
+  {
+   "date": "2026-11-05",
+   "evidence": null,
+   "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "fut_weekly_momentum": [
+  {
+   "date": "2026-11-05",
+   "evidence": null,
+   "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
  "gap_and_go": [
   {
    "date": "2026-11-02",
@@ -180,6 +216,15 @@
    "version": "1"
   }
  ],
+ "opt_breakout_long_weekly": [
+  {
+   "date": "2026-11-05",
+   "evidence": null,
+   "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
  "opt_bull_put_spread": [
   {
    "date": "2026-11-05",
@@ -200,6 +245,24 @@
    "evidence": "research/reports/opt_bull_put_spread_v1_validation.md",
    "reason": "validation stage FAIL (E00027)",
    "status": "REJECTED",
+   "version": "1"
+  }
+ ],
+ "opt_expiry_day_condor": [
+  {
+   "date": "2026-11-05",
+   "evidence": null,
+   "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "opt_expiry_straddle": [
+  {
+   "date": "2026-11-05",
+   "evidence": null,
+   "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
+   "status": "RESEARCH",
    "version": "1"
   }
  ],
@@ -232,6 +295,24 @@
    "evidence": "research/reports/opt_straddle_low_iv_v1_development.md",
    "reason": "development stage FAIL (E00029)",
    "status": "REJECTED",
+   "version": "1"
+  }
+ ],
+ "opt_tsmom_debit_spread": [
+  {
+   "date": "2026-11-05",
+   "evidence": null,
+   "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "opt_tsmom_long_option": [
+  {
+   "date": "2026-11-05",
+   "evidence": null,
+   "reason": "pre-registered, protocol v7: closes a gap in the directive's research list, before any run",
+   "status": "RESEARCH",
    "version": "1"
   }
  ],

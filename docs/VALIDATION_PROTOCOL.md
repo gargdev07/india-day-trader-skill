@@ -128,6 +128,8 @@ retried. Pass → PAPER_APPROVED (paper trading only), fail → REJECTED.
 | 3 | 2026-11-03, before any futures run | adds the index-futures section (`docs/FUTURES.md`); cash sections unchanged |
 | 4 | 2026-11-04, before any futures run | futures instruments cut to NIFTY and BANKNIFTY on liquidity alone; a contract is its calendar month; roll at the latest session both months traded; gates and grids unchanged |
 | 5 | 2026-11-05, before any options run | adds the index-options section (`docs/OPTIONS.md`); cash and futures sections unchanged |
+| 6 | 2026-11-05, before any re-run | adds the data revision rule: NSE's weekend sessions were missing because the ingest asked for weekdays only. No gate, grid, period or strategy changes |
+| 7 | 2026-11-05, before any of these runs | adds nine strategies from the directive's research list that end-of-day data can test (`docs/OPTIONS.md`, `docs/FUTURES.md`) and the cash index closes for the basis. Existing gates, grids, periods and strategies unchanged |
 
 ## Records
 

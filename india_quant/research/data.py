@@ -27,6 +27,8 @@ from ..strategy import features as F
 NIFTY500_URL = "https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv"
 INDEX_URL = ("https://query2.finance.yahoo.com/v8/finance/chart/%5ENSEI?period1={p1}&period2={p2}"
              "&interval=1d")
+BANK_INDEX_URL = INDEX_URL.replace("NSEI", "NSEBANK")
+SPOT_PREFIX = {"NIFTY": "NSEI_", "BANKNIFTY": "NSEBANK_"}   # the cash index under each future
 IST = _dt.timezone(_dt.timedelta(hours=5, minutes=30))
 
 
@@ -78,6 +80,16 @@ def fetch_reference(root, asof, fetcher=None):
             raise DataError("the Nifty 50 history answered %d" % status)
         store.put("yahoo", "index", key, data, url)
     out["index"] = key
+    key = "NSEBANK_2015-01-01_%s.json" % asof.isoformat()
+    if store.meta("yahoo", "index", key) is None:
+        p1 = int(_dt.datetime(2015, 1, 1, tzinfo=IST).timestamp())
+        p2 = int(_dt.datetime.combine(asof, _dt.time(), IST).timestamp())
+        url = BANK_INDEX_URL.format(p1=p1, p2=p2)
+        status, data = fetcher.get(url)
+        if status != 200:
+            raise DataError("the Nifty Bank history answered %d" % status)
+        store.put("yahoo", "index", key, data, url)
+    out["bank_index"] = key
     return out
 
 
@@ -98,8 +110,8 @@ def read_industry(store):
             if r.get("Symbol") and r.get("Industry")}, key
 
 
-def read_index(store):
-    key = _latest(store, "yahoo", "index", "NSEI_")
+def read_index(store, prefix="NSEI_"):
+    key = _latest(store, "yahoo", "index", prefix)
     res = json.loads(store.read("yahoo", "index", key).decode("utf-8"))["chart"]["result"][0]
     q = res["indicators"]["quote"][0]
     out = {}
@@ -247,7 +259,13 @@ def load_futures(root, protocol, period, _cache={}):
     first = _dt.date.fromisoformat(protocol["data"]["first_bar"])
     bars = FS.load(root, tuple(fu["instruments"]), first, bars_to, fu["roll_weekdays"])
     calendar = sorted({b["d"] for bl in bars.values() for b in bl})
-    manifest = {"futidx_sha256": _sha(path), "bars_to": bars_to.isoformat(),
+    store, spot_keys = RawStore(root), {}
+    for sym, bl in bars.items():                # the cash index close, for the basis; bars end at bars_to
+        idx, spot_keys[sym] = read_index(store, SPOT_PREFIX[sym])
+        closes = {x["d"]: x["c"] for x in idx}
+        for b in bl:
+            b["spot"] = closes.get(b["d"])
+    manifest = {"futidx_sha256": _sha(path), "spot": spot_keys, "bars_to": bars_to.isoformat(),
                 "instruments": {s: [str(bl[0]["d"]), str(bl[-1]["d"]), len(bl)] for s, bl in bars.items()},
                 "rolls": sum(1 for bl in bars.values() for b in bl if b["roll"])}
     ds = Dataset(period, bars, [], {}, calendar, {}, set(), manifest)

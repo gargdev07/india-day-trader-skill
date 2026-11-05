@@ -195,4 +195,188 @@ class FutTurnOfMonth(FuturesStrategy):
         return ExitPlan(p["atr_stop"] * f["atr"][i], max_bars=p["days_before"] + p["days_after"])
 
 
-FUTURES = [FutTSMOM, FutDonchian, FutRSI2, FutTurnOfMonth]
+# ---------------------------------------------------------------- closing the directive's gaps (protocol v7)
+
+SPOT_DATA = DATA + ("Yahoo ^NSEI and ^NSEBANK daily closes (the cash index), checked against NSE's underlying column",)
+
+
+def annualised_basis(bars):
+    """(future / cash index - 1) x 365 / days to expiry, on the real contract price, per bar; None without a
+    cash close or on an expiry day. Real prices, so later rolls and a constant shift cannot change it."""
+    out = []
+    for b in bars:
+        s, days = b.get("spot"), (b["expiry"] - b["d"]).days
+        out.append((b["raw_c"] / s - 1) * 365.0 / days if s and days > 0 else None)
+    return out
+
+
+def _trailing(x, n, i):
+    """The n values before i (i itself left out), or None when any is missing."""
+    if i < n:
+        return None
+    w = x[i - n:i]
+    return None if any(v is None for v in w) else w
+
+
+def basis_z(basis, n):
+    """How far each day's basis lies from the mean of the n days before it, in their standard deviations."""
+    out = [None] * len(basis)
+    for i, b in enumerate(basis):
+        w = _trailing(basis, n, i)
+        if b is None or w is None:
+            continue
+        m = sum(w) / n
+        sd = (sum((v - m) ** 2 for v in w) / (n - 1)) ** 0.5
+        if sd > 0:
+            out[i] = (b - m) / sd
+    return out
+
+
+def _week_first_flags(bars):
+    out, seen = [], set()
+    for b in bars:
+        k = tuple(b["d"].isocalendar())[:2]
+        out.append(k not in seen)
+        seen.add(k)
+    return out
+
+
+class FutBasisReversion(FuturesStrategy):
+    DEFINITION = Definition(
+        id="fut_basis_reversion", version="1", name="Index futures basis reversion",
+        hypothesis="Arbitrage ties the future to the cash index, so an unusually cheap or rich future is a temporary "
+                   "imbalance: a cheap future marks hedging pressure that fades, a rich one crowded longs.",
+        source="MacKinlay and Ramaswamy, 'Index-Futures Arbitrage and the Behavior of Stock Index Futures Prices', "
+               "Review of Financial Studies (1988); the directional use is this project's own",
+        kind="futures", timeframe="daily", universe=UNIVERSE, required_data=SPOT_DATA,
+        params=(("lookback", 63), ("z_entry", 1.5), ("max_bars", 10), ("atr_n", 14), ("atr_stop", 2.5)),
+        entry="Annualised basis z-score against the previous 63 sessions. Long when z <= -1.5 (future cheap); short "
+              "when z >= +1.5 (future rich); enter at the next open.",
+        exit="The first close with z back through 0, out at the next open; else the close of the 10th session.",
+        stop="2.5 x ATR(14) from the entry open.",
+        direction="long_short")
+
+    def prepare(self, bars, ctx):
+        p = self.definition.p
+        return {"z": basis_z(annualised_basis(bars), p["lookback"]), "atr": F.atr(bars, p["atr_n"])}
+
+    def signal_at(self, i, bars, f, ctx):
+        p = self.definition.p
+        z = f["z"][i]
+        if z is None or f["atr"][i] is None or abs(z) < p["z_entry"]:
+            return None
+        return self._sig(bars, i, "long" if z < 0 else "short", p["atr_stop"] * f["atr"][i],
+                         "basis z %+.2f" % z, {"basis_z": z})
+
+    def exit_plan(self, i, bars, f, ctx, direction):
+        p, z = self.definition.p, f["z"]
+        fn = (lambda j: z[j] is not None and z[j] >= 0) if direction > 0 else (lambda j: z[j] is not None and z[j] <= 0)
+        return ExitPlan(p["atr_stop"] * f["atr"][i], exit_fn=fn, max_bars=p["max_bars"])
+
+
+class FutBasisCarry(FuturesStrategy):
+    DEFINITION = Definition(
+        id="fut_basis_carry", version="1", name="Index futures carry against its own norm",
+        hypothesis="An asset's carry predicts its return: a future priced below its usual premium to cash offers more "
+                   "carry and should beat one priced above it.",
+        source="Koijen, Moskowitz, Pedersen and Vrugt, 'Carry', Journal of Financial Economics (2018), applied through "
+               "time on one instrument rather than across assets",
+        kind="futures", timeframe="daily", universe=UNIVERSE, required_data=SPOT_DATA,
+        params=(("lookback", 126), ("atr_n", 20), ("atr_stop", 3.0)),
+        entry="On the first session of each month: long if the annualised basis is below its median of the previous "
+              "126 sessions, short if above; enter at the next open.",
+        exit="At the open after the next month's first session (the next rebalance), or the stop.",
+        stop="3 x ATR(20) from the entry open.",
+        direction="long_short")
+
+    def prepare(self, bars, ctx):
+        return {"basis": annualised_basis(bars), "atr": F.atr(bars, self.definition.p["atr_n"]),
+                "first": _first_session_flags(bars)}
+
+    def signal_at(self, i, bars, f, ctx):
+        p = self.definition.p
+        w = _trailing(f["basis"], p["lookback"], i)
+        if not f["first"][i] or w is None or f["basis"][i] is None or f["atr"][i] is None:
+            return None
+        w = sorted(w)
+        n = len(w)
+        med = w[n // 2] if n % 2 else (w[n // 2 - 1] + w[n // 2]) / 2
+        if f["basis"][i] == med:
+            return None
+        return self._sig(bars, i, "long" if f["basis"][i] < med else "short", p["atr_stop"] * f["atr"][i],
+                         "basis %.2f %% vs median %.2f %%" % (f["basis"][i] * 100, med * 100), {"basis": f["basis"][i]})
+
+    def exit_plan(self, i, bars, f, ctx, direction):
+        first = f["first"]
+        return ExitPlan(self.definition.p["atr_stop"] * f["atr"][i], exit_fn=lambda j: j > i and first[j])
+
+
+class FutWeeklyMomentum(FuturesStrategy):
+    DEFINITION = Definition(
+        id="fut_weekly_momentum", version="1", name="Index futures one-month momentum, weekly",
+        hypothesis="Index returns persist at horizons of a month as well as a year; a shorter look-back and weekly "
+                   "rebalance react sooner than the monthly rule already tested.",
+        source="Moskowitz, Ooi and Pedersen (2012) report persistence from 1 to 12 months; the one-month look-back with "
+               "a weekly hold is this project's variation",
+        kind="futures", timeframe="daily", universe=UNIVERSE, required_data=DATA,
+        params=(("lookback", 21), ("atr_n", 20), ("atr_stop", 3.0)),
+        entry="On the first session of each week: long if the series is higher than 21 sessions ago, short if lower; "
+              "enter at the next open.",
+        exit="At the open after the next week's first session (the next rebalance), or the stop.",
+        stop="3 x ATR(20) from the entry open.",
+        direction="long_short")
+
+    def prepare(self, bars, ctx):
+        return {"c": [b["c"] for b in bars], "atr": F.atr(bars, self.definition.p["atr_n"]),
+                "first": _week_first_flags(bars)}
+
+    def signal_at(self, i, bars, f, ctx):
+        p = self.definition.p
+        n = p["lookback"]
+        if not f["first"][i] or i < n or f["atr"][i] is None:
+            return None
+        move = f["c"][i] - f["c"][i - n]
+        if move == 0:
+            return None
+        return self._sig(bars, i, "long" if move > 0 else "short", p["atr_stop"] * f["atr"][i],
+                         "%d-session move %+.0f points" % (n, move), {"move_points": move})
+
+    def exit_plan(self, i, bars, f, ctx, direction):
+        first = f["first"]
+        return ExitPlan(self.definition.p["atr_stop"] * f["atr"][i], exit_fn=lambda j: j > i and first[j])
+
+
+class FutVolBreakout(FuturesStrategy):
+    DEFINITION = Definition(
+        id="fut_vol_breakout", version="1", name="Index futures volatility breakout (daily proxy)",
+        hypothesis="A day that moves far more than recent volatility starts a move that continues for some days.",
+        source="Toby Crabel, 'Day Trading with Short Term Price Patterns and Opening Range Breakout' (1990). The "
+               "intraday form is NOT TESTABLE on free data; this is a close-to-close proxy and says nothing about it",
+        kind="futures", timeframe="daily", universe=UNIVERSE, required_data=DATA,
+        params=(("k", 1.0), ("max_bars", 5), ("atr_n", 14), ("atr_stop", 1.5)),
+        entry="Long when the close is above the previous close by at least 1.0 x the previous day's ATR(14); short when "
+              "below by as much; enter at the next open.",
+        exit="The close of the 5th session.",
+        stop="1.5 x ATR(14) from the entry open.",
+        direction="long_short")
+
+    def prepare(self, bars, ctx):
+        return {"c": [b["c"] for b in bars], "atr": F.atr(bars, self.definition.p["atr_n"])}
+
+    def signal_at(self, i, bars, f, ctx):
+        p = self.definition.p
+        if i < 1 or f["atr"][i - 1] is None or f["atr"][i] is None:
+            return None
+        move = f["c"][i] - f["c"][i - 1]
+        if abs(move) < p["k"] * f["atr"][i - 1]:
+            return None
+        return self._sig(bars, i, "long" if move > 0 else "short", p["atr_stop"] * f["atr"][i],
+                         "%+.0f points against ATR %.0f" % (move, f["atr"][i - 1]), {"move_points": move})
+
+    def exit_plan(self, i, bars, f, ctx, direction):
+        p = self.definition.p
+        return ExitPlan(p["atr_stop"] * f["atr"][i], max_bars=p["max_bars"])
+
+
+FUTURES = [FutTSMOM, FutDonchian, FutRSI2, FutTurnOfMonth, FutBasisReversion, FutBasisCarry, FutWeeklyMomentum,
+           FutVolBreakout]

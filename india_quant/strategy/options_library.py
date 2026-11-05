@@ -190,4 +190,174 @@ class OptLongStraddleLowIV(OptionStrategy):
                          "implied %.1f %% vs realised %.1f %%" % (iv * 100, f["rv"][i] * 100))
 
 
-OPTIONS = [OptMonthlyCondor, OptWeeklyCondor, OptBullPutSpread, OptLongStraddleLowIV]
+# ---------------------------------------------------------------- closing the directive's gaps (protocol v7)
+
+class _Directional(OptionStrategy):
+    """Buys the at-the-money option in the signal's direction; a debit is the largest loss, so no stop."""
+
+    def direction_at(self, i, bars, f):
+        raise NotImplementedError
+
+    def _legs(self, chain, sym, d, e, kind, k, s, fwd, p):
+        return [Leg(k, kind, 1)]
+
+    def structure_at(self, i, bars, f, chain, sym, ctx):
+        p = self.definition.p
+        up = self.direction_at(i, bars, f)
+        if up is None:
+            return None
+        d = bars[i]["d"]
+        e = next_expiry(chain, sym, d, p["entry_left"], self.WINDOW, self.MONTHLY)
+        if e is None:
+            return None
+        atm = chain.straddle(sym, d, e, p["min_contracts"])
+        if atm is None:
+            return None
+        k, s, fwd = atm
+        legs = self._legs(chain, sym, d, e, "CE" if up else "PE", k, s, fwd, p)
+        if not legs:
+            return None
+        return Structure(self.LABELS[0 if up else 1], e, legs, fwd, p["exit_left"],
+                         "%s; straddle %.1f" % ("up" if up else "down", s))
+
+
+class _Tsmom(_Directional):
+    MONTHLY = True
+    WINDOW = 5
+
+    def prepare(self, bars, ctx):
+        return {"c": [b["c"] for b in bars]}
+
+    def direction_at(self, i, bars, f):
+        n = self.definition.p["lookback"]
+        if i < n or f["c"][i] == f["c"][i - n]:
+            return None
+        return f["c"][i] > f["c"][i - n]
+
+
+class OptTsmomLongOption(_Tsmom):
+    LABELS = ("long_call", "long_put")
+    DEFINITION = Definition(
+        id="opt_tsmom_long_option", version="1", name="Monthly long call or put in the year's direction",
+        hypothesis="An index that rose over the past year tends to keep rising; buying the option instead of the future "
+                   "caps the loss at the premium, if the premium does not cost more than the convexity is worth.",
+        source="Moskowitz, Ooi and Pedersen (2012) for the signal; Coval and Shumway (2001) on what long options earn",
+        kind="options", timeframe="daily", universe=UNIVERSE, required_data=DATA,
+        params=(("lookback", 252), ("entry_left", 20), ("exit_left", 5), ("min_contracts", 100)),
+        entry="First session with 15 to 20 weekdays to the monthly expiry: the at-the-money call if the future is higher "
+              "than 252 sessions ago, the at-the-money put if lower, traded at least 100 contracts that day; next open.",
+        exit="The close of the session with 5 weekdays to expiry.",
+        stop="None: the premium is the largest loss.",
+        time_rules=TIME, direction="long_short")
+
+
+class OptTsmomDebitSpread(_Tsmom):
+    LABELS = ("bull_call_spread", "bear_put_spread")
+    DEFINITION = Definition(
+        id="opt_tsmom_debit_spread", version="1", name="Monthly debit spread in the year's direction",
+        hypothesis="The same direction as the long option, with a sold option paying for part of the premium: the skew "
+                   "and time decay of the sold leg offset what the bought leg gives up.",
+        source="Moskowitz, Ooi and Pedersen (2012) for the signal; Coval and Shumway (2001) on what long options earn",
+        kind="options", timeframe="daily", universe=UNIVERSE, required_data=DATA,
+        params=(("lookback", 252), ("short_mult", 1.0), ("entry_left", 20), ("exit_left", 5), ("min_contracts", 100)),
+        entry="First session with 15 to 20 weekdays to the monthly expiry: up over 252 sessions, buy the at-the-money "
+              "call and sell the call nearest forward + 1.0 x the straddle; down, the same in puts below; all traded at "
+              "least 100 contracts that day; next open.",
+        exit="The close of the session with 5 weekdays to expiry.",
+        stop="None: the debit is the largest loss.",
+        time_rules=TIME, direction="long_short")
+
+    def _legs(self, chain, sym, d, e, kind, k, s, fwd, p):
+        sign = 1 if kind == "CE" else -1
+        sold = chain.pick(sym, d, e, kind, fwd + sign * p["short_mult"] * s, p["min_contracts"])
+        if sold is None or (sold - k) * sign <= 0:
+            return None
+        return [Leg(k, kind, 1), Leg(sold, kind, -1)]
+
+
+class OptBreakoutLongWeekly(_Directional):
+    MONTHLY = False
+    WINDOW = 2
+    LABELS = ("long_call", "long_put")
+    DEFINITION = Definition(
+        id="opt_breakout_long_weekly", version="1", name="Short-dated long call or put on a channel breakout",
+        hypothesis="A close beyond a month's range is followed by a move large enough, within days, to pay for a "
+                   "short-dated at-the-money option.",
+        source="Richard Donchian's channel rule, as in Curtis Faith, 'Way of the Turtle' (2007); the option form is "
+               "this project's own",
+        kind="options", timeframe="daily", universe=UNIVERSE, required_data=DATA,
+        params=(("channel", 20), ("entry_left", 5), ("exit_left", 1), ("min_contracts", 100)),
+        entry="With 3 to 5 weekdays to the nearest expiry: the at-the-money call when the future closes above its highest "
+              "close of the previous 20 sessions, the put when below the lowest; next open.",
+        exit="The close of the session with 1 weekday to expiry.",
+        stop="None: the premium is the largest loss.",
+        time_rules=TIME, direction="long_short")
+
+    def prepare(self, bars, ctx):
+        c, n = [b["c"] for b in bars], self.definition.p["channel"]
+        return {"c": c, "hi": F.highest(c, n, include_current=False), "lo": F.lowest(c, n, include_current=False)}
+
+    def direction_at(self, i, bars, f):
+        if f["hi"][i] is None or f["lo"][i] is None:
+            return None
+        return True if f["c"][i] > f["hi"][i] else (False if f["c"][i] < f["lo"][i] else None)
+
+
+class OptExpiryDayCondor(_Condor):
+    MONTHLY = False
+    WINDOW = 0
+    DEFINITION = Definition(
+        id="opt_expiry_day_condor", version="1", name="Expiry-day iron condor",
+        hypothesis="Time decay is steepest on the last day, so options sold at that open and bought back at that close "
+                   "earn the most premium for the time held; the wings cap the loss.",
+        source="Andersen, Fusari and Todorov (2017) on the pricing of the shortest options; Coval and Shumway (2001)",
+        kind="options", timeframe="daily", universe=UNIVERSE, required_data=DATA,
+        params=(("entry_left", 1), ("exit_left", 0), ("short_mult", 1.0), ("wing_mult", 1.5), ("min_contracts", 100)),
+        entry="On the session with 1 weekday to the nearest expiry: choose the call and put nearest forward +/- 1.0 x the "
+              "straddle to sell, and those nearest +/- 1.5 x it to buy, all traded at least 100 contracts that day; "
+              "next open, the expiry session.",
+        exit="The close of the expiry session, before settlement.",
+        stop="None before the exit: the wings cap the loss.",
+        time_rules=TIME, direction="short_vol")
+
+
+class OptExpiryStraddle(OptionStrategy):
+    MONTHLY = False
+    WINDOW = 0
+    DEFINITION = Definition(
+        id="opt_expiry_straddle", version="1", name="Expiry-day long straddle",
+        hypothesis="The other side of the expiry-day condor: the last day's option sellers crowd the trade and "
+                   "underprice large moves, so a bought straddle gains from the day's realised range.",
+        source="Andersen, Fusari and Todorov (2017); the opposite side is tested because the expiry-day condor could "
+               "lose for the same reason this would win",
+        kind="options", timeframe="daily", universe=UNIVERSE, required_data=DATA,
+        params=(("entry_left", 1), ("exit_left", 0), ("otm_mult", 0.0), ("min_contracts", 100)),
+        entry="On the session with 1 weekday to the nearest expiry: buy the at-the-money call and put, traded at least 100 "
+              "contracts that day; next open, the expiry session.",
+        exit="The close of the expiry session, before settlement.",
+        stop="None: the debit is the largest loss.",
+        time_rules=TIME, direction="long_vol")
+
+    def structure_at(self, i, bars, f, chain, sym, ctx):
+        p = self.definition.p
+        d = bars[i]["d"]
+        e = next_expiry(chain, sym, d, p["entry_left"], self.WINDOW, self.MONTHLY)
+        if e is None:
+            return None
+        atm = chain.straddle(sym, d, e, p["min_contracts"])
+        if atm is None:
+            return None
+        k, s, fwd = atm
+        if p["otm_mult"] == 0:
+            legs = [Leg(k, "CE", 1), Leg(k, "PE", 1)]
+        else:
+            ce = chain.pick(sym, d, e, "CE", fwd + p["otm_mult"] * s, p["min_contracts"])
+            pe = chain.pick(sym, d, e, "PE", fwd - p["otm_mult"] * s, p["min_contracts"])
+            if ce is None or pe is None:
+                return None
+            legs = [Leg(ce, "CE", 1), Leg(pe, "PE", 1)]
+        return Structure("long_straddle", e, legs, fwd, p["exit_left"], "straddle %.1f on forward %.1f" % (s, fwd))
+
+
+OPTIONS = [OptMonthlyCondor, OptWeeklyCondor, OptBullPutSpread, OptLongStraddleLowIV, OptTsmomLongOption,
+           OptTsmomDebitSpread, OptBreakoutLongWeekly, OptExpiryDayCondor, OptExpiryStraddle]

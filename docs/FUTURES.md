@@ -119,3 +119,49 @@ requires it:
 - **Short positions need margin, not borrowing.** The engine treats a short
   as the mirror of a long. Margin calls and peak-margin rules are not
   modelled (Phase 6).
+
+## Basis and momentum research (protocol v7)
+
+Four more strategies, written and committed on 2026-11-05 **before any of them was
+run**. Instruments, roll, execution, costs and gates are those above; the engine is
+unchanged.
+
+- **Cash index.** Yahoo's ^NSEI and ^NSEBANK daily closes, stored in the raw store.
+  Checked before any run against NSE's underlying column, which its files carry from
+  2024-07-05: **identical on all 328 sessions** to 2025-10-31 for both indices. There
+  is no such second source before that date. Every futures session from 2019-07-01
+  has a cash close.
+- **Basis.** (future / cash index − 1) × 365 / days to expiry, on the real contract
+  price, so later rolls and a constant shift cannot change it.
+
+| id | idea | rules (base) | source |
+| --- | --- | --- | --- |
+| fut_basis_reversion | basis returns to its norm | z-score of the basis against the previous 63 sessions; long at z ≤ −1.5, short at z ≥ +1.5; out when z crosses 0 or after 10 sessions; stop 2.5 × ATR(14) | MacKinlay and Ramaswamy (1988); the directional use is this project's |
+| fut_basis_carry | carry against its own norm | first session of each month: long if the basis is below its previous 126-session median, short if above; held to the next rebalance; stop 3 × ATR(20) | Koijen, Moskowitz, Pedersen, Vrugt (2018), through time on one instrument |
+| fut_weekly_momentum | one-month momentum | first session of each week: long if higher than 21 sessions ago, short if lower; held to the next rebalance; stop 3 × ATR(20) | Moskowitz, Ooi, Pedersen (2012); the weekly form is this project's |
+| fut_vol_breakout | volatility breakout, daily proxy | close beyond the previous close by 1.0 × the previous day's ATR(14); held 5 sessions; stop 1.5 × ATR(14) | Crabel (1990) |
+
+**Grids** (3 × 3 around the base, pre-registered):
+
+| strategy | parameter 1 | parameter 2 |
+| --- | --- | --- |
+| fut_basis_reversion | lookback 42 / **63** / 126 | z_entry 1.0 / **1.5** / 2.0 |
+| fut_basis_carry | lookback 63 / **126** / 252 | atr_stop 2 / **3** / 4 |
+| fut_weekly_momentum | lookback 10 / **21** / 42 | atr_stop 2 / **3** / 4 |
+| fut_vol_breakout | k 0.75 / **1.0** / 1.25 | max_bars 3 / **5** / 10 |
+
+### Stated before seeing any result
+
+- **These rules were not written blind.** fut_tsmom and fut_donchian had already
+  failed. fut_weekly_momentum is a faster form of an idea known to have failed here.
+- **Basis signals carry a market bet.** Convergence is worth a few points, and a
+  position's result is mostly the index's move over the holding period. A pass would
+  not show that the basis is what made the money.
+- **The basis includes dividends and interest.** Neither is taken out, so a large
+  dividend in the index looks like a cheap future. Comparing with the recent past
+  reduces this but does not remove it.
+- **The basis is noisy near expiry.** Rolling 3 weekdays before expiry limits this,
+  but dividing by few days still magnifies small differences.
+- **The intraday list stays NOT TESTABLE.** Index Futures ORB, VWAP trend following,
+  intraday momentum and the intraday form of volatility breakout need bars that no
+  free source has. fut_vol_breakout says nothing about them.

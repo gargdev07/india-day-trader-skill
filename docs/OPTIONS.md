@@ -111,3 +111,54 @@ They are the futures gates:
 - **Margin is not modelled.** R is measured on the largest possible loss, which
   is close to, but not the same as, the margin a broker asks for.
 - **Tax is not modelled**, as in every phase.
+
+## Directional and expiry research (protocol v7)
+
+Five more strategies, written and committed on 2026-11-05 **before any of them
+was run**. Data, execution, costs and gates are those above; the engine is
+unchanged. Debit structures have no stop or profit-take rule: the debit is R, the
+largest possible loss.
+
+| id | structure | rules (base) | source |
+| --- | --- | --- | --- |
+| opt_tsmom_long_option | long call or put, monthly | first session with 15–20 weekdays to expiry: at-the-money call if the future is above its level 252 sessions ago, put if below; out at 5 weekdays to expiry | Moskowitz, Ooi, Pedersen (2012) for the signal; Coval and Shumway (2001) |
+| opt_tsmom_debit_spread | bull call or bear put spread, monthly | same timing and signal; buy at the money, sell the option nearest forward ± 1.0 × straddle | as above |
+| opt_breakout_long_weekly | long call or put, nearest expiry | 3–5 weekdays to expiry and a close beyond the previous 20 sessions' highest or lowest close; out at 1 weekday to expiry | Donchian's channel, in Faith (2007); the option form is this project's |
+| opt_expiry_day_condor | iron condor, expiry day | strikes chosen at the close 1 weekday before expiry (± 1.0 and ± 1.5 × straddle); in at the expiry session's open, out at its close | Andersen, Fusari, Todorov (2017); Coval and Shumway (2001) |
+| opt_expiry_straddle | long straddle, expiry day | at the money, same timing as the condor | the opposite side of the condor |
+
+**Grids** (3 × 3 around the base, pre-registered):
+
+| strategy | parameter 1 | parameter 2 |
+| --- | --- | --- |
+| opt_tsmom_long_option | lookback 63 / 126 / **252** | exit_left 1 / **5** / 10 |
+| opt_tsmom_debit_spread | lookback 63 / 126 / **252** | short_mult 0.5 / **1.0** / 1.5 |
+| opt_breakout_long_weekly | channel 10 / **20** / 40 | entry_left 4 / **5** / 6 |
+| opt_expiry_day_condor | short_mult 0.75 / **1.0** / 1.25 | wing_mult **1.5** / 1.75 / 2.0 |
+| opt_expiry_straddle | entry_left **1** / 2 / 3 | otm_mult **0** / 0.25 / 0.5 |
+
+### Stated before seeing any result
+
+- **These rules were not written blind.** Phases 3 to 5 had already been read. The
+  year's direction and the channel rule both failed on futures in Phase 4, and the
+  weekly condor lost in Phase 5. The new strategies ask whether the option form
+  changes that, but their author knew those outcomes.
+- **Two opposite trades are tested.** The expiry-day condor and straddle take
+  opposite sides of nearly the same options. If one looks good, that alone is weak
+  evidence, because one side of a coin-flip usually does. With 30 daily strategies
+  now judged by these gates, some passes by chance are to be expected.
+- **Expiry-day fills are the weakest in this research.** Both ends of the trade are
+  on one day: an opening print and a closing price. Near expiry the slippage floor
+  of 0.10 point can be a large share of a cheap wing, and last-minute spreads may be
+  worse than modelled.
+- **Expiry-day strikes are chosen on the eve.** Nothing is known of the expiry
+  session before its open, so strikes can be far from where it opens.
+- **The close is not settlement.** The exit is at the session's close, as a trade in
+  the market, so settlement charges are not modelled.
+- **A weekend session can fall between the eve and expiry.** "1 weekday to expiry"
+  then enters at that weekend session's open and holds until the expiry close.
+- **BANKNIFTY's weeklies end in late 2024**, so its expiry-day and weekly-breakout
+  trades get much rarer after that.
+- **Monthly trades are few.** Two monthly strategies on two indices can only just
+  reach 100 trades, and a 252-session look-back reduces that. A shortfall means
+  rejected on the trade minimum, as in earlier phases.
