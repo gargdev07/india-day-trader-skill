@@ -8,7 +8,9 @@ Exits:  a rule checked at the close exits at the next open; the planned exit is 
         the session with `exit_left` or fewer weekdays to expiry, so nothing is held to exercise.
         A rule cannot be checked on a session where a leg did not trade (no mark).
 Stale:  a leg that did not trade at the exit is priced from the session's close and settlement
-        price, whichever is worse for the position, and counted in stale_legs.
+        price, whichever is worse for the position, and counted in stale_legs. A leg with no row at all has
+        moved outside the stored strike band (20 % from the future): it is priced at intrinsic value from
+        the latest forward, also worse-case on the fill, and counted too.
 Risk:   the structure's largest possible loss at expiry, computed from its legs: R. A structure
         whose loss has no limit (a naked short) is refused.
 Costs:  india_quant.costs "options", dated, per order on the premium, every leg both ways.
@@ -97,14 +99,16 @@ def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule="zerodha
         return None
     credit = -v0 if v0 < 0 else 0.0
     exit_px, why, xi, stale, exit_fills = None, None, None, 0, []
+    forward = st.forward
     j = e
     while j < len(sessions):
         d = sessions[j]
         exp_now = chain.resolve(sym, st.expiry, d)
+        forward = chain.forward(sym, d, exp_now) or forward
         qs = [chain.quote(sym, d, st.expiry, l.strike, l.kind) for l in st.legs]
         marked = all(q is not None and q.contracts >= 1 and q.close > 0 for q in qs)
         if d >= exp_now or weekdays_after(d, exp_now) <= st.exit_left:
-            exit_px, stale, exit_fills = _at_close(st.legs, qs, slip_bps)
+            exit_px, stale, exit_fills = _at_close(st.legs, qs, slip_bps, forward)
             if exit_px is None:
                 j += 1
                 continue
@@ -139,14 +143,14 @@ def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule="zerodha
             "turnover_inr": round((sum(fills) + sum(exit_fills)) * lot, 2)}
 
 
-def _at_close(legs, qs, slip_bps):
-    """(value, stale legs, fills) at this session's close, worst-case for untraded legs. value is None when a
-    leg has no row at all."""
+def _at_close(legs, qs, slip_bps, forward):
+    """(value, stale legs, fills) at this session's close, worst-case for untraded legs."""
     v, stale, prices = 0.0, 0, []
     for l, q in zip(legs, qs):
-        if q is None:
-            return None, 0, []
-        if q.contracts >= 1 and q.close > 0:
+        if q is None:                       # outside the stored strike band
+            stale += 1
+            px = max(forward - l.strike, 0.0) if l.kind == "CE" else max(l.strike - forward, 0.0)
+        elif q.contracts >= 1 and q.close > 0:
             px = q.close
         else:
             stale += 1

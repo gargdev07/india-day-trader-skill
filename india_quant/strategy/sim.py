@@ -19,7 +19,8 @@ from .. import costs
 
 # 2: monthly picks no longer depend on a bar existing on the next rebalance date; the last rebalance trades;
 # a position the data cannot finish keeps its instrument busy (research/tester_validation/PREREGISTRATION_3_engine_repair.md)
-ENGINE_VERSION = 2
+# 3: an option leg outside the stored strike band is priced at intrinsic value at the planned exit, so the position closes
+ENGINE_VERSION = 3
 TICK_BANDS = [(250, "0.01"), (1000, "0.05"), (5000, "0.10"), (10000, "0.50"), (20000, "1.00")]
 DEFAULT_SIZING = {"budget": 100000.0, "max_loss_per_trade_inr": 1000.0, "max_position_pct": 75.0}
 

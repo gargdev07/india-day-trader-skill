@@ -1,12 +1,13 @@
 # fut_rsi2@1: revision_development stage
 
-Experiment E00034, 2026-11-05. Verdict: **FAIL**.
+Experiment E00108, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |
 | trades | >= 100 | 137 | yes |
 | average net R | > 0.0 | -0.0355 | **no** |
 | profit factor (net) | >= 1.1 | 0.869 | **no** |
+| no look-ahead | 0 differences on data cut at the decision | {} | yes |
 
 ```json
 {
@@ -389,6 +390,16 @@ Experiment E00034, 2026-11-05. Verdict: **FAIL**.
     "net_inr": 27212.64
    }
   }
+ },
+ "look_ahead_audit": {
+  "strategy": "fut_rsi2@1",
+  "clean": true,
+  "violations_total": 0,
+  "by_test": {},
+  "shown": [],
+  "cuts": 107,
+  "values_compared": 165238,
+  "engine_trades_compared": 1444
  }
 }
 ```

@@ -1,12 +1,13 @@
 # bull_flag@1: revision_development stage
 
-Experiment E00032, 2026-11-05. Verdict: **FAIL**.
+Experiment E00103, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |
 | trades | >= 200 | 5045 | yes |
 | average net R | > 0.0 | -0.055 | **no** |
 | profit factor (net) | >= 1.1 | 0.863 | **no** |
+| no look-ahead | 0 differences on data cut at the decision | {'price scale': 70} | **no** |
 
 ```json
 {
@@ -389,6 +390,119 @@ Experiment E00032, 2026-11-05. Verdict: **FAIL**.
     "net_inr": -70.71
    }
   }
+ },
+ "look_ahead_audit": {
+  "strategy": "bull_flag@1",
+  "clean": false,
+  "violations_total": 70,
+  "by_test": {
+   "price scale": 70
+  },
+  "shown": [
+   {
+    "test": "price scale",
+    "where": "DCBBANK 2021-09-17",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "DCBBANK 2022-04-19",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "DCBBANK 2022-07-22",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "ELECON 2021-06-11",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "ELECON 2021-06-14",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "ELECON 2021-07-05",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "ELECON 2021-11-15",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "ELECON 2021-11-16",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "ELECON 2022-04-25",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "ELECON 2022-04-26",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAEL 2021-01-12",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAEL 2021-01-20",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAIL 2020-11-19",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAIL 2020-12-18",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAIL 2021-01-20",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAIL 2021-01-21",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAIL 2021-03-04",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GOLDBETA 2024-04-22",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GOLDBETA 2025-09-16",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GPPL 2022-04-12",
+    "detail": "signal True on prices as given, False after the change"
+   }
+  ],
+  "cuts": 765,
+  "values_compared": 2438583,
+  "engine_trades_compared": 55158
  }
 }
 ```

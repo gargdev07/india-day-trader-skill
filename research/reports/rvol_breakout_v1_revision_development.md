@@ -1,12 +1,13 @@
 # rvol_breakout@1: revision_development stage
 
-Experiment E00051, 2026-11-05. Verdict: **FAIL**.
+Experiment E00132, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |
 | trades | >= 200 | 3446 | yes |
 | average net R | > 0.0 | -0.0241 | **no** |
 | profit factor (net) | >= 1.1 | 0.958 | **no** |
+| no look-ahead | 0 differences on data cut at the decision | {} | yes |
 
 ```json
 {
@@ -389,6 +390,16 @@ Experiment E00051, 2026-11-05. Verdict: **FAIL**.
     "net_inr": 10197.24
    }
   }
+ },
+ "look_ahead_audit": {
+  "strategy": "rvol_breakout@1",
+  "clean": true,
+  "violations_total": 0,
+  "by_test": {},
+  "shown": [],
+  "cuts": 785,
+  "values_compared": 4897263,
+  "engine_trades_compared": 37378
  }
 }
 ```

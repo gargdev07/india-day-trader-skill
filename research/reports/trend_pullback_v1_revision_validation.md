@@ -1,6 +1,6 @@
 # trend_pullback@1: revision_validation stage
 
-Experiment E00055, 2026-11-05. Verdict: **FAIL**.
+Experiment E00136, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |

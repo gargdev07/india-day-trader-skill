@@ -1,12 +1,13 @@
 # rsi2_trend@1: revision_development stage
 
-Experiment E00050, 2026-11-05. Verdict: **FAIL**.
+Experiment E00131, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |
 | trades | >= 200 | 7727 | yes |
 | average net R | > 0.0 | 0.0069 | yes |
 | profit factor (net) | >= 1.1 | 1.037 | **no** |
+| no look-ahead | 0 differences on data cut at the decision | {} | yes |
 
 ```json
 {
@@ -389,6 +390,16 @@ Experiment E00050, 2026-11-05. Verdict: **FAIL**.
     "net_inr": 7278.79
    }
   }
+ },
+ "look_ahead_audit": {
+  "strategy": "rsi2_trend@1",
+  "clean": true,
+  "violations_total": 0,
+  "by_test": {},
+  "shown": [],
+  "cuts": 2026,
+  "values_compared": 6240017,
+  "engine_trades_compared": 84582
  }
 }
 ```

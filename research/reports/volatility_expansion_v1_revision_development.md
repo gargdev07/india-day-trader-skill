@@ -1,12 +1,13 @@
 # volatility_expansion@1: revision_development stage
 
-Experiment E00056, 2026-11-05. Verdict: **FAIL**.
+Experiment E00137, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |
 | trades | >= 200 | 10540 | yes |
 | average net R | > 0.0 | -0.0408 | **no** |
 | profit factor (net) | >= 1.1 | 0.923 | **no** |
+| no look-ahead | 0 differences on data cut at the decision | {} | yes |
 
 ```json
 {
@@ -389,6 +390,16 @@ Experiment E00056, 2026-11-05. Verdict: **FAIL**.
     "net_inr": -5482.28
    }
   }
+ },
+ "look_ahead_audit": {
+  "strategy": "volatility_expansion@1",
+  "clean": true,
+  "violations_total": 0,
+  "by_test": {},
+  "shown": [],
+  "cuts": 796,
+  "values_compared": 2556865,
+  "engine_trades_compared": 108816
  }
 }
 ```

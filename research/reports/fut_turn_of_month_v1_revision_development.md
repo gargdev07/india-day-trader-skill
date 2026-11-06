@@ -1,12 +1,13 @@
 # fut_turn_of_month@1: revision_development stage
 
-Experiment E00036, 2026-11-05. Verdict: **PASS**.
+Experiment E00110, 2026-11-06. Verdict: **PASS**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |
 | trades | >= 100 | 114 | yes |
 | average net R | > 0.0 | 0.1565 | yes |
 | profit factor (net) | >= 1.1 | 1.539 | yes |
+| no look-ahead | 0 differences on data cut at the decision | {} | yes |
 
 ```json
 {
@@ -389,6 +390,16 @@ Experiment E00036, 2026-11-05. Verdict: **PASS**.
     "net_inr": 0.0
    }
   }
+ },
+ "look_ahead_audit": {
+  "strategy": "fut_turn_of_month@1",
+  "clean": true,
+  "violations_total": 0,
+  "by_test": {},
+  "shown": [],
+  "cuts": 40,
+  "values_compared": 39236,
+  "engine_trades_compared": 1156
  }
 }
 ```

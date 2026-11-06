@@ -1,12 +1,13 @@
 # trend_pullback@1: revision_development stage
 
-Experiment E00054, 2026-11-05. Verdict: **PASS**.
+Experiment E00135, 2026-11-06. Verdict: **PASS**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |
 | trades | >= 200 | 313 | yes |
 | average net R | > 0.0 | 0.1309 | yes |
 | profit factor (net) | >= 1.1 | 1.414 | yes |
+| no look-ahead | 0 differences on data cut at the decision | {} | yes |
 
 ```json
 {
@@ -389,6 +390,16 @@ Experiment E00054, 2026-11-05. Verdict: **PASS**.
     "net_inr": 5446.9
    }
   }
+ },
+ "look_ahead_audit": {
+  "strategy": "trend_pullback@1",
+  "clean": true,
+  "violations_total": 0,
+  "by_test": {},
+  "shown": [],
+  "cuts": 363,
+  "values_compared": 2861593,
+  "engine_trades_compared": 3400
  }
 }
 ```

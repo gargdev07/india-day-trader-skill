@@ -1,12 +1,13 @@
 # fut_tsmom@1: revision_development stage
 
-Experiment E00035, 2026-11-05. Verdict: **FAIL**.
+Experiment E00109, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |
 | trades | >= 100 | 126 | yes |
 | average net R | > 0.0 | -0.3391 | **no** |
 | profit factor (net) | >= 1.1 | 0.437 | **no** |
+| no look-ahead | 0 differences on data cut at the decision | {} | yes |
 
 ```json
 {
@@ -389,6 +390,16 @@ Experiment E00035, 2026-11-05. Verdict: **FAIL**.
     "net_inr": -83154.88
    }
   }
+ },
+ "look_ahead_audit": {
+  "strategy": "fut_tsmom@1",
+  "clean": true,
+  "violations_total": 0,
+  "by_test": {},
+  "shown": [],
+  "cuts": 112,
+  "values_compared": 108695,
+  "engine_trades_compared": 1284
  }
 }
 ```

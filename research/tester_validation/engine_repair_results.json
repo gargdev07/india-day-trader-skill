@@ -1,0 +1,685 @@
+{
+ "R2_pass": true,
+ "strategies": {
+  "breakout_20d@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.0577,
+   "avg_r_net_engine_2": -0.0577,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "average net R",
+    "profit factor (net)",
+    "no look-ahead"
+   ],
+   "look_ahead_after": {
+    "price scale": 90
+   },
+   "profit_factor_engine_1": 0.869,
+   "profit_factor_engine_2": 0.869,
+   "removed": 0,
+   "trades_engine_1": 13813,
+   "trades_engine_2": 13813,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "bull_flag@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.055,
+   "avg_r_net_engine_2": -0.055,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "average net R",
+    "profit factor (net)",
+    "no look-ahead"
+   ],
+   "look_ahead_after": {
+    "price scale": 70
+   },
+   "profit_factor_engine_1": 0.863,
+   "profit_factor_engine_2": 0.863,
+   "removed": 0,
+   "trades_engine_1": 5045,
+   "trades_engine_2": 5045,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "fut_basis_carry@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.1782,
+   "avg_r_net_engine_2": -0.1782,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "average net R",
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 0.651,
+   "profit_factor_engine_2": 0.651,
+   "removed": 0,
+   "trades_engine_1": 128,
+   "trades_engine_2": 128,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "fut_basis_reversion@1": {
+   "added": 0,
+   "avg_r_net_engine_1": 0.0808,
+   "avg_r_net_engine_2": 0.0808,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [],
+   "look_ahead_after": {},
+   "pbo_engine_2": 0.7262,
+   "profit_factor_engine_1": 1.363,
+   "profit_factor_engine_2": 1.363,
+   "removed": 0,
+   "trades_engine_1": 177,
+   "trades_engine_2": 177,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "validation_engine_1": null,
+   "validation_engine_2": "FAIL",
+   "validation_failed": [
+    "bootstrap lower 5 %",
+    "PBO (CSCV)"
+   ],
+   "verdict_after": "PASS",
+   "verdict_before": "PASS"
+  },
+  "fut_donchian@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.2258,
+   "avg_r_net_engine_2": -0.2258,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "trades",
+    "average net R",
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 0.649,
+   "profit_factor_engine_2": 0.649,
+   "removed": 0,
+   "trades_engine_1": 67,
+   "trades_engine_2": 67,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "fut_rsi2@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.0355,
+   "avg_r_net_engine_2": -0.0355,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "average net R",
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 0.869,
+   "profit_factor_engine_2": 0.869,
+   "removed": 0,
+   "trades_engine_1": 137,
+   "trades_engine_2": 137,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "fut_tsmom@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.3391,
+   "avg_r_net_engine_2": -0.3391,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "average net R",
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 0.437,
+   "profit_factor_engine_2": 0.437,
+   "removed": 0,
+   "trades_engine_1": 126,
+   "trades_engine_2": 126,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "fut_turn_of_month@1": {
+   "added": 0,
+   "avg_r_net_engine_1": 0.1565,
+   "avg_r_net_engine_2": 0.1565,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [],
+   "look_ahead_after": {},
+   "pbo_engine_2": 0.5595,
+   "profit_factor_engine_1": 1.539,
+   "profit_factor_engine_2": 1.539,
+   "removed": 0,
+   "trades_engine_1": 114,
+   "trades_engine_2": 114,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "validation_engine_1": "FAIL",
+   "validation_engine_2": "FAIL",
+   "validation_failed": [
+    "bootstrap lower 5 %",
+    "PBO (CSCV)"
+   ],
+   "verdict_after": "PASS",
+   "verdict_before": "PASS"
+  },
+  "fut_vol_breakout@1": {
+   "added": 0,
+   "avg_r_net_engine_1": 0.0815,
+   "avg_r_net_engine_2": 0.0815,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [],
+   "look_ahead_after": {},
+   "pbo_engine_2": 0.2976,
+   "profit_factor_engine_1": 1.207,
+   "profit_factor_engine_2": 1.207,
+   "removed": 0,
+   "trades_engine_1": 259,
+   "trades_engine_2": 259,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "validation_engine_1": null,
+   "validation_engine_2": "FAIL",
+   "validation_failed": [
+    "bootstrap lower 5 %",
+    "parameter neighbours positive"
+   ],
+   "verdict_after": "PASS",
+   "verdict_before": "PASS"
+  },
+  "fut_weekly_momentum@1": {
+   "added": 0,
+   "avg_r_net_engine_1": 0.007,
+   "avg_r_net_engine_2": 0.007,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 1.033,
+   "profit_factor_engine_2": 1.033,
+   "removed": 0,
+   "trades_engine_1": 554,
+   "trades_engine_2": 554,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "high52_trend@1": {
+   "added": 0,
+   "avg_r_net_engine_1": 0.1118,
+   "avg_r_net_engine_2": 0.1122,
+   "changed": 0,
+   "explained": {
+    "opened after an unfinished position": 1
+   },
+   "failed_after": [],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 1.303,
+   "profit_factor_engine_2": 1.304,
+   "removed": 1,
+   "trades_engine_1": 2886,
+   "trades_engine_2": 2885,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "PASS",
+   "verdict_before": "PASS"
+  },
+  "momentum_12_1@1": {
+   "added": 15,
+   "avg_r_net_engine_1": 0.1525,
+   "avg_r_net_engine_2": 0.1542,
+   "changed": 0,
+   "explained": {
+    "final rebalance": 1,
+    "no bar on the next rebalance date": 14
+   },
+   "failed_after": [],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 1.415,
+   "profit_factor_engine_2": 1.413,
+   "removed": 0,
+   "trades_engine_1": 498,
+   "trades_engine_2": 513,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "PASS",
+   "verdict_before": "PASS"
+  },
+  "opt_breakout_long_weekly@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.1882,
+   "avg_r_net_engine_2": -0.1882,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "average net R",
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 0.617,
+   "profit_factor_engine_2": 0.617,
+   "removed": 0,
+   "trades_engine_1": 263,
+   "trades_engine_2": 263,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "opt_bull_put_spread@1": {
+   "added": 0,
+   "avg_r_net_engine_1": 0.051,
+   "avg_r_net_engine_2": 0.0569,
+   "changed": 0,
+   "explained": {
+    "opened after an unfinished position": 48
+   },
+   "failed_after": [
+    "trades"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 2.48,
+   "profit_factor_engine_2": 2.82,
+   "removed": 48,
+   "trades_engine_1": 103,
+   "trades_engine_2": 55,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "validation_engine_1": "FAIL",
+   "verdict_after": "FAIL",
+   "verdict_before": "PASS"
+  },
+  "opt_expiry_day_condor@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.0364,
+   "avg_r_net_engine_2": -0.0364,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "average net R",
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 0.84,
+   "profit_factor_engine_2": 0.84,
+   "removed": 0,
+   "trades_engine_1": 476,
+   "trades_engine_2": 476,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "opt_expiry_straddle@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.1384,
+   "avg_r_net_engine_2": -0.1384,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "average net R",
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 0.61,
+   "profit_factor_engine_2": 0.61,
+   "removed": 0,
+   "trades_engine_1": 492,
+   "trades_engine_2": 492,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "opt_monthly_condor@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.0478,
+   "avg_r_net_engine_2": -0.048,
+   "changed": 0,
+   "explained": {
+    "opened after an unfinished position": 60
+   },
+   "failed_after": [
+    "trades",
+    "average net R",
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 0.753,
+   "profit_factor_engine_2": 0.746,
+   "removed": 60,
+   "trades_engine_1": 128,
+   "trades_engine_2": 68,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "opt_straddle_low_iv@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.0358,
+   "avg_r_net_engine_2": -0.0358,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "trades",
+    "average net R",
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 0.815,
+   "profit_factor_engine_2": 0.815,
+   "removed": 0,
+   "trades_engine_1": 55,
+   "trades_engine_2": 55,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "opt_tsmom_debit_spread@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.2649,
+   "avg_r_net_engine_2": -0.2235,
+   "changed": 0,
+   "explained": {
+    "opened after an unfinished position": 60
+   },
+   "failed_after": [
+    "trades",
+    "average net R",
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 0.515,
+   "profit_factor_engine_2": 0.579,
+   "removed": 60,
+   "trades_engine_1": 128,
+   "trades_engine_2": 68,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "opt_tsmom_long_option@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.2612,
+   "avg_r_net_engine_2": -0.2612,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "average net R",
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 0.547,
+   "profit_factor_engine_2": 0.547,
+   "removed": 0,
+   "trades_engine_1": 128,
+   "trades_engine_2": 128,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "opt_weekly_condor@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.0805,
+   "avg_r_net_engine_2": -0.0805,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "average net R",
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 0.619,
+   "profit_factor_engine_2": 0.619,
+   "removed": 0,
+   "trades_engine_1": 518,
+   "trades_engine_2": 518,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "oversold@1": {
+   "added": 0,
+   "avg_r_net_engine_1": 0.0627,
+   "avg_r_net_engine_2": 0.0627,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "no look-ahead"
+   ],
+   "look_ahead_after": {
+    "price scale": 64
+   },
+   "profit_factor_engine_1": 1.173,
+   "profit_factor_engine_2": 1.173,
+   "removed": 0,
+   "trades_engine_1": 2633,
+   "trades_engine_2": 2633,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "PASS"
+  },
+  "oversold_bounce@1": {
+   "added": 0,
+   "avg_r_net_engine_1": 0.0394,
+   "avg_r_net_engine_2": 0.0394,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "no look-ahead"
+   ],
+   "look_ahead_after": {
+    "price scale": 59
+   },
+   "profit_factor_engine_1": 1.12,
+   "profit_factor_engine_2": 1.12,
+   "removed": 0,
+   "trades_engine_1": 2359,
+   "trades_engine_2": 2359,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "PASS"
+  },
+  "reclaim_ma20@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.033,
+   "avg_r_net_engine_2": -0.0329,
+   "changed": 0,
+   "explained": {
+    "opened after an unfinished position": 1
+   },
+   "failed_after": [
+    "average net R",
+    "profit factor (net)",
+    "no look-ahead"
+   ],
+   "look_ahead_after": {
+    "price scale": 85
+   },
+   "profit_factor_engine_1": 0.92,
+   "profit_factor_engine_2": 0.92,
+   "removed": 1,
+   "trades_engine_1": 11998,
+   "trades_engine_2": 11997,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "rs_momentum@1": {
+   "added": 20,
+   "avg_r_net_engine_1": 0.1135,
+   "avg_r_net_engine_2": 0.1478,
+   "changed": 1,
+   "explained": {
+    "final rebalance": 2,
+    "no bar on the next rebalance date": 19
+   },
+   "failed_after": [],
+   "look_ahead_after": {},
+   "pbo_engine_2": 0.373,
+   "profit_factor_engine_1": 1.322,
+   "profit_factor_engine_2": 1.414,
+   "removed": 0,
+   "trades_engine_1": 490,
+   "trades_engine_2": 510,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "validation_engine_1": "FAIL",
+   "validation_engine_2": "FAIL",
+   "validation_failed": [
+    "PBO (CSCV)"
+   ],
+   "verdict_after": "PASS",
+   "verdict_before": "PASS"
+  },
+  "rsi2_trend@1": {
+   "added": 0,
+   "avg_r_net_engine_1": 0.0069,
+   "avg_r_net_engine_2": 0.0069,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 1.037,
+   "profit_factor_engine_2": 1.037,
+   "removed": 0,
+   "trades_engine_1": 7727,
+   "trades_engine_2": 7727,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "rvol_breakout@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.0241,
+   "avg_r_net_engine_2": -0.0241,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "average net R",
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 0.958,
+   "profit_factor_engine_2": 0.958,
+   "removed": 0,
+   "trades_engine_1": 3446,
+   "trades_engine_2": 3446,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  },
+  "sector_momentum@1": {
+   "added": 4,
+   "avg_r_net_engine_1": 0.085,
+   "avg_r_net_engine_2": 0.0911,
+   "changed": 0,
+   "explained": {
+    "no bar on the next rebalance date": 4
+   },
+   "failed_after": [],
+   "look_ahead_after": {},
+   "pbo_engine_2": 0.2579,
+   "profit_factor_engine_1": 1.217,
+   "profit_factor_engine_2": 1.236,
+   "removed": 0,
+   "trades_engine_1": 265,
+   "trades_engine_2": 269,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "validation_engine_1": "FAIL",
+   "validation_engine_2": "FAIL",
+   "validation_failed": [
+    "bootstrap lower 5 %",
+    "both universe halves",
+    "without the 5 best stocks"
+   ],
+   "verdict_after": "PASS",
+   "verdict_before": "PASS"
+  },
+  "trend_pullback@1": {
+   "added": 0,
+   "avg_r_net_engine_1": 0.1309,
+   "avg_r_net_engine_2": 0.1309,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [],
+   "look_ahead_after": {},
+   "pbo_engine_2": 0.8492,
+   "profit_factor_engine_1": 1.414,
+   "profit_factor_engine_2": 1.414,
+   "removed": 0,
+   "trades_engine_1": 313,
+   "trades_engine_2": 313,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "validation_engine_1": "FAIL",
+   "validation_engine_2": "FAIL",
+   "validation_failed": [
+    "PBO (CSCV)"
+   ],
+   "verdict_after": "PASS",
+   "verdict_before": "PASS"
+  },
+  "volatility_expansion@1": {
+   "added": 0,
+   "avg_r_net_engine_1": -0.0408,
+   "avg_r_net_engine_2": -0.0408,
+   "changed": 0,
+   "explained": {},
+   "failed_after": [
+    "average net R",
+    "profit factor (net)"
+   ],
+   "look_ahead_after": {},
+   "profit_factor_engine_1": 0.923,
+   "profit_factor_engine_2": 0.923,
+   "removed": 0,
+   "trades_engine_1": 10540,
+   "trades_engine_2": 10540,
+   "unexplained": [],
+   "unexplained_total": 0,
+   "verdict_after": "FAIL",
+   "verdict_before": "FAIL"
+  }
+ },
+ "study": "engine repair",
+ "unexplained_total": 0
+}

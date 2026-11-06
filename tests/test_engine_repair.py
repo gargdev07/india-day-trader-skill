@@ -186,6 +186,54 @@ class UnfinishedPosition(unittest.TestCase):
         self.assertIs(OS.run_structure(chain, "NIFTY", [b["d"] for b in bars], 6, structure, 0.0), OS.UNFINISHED)
 
 
+class OptionLegOutsideTheBand(unittest.TestCase):
+    """A leg can leave the stored strike band in a big move. The position must still close, and count."""
+
+    def setUp(self):
+        self.ds = days(dt.date(2024, 7, 8), 20)
+        self.expiry = self.ds[-1]
+        rows = []
+        for n, d in enumerate(self.ds):
+            f = 24000.0 + n * 500                         # a strong rally
+            for k, kind, value in ((24000.0, "PE", 60.0), (23000.0, "PE", 30.0), (f, "CE", 200.0), (f, "PE", 200.0)):
+                if kind == "PE" and k < 24001 and k < f * 0.8:
+                    continue                              # outside the band: no row, as in the extract
+                rows.append({"date": d, "symbol": "NIFTY", "expiry": self.expiry, "strike": k, "option_type": kind, "open": value, "high": value,
+                             "low": value, "close": value, "settle": value, "contracts": 500, "oi": 1, "lot": 75})
+        self.chain = OC.Chain(rows)
+        self.st = OS.Structure("bull_put_spread", self.expiry, [OS.Leg(24000.0, "PE", -1), OS.Leg(23000.0, "PE", 1)], 24000.0, 1, "x")
+
+    def test_the_position_closes_at_intrinsic_value_and_says_so(self):
+        t = OS.run_structure(self.chain, "NIFTY", self.ds, 0, self.st, 0.0)
+        self.assertIsNot(t, OS.UNFINISHED)
+        self.assertIsNotNone(t)
+        self.assertEqual(t["exit_why"], "planned")
+        self.assertEqual(t["stale_legs"], 2)
+        self.assertLess(t["exit_date"], self.expiry)
+        self.assertGreater(t["points"], 25)               # kept nearly the whole credit of 30
+
+    def test_a_leg_in_the_money_when_it_leaves_is_worth_its_intrinsic_value(self):
+        fills = OS._at_close([OS.Leg(20000.0, "CE", -1)], [None], 0.0, 26000.0)
+        self.assertAlmostEqual(fills[0], -6000.1)          # buying it back pays the 0.10 point minimum slippage
+        self.assertEqual(fills[1], 1)
+
+    def test_an_expired_worthless_short_leg_still_costs_the_minimum_fill(self):
+        v, stale, prices = OS._at_close([OS.Leg(20000.0, "PE", -1)], [None], 0.0, 26000.0)
+        self.assertEqual(stale, 1)
+        self.assertAlmostEqual(prices[0], OS.MIN_FILL)
+
+    def test_the_instrument_keeps_trading_after_such_a_position(self):
+        class Opt(OL.OptionStrategy):
+            DEFINITION = OL.OptMonthlyCondor.DEFINITION
+            st = self.st
+
+            def structure_at(self, i, bars, f, chain, sym, ctx):
+                return self.st if i == 0 else None
+        bars = [dict(b, raw_c=b["c"]) for b in flat(self.ds)]
+        trades, unfilled = OS.run_options(Opt(), {"NIFTY": bars}, self.chain)
+        self.assertEqual((len(trades), unfilled), (1, 0))
+
+
 class AuditAgreement(unittest.TestCase):
     def test_the_engine_prefix_check_is_clean_on_the_cases_it_used_to_flag(self):
         protocol, _ = R.load_protocol()
@@ -208,7 +256,7 @@ class AuditAgreement(unittest.TestCase):
         self.assertGreater(n, 50)
 
     def test_records_say_which_engine_made_them(self):
-        self.assertEqual(sim.ENGINE_VERSION, 2)
+        self.assertEqual(sim.ENGINE_VERSION, 3)
 
 
 if __name__ == "__main__":

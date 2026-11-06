@@ -1,24 +1,25 @@
 # reclaim_ma20@1: revision_development stage
 
-Experiment E00047, 2026-11-05. Verdict: **FAIL**.
+Experiment E00128, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |
-| trades | >= 200 | 11998 | yes |
-| average net R | > 0.0 | -0.033 | **no** |
+| trades | >= 200 | 11997 | yes |
+| average net R | > 0.0 | -0.0329 | **no** |
 | profit factor (net) | >= 1.1 | 0.92 | **no** |
+| no look-ahead | 0 differences on data cut at the decision | {'price scale': 85} | **no** |
 
 ```json
 {
- "trades": 11998,
+ "trades": 11997,
  "win_rate": 0.4534,
- "avg_r": 0.0445,
- "avg_r_net": -0.033,
- "sum_r_net": -396.24,
+ "avg_r": 0.0446,
+ "avg_r_net": -0.0329,
+ "sum_r_net": -395.12,
  "profit_factor": 0.92,
  "max_drawdown_r": 595.95,
- "net_inr": -215599.54,
- "costs_inr": 798233.62,
+ "net_inr": -214481.91,
+ "costs_inr": 798122.24,
  "avg_hold_days": 5.0,
  "data_ended": 0,
  "by_year": {
@@ -43,28 +44,28 @@ Experiment E00047, 2026-11-05. Verdict: **FAIL**.
    "avg_r_net": -0.0366
   },
   "2025": {
-   "trades": 2031,
-   "avg_r_net": -0.1128
+   "trades": 2030,
+   "avg_r_net": -0.1123
   }
  },
  "performance": {
-  "trades": 11998,
+  "trades": 11997,
   "period": [
    "2020-07-01",
    "2025-10-31"
   ],
-  "sharpe": -0.509,
-  "sortino": -0.628,
-  "recovery_factor": -0.665,
+  "sharpe": -0.507,
+  "sortino": -0.626,
+  "recovery_factor": -0.663,
   "worst_trade_r": -5.0501,
   "tail_loss_5pct_r": -1.3533,
   "worst_month_r": -114.321,
-  "round_trips_per_year": 2248.5,
-  "turnover_inr_per_year": 107078351.0,
+  "round_trips_per_year": 2248.3,
+  "turnover_inr_per_year": 107062184.0,
   "cost_to_gross_profit": 0.1669,
-  "cost_to_total_gross": 1.37,
+  "cost_to_total_gross": 1.3675,
   "exposure": 0.9995,
-  "avg_open_positions": 36.968,
+  "avg_open_positions": 36.967,
   "max_consecutive_losses": 46,
   "positive_months": 0.4844,
   "monthly": {
@@ -384,11 +385,124 @@ Experiment E00047, 2026-11-05. Verdict: **FAIL**.
     "net_inr": 27664.56
    },
    "2025-10": {
-    "trades": 212,
-    "sum_r_net": 20.855,
-    "net_inr": 30813.51
+    "trades": 211,
+    "sum_r_net": 21.979,
+    "net_inr": 31931.14
    }
   }
+ },
+ "look_ahead_audit": {
+  "strategy": "reclaim_ma20@1",
+  "clean": false,
+  "violations_total": 85,
+  "by_test": {
+   "price scale": 85
+  },
+  "shown": [
+   {
+    "test": "price scale",
+    "where": "DBREALTY 2023-05-29",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "DBREALTY 2023-07-06",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "DCBBANK 2020-11-03",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "DCBBANK 2021-10-12",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "DCBBANK 2022-01-27",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "DCBBANK 2022-08-25",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "ELECON 2021-07-16",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "ELECON 2021-08-24",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "ELECON 2021-09-23",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "ELECON 2021-10-29",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "ELECON 2021-12-28",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "ELECON 2022-05-13",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAEL 2021-11-04",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAEL 2021-11-24",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAEL 2022-02-28",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAIL 2020-08-17",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAIL 2021-04-30",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAIL 2021-12-23",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAIL 2022-10-10",
+    "detail": "signal True on prices as given, False after the change"
+   },
+   {
+    "test": "price scale",
+    "where": "GAIL 2022-11-15",
+    "detail": "signal True on prices as given, False after the change"
+   }
+  ],
+  "cuts": 775,
+  "values_compared": 2558859,
+  "engine_trades_compared": 121700
  }
 }
 ```

@@ -1,12 +1,13 @@
 # fut_donchian@1: revision_development stage
 
-Experiment E00033, 2026-11-05. Verdict: **FAIL**.
+Experiment E00107, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |
 | trades | >= 100 | 67 | **no** |
 | average net R | > 0.0 | -0.2258 | **no** |
 | profit factor (net) | >= 1.1 | 0.649 | **no** |
+| no look-ahead | 0 differences on data cut at the decision | {} | yes |
 
 ```json
 {
@@ -389,6 +390,16 @@ Experiment E00033, 2026-11-05. Verdict: **FAIL**.
     "net_inr": -7996.83
    }
   }
+ },
+ "look_ahead_audit": {
+  "strategy": "fut_donchian@1",
+  "clean": true,
+  "violations_total": 0,
+  "by_test": {},
+  "shown": [],
+  "cuts": 115,
+  "values_compared": 212393,
+  "engine_trades_compared": 692
  }
 }
 ```

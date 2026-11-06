@@ -1,24 +1,25 @@
 # high52_trend@1: revision_development stage
 
-Experiment E00038, 2026-11-05. Verdict: **PASS**.
+Experiment E00115, 2026-11-06. Verdict: **PASS**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |
-| trades | >= 200 | 2886 | yes |
-| average net R | > 0.0 | 0.1118 | yes |
-| profit factor (net) | >= 1.1 | 1.303 | yes |
+| trades | >= 200 | 2885 | yes |
+| average net R | > 0.0 | 0.1122 | yes |
+| profit factor (net) | >= 1.1 | 1.304 | yes |
+| no look-ahead | 0 differences on data cut at the decision | {} | yes |
 
 ```json
 {
- "trades": 2886,
- "win_rate": 0.3576,
- "avg_r": 0.1692,
- "avg_r_net": 0.1118,
- "sum_r_net": 322.56,
- "profit_factor": 1.303,
- "max_drawdown_r": 128.59,
- "net_inr": 347769.52,
- "costs_inr": 122043.58,
+ "trades": 2885,
+ "win_rate": 0.3577,
+ "avg_r": 0.1697,
+ "avg_r_net": 0.1122,
+ "sum_r_net": 323.59,
+ "profit_factor": 1.304,
+ "max_drawdown_r": 127.55,
+ "net_inr": 348784.49,
+ "costs_inr": 122010.44,
  "avg_hold_days": 22.7,
  "data_ended": 2,
  "by_year": {
@@ -43,28 +44,28 @@ Experiment E00038, 2026-11-05. Verdict: **PASS**.
    "avg_r_net": -0.0801
   },
   "2025": {
-   "trades": 189,
-   "avg_r_net": -0.1906
+   "trades": 188,
+   "avg_r_net": -0.1861
   }
  },
  "performance": {
-  "trades": 2886,
+  "trades": 2885,
   "period": [
    "2020-07-01",
    "2025-10-31"
   ],
-  "sharpe": 0.917,
-  "sortino": 2.581,
-  "recovery_factor": 2.508,
+  "sharpe": 0.92,
+  "sortino": 2.599,
+  "recovery_factor": 2.537,
   "worst_trade_r": -3.7247,
   "tail_loss_5pct_r": -1.2909,
   "worst_month_r": -22.317,
-  "round_trips_per_year": 540.8,
-  "turnover_inr_per_year": 13304468.0,
-  "cost_to_gross_profit": 0.0904,
-  "cost_to_total_gross": 0.2598,
+  "round_trips_per_year": 540.7,
+  "turnover_inr_per_year": 13301482.0,
+  "cost_to_gross_profit": 0.0903,
+  "cost_to_total_gross": 0.2592,
   "exposure": 0.9348,
-  "avg_open_positions": 35.03,
+  "avg_open_positions": 35.029,
   "max_consecutive_losses": 25,
   "positive_months": 0.4844,
   "monthly": {
@@ -379,9 +380,9 @@ Experiment E00038, 2026-11-05. Verdict: **PASS**.
     "net_inr": -2162.25
    },
    "2025-09": {
-    "trades": 32,
-    "sum_r_net": -10.397,
-    "net_inr": -1771.51
+    "trades": 31,
+    "sum_r_net": -9.362,
+    "net_inr": -756.54
    },
    "2025-10": {
     "trades": 37,
@@ -389,6 +390,16 @@ Experiment E00038, 2026-11-05. Verdict: **PASS**.
     "net_inr": 17364.23
    }
   }
+ },
+ "look_ahead_audit": {
+  "strategy": "high52_trend@1",
+  "clean": true,
+  "violations_total": 0,
+  "by_test": {},
+  "shown": [],
+  "cuts": 2202,
+  "values_compared": 6201381,
+  "engine_trades_compared": 32092
  }
 }
 ```

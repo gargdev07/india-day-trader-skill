@@ -52,3 +52,29 @@ If R2 or R3 fails, the failure is reported as a finding and is not patched in th
 - Five `min_price` rules stay as they are: they are locked and rejected, so a corrected rule would need a new version.
 - Suspended stocks restored by this repair sell at the first open after they resume, which may be far from fair, and
   survivorship in general is the next item.
+
+## Addendum, 2026-11-06: engine version 3, before its re-run
+
+The re-run on engine 2 was done from clean commit `9a30fb1`, and it is on record. **It failed in a way criterion R2 did not catch.**
+R2 reported 0 unexplained trades, but three options strategies lost about half of theirs. Reading the numbers by eye caught it.
+
+**What happened.** The options extract keeps strikes within 20 % of the near future. In a big move a held leg leaves that band, has no
+row, and the position can never close. Engine 1 quietly threw such a position away, counted it as an unfilled attempt, and tried
+again: **a further look-ahead, since it discards a trade because of what the market did later.** The audit missed it because the position
+was dropped the same way on data cut before or after. Engine 2's new rule then read it as "still open" and stopped trading that
+instrument for good.
+
+**The repair (engine 3).** At the planned exit, a leg with no row is priced at intrinsic value from the latest forward, with the usual
+worse-case fill, and counted in `stale_legs`. The position closes and counts. One limit: a stop or profit-take cannot be checked while a
+leg has no row, so such a position runs to its planned exit.
+
+**Criteria tightened, before the re-run:**
+
+- **R2, removed trades:** a removal explained by an unfinished position must also lie within 120 calendar days of the data's end.
+- **R2, options:** an added trade must have a priced stale leg. A removed trade must be a retry on an expiry where an earlier trade now exists.
+- **R7, new:** no strategy may lose more than 5 % of its trades without a named cause. This is the plain check that would have caught it.
+- **Reported, no pass mark:** monthly strategies with and without holds over 45 days. A restored pick on a stock that left the EQ series can only be sold
+  when it returns, so `SKYGOLD` shows a 391-day hold and +9.8 R. A monthly rule would have sold within a month in the other series, at a price
+  this data does not hold. Those trades are unbiased in selection but not realistic in size, in either direction.
+
+R1 and R3 to R6 stand, and now apply to engine 3.
