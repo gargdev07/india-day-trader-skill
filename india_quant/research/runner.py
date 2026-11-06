@@ -435,6 +435,7 @@ def development(strategy_id, root, reference=False, exp_path=X.PATH, status_path
     kind_name = "revision_development" if revision else ("reference" if reference else "development")
     rec = X.append(kind_name, key,
                    {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha, "data": ds.manifest,
+                    "engine_version": sim.ENGINE_VERSION,
                     "period": "development", "variants": 1, "verdict": verdict, "checks": checks, "metrics": st,
                     "trades_file": path, "trades_sha256": sha}, path=exp_path)
     notes = NOTES + (["Reference run of an already rejected strategy: its status does not change."] if reference else [])
@@ -462,7 +463,7 @@ def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, 
     path, sha = save_trades(root, "%s_validation_%s" % (_fname(key), _dt.datetime.now().strftime("%Y%m%d%H%M%S")),
                             base)
     rec = X.append("revision_validation" if revision else "validation", key,
-                   {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha,
+                   {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha, "engine_version": sim.ENGINE_VERSION,
                                         "data": ds.manifest, "period": "development", "variants": n_variants,
                                         "verdict": verdict, "checks": checks, "metrics": numbers,
                                         "trades_file": path, "trades_sha256": sha}, path=exp_path)
@@ -522,31 +523,34 @@ def holdout(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, git
 
 
 def revise(root, log=print, exp_path=X.PATH, status_path=registry.STATUS):
-    """The data revision: every strategy with a recorded development or reference run, same rules, corrected
-    data. Validation only where development passes now, and only for strategies that went through the staged
-    process (reference runs never had one). A strategy already revised on this exact data is skipped. Statuses
-    do not move. -> [{strategy, was, now, was_validation, now_validation, was_avg, now_avg, trades}]"""
+    """A revision: every strategy with a recorded development or reference run, same rules, on corrected data or a
+    repaired engine. Validation only where the performance checks pass now, and only for strategies that went through
+    the staged process (reference runs never had one). A strategy already revised on this exact data and engine is
+    skipped. Statuses do not move. -> [{strategy, was, now, performance_now, was_validation, now_validation, ...}]"""
     recs = X.read(exp_path)
     out = []
     for key in sorted({r["strategy"] for r in recs if r["kind"] in ("development", "reference")}):
         sid = key.split("@")[0]
         kinds = {r["kind"]: r for r in recs if r["strategy"] == key}
-        first = kinds.get("development") or kinds.get("reference")
+        first = kinds.get("revision_development") or kinds.get("development") or kinds.get("reference")
         reference = "development" not in kinds
         protocol, _ = load_protocol()
         ds = dataset(registry.get(sid).definition.kind, root, protocol, "development")
         sha = {k: v for k, v in ds.manifest.items() if k.endswith("sha256")}
         done = [r for r in recs if r["strategy"] == key and r["kind"] == "revision_development" and
-                {k: r["data"].get(k) for k in sha} == sha]
+                {k: r["data"].get(k) for k in sha} == sha and r.get("engine_version", 1) == sim.ENGINE_VERSION]
         if done:
-            log("%s already revised on this data" % key)
+            log("%s already revised on this data and engine" % key)
             continue
         rec, _ = development(sid, root, reference=reference, exp_path=exp_path, status_path=status_path, revision=True)
-        row = {"strategy": key, "was": first["verdict"], "now": rec["verdict"], "trades_was": first["metrics"].get("trades"),
+        performance = all(c["pass"] for c in rec["checks"] if c["name"] != "no look-ahead")
+        row = {"strategy": key, "was": first["verdict"], "now": rec["verdict"], "performance_now": "PASS" if performance else "FAIL",
+               "look_ahead": rec["metrics"]["look_ahead_audit"]["by_test"], "trades_was": first["metrics"].get("trades"),
                "trades_now": rec["metrics"].get("trades"), "avg_was": first["metrics"].get("avg_r_net"),
                "avg_now": rec["metrics"].get("avg_r_net"),
-               "validation_was": (kinds.get("validation") or {}).get("verdict"), "validation_now": None}
-        if rec["verdict"] == "PASS" and not reference:
+               "validation_was": (kinds.get("revision_validation") or kinds.get("validation") or {}).get("verdict"),
+               "validation_now": None}
+        if performance and not reference:
             vrec, _ = validation(sid, root, exp_path=exp_path, status_path=status_path, revision=True)
             row["validation_now"] = vrec["verdict"]
             row["failed_now"] = [c["name"] for c in vrec["checks"] if not c["pass"]]

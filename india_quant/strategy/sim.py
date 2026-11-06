@@ -11,11 +11,15 @@ Costs:     india_quant.costs, dated: a position closed the day it opened is cash
 Sizing:    whole shares = min(max loss / risk, budget x position cap / entry) - trader-budget's rule.
 """
 
+import bisect
 import datetime as _dt
 from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
 
 from .. import costs
 
+# 2: monthly picks no longer depend on a bar existing on the next rebalance date; the last rebalance trades;
+# a position the data cannot finish keeps its instrument busy (research/tester_validation/PREREGISTRATION_3_engine_repair.md)
+ENGINE_VERSION = 2
 TICK_BANDS = [(250, "0.01"), (1000, "0.05"), (5000, "0.10"), (10000, "0.50"), (20000, "1.00")]
 DEFAULT_SIZING = {"budget": 100000.0, "max_loss_per_trade_inr": 1000.0, "max_position_pct": 75.0}
 
@@ -34,6 +38,16 @@ def to_tick(x, tick, rounding):
 def _date(b):
     v = b.get("d", b.get("t"))
     return v.date() if isinstance(v, _dt.datetime) else v
+
+
+def opens(bars, i, plan, slip_bps=3.0):
+    """True when a position from signal bar i can be opened at all. When this is true and run_daily gives None,
+    the position opened and the data ended before it finished: it is still open."""
+    e = i + 1
+    if e >= len(bars) or plan.stop_distance is None or plan.stop_distance <= 0:
+        return False
+    o0 = bars[e]["o"]
+    return o0 * (1 + slip_bps / 1e4) - to_tick(o0 - plan.stop_distance, tick_size(o0), ROUND_FLOOR) > 0
 
 
 def run_daily(bars, i, plan, slip_bps=3.0, force_close=False):
@@ -165,7 +179,11 @@ def run_per_stock(strategy, charts, context=None, sizing=None, slip_bps=3.0, for
             sig.instrument = sym
             plan = strategy.exit_plan(i, bars, f, context)
             t = run_daily(bars, i, plan, slip_bps, sym in force_end)
-            if t is None or not size_and_cost(t, sizing):
+            if t is None:
+                if opens(bars, i, plan, slip_bps):
+                    break                     # still open when the data ends: no further entries on this stock
+                continue
+            if not size_and_cost(t, sizing):
                 continue
             t.update(symbol=sym, strategy=strategy.definition.key(), signal_date=_date(bars[i]),
                      reason=sig.reason)
@@ -177,20 +195,27 @@ def run_per_stock(strategy, charts, context=None, sizing=None, slip_bps=3.0, for
 
 def run_cross_sectional(strategy, charts, calendar, context=None, sizing=None, slip_bps=3.0, force_end=()):
     """A rebalancing strategy: at each rebalance date strategy.select() picks signals; each position
-    is held to the next rebalance (sold at its open) or its stop."""
+    is held to the next rebalance or its stop. It is sold at the open of the first bar at or after that date, so a
+    stock with no bar that day is sold when it next trades. A pick with no bar before the next rebalance lapses. The
+    last rebalance has no next date: its positions run to their stop or the end of the data."""
     context = context or {}
     idx = {s: {_date(b): i for i, b in enumerate(bars)} for s, bars in charts.items()}
+    days = {s: [_date(b) for b in bars] for s, bars in charts.items()}
     feats = {s: strategy.prepare(bars, context) for s, bars in charts.items()}
     dates = strategy.rebalance_dates(calendar)
     trades, signals = [], []
-    for k, d in enumerate(dates[:-1]):
+    for k, d in enumerate(dates):
         snapshot = {s: (idx[s][d], charts[s], feats[s]) for s in charts if d in idx[s]}
         for sig in strategy.select(d, snapshot, context):
             s = sig.instrument
             i = idx[s][d]
-            hard = idx[s].get(dates[k + 1])
-            if hard is None and s not in force_end:
-                continue
+            hard = None
+            if k + 1 < len(dates):
+                hard = bisect.bisect_left(days[s], dates[k + 1])
+                if hard <= i + 1:
+                    continue                  # no bar before the next rebalance: the order lapses
+                if hard >= len(days[s]):
+                    hard = None               # no bar at or after it: the position runs until the data ends
             plan = strategy.exit_plan(i, charts[s], feats[s], context)
             plan = type(plan)(plan.stop_distance, plan.target_r, plan.max_bars, plan.exit_fn, hard)
             t = run_daily(charts[s], i, plan, slip_bps, s in force_end)

@@ -89,6 +89,16 @@ def run_trade(bars, i, direction, plan, slip_bps=2.0):
             "roll_indices": rolls, "r": round(points / risk, 4), "points": round(points, 4)}
 
 
+def _opens(bars, i, s, plan, slip_bps):
+    """True when a position from signal bar i can be opened at all: None from run_trade then means still open."""
+    e = i + 1
+    if e >= len(bars) or not plan.stop_distance or plan.stop_distance <= 0:
+        return False
+    o0 = bars[e]["o"]
+    stop = _tick(o0 - s * plan.stop_distance, ROUND_FLOOR if s > 0 else ROUND_CEILING)
+    return (o0 * (1 + s * slip_bps / 1e4) - stop) * s > 0
+
+
 def cost_trade(t, bars, schedule="zerodha_nse"):
     """Lot, rupee costs and net R for a simulated futures trade (in place)."""
     s = 1 if t["direction"] == "long" else -1
@@ -134,6 +144,8 @@ def run_futures(strategy, series, context=None, slip_bps=2.0, schedule="zerodha_
             plan = strategy.exit_plan(i, bars, f, context, s)
             t = run_trade(bars, i, s, plan, slip_bps)
             if t is None:
+                if _opens(bars, i, s, plan, slip_bps):
+                    break                     # still open when the data ends: no further entries on this instrument
                 continue
             cost_trade(t, bars, schedule)
             t.update(symbol=sym, strategy=strategy.definition.key(), signal_date=bars[i]["d"], reason=sig.reason)

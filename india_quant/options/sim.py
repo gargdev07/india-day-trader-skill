@@ -28,6 +28,9 @@ MIN_FILL = 0.05
 MIN_CONTRACT_VALUE = 500000.0
 
 
+UNFINISHED = "unfinished"       # run_structure: the position opened, and the data ended before it finished
+
+
 class StructureError(ValueError):
     pass
 
@@ -76,7 +79,7 @@ def lot_of(quote_lot, forward):
 
 
 def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule="zerodha_nse"):
-    """Simulate structure st signalled at sessions[i]. -> trade dict, or None when it cannot be entered."""
+    """Simulate structure st signalled at sessions[i]. -> trade dict, None when it cannot be entered, or UNFINISHED."""
     e = i + 1
     if e >= len(sessions):
         return None
@@ -118,7 +121,7 @@ def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule="zerodha
                     break
         j += 1
     if why is None:
-        return None
+        return UNFINISHED
     points = exit_px - v0
     lot, src = lot_of(lot_q, st.forward)
     c = 0.0
@@ -183,6 +186,8 @@ def run_options(strategy, series, chain, context=None, slip_bps=100.0, schedule=
             if st is None or st.expiry in {chain.resolve(sym, u, sessions[i]) for u in used}:
                 continue                    # one structure per contract, also after NSE re-dates it
             t = run_structure(chain, sym, sessions, i, st, slip_bps, schedule)
+            if t is UNFINISHED:
+                break                       # still open when the data ends: no further entries on this instrument
             if t is None:                   # no fill: the next session in the window may try again
                 unfilled += 1
                 continue
