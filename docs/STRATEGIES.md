@@ -27,7 +27,7 @@ python -m india_quant.strategy history oversold
 | --- | --- | --- | --- |
 | breakout_20d, bull_flag, reclaim_ma20, oversold, oversold_bounce | daily per stock | REJECTED | trader-scanner setups, 5-day swing |
 | rsi2_trend, high52_trend | daily per stock | REJECTED | pre-registered 2026-11-01 |
-| momentum_12_1 | cross-sectional | REJECTED | pre-registered; tracked forward in dry run |
+| momentum_12_1 | cross-sectional | REJECTED | pre-registered; forward-tracked from 2026-11-02 by `python -m india_quant.live daily` (evidence only) |
 | orb_15m | intraday | REJECTED | trader-entry / trader-exit rules |
 | trend_pullback | daily per stock | RESEARCH | new |
 | rvol_breakout | daily per stock | RESEARCH | new |

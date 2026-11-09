@@ -47,9 +47,9 @@ Year by year (trades, average R after costs):
 ## What happens next (decided now, before more data)
 
 1. Nothing goes live. The go-live gate stays as it is.
-2. `momentum_12_1` is tracked forward in dry run: every month its picks are
-   written down before the month starts. New months are data no backtest has
-   seen, the only fully honest test.
+2. `momentum_12_1` was meant to be tracked forward in dry run; no such tracking
+   ran until 2026-11-10 (corrected then). It is now forward-tracked from
+   2026-11-02 by `python -m india_quant.live daily`, as evidence only.
 3. The validate test is re-run monthly. If momentum_12_1 ever passes, it
    still needs 20 dry-run sessions before trader-risk allows live money.
 4. No new variants of these three are tried on the same five years.

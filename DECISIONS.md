@@ -2,6 +2,24 @@
 
 Newest first. Each records what was chosen, why, and what would reverse it.
 
+## 2026-11-10: PBO stays at 0.30 after batch 2
+
+**Decision.** lowvol_momentum, frog_in_pan and rs_momentum fail only PBO. The limit is not changed. **Why.** Changing a gate after
+seeing which strategies it stops is what the directive forbids. Synthetic evidence also says PBO separates real edges from noise:
+planted strong edges average 0.15, noise about 0.55. **What would revisit it.** A pre-registered methodology study on synthetic
+markets, applied only to new strategy versions, with forward data as the test.
+
+## 2026-11-10: F6 is recorded as failed, and sizing is left as it is
+
+**Decision.** Five real trades (volatility_expansion) exceed 1 % of the day's volume. The criterion stays failed, and the engine is
+not changed in this task. **Why.** The gate now rejects such trades, so the effect is only to make it stricter, and volume-aware
+sizing changes every result, so it needs its own revision.
+
+## 2026-11-10: Forward tracking of rejected strategies is evidence only
+
+**Decision.** The daily run tracks the near-miss strategies on data from 2026-11-02, and never moves a status. **Why.** It is the only
+data none of them was designed on. Promoting one on forward results would need a pre-registered rule first.
+
 ## 2026-11-10: Cost reconciliation is a gate check, not only a test
 
 **Decision.** Protocol v12 re-prices every cash and futures trade inside the development gate, rather than relying on unit tests of the

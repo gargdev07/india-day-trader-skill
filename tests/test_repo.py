@@ -7,7 +7,7 @@ from _load import ROOT
 
 SKILLS = ["trader-scanner", "trader-news", "trader-entry", "trader-exit", "trader-timemachine",
           "trader-risk", "trader-budget", "trader-broker", "trader-alerts", "trader-analyst",
-          "trader-flows", "trader-backtest", "trader-goal"]
+          "trader-flows", "trader-backtest", "trader-goal", "trader-research"]
 # skills on the way to an order carry the safety block
 ORDER_PATH = ["trader-scanner", "trader-entry", "trader-exit", "trader-timemachine", "trader-budget",
               "trader-risk", "trader-broker", "trader-alerts", "trader-backtest", "trader-goal"]
@@ -32,7 +32,7 @@ def text_files():
 
 
 class Repo(unittest.TestCase):
-    def test_thirteen_skill_folders_at_the_root(self):
+    def test_every_skill_folder_at_the_root(self):
         found = sorted(d for d in os.listdir(ROOT) if os.path.isfile(os.path.join(ROOT, d, "SKILL.md")))
         self.assertEqual(found, sorted(SKILLS))
 

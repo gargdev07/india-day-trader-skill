@@ -8,11 +8,11 @@ blocker. Nothing in this log has been independently verified: the tests and revi
 
 | gate | state |
 | --- | --- |
-| A. Research engine trustworthy | **Not passed.** 6 of 8 synthetic items tested, plus reproducibility; engine 3 repairs item 4's defects; survivorship (v11) and cost reconciliation (v12) join the gate; `BACKTEST_VALIDATION.md` |
-| B. Genuine strategy validated | Not passed: 0 of 30 daily strategies |
-| C. Paper infrastructure operational | Not passed: paper broker built but not connected |
-| D. Genuine paper trading demonstrated | Blocked by B and C |
-| E. Live-readiness review | Not started. Live trading stays disabled |
+| A. Research engine trustworthy | **All 8 synthetic items tested; every planted fault caught.** One real-data criterion failed (F6: 5 of about 63,600 trades over 1 % of day volume), which the gate now rejects. Open: options trades are not checked trade by trade. `BACKTEST_VALIDATION.md` |
+| B. Genuine strategy validated | **Not passed: 0 of 38.** Closest: lowvol_momentum, +0.19 R, fails PBO only. `STRATEGY_STATUS.md` |
+| C. Paper infrastructure operational | **Built and tested end to end**: daily fetch, forward tracker, bridge to the paper broker, report, dashboard. Not scheduled; no strategy approved. `PAPER_TRADING_STATUS.md` |
+| D. Genuine paper trading demonstrated | Blocked by B |
+| E. Live-readiness review | Not started. Live trading stays disabled. `SEBI_COMPLIANCE_STATUS.md` |
 
 ## 2026-11-05: Phase 0 audit and Phase 1, first task
 
@@ -173,14 +173,19 @@ Only the new check caught those two.
 | Options per-trade reconciliation | **Not done**: records lack leg fills | |
 | No verdict or status moved; no holdout | Tested | registry, status file |
 
-## Not created yet
+## 2026-11-10: Items 7 and 8, research batch 2, live module, dashboard
 
-`STRATEGY_STATUS.md`, `DATA_SOURCE_STATUS.md`, `PAPER_TRADING_STATUS.md`, `RISK_MANAGEMENT.md` and
-`SEBI_COMPLIANCE_STATUS.md` come with the tasks that produce their evidence. The current facts are in
-`research/LEADERBOARD.md`, `docs/DATA.md`, `docs/PAPER_BROKER.md` and the audit.
+- **Items 7 and 8**: fill audit in the gate (protocol v13); 11 of 11 fill faults caught; knife-edge strategy rejected 10 of 10. F6 failed (above).
+- **Research batch 2** (protocol v14, pre-registered): lowvol_momentum, residual_momentum, low_volatility, frog_in_pan. All rejected.
+- **Live module** `india_quant/live`: forward tracker (evidence only), bridge (approved strategies to the paper broker, reproduces the
+  engine on 32 of 32 synthetic round trips), daily run with NSE fetch and reports; forward period in the loaders.
+- **Dashboard** `dashboard/app.py` (Streamlit, read-only, localhost) and a Docker image definition. **The image was not built here**:
+  Docker Desktop was not running.
+- **Research-assistant skill** `trader-research` (read-only summaries of the records).
+- Forward data ingested to 2026-11-09. The stale "tracked forward" claims in three docs are corrected.
 
 ## Next task
 
-**Phase 1, item 7: unrealistic fills.** Plant fills the market could not give: an entry at a price the bar never traded, a stop filled
-better than the gap open, a fill on a day with no volume, an order larger than the day's volume allows. Then check that the tester flags each one, and
-that real trades never fill outside their bar's range. Still open: options per-trade cost reconciliation, and pricing stocks that leave the EQ series.
+Run `python -m india_quant.live daily --root ../qdata` each evening (or schedule it) so forward evidence accumulates. Open technical
+items: per-trade checks for options, every series in the processed cash data (EQ gaps), volume-aware sizing in the engine, an
+official index source instead of Yahoo.

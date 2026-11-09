@@ -12,10 +12,10 @@ something about the test procedure and **nothing about any real market or strate
 | 4. Look-ahead bias | **Tested: all planted cheats caught.** The engine defects it found are repaired (engine 3) |
 | 5. Survivorship bias | **Tested: a survivors-only dataset is caught** (new gate check, protocol v11). Stocks leaving the EQ series: measured, not fixed |
 | 6. Incorrect transaction costs | **Tested: 14 of 14 planted cost faults caught** (new gate check, protocol v12). Options reconciled per order only |
-| 7. Unrealistic fills | Not tested yet |
-| 8. Performance that vanishes with small parameter changes | Not tested yet |
+| 7. Unrealistic fills | **Tested: 11 of 11 planted fill faults caught** (fill audit in the gate, protocol v13). Real data: 20 of 21 clean, F6 failed |
+| 8. Performance that vanishes with small parameter changes | **Tested: a knife-edge strategy rejected on 10 of 10 seeds**, by the parameter-neighbour check alone |
 
-**Gate A (research engine trustworthy) is not passed.** Items 7 and 8 are untested.
+**Gate A (research engine trustworthy): all eight items tested.** Every planted fault, cheat and trap was caught. One real-data criterion failed (F6, below): the engine sizes by money and risk, not by volume, so 5 of about 63,600 real trades exceed 1 % of the day's volume. The gate now rejects such trades, so the failure can only make it stricter. Open: options trades are not reconciled or fill-audited trade by trade.
 
 ## Tester validation 1: planted edge, noise and a loser
 
@@ -355,3 +355,27 @@ all 5 (C6 met as written). With the no-costs fault it passed every performance c
   most rates are still graded `secondary`.
 - **Options are reconciled per order (the sweep), not per trade.** Their records do not keep each leg's fill.
 - **Not modelled, so not tested:** exercise and assignment STT, DP per scrip per day, rates before July 2020.
+
+## Tester validation 6: unrealistic fills and fragile parameters
+
+Pre-registered in `research/tester_validation/PREREGISTRATION_6_fills_and_fragility.md` (46a6881) before the run; `fill_results.json`.
+
+**Protocol v13** adds **fills realistic** to the development gate for cash and futures. Every trade is checked against its own bars:
+- the entry is the next open plus slippage;
+- the exit is inside its bar and at its rule's price;
+- no stop was held through;
+- for stocks, both bars traded volume and the order is at most 1 % of it.
+
+| id | criterion | result |
+| --- | --- | --- |
+| F1 | correct fills audit clean | every baseline and trap run |
+| F2 | every run where a fault changed a trade is flagged | **all**: 0 missed, 0 unobservable |
+| F3 | each fault caught | **8 of 8** cash faults (entry at the signal close, at the day's low, gap stop filled at the stop, timed exit at the day's high, no slippage, stops ignored, orders beyond volume, zero-volume fills) and **3 of 3** futures faults |
+| F4 | impossible-fill trap flagged | **5 of 5** (it passed every performance check on 1 seed) |
+| F5 | repeats | identical |
+| F6 | real cash and futures fills clean, 21 of 21 | **FAILED: 20 of 21.** volatility_expansion has 5 trades over 1 % of the day's volume |
+| P1 | knife-edge strategy fully passes on at most 1 of 10 seeds | **0 of 10.** It passed development on 10 of 10; only *parameter neighbours positive* stopped it (PBO did not) |
+| P2 | earlier validations under v13 | T1 to T6, L1 to L5, V1 to V4, C1 to C7 met, numbers unchanged |
+
+**Limits.** Fills are checked against daily bars: an intraday stop's exact price cannot be. The 1 % participation limit is a modelling
+choice. Only one check stands between a knife-edge strategy and a pass.

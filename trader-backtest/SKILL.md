@@ -171,7 +171,7 @@ Three swing strategies from published research were fixed in advance in
 `rsi2_trend`, `momentum_12_1` and `high52_trend` (`validate --setup <name>`).
 All three FAILED (`research/RESULTS.md`). momentum_12_1 came closest:
 +0.14R and +0.07R after costs on the two groups, range clear of zero, but
--0.26R over the last 12 months. It is tracked forward in dry run; never try
+-0.26R over the last 12 months. It is forward-tracked from 2026-11-02 (`python -m india_quant.live daily`); never try
 new variants of these on the same five years.
 
 ## Steps

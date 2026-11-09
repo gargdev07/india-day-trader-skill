@@ -1,6 +1,6 @@
 # The Day Trader skill, India edition (NSE)
 
-13 Claude skills for day trading Indian stocks: scan thousands of NSE charts,
+14 Claude skills for day trading Indian stocks: scan thousands of NSE charts,
 track exchange filings and news, time every entry and exit, replay every
 outcome before you risk a rupee, and send orders to Zerodha Kite only when
 you say yes.
@@ -47,7 +47,7 @@ Project-local instead: copy them into your repo's `.claude/skills/`. In a
 plain chat, paste any single `SKILL.md` at the top and it runs as a mode
 (without the Python tools).
 
-## The thirteen
+## The fourteen
 
 | command | job | what it does |
 | --- | --- | --- |
@@ -64,6 +64,7 @@ plain chat, paste any single `SKILL.md` at the top and it runs as a mode
 | `/trader-flows` | Smart-Money Flows | Bulk and block deals, FPI cash flows, FII / DII derivatives positioning, promoter and insider filings. |
 | `/trader-backtest` | Backtester | Replays the breakout rule on ~60 real NSE sessions with Zerodha's charges: win rate, R, P&L, drawdown. |
 | `/trader-goal` | Goal Planner | "₹3,000, target +₹2,000, max loss ₹800": turns a money goal into rules and gives the backtested odds. |
+| `/trader-research` | Research Assistant | Reads the research system's own records: which strategy failed which gate, the tester's validation, forward and paper results. |
 
 ## How to use it
 
@@ -306,7 +307,17 @@ trader-analyst/     SKILL.md, facts.py, metrics.example.json
 trader-flows/       SKILL.md, flows.py
 trader-backtest/    SKILL.md, backtest.py
 trader-goal/        SKILL.md, goal.py
+trader-research/    SKILL.md, research.py
 tests/              unittest suite + offline fixtures
 ```
 
 MIT. Original by [Jake Schincariol](https://opusjake.ai); India port by gargdev07.
+
+## Daily operation (research system)
+
+```
+python -m india_quant.live daily --root ../qdata          # fetch NSE EOD data, forward tracker, paper run, report
+streamlit run dashboard/app.py -- --root ../qdata          # dashboard on http://127.0.0.1:8501
+```
+
+Status: `WORK_PROGRESS.md` (gates), `STRATEGY_STATUS.md`, `BACKTEST_VALIDATION.md`, `PAPER_TRADING_STATUS.md`. Live trading is disabled.
