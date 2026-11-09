@@ -1,5 +1,5 @@
 {
- "version": "11",
+ "version": "12",
  "written": "2026-11-02",
  "changes": {
   "2": "2026-11-02, before any run: a stock must have traded in the 5 sessions before the month start to be eligible (version 1 let a delisted stock keep its place on stale volume; found by tests/test_research.py)",
@@ -11,7 +11,8 @@
   "8": "2026-11-05, before the look-ahead study ran: the development gate gains a look-ahead audit (india_quant/research/causality.py). An added check; nothing is loosened and no earlier verdict moves. Runs recorded before v8 did not have this check.",
   "9": "2026-11-06, before the re-run: engine version 2 repairs the defects the look-ahead audit found (research/tester_validation/PREREGISTRATION_3_engine_repair.md). No gate, grid, period, cost or strategy rule changes.",
   "10": "2026-11-06, before its re-run: engine version 3 closes an option position whose leg left the stored strike band, instead of discarding it. No gate, grid, period, cost or strategy rule changes.",
-  "11": "2026-11-09, before the survivorship study ran: the development gate gains a survivorship check for cash stocks, every EQ security in the instrument master that traded in the period must be a candidate. An added check; nothing is loosened."
+  "11": "2026-11-09, before the survivorship study ran: the development gate gains a survivorship check for cash stocks, every EQ security in the instrument master that traded in the period must be a candidate. An added check; nothing is loosened.",
+  "12": "2026-11-10, before the cost study ran: the development gate gains a cost reconciliation for cash and futures: every trade is re-priced by an independent reference (india_quant/research/cost_check.py). An added check; no rate, gate or strategy rule changes."
  },
  "note": "Frozen before any Phase 3 run. The sha256 of this file is locked in research/protocol_lock.json; the research engine refuses to run validation or a holdout under a different protocol. Changing a rule means a new version, a new lock and a written reason in docs/VALIDATION_PROTOCOL.md.",
  "data": {
@@ -522,5 +523,15 @@
    "cross_sectional"
   ],
   "limit": "the master is built from the same NSE files as the research data"
+ },
+ "cost_reconciliation": {
+  "rule": "every trade's segment, costs (all orders, rolls included), net and net R match the reference to Rs 0.011 and 0.00011 R",
+  "applies_to": [
+   "per_stock",
+   "cross_sectional",
+   "futures"
+  ],
+  "not_covered": "options: their records do not keep each leg's fill",
+  "limit": "the reference uses the same published rates as config/costs/zerodha_nse.json"
  }
 }
