@@ -9,14 +9,13 @@ something about the test procedure and **nothing about any real market or strate
 | 2. Random strategy, no edge | **Tested: rejected** |
 | 3. Deliberately losing strategy | **Tested: rejected** |
 | Reproducible results | **Tested: identical** |
-| 4. Look-ahead bias | **Tested: all planted cheats caught.** It also found real defects, still open |
+| 4. Look-ahead bias | **Tested: all planted cheats caught.** The engine defects it found are repaired (engine 3) |
 | 5. Survivorship bias | Not tested yet |
 | 6. Incorrect transaction costs | Not tested yet |
 | 7. Unrealistic fills | Not tested yet |
 | 8. Performance that vanishes with small parameter changes | Not tested yet |
 
-**Gate A (research engine trustworthy) is not passed.** Items 5 to 8 are untested, and the engine defects
-found under item 4 are not repaired.
+**Gate A (research engine trustworthy) is not passed.** Items 5 to 8 are untested.
 
 ## Tester validation 1: planted edge, noise and a loser
 
@@ -170,3 +169,77 @@ flags (`fut_donchian`, `opt_bull_put_spread`, `opt_monthly_condor`) read like th
   this is recorded in the pre-registration. So the cheats are not an independent test of the audit: a new kind of cheat could
   still get through.
 - **Survivorship, wrong costs, unrealistic fills and fragile parameters** are later items.
+
+## Engine repair: engine versions 2 and 3
+
+- **Pre-registered:** `research/tester_validation/PREREGISTRATION_3_engine_repair.md`. Engine 2 was committed in `9a30fb1`, and
+  engine 3 with an addendum in `e539442`. Both were committed before their re-runs.
+- **Records:** engine 2 re-run E00102 to E00137, which is kept and failed. Engine 3 re-run E00138 to E00174, all from clean commit
+  `e539442`. Comparison in `research/tester_validation/engine_repair_results.json`.
+- **Re-run:** `python -m india_quant.research revise --root ../qdata`, then `python research/tester_validation/compare_engine.py`.
+
+### What was repaired
+
+| defect | repair |
+| --- | --- |
+| A monthly pick was dropped when its stock had no bar on the next rebalance date, a look-ahead | Kept; sold at the first open at or after that date. An order with no bar before it lapses |
+| The last monthly rebalance never traded | It trades |
+| A position the data could not finish let a second one open | The instrument stays busy |
+| **Found by this task:** an option position whose leg left the stored 20 % strike band could never close; engine 1 discarded it and retried, another look-ahead | Engine 3 prices such a leg at intrinsic value at the planned exit |
+
+### Engine 2 failed, and the check did not catch it
+
+The engine 2 re-run is on record. Three options strategies lost about half their trades (103 to 55, 128 to 68, 128 to 68). **Criterion
+R2 still reported 0 unexplained trades**, because it only asked that no trade came after a removed one, and an engine that stopped
+trading an instrument passes that. I caught it by reading the counts. The cause was the option-band defect, which engine 1 had been
+hiding by discarding and retrying. Engine 3 repaired it. Before engine 3 ran, R2 was tightened (a removal must also lie within 120 days of
+the data's end) and R7 was added (no strategy may lose over 5 % of its trades without a cause).
+
+### Engine 3: criteria
+
+| id | criterion | result | |
+| --- | --- | --- | --- |
+| R1 | Regression tests | 22 in `tests/test_engine_repair.py` | pass |
+| R2 | Every changed trade explained | **1 unexplained of about 66,000**, see below | **fail, as written** |
+| R3 | Audit flags only the 5 `min_price` rules | Exactly those 5, `price scale` only; 0 engine flags | pass |
+| R4 | Both synthetic validations still pass | Validation 1: T1 to T6 met with the same values. Validation 2: L1 to L5 met (35 of 35 cheats, 0 of 10 false alarms) | pass |
+| R5 | No status moved, no holdout | 31 rejected, 3 research, 0 holdout records | pass |
+| R6 | All 30 re-run from a clean commit | 30 of 30, from `e539442` | pass |
+| R7 | No strategy loses over 5 % of trades without a cause | Largest loss 1.6 % (`opt_monthly_condor`, 2 of 128, both explained) | pass |
+
+**The one unexplained trade.** `opt_tsmom_debit_spread`, BANKNIFTY, signal 2021-01-28. Both legs had left the stored band by the planned
+exit on 18 Feb. Engine 3 priced them at intrinsic value that day, for −1.011 R. Engine 1 had waited until rows reappeared on 22 Feb, for
+−1.003 R. So it is the engine 3 repair at work, but changed options trades had no category in R2. **R2 is recorded as failed, as written.**
+It is not re-scored with a new category added after seeing the result.
+
+### What moved
+
+| strategy | trades, engine 1 to 3 | avg net R, engine 1 to 3 | why |
+| --- | --- | --- | --- |
+| rs_momentum | 490 to 510 | +0.114 to +0.148 | 19 picks restored, 2 final-rebalance trades |
+| momentum_12_1 | 498 to 513 | +0.153 to +0.154 | 14 restored, 1 final rebalance |
+| sector_momentum | 265 to 269 | +0.085 to +0.091 | 4 restored |
+| opt_monthly_condor | 128 to 128 | −0.048 to −0.042 | 2 discarded positions kept, 2 retries gone |
+| opt_bull_put_spread | 103 to 103 | +0.051 to +0.051 | 1 kept, 1 retry gone |
+| opt_tsmom_debit_spread | 128 to 128 | −0.265 to −0.265 | 1 kept, 1 retry gone, 1 exit moved |
+| high52_trend, reclaim_ma20 | 1 fewer each | under 0.001 | An overlapping position at the data's end |
+| the other 21 | unchanged | unchanged | |
+
+**No verdict moved because of the engine, and no status moved.** Two development verdicts did change, oversold and oversold_bounce from
+PASS to FAIL, but only because the look-ahead check is now in the gate: their `min_price` rule reads adjusted price levels. Both were
+already rejected.
+
+**The rs_momentum jump is mostly not real.** 18 of its restored trades were held over 45 days, because the stock left the EQ series and
+can only be sold when it returns, which is up to 391 days later for `SKYGOLD`. They add +21.9 R. **Without holds over 45 days its average is
++0.109 R**, about where it was. A monthly rule would have sold those within a month, in the other series, at prices this data does not
+hold. The same split for momentum_12_1 gives +0.150 R, and for sector_momentum +0.085 R. rs_momentum's validation now fails only on PBO
+(0.373 against 0.30), and these holds are part of why it got that close. **Its rejection stands.**
+
+### What this shows and does not show
+
+- **The audit found real defects, and they are repaired.** The engine no longer depends on future data in the ways found, and every changed
+  trade but one is accounted for.
+- **A weak acceptance check let a broken repair through.** That is a lesson about checks, and the reason R7 exists.
+- **It does not show the engine has no other defects.** The options band issue was found by reading numbers, not by the audit.
+- **Open:** a stock leaving the EQ series is held at a price this data cannot see. A proper fix needs prices from every series in the
+  research data, which belongs with item 5 (survivorship).

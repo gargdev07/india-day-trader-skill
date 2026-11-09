@@ -1,6 +1,6 @@
 # fut_basis_carry@1: revision_development stage
 
-Experiment E00104, 2026-11-06. Verdict: **FAIL**.
+Experiment E00140, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |

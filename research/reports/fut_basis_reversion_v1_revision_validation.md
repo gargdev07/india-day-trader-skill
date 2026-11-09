@@ -1,6 +1,6 @@
 # fut_basis_reversion@1: revision_validation stage
 
-Experiment E00106, 2026-11-06. Verdict: **FAIL**.
+Experiment E00142, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |

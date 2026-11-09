@@ -1,26 +1,26 @@
 # opt_bull_put_spread@1: revision_development stage
 
-Experiment E00118, 2026-11-06. Verdict: **FAIL**.
+Experiment E00154, 2026-11-06. Verdict: **PASS**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |
-| trades | >= 100 | 55 | **no** |
-| average net R | > 0.0 | 0.0569 | yes |
-| profit factor (net) | >= 1.1 | 2.82 | yes |
+| trades | >= 100 | 103 | yes |
+| average net R | > 0.0 | 0.0505 | yes |
+| profit factor (net) | >= 1.1 | 2.463 | yes |
 | no look-ahead | 0 differences on data cut at the decision | {} | yes |
 
 ```json
 {
- "trades": 55,
- "win_rate": 0.9091,
- "avg_r": 0.0707,
- "avg_r_net": 0.0569,
- "sum_r_net": 3.13,
- "profit_factor": 2.82,
- "max_drawdown_r": 1.08,
- "net_inr": 32757.22,
- "costs_inr": 5657.58,
- "avg_hold_days": 8.9,
+ "trades": 103,
+ "win_rate": 0.9029,
+ "avg_r": 0.0628,
+ "avg_r_net": 0.0505,
+ "sum_r_net": 5.2,
+ "profit_factor": 2.463,
+ "max_drawdown_r": 1.06,
+ "net_inr": 63687.73,
+ "costs_inr": 10644.39,
+ "avg_hold_days": 10.6,
  "data_ended": 0,
  "by_year": {
   "2020": {
@@ -28,46 +28,46 @@ Experiment E00118, 2026-11-06. Verdict: **FAIL**.
    "avg_r_net": 0.099
   },
   "2021": {
-   "trades": 12,
-   "avg_r_net": 0.0992
+   "trades": 23,
+   "avg_r_net": 0.0621
   },
   "2022": {
-   "trades": 8,
-   "avg_r_net": 0.0358
+   "trades": 17,
+   "avg_r_net": 0.0326
   },
   "2023": {
-   "trades": 10,
-   "avg_r_net": 0.106
+   "trades": 20,
+   "avg_r_net": 0.078
   },
   "2024": {
-   "trades": 11,
-   "avg_r_net": -0.075
+   "trades": 23,
+   "avg_r_net": -0.0106
   },
   "2025": {
-   "trades": 5,
-   "avg_r_net": 0.1057
+   "trades": 11,
+   "avg_r_net": 0.0916
   }
  },
  "performance": {
-  "trades": 55,
+  "trades": 103,
   "period": [
    "2020-07-01",
    "2025-10-31"
   ],
-  "sharpe": 1.254,
-  "sortino": 1.673,
-  "recovery_factor": 2.897,
-  "worst_trade_r": -0.5303,
-  "tail_loss_5pct_r": -0.4205,
-  "worst_month_r": -0.53,
-  "round_trips_per_year": 10.3,
-  "turnover_inr_per_year": 93676.0,
-  "cost_to_gross_profit": 0.1133,
-  "cost_to_total_gross": 0.1473,
-  "exposure": 0.2689,
-  "avg_open_positions": 0.279,
+  "sharpe": 1.427,
+  "sortino": 2.052,
+  "recovery_factor": 4.925,
+  "worst_trade_r": -0.7613,
+  "tail_loss_5pct_r": -0.4576,
+  "worst_month_r": -0.674,
+  "round_trips_per_year": 19.3,
+  "turnover_inr_per_year": 189585.0,
+  "cost_to_gross_profit": 0.1036,
+  "cost_to_total_gross": 0.1432,
+  "exposure": 0.4033,
+  "avg_open_positions": 0.613,
   "max_consecutive_losses": 2,
-  "positive_months": 0.7344,
+  "positive_months": 0.7188,
   "monthly": {
    "2020-07": {
     "trades": 0,
@@ -105,69 +105,69 @@ Experiment E00118, 2026-11-06. Verdict: **FAIL**.
     "net_inr": 2498.78
    },
    "2021-02": {
-    "trades": 1,
-    "sum_r_net": 0.171,
-    "net_inr": 1541.1
+    "trades": 2,
+    "sum_r_net": 0.338,
+    "net_inr": 5177.68
    },
    "2021-03": {
-    "trades": 1,
-    "sum_r_net": 0.195,
-    "net_inr": 1551.27
+    "trades": 2,
+    "sum_r_net": -0.567,
+    "net_inr": -6460.64
    },
    "2021-04": {
-    "trades": 1,
-    "sum_r_net": 0.102,
-    "net_inr": 894.79
+    "trades": 2,
+    "sum_r_net": 0.345,
+    "net_inr": 4320.86
    },
    "2021-05": {
-    "trades": 1,
-    "sum_r_net": 0.066,
-    "net_inr": 727.58
+    "trades": 2,
+    "sum_r_net": 0.292,
+    "net_inr": 4756.26
    },
    "2021-06": {
-    "trades": 1,
-    "sum_r_net": 0.073,
-    "net_inr": 614.92
+    "trades": 2,
+    "sum_r_net": 0.155,
+    "net_inr": 1775.18
    },
    "2021-07": {
-    "trades": 1,
-    "sum_r_net": 0.041,
-    "net_inr": 234.86
+    "trades": 2,
+    "sum_r_net": 0.104,
+    "net_inr": 802.25
    },
    "2021-08": {
-    "trades": 1,
-    "sum_r_net": 0.058,
-    "net_inr": 326.34
+    "trades": 2,
+    "sum_r_net": 0.14,
+    "net_inr": 1158.47
    },
    "2021-09": {
-    "trades": 1,
-    "sum_r_net": 0.052,
-    "net_inr": 269.81
+    "trades": 2,
+    "sum_r_net": 0.13,
+    "net_inr": 928.82
    },
    "2021-10": {
-    "trades": 1,
-    "sum_r_net": 0.16,
-    "net_inr": 1070.47
+    "trades": 2,
+    "sum_r_net": 0.315,
+    "net_inr": 2801.71
    },
    "2021-11": {
-    "trades": 1,
-    "sum_r_net": 0.062,
-    "net_inr": 463.89
+    "trades": 2,
+    "sum_r_net": -0.12,
+    "net_inr": -1523.06
    },
    "2021-12": {
-    "trades": 1,
-    "sum_r_net": 0.147,
-    "net_inr": 1031.68
+    "trades": 2,
+    "sum_r_net": 0.232,
+    "net_inr": 1851.69
    },
    "2022-01": {
-    "trades": 1,
-    "sum_r_net": 0.066,
-    "net_inr": 417.33
+    "trades": 2,
+    "sum_r_net": 0.098,
+    "net_inr": 740.17
    },
    "2022-02": {
-    "trades": 1,
-    "sum_r_net": 0.044,
-    "net_inr": 488.0
+    "trades": 2,
+    "sum_r_net": 0.128,
+    "net_inr": 2056.27
    },
    "2022-03": {
     "trades": 0,
@@ -175,9 +175,9 @@ Experiment E00118, 2026-11-06. Verdict: **FAIL**.
     "net_inr": 0.0
    },
    "2022-04": {
-    "trades": 1,
-    "sum_r_net": 0.072,
-    "net_inr": 746.37
+    "trades": 2,
+    "sum_r_net": -0.244,
+    "net_inr": -2838.31
    },
    "2022-05": {
     "trades": 0,
@@ -195,79 +195,79 @@ Experiment E00118, 2026-11-06. Verdict: **FAIL**.
     "net_inr": 0.0
    },
    "2022-08": {
-    "trades": 1,
-    "sum_r_net": 0.073,
-    "net_inr": 560.57
+    "trades": 2,
+    "sum_r_net": 0.134,
+    "net_inr": 1090.57
    },
    "2022-09": {
-    "trades": 1,
-    "sum_r_net": 0.106,
-    "net_inr": 915.95
+    "trades": 2,
+    "sum_r_net": 0.178,
+    "net_inr": 1584.02
    },
    "2022-10": {
-    "trades": 1,
-    "sum_r_net": 0.125,
-    "net_inr": 934.35
+    "trades": 2,
+    "sum_r_net": 0.223,
+    "net_inr": 1887.49
    },
    "2022-11": {
-    "trades": 1,
-    "sum_r_net": 0.073,
-    "net_inr": 550.22
+    "trades": 2,
+    "sum_r_net": 0.174,
+    "net_inr": 1555.86
    },
    "2022-12": {
-    "trades": 1,
-    "sum_r_net": -0.352,
-    "net_inr": -1991.84
+    "trades": 2,
+    "sum_r_net": -0.306,
+    "net_inr": -1648.19
    },
    "2023-01": {
-    "trades": 1,
-    "sum_r_net": 0.146,
-    "net_inr": 829.53
+    "trades": 2,
+    "sum_r_net": 0.236,
+    "net_inr": 1571.04
    },
    "2023-02": {
-    "trades": 1,
-    "sum_r_net": 0.203,
-    "net_inr": 1558.34
+    "trades": 2,
+    "sum_r_net": 0.358,
+    "net_inr": 3176.81
    },
    "2023-03": {
-    "trades": 0,
-    "sum_r_net": 0.0,
-    "net_inr": 0.0
+    "trades": 1,
+    "sum_r_net": 0.054,
+    "net_inr": 431.59
    },
    "2023-04": {
-    "trades": 0,
-    "sum_r_net": 0.0,
-    "net_inr": 0.0
+    "trades": 1,
+    "sum_r_net": 0.093,
+    "net_inr": 526.11
    },
    "2023-05": {
-    "trades": 1,
-    "sum_r_net": 0.116,
-    "net_inr": 391.06
+    "trades": 2,
+    "sum_r_net": 0.179,
+    "net_inr": 788.98
    },
    "2023-06": {
-    "trades": 1,
-    "sum_r_net": 0.167,
-    "net_inr": 711.12
+    "trades": 2,
+    "sum_r_net": 0.218,
+    "net_inr": 1045.03
    },
    "2023-07": {
-    "trades": 1,
-    "sum_r_net": 0.075,
-    "net_inr": 322.69
+    "trades": 2,
+    "sum_r_net": 0.151,
+    "net_inr": 789.49
    },
    "2023-08": {
-    "trades": 1,
-    "sum_r_net": 0.022,
-    "net_inr": 99.37
+    "trades": 2,
+    "sum_r_net": -0.142,
+    "net_inr": -1002.84
    },
    "2023-09": {
-    "trades": 1,
-    "sum_r_net": 0.08,
-    "net_inr": 438.36
+    "trades": 2,
+    "sum_r_net": 0.142,
+    "net_inr": 837.28
    },
    "2023-10": {
-    "trades": 1,
-    "sum_r_net": 0.075,
-    "net_inr": 510.29
+    "trades": 2,
+    "sum_r_net": 0.147,
+    "net_inr": 1040.39
    },
    "2023-11": {
     "trades": 1,
@@ -275,69 +275,69 @@ Experiment E00118, 2026-11-06. Verdict: **FAIL**.
     "net_inr": 288.37
    },
    "2023-12": {
-    "trades": 1,
-    "sum_r_net": 0.139,
-    "net_inr": 732.51
+    "trades": 2,
+    "sum_r_net": 0.174,
+    "net_inr": 972.55
    },
    "2024-01": {
-    "trades": 1,
-    "sum_r_net": 0.134,
-    "net_inr": 909.64
+    "trades": 2,
+    "sum_r_net": 0.211,
+    "net_inr": 1639.12
    },
    "2024-02": {
-    "trades": 1,
-    "sum_r_net": 0.052,
-    "net_inr": 372.22
+    "trades": 2,
+    "sum_r_net": 0.144,
+    "net_inr": 1083.4
    },
    "2024-03": {
-    "trades": 1,
-    "sum_r_net": 0.072,
-    "net_inr": 511.93
+    "trades": 2,
+    "sum_r_net": 0.154,
+    "net_inr": 1205.68
    },
    "2024-04": {
-    "trades": 1,
-    "sum_r_net": 0.068,
-    "net_inr": 467.55
+    "trades": 2,
+    "sum_r_net": 0.147,
+    "net_inr": 826.26
    },
    "2024-05": {
-    "trades": 1,
-    "sum_r_net": -0.267,
-    "net_inr": -1597.24
+    "trades": 2,
+    "sum_r_net": -0.674,
+    "net_inr": -4355.14
    },
    "2024-06": {
-    "trades": 1,
-    "sum_r_net": 0.126,
-    "net_inr": 1217.03
+    "trades": 2,
+    "sum_r_net": 0.199,
+    "net_inr": 2075.3
    },
    "2024-07": {
-    "trades": 1,
-    "sum_r_net": 0.058,
-    "net_inr": 368.35
+    "trades": 2,
+    "sum_r_net": 0.089,
+    "net_inr": 604.15
    },
    "2024-08": {
-    "trades": 1,
-    "sum_r_net": -0.379,
-    "net_inr": -2838.37
+    "trades": 2,
+    "sum_r_net": -0.288,
+    "net_inr": -1930.27
    },
    "2024-09": {
-    "trades": 1,
-    "sum_r_net": 0.105,
-    "net_inr": 667.2
+    "trades": 2,
+    "sum_r_net": 0.205,
+    "net_inr": 1693.97
    },
    "2024-10": {
-    "trades": 1,
-    "sum_r_net": -0.53,
-    "net_inr": -3944.82
+    "trades": 2,
+    "sum_r_net": -0.394,
+    "net_inr": -2579.94
    },
    "2024-11": {
-    "trades": 1,
-    "sum_r_net": -0.192,
-    "net_inr": -1712.08
+    "trades": 2,
+    "sum_r_net": -0.038,
+    "net_inr": 262.62
    },
    "2024-12": {
-    "trades": 1,
-    "sum_r_net": 0.063,
-    "net_inr": 403.02
+    "trades": 2,
+    "sum_r_net": 0.133,
+    "net_inr": 1129.3
    },
    "2025-01": {
     "trades": 0,
@@ -360,39 +360,39 @@ Experiment E00118, 2026-11-06. Verdict: **FAIL**.
     "net_inr": 0.0
    },
    "2025-05": {
-    "trades": 0,
-    "sum_r_net": 0.0,
-    "net_inr": 0.0
+    "trades": 1,
+    "sum_r_net": 0.075,
+    "net_inr": 2079.65
    },
    "2025-06": {
-    "trades": 1,
-    "sum_r_net": 0.109,
-    "net_inr": 3116.46
+    "trades": 2,
+    "sum_r_net": 0.197,
+    "net_inr": 5215.87
    },
    "2025-07": {
-    "trades": 1,
-    "sum_r_net": 0.066,
-    "net_inr": 1323.1
+    "trades": 2,
+    "sum_r_net": 0.131,
+    "net_inr": 2961.24
    },
    "2025-08": {
-    "trades": 1,
-    "sum_r_net": 0.216,
-    "net_inr": 3799.39
+    "trades": 2,
+    "sum_r_net": 0.321,
+    "net_inr": 5958.48
    },
    "2025-09": {
-    "trades": 1,
-    "sum_r_net": 0.03,
-    "net_inr": 624.53
+    "trades": 2,
+    "sum_r_net": 0.096,
+    "net_inr": 1805.74
    },
    "2025-10": {
-    "trades": 1,
-    "sum_r_net": 0.108,
-    "net_inr": 1718.08
+    "trades": 2,
+    "sum_r_net": 0.187,
+    "net_inr": 3408.47
    }
   }
  },
  "unfilled_attempts": 0,
- "stale_legs": 0,
+ "stale_legs": 2,
  "look_ahead_audit": {
   "strategy": "opt_bull_put_spread@1",
   "clean": true,
@@ -401,7 +401,7 @@ Experiment E00118, 2026-11-06. Verdict: **FAIL**.
   "shown": [],
   "cuts": 39,
   "values_compared": 75921,
-  "engine_trades_compared": 612
+  "engine_trades_compared": 1088
  }
 }
 ```

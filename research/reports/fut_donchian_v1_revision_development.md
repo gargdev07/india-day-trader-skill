@@ -1,6 +1,6 @@
 # fut_donchian@1: revision_development stage
 
-Experiment E00107, 2026-11-06. Verdict: **FAIL**.
+Experiment E00143, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |

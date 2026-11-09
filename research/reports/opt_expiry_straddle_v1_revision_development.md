@@ -1,6 +1,6 @@
 # opt_expiry_straddle@1: revision_development stage
 
-Experiment E00120, 2026-11-06. Verdict: **FAIL**.
+Experiment E00157, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # oversold@1: revision_development stage
 
-Experiment E00126, 2026-11-06. Verdict: **FAIL**.
+Experiment E00163, 2026-11-09. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |

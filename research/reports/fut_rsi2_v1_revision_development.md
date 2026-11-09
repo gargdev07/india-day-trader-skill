@@ -1,6 +1,6 @@
 # fut_rsi2@1: revision_development stage
 
-Experiment E00108, 2026-11-06. Verdict: **FAIL**.
+Experiment E00144, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |

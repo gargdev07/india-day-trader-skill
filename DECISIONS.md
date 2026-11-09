@@ -2,6 +2,17 @@
 
 Newest first. Each records what was chosen, why, and what would reverse it.
 
+## 2026-11-09: A failed criterion stays failed
+
+**Decision.** Engine 3's R2 failed on 1 trade of about 66,000, which inspection explains. It is recorded as failed, as written, and not
+re-scored with a new category. **Why.** Adding a category after seeing the result is exactly what pre-registration exists to stop, and the
+earlier failure of R2 showed how easily such a check can be wrong. **Effect.** None on any verdict.
+
+## 2026-11-06: Engine 2's failed re-run is kept on record
+
+**Decision.** The engine 2 re-run (E00102 to E00137) stays in the registry, beside engine 3's. **Why.** Deleting a bad run is hiding it.
+Records carry `engine_version`, so nothing confuses the two.
+
 ## 2026-11-05: The audit stays strict; the engine gets repaired
 
 **Decision.** When 9 real strategies were flagged because of engine behaviour, the audit was not given exceptions. The flags stand

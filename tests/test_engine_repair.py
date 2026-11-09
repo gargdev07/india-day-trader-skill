@@ -234,6 +234,35 @@ class OptionLegOutsideTheBand(unittest.TestCase):
         self.assertEqual((len(trades), unfilled), (1, 0))
 
 
+class RecordedRepair(unittest.TestCase):
+    """The published evidence of the repair."""
+
+    def test_every_recorded_strategy_was_re_run_on_engine_3_from_a_clean_commit(self):
+        recs = R.X.read()
+        v3 = [r for r in recs if r.get("engine_version") == 3]
+        before = {r["strategy"] for r in recs if r["kind"] in ("development", "reference")}
+        self.assertEqual({r["strategy"] for r in v3 if r["kind"] == "revision_development"}, before)
+        self.assertFalse([r["id"] for r in v3 if r["git_dirty"]])
+
+    def test_the_audit_flags_only_the_min_price_rules_on_engine_3(self):
+        flagged = {r["strategy"]: r["metrics"]["look_ahead_audit"]["by_test"] for r in R.X.read()
+                   if r.get("engine_version") == 3 and r["kind"] == "revision_development" and r["metrics"]["look_ahead_audit"]["by_test"]}
+        self.assertEqual(set(flagged), {"breakout_20d@1", "bull_flag@1", "reclaim_ma20@1", "oversold@1", "oversold_bounce@1"})
+        self.assertTrue(all(set(v) == {"price scale"} for v in flagged.values()))
+
+    def test_the_comparison_is_on_record_with_its_one_unexplained_trade(self):
+        import json
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "research", "tester_validation",
+                            "engine_repair_results.json")
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        self.assertEqual(len(doc["strategies"]), 30)
+        self.assertEqual(doc["unexplained_total"], 1)
+        self.assertFalse(doc["R2_pass"])
+        for row in doc["strategies"].values():
+            self.assertLessEqual(row["removed"] / max(row["trades_engine_1"], 1), 0.05)
+
+
 class AuditAgreement(unittest.TestCase):
     def test_the_engine_prefix_check_is_clean_on_the_cases_it_used_to_flag(self):
         protocol, _ = R.load_protocol()

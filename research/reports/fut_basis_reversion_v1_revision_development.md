@@ -1,6 +1,6 @@
 # fut_basis_reversion@1: revision_development stage
 
-Experiment E00105, 2026-11-06. Verdict: **PASS**.
+Experiment E00141, 2026-11-06. Verdict: **PASS**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |

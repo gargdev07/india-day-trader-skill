@@ -8,7 +8,7 @@ blocker. Nothing in this log has been independently verified: the tests and revi
 
 | gate | state |
 | --- | --- |
-| A. Research engine trustworthy | **Not passed.** 4 of 8 synthetic items tested, plus reproducibility; engine defects found under item 4 are open; `BACKTEST_VALIDATION.md` |
+| A. Research engine trustworthy | **Not passed.** 4 of 8 synthetic items tested, plus reproducibility; the engine defects from item 4 are repaired (engine 3); `BACKTEST_VALIDATION.md` |
 | B. Genuine strategy validated | Not passed: 0 of 30 daily strategies |
 | C. Paper infrastructure operational | Not passed: paper broker built but not connected |
 | D. Genuine paper trading demonstrated | Blocked by B and C |
@@ -85,6 +85,37 @@ edge was not confirmed, not that none exists.
 date (2 % to 4 % of trades). Five scanner rules read adjusted price levels through `min_price`. Neither can turn a rejection into
 a pass by itself, and the first may be flattering three results. No rule, lock or status changed.
 
+## 2026-11-06 to 09: Engine repair, versions 2 and 3
+
+**Task.** Repair the engine defects the look-ahead audit found, and measure what moves.
+
+**Files changed**
+
+| file | change |
+| --- | --- |
+| `india_quant/strategy/sim.py` | Engine 3: monthly picks no longer need a bar on the next rebalance date; the last rebalance trades; an unfinished position keeps its stock busy; `opens`, `ENGINE_VERSION` |
+| `india_quant/futures/sim.py` | An unfinished position keeps its instrument busy |
+| `india_quant/options/sim.py` | The same rule, `UNFINISHED`; a leg outside the stored strike band is priced at intrinsic value at the planned exit |
+| `india_quant/research/runner.py` | Records carry `engine_version`; a revision re-runs on a new engine and reports the performance verdict apart from the audit |
+| `config/research/protocol.json`, `research/protocol_lock.json` | Protocol v9, then v10 |
+| `research/tester_validation/PREREGISTRATION_3_engine_repair.md`, `compare_engine.py` | Criteria with an addendum, both committed before their runs, and the trade-by-trade check |
+| `research/experiments.jsonl` and reports | Engine 2 re-run (kept, failed) and engine 3 re-run |
+| `tests/test_engine_repair.py` | New: 22 tests |
+
+**Status**
+
+| item | state | evidence |
+| --- | --- | --- |
+| Repairs work as designed | Tested | 22 regression tests |
+| Engine 2 | **Failed**: options lost half their trades; R2 did not catch it | Records E00102 to E00137, kept |
+| Engine 3 changed trades explained | Tested: 1 of about 66,000 unexplained, so R2 fails as written | `engine_repair_results.json` |
+| Audit flags only the `min_price` rules | Tested | 5 of 30, `price scale` only |
+| Synthetic validations still pass | Tested | Both re-run on engine 3 |
+| No verdict moved by the engine; no status moved; no holdout | Tested | Leaderboard, status file, registry |
+
+**Finding.** rs_momentum's rise from +0.114 to +0.148 R comes mostly from holds over 45 days on stocks that left the EQ series. Without
+them it is +0.109 R. Those trades cannot be priced properly from EQ-only data.
+
 ## Not created yet
 
 `STRATEGY_STATUS.md`, `DATA_SOURCE_STATUS.md`, `PAPER_TRADING_STATUS.md`, `RISK_MANAGEMENT.md` and
@@ -93,8 +124,8 @@ a pass by itself, and the first may be flattering three results. No rule, lock o
 
 ## Next task
 
-**Repair the engine defects found by the look-ahead audit, then measure their effect.** In `strategy/sim.py`, `futures/sim.py`
-and `options/sim.py`: a monthly pick is no longer dropped for lacking a bar on the next rebalance date; an unfinished position
-keeps its instrument busy; the final rebalance runs. Pre-register the repair, re-run every recorded strategy through the
-data-revision path, and report which numbers move. The audit should then flag only the five `min_price` rules, which are
-locked rejected strategies and stay as they are. Then Phase 1, item 5, survivorship bias.
+**Phase 1, item 5: survivorship bias.** Build a synthetic market where some stocks fail and are delisted, and check that a
+universe built only from survivors is caught. In the same task, address the open problem found here: research data
+holds EQ-series prices only, so a stock that moves to another series cannot be valued or sold, and its trades are held
+at prices the data does not see. That needs prices from every series in the processed data, plus a check that a
+position is never held through a gap without being marked.

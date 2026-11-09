@@ -1,6 +1,6 @@
 # sector_momentum@1: revision_validation stage
 
-Experiment E00134, 2026-11-06. Verdict: **FAIL**.
+Experiment E00171, 2026-11-09. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |

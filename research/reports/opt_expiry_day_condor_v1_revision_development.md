@@ -1,6 +1,6 @@
 # opt_expiry_day_condor@1: revision_development stage
 
-Experiment E00119, 2026-11-06. Verdict: **FAIL**.
+Experiment E00156, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |

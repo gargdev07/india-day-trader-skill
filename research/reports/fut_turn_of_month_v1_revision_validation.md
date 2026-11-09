@@ -1,6 +1,6 @@
 # fut_turn_of_month@1: revision_validation stage
 
-Experiment E00111, 2026-11-06. Verdict: **FAIL**.
+Experiment E00147, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |

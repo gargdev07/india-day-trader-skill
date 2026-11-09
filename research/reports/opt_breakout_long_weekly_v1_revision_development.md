@@ -1,6 +1,6 @@
 # opt_breakout_long_weekly@1: revision_development stage
 
-Experiment E00117, 2026-11-06. Verdict: **FAIL**.
+Experiment E00153, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |

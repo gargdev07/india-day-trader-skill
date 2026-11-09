@@ -1,5 +1,5 @@
 {
- "R2_pass": true,
+ "R2_pass": false,
  "strategies": {
   "breakout_20d@1": {
    "added": 0,
@@ -259,6 +259,11 @@
     "no bar on the next rebalance date": 14
    },
    "failed_after": [],
+   "long_holds": {
+    "avg_r_net_without_them": 0.15,
+    "sum_r_net": 4.25,
+    "trades": 14
+   },
    "look_ahead_after": {},
    "profit_factor_engine_1": 1.415,
    "profit_factor_engine_2": 1.413,
@@ -292,26 +297,30 @@
    "verdict_before": "FAIL"
   },
   "opt_bull_put_spread@1": {
-   "added": 0,
+   "added": 1,
    "avg_r_net_engine_1": 0.051,
-   "avg_r_net_engine_2": 0.0569,
+   "avg_r_net_engine_2": 0.0505,
    "changed": 0,
    "explained": {
-    "opened after an unfinished position": 48
+    "a retry of a position engine 1 threw away": 1,
+    "kept: a leg left the stored strike band": 1
    },
-   "failed_after": [
-    "trades"
-   ],
+   "failed_after": [],
    "look_ahead_after": {},
+   "pbo_engine_2": 0.4048,
    "profit_factor_engine_1": 2.48,
-   "profit_factor_engine_2": 2.82,
-   "removed": 48,
+   "profit_factor_engine_2": 2.463,
+   "removed": 1,
    "trades_engine_1": 103,
-   "trades_engine_2": 55,
+   "trades_engine_2": 103,
    "unexplained": [],
    "unexplained_total": 0,
    "validation_engine_1": "FAIL",
-   "verdict_after": "FAIL",
+   "validation_engine_2": "FAIL",
+   "validation_failed": [
+    "PBO (CSCV)"
+   ],
+   "verdict_after": "PASS",
    "verdict_before": "PASS"
   },
   "opt_expiry_day_condor@1": {
@@ -357,24 +366,24 @@
    "verdict_before": "FAIL"
   },
   "opt_monthly_condor@1": {
-   "added": 0,
+   "added": 2,
    "avg_r_net_engine_1": -0.0478,
-   "avg_r_net_engine_2": -0.048,
+   "avg_r_net_engine_2": -0.0419,
    "changed": 0,
    "explained": {
-    "opened after an unfinished position": 60
+    "a retry of a position engine 1 threw away": 2,
+    "kept: a leg left the stored strike band": 2
    },
    "failed_after": [
-    "trades",
     "average net R",
     "profit factor (net)"
    ],
    "look_ahead_after": {},
    "profit_factor_engine_1": 0.753,
-   "profit_factor_engine_2": 0.746,
-   "removed": 60,
+   "profit_factor_engine_2": 0.778,
+   "removed": 2,
    "trades_engine_1": 128,
-   "trades_engine_2": 68,
+   "trades_engine_2": 128,
    "unexplained": [],
    "unexplained_total": 0,
    "verdict_after": "FAIL",
@@ -403,26 +412,31 @@
    "verdict_before": "FAIL"
   },
   "opt_tsmom_debit_spread@1": {
-   "added": 0,
+   "added": 1,
    "avg_r_net_engine_1": -0.2649,
-   "avg_r_net_engine_2": -0.2235,
-   "changed": 0,
+   "avg_r_net_engine_2": -0.2649,
+   "changed": 1,
    "explained": {
-    "opened after an unfinished position": 60
+    "a retry of a position engine 1 threw away": 1,
+    "kept: a leg left the stored strike band": 1
    },
    "failed_after": [
-    "trades",
     "average net R",
     "profit factor (net)"
    ],
    "look_ahead_after": {},
    "profit_factor_engine_1": 0.515,
-   "profit_factor_engine_2": 0.579,
-   "removed": 60,
+   "profit_factor_engine_2": 0.515,
+   "removed": 1,
    "trades_engine_1": 128,
-   "trades_engine_2": 68,
-   "unexplained": [],
-   "unexplained_total": 0,
+   "trades_engine_2": 128,
+   "unexplained": [
+    [
+     "BANKNIFTY",
+     "2021-01-28"
+    ]
+   ],
+   "unexplained_total": 1,
    "verdict_after": "FAIL",
    "verdict_before": "FAIL"
   },
@@ -548,6 +562,11 @@
     "no bar on the next rebalance date": 19
    },
    "failed_after": [],
+   "long_holds": {
+    "avg_r_net_without_them": 0.1087,
+    "sum_r_net": 21.9,
+    "trades": 18
+   },
    "look_ahead_after": {},
    "pbo_engine_2": 0.373,
    "profit_factor_engine_1": 1.322,
@@ -615,6 +634,11 @@
     "no bar on the next rebalance date": 4
    },
    "failed_after": [],
+   "long_holds": {
+    "avg_r_net_without_them": 0.085,
+    "sum_r_net": 1.97,
+    "trades": 4
+   },
    "look_ahead_after": {},
    "pbo_engine_2": 0.2579,
    "profit_factor_engine_1": 1.217,
@@ -681,5 +705,5 @@
   }
  },
  "study": "engine repair",
- "unexplained_total": 0
+ "unexplained_total": 1
 }

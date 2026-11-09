@@ -1,6 +1,6 @@
 # fut_vol_breakout@1: revision_validation stage
 
-Experiment E00113, 2026-11-06. Verdict: **FAIL**.
+Experiment E00149, 2026-11-06. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |

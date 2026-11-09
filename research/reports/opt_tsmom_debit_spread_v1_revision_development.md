@@ -1,71 +1,71 @@
 # opt_tsmom_debit_spread@1: revision_development stage
 
-Experiment E00123, 2026-11-06. Verdict: **FAIL**.
+Experiment E00160, 2026-11-09. Verdict: **FAIL**.
 
 | check | rule | value | pass |
 | --- | --- | --- | --- |
-| trades | >= 100 | 68 | **no** |
-| average net R | > 0.0 | -0.2235 | **no** |
-| profit factor (net) | >= 1.1 | 0.579 | **no** |
+| trades | >= 100 | 128 | yes |
+| average net R | > 0.0 | -0.2649 | **no** |
+| profit factor (net) | >= 1.1 | 0.515 | **no** |
 | no look-ahead | 0 differences on data cut at the decision | {} | yes |
 
 ```json
 {
- "trades": 68,
- "win_rate": 0.3235,
- "avg_r": -0.207,
- "avg_r_net": -0.2235,
- "sum_r_net": -15.2,
- "profit_factor": 0.579,
- "max_drawdown_r": 16.76,
- "net_inr": -182064.37,
- "costs_inr": 7930.32,
- "avg_hold_days": 19.5,
+ "trades": 128,
+ "win_rate": 0.2891,
+ "avg_r": -0.2495,
+ "avg_r_net": -0.2649,
+ "sum_r_net": -33.91,
+ "profit_factor": 0.515,
+ "max_drawdown_r": 33.91,
+ "net_inr": -395387.01,
+ "costs_inr": 15153.46,
+ "avg_hold_days": 19.6,
  "data_ended": 0,
  "by_year": {
   "2020": {
-   "trades": 11,
-   "avg_r_net": -0.2775
+   "trades": 14,
+   "avg_r_net": -0.4179
   },
   "2021": {
-   "trades": 12,
-   "avg_r_net": 0.3005
+   "trades": 24,
+   "avg_r_net": -0.0176
   },
   "2022": {
-   "trades": 12,
-   "avg_r_net": -0.4777
+   "trades": 24,
+   "avg_r_net": -0.3656
   },
   "2023": {
-   "trades": 12,
-   "avg_r_net": -0.0594
+   "trades": 23,
+   "avg_r_net": -0.0899
   },
   "2024": {
-   "trades": 11,
-   "avg_r_net": -0.2344
+   "trades": 23,
+   "avg_r_net": -0.3049
   },
   "2025": {
-   "trades": 10,
-   "avg_r_net": -0.6729
+   "trades": 20,
+   "avg_r_net": -0.4888
   }
  },
  "performance": {
-  "trades": 68,
+  "trades": 128,
   "period": [
    "2020-07-01",
    "2025-10-31"
   ],
-  "sharpe": -0.86,
-  "sortino": -1.122,
-  "recovery_factor": -0.907,
+  "sharpe": -1.338,
+  "sortino": -1.527,
+  "recovery_factor": -1.0,
   "worst_trade_r": -1.0148,
-  "tail_loss_5pct_r": -1.0114,
-  "worst_month_r": -1.884,
-  "round_trips_per_year": 12.7,
-  "turnover_inr_per_year": 326007.0,
-  "cost_to_gross_profit": 0.0544,
+  "tail_loss_5pct_r": -1.0108,
+  "worst_month_r": -2.016,
+  "round_trips_per_year": 24.0,
+  "turnover_inr_per_year": 661120.0,
+  "cost_to_gross_profit": 0.0532,
   "cost_to_total_gross": null,
-  "exposure": 0.6757,
-  "avg_open_positions": 0.714,
+  "exposure": 0.6911,
+  "avg_open_positions": 1.352,
   "max_consecutive_losses": 9,
   "positive_months": 0.3438,
   "monthly": {
@@ -90,309 +90,309 @@ Experiment E00123, 2026-11-06. Verdict: **FAIL**.
     "net_inr": -15878.83
    },
    "2020-11": {
-    "trades": 1,
-    "sum_r_net": -1.007,
-    "net_inr": -8295.0
+    "trades": 2,
+    "sum_r_net": -2.009,
+    "net_inr": -24100.69
    },
    "2020-12": {
-    "trades": 1,
-    "sum_r_net": 1.26,
-    "net_inr": 8409.95
+    "trades": 2,
+    "sum_r_net": 0.353,
+    "net_inr": -725.76
    },
    "2021-01": {
-    "trades": 1,
-    "sum_r_net": 1.02,
-    "net_inr": 8517.84
+    "trades": 2,
+    "sum_r_net": 0.131,
+    "net_inr": -1494.97
    },
    "2021-02": {
-    "trades": 1,
-    "sum_r_net": 1.478,
-    "net_inr": 14726.72
+    "trades": 2,
+    "sum_r_net": 0.467,
+    "net_inr": 4569.76
    },
    "2021-03": {
-    "trades": 1,
-    "sum_r_net": -0.938,
-    "net_inr": -8244.83
+    "trades": 2,
+    "sum_r_net": -1.889,
+    "net_inr": -13555.66
    },
    "2021-04": {
-    "trades": 1,
-    "sum_r_net": -0.952,
-    "net_inr": -6722.72
+    "trades": 2,
+    "sum_r_net": -1.892,
+    "net_inr": -12262.33
    },
    "2021-05": {
-    "trades": 1,
-    "sum_r_net": -0.577,
-    "net_inr": -5963.4
+    "trades": 2,
+    "sum_r_net": -1.083,
+    "net_inr": -10633.71
    },
    "2021-06": {
-    "trades": 1,
-    "sum_r_net": 0.379,
-    "net_inr": 2670.33
+    "trades": 2,
+    "sum_r_net": -0.442,
+    "net_inr": -7083.03
    },
    "2021-07": {
-    "trades": 1,
-    "sum_r_net": -0.155,
-    "net_inr": -892.56
+    "trades": 2,
+    "sum_r_net": -0.707,
+    "net_inr": -5011.89
    },
    "2021-08": {
-    "trades": 1,
-    "sum_r_net": 1.329,
-    "net_inr": 6655.62
+    "trades": 2,
+    "sum_r_net": 1.062,
+    "net_inr": 4331.1
    },
    "2021-09": {
-    "trades": 1,
-    "sum_r_net": 0.99,
-    "net_inr": 5350.56
+    "trades": 2,
+    "sum_r_net": 1.596,
+    "net_inr": 9501.82
    },
    "2021-10": {
-    "trades": 1,
-    "sum_r_net": 3.013,
-    "net_inr": 10061.6
+    "trades": 2,
+    "sum_r_net": 4.342,
+    "net_inr": 23893.04
    },
    "2021-11": {
-    "trades": 1,
-    "sum_r_net": -0.743,
-    "net_inr": -3905.89
+    "trades": 2,
+    "sum_r_net": -1.733,
+    "net_inr": -12182.5
    },
    "2021-12": {
-    "trades": 1,
-    "sum_r_net": -0.924,
-    "net_inr": -5659.76
+    "trades": 2,
+    "sum_r_net": -1.896,
+    "net_inr": -13840.47
    },
    "2022-01": {
-    "trades": 1,
-    "sum_r_net": 0.707,
-    "net_inr": 5249.09
+    "trades": 2,
+    "sum_r_net": 1.754,
+    "net_inr": 16897.1
    },
    "2022-02": {
-    "trades": 1,
-    "sum_r_net": -0.156,
-    "net_inr": -1523.47
+    "trades": 2,
+    "sum_r_net": -0.921,
+    "net_inr": -11718.92
    },
    "2022-03": {
-    "trades": 1,
-    "sum_r_net": 1.164,
-    "net_inr": 10770.97
+    "trades": 2,
+    "sum_r_net": 0.549,
+    "net_inr": 3255.58
    },
    "2022-04": {
-    "trades": 1,
-    "sum_r_net": -0.732,
-    "net_inr": -6611.58
+    "trades": 2,
+    "sum_r_net": -0.796,
+    "net_inr": -7141.28
    },
    "2022-05": {
-    "trades": 1,
-    "sum_r_net": -1.009,
-    "net_inr": -9124.18
+    "trades": 2,
+    "sum_r_net": -2.016,
+    "net_inr": -18796.98
    },
    "2022-06": {
-    "trades": 1,
-    "sum_r_net": -1.009,
-    "net_inr": -10077.26
+    "trades": 2,
+    "sum_r_net": 1.243,
+    "net_inr": 5871.14
    },
    "2022-07": {
-    "trades": 1,
-    "sum_r_net": -0.995,
-    "net_inr": -9284.58
+    "trades": 2,
+    "sum_r_net": -1.998,
+    "net_inr": -18610.15
    },
    "2022-08": {
-    "trades": 1,
-    "sum_r_net": 0.848,
-    "net_inr": 7412.88
+    "trades": 2,
+    "sum_r_net": 1.87,
+    "net_inr": 17208.17
    },
    "2022-09": {
-    "trades": 1,
-    "sum_r_net": -0.286,
-    "net_inr": -2103.22
+    "trades": 2,
+    "sum_r_net": 0.417,
+    "net_inr": 3212.59
    },
    "2022-10": {
-    "trades": 1,
-    "sum_r_net": -0.983,
-    "net_inr": -7884.25
+    "trades": 2,
+    "sum_r_net": -1.975,
+    "net_inr": -18340.63
    },
    "2022-11": {
-    "trades": 1,
-    "sum_r_net": -0.984,
-    "net_inr": -5563.16
+    "trades": 2,
+    "sum_r_net": -1.905,
+    "net_inr": -12746.02
    },
    "2022-12": {
-    "trades": 1,
-    "sum_r_net": -1.013,
-    "net_inr": -4800.22
+    "trades": 2,
+    "sum_r_net": -1.951,
+    "net_inr": -9642.79
    },
    "2023-01": {
-    "trades": 1,
-    "sum_r_net": -0.578,
-    "net_inr": -3385.83
+    "trades": 2,
+    "sum_r_net": -1.293,
+    "net_inr": -7918.86
    },
    "2023-02": {
-    "trades": 1,
-    "sum_r_net": -0.946,
-    "net_inr": -4864.59
+    "trades": 2,
+    "sum_r_net": -0.593,
+    "net_inr": -1351.71
    },
    "2023-03": {
-    "trades": 1,
-    "sum_r_net": -0.914,
-    "net_inr": -4072.79
+    "trades": 2,
+    "sum_r_net": -1.695,
+    "net_inr": -8672.71
    },
    "2023-04": {
-    "trades": 1,
-    "sum_r_net": -0.817,
-    "net_inr": -2888.45
+    "trades": 2,
+    "sum_r_net": 0.277,
+    "net_inr": 4470.12
    },
    "2023-05": {
-    "trades": 1,
-    "sum_r_net": -0.728,
-    "net_inr": -2293.81
+    "trades": 2,
+    "sum_r_net": -0.035,
+    "net_inr": 1203.28
    },
    "2023-06": {
-    "trades": 1,
-    "sum_r_net": 0.47,
-    "net_inr": 2299.93
+    "trades": 2,
+    "sum_r_net": -0.224,
+    "net_inr": -1609.76
    },
    "2023-07": {
-    "trades": 1,
-    "sum_r_net": 1.176,
-    "net_inr": 5146.09
+    "trades": 2,
+    "sum_r_net": 2.089,
+    "net_inr": 10605.54
    },
    "2023-08": {
-    "trades": 1,
-    "sum_r_net": -0.59,
-    "net_inr": -2463.47
+    "trades": 2,
+    "sum_r_net": -1.165,
+    "net_inr": -5371.34
    },
    "2023-09": {
-    "trades": 1,
-    "sum_r_net": 0.744,
-    "net_inr": 3508.68
+    "trades": 2,
+    "sum_r_net": 1.042,
+    "net_inr": 4929.87
    },
    "2023-10": {
-    "trades": 1,
-    "sum_r_net": -0.573,
-    "net_inr": -2986.4
+    "trades": 2,
+    "sum_r_net": -1.487,
+    "net_inr": -8496.06
    },
    "2023-11": {
-    "trades": 1,
-    "sum_r_net": 0.927,
-    "net_inr": 4542.0
+    "trades": 2,
+    "sum_r_net": 0.194,
+    "net_inr": 1736.71
    },
    "2023-12": {
-    "trades": 1,
-    "sum_r_net": 1.433,
-    "net_inr": 6791.96
+    "trades": 2,
+    "sum_r_net": 0.423,
+    "net_inr": 1624.75
    },
    "2024-01": {
-    "trades": 1,
-    "sum_r_net": -0.895,
-    "net_inr": -5479.74
+    "trades": 2,
+    "sum_r_net": -1.885,
+    "net_inr": -12500.8
    },
    "2024-02": {
-    "trades": 1,
-    "sum_r_net": 0.447,
-    "net_inr": 2999.82
+    "trades": 2,
+    "sum_r_net": 0.337,
+    "net_inr": 2121.89
    },
    "2024-03": {
-    "trades": 1,
-    "sum_r_net": -0.582,
-    "net_inr": -3271.69
+    "trades": 2,
+    "sum_r_net": -1.071,
+    "net_inr": -6581.45
    },
    "2024-04": {
-    "trades": 1,
-    "sum_r_net": -0.925,
-    "net_inr": -5080.56
+    "trades": 2,
+    "sum_r_net": -1.161,
+    "net_inr": -6354.06
    },
    "2024-05": {
-    "trades": 1,
-    "sum_r_net": 0.061,
-    "net_inr": 308.48
+    "trades": 2,
+    "sum_r_net": -0.896,
+    "net_inr": -5577.38
    },
    "2024-06": {
-    "trades": 1,
-    "sum_r_net": 1.034,
-    "net_inr": 9998.74
+    "trades": 2,
+    "sum_r_net": 2.221,
+    "net_inr": 22596.53
    },
    "2024-07": {
-    "trades": 1,
-    "sum_r_net": 0.67,
-    "net_inr": 4259.51
+    "trades": 2,
+    "sum_r_net": -0.296,
+    "net_inr": -2417.33
    },
    "2024-08": {
-    "trades": 1,
-    "sum_r_net": -0.757,
-    "net_inr": -3651.09
+    "trades": 2,
+    "sum_r_net": -1.679,
+    "net_inr": -13655.44
    },
    "2024-09": {
-    "trades": 1,
-    "sum_r_net": 0.032,
-    "net_inr": 221.77
+    "trades": 2,
+    "sum_r_net": 1.011,
+    "net_inr": 8263.76
    },
    "2024-10": {
-    "trades": 1,
-    "sum_r_net": -1.015,
-    "net_inr": -5469.09
+    "trades": 2,
+    "sum_r_net": -1.906,
+    "net_inr": -13530.23
    },
    "2024-11": {
-    "trades": 1,
-    "sum_r_net": -1.008,
-    "net_inr": -8040.33
+    "trades": 2,
+    "sum_r_net": -1.987,
+    "net_inr": -17580.33
    },
    "2024-12": {
-    "trades": 1,
-    "sum_r_net": -0.536,
-    "net_inr": -4076.21
+    "trades": 2,
+    "sum_r_net": -0.596,
+    "net_inr": -4690.37
    },
    "2025-01": {
-    "trades": 1,
-    "sum_r_net": -1.008,
-    "net_inr": -7974.58
+    "trades": 2,
+    "sum_r_net": 0.783,
+    "net_inr": 7410.88
    },
    "2025-02": {
-    "trades": 1,
-    "sum_r_net": -0.957,
-    "net_inr": -24291.23
+    "trades": 2,
+    "sum_r_net": -1.659,
+    "net_inr": -46375.05
    },
    "2025-03": {
-    "trades": 1,
-    "sum_r_net": -0.933,
-    "net_inr": -14364.51
+    "trades": 2,
+    "sum_r_net": -1.852,
+    "net_inr": -30735.77
    },
    "2025-04": {
-    "trades": 1,
-    "sum_r_net": -0.926,
-    "net_inr": -12642.62
+    "trades": 2,
+    "sum_r_net": -0.027,
+    "net_inr": 6369.02
    },
    "2025-05": {
-    "trades": 1,
-    "sum_r_net": -0.16,
-    "net_inr": -4536.14
+    "trades": 2,
+    "sum_r_net": -0.665,
+    "net_inr": -16162.97
    },
    "2025-06": {
-    "trades": 1,
-    "sum_r_net": -0.642,
-    "net_inr": -14960.53
+    "trades": 2,
+    "sum_r_net": -1.169,
+    "net_inr": -25435.12
    },
    "2025-07": {
-    "trades": 1,
-    "sum_r_net": 0.7,
-    "net_inr": 11357.54
+    "trades": 2,
+    "sum_r_net": 0.246,
+    "net_inr": 2194.21
    },
    "2025-08": {
-    "trades": 1,
-    "sum_r_net": -0.846,
-    "net_inr": -11766.4
+    "trades": 2,
+    "sum_r_net": -1.506,
+    "net_inr": -22112.06
    },
    "2025-09": {
-    "trades": 1,
-    "sum_r_net": -0.962,
-    "net_inr": -14143.36
+    "trades": 2,
+    "sum_r_net": -1.935,
+    "net_inr": -33311.79
    },
    "2025-10": {
-    "trades": 1,
-    "sum_r_net": -0.996,
-    "net_inr": -16170.81
+    "trades": 2,
+    "sum_r_net": -1.993,
+    "net_inr": -31531.36
    }
   }
  },
  "unfilled_attempts": 0,
- "stale_legs": 1,
+ "stale_legs": 4,
  "look_ahead_audit": {
   "strategy": "opt_tsmom_debit_spread@1",
   "clean": true,
@@ -401,7 +401,7 @@ Experiment E00123, 2026-11-06. Verdict: **FAIL**.
   "shown": [],
   "cuts": 40,
   "values_compared": 36915,
-  "engine_trades_compared": 718
+  "engine_trades_compared": 1310
  }
 }
 ```
