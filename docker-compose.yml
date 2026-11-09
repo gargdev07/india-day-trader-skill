@@ -1,0 +1,16 @@
+# The data directory (NSE files, processed Parquet, the paper ledger) lives outside the image.
+# Set INDIA_QUANT_DATA_DIR to it, e.g. ../qdata. The dashboard is published on this machine only.
+services:
+  dashboard:
+    build: .
+    image: india-quant
+    volumes:
+      - ${INDIA_QUANT_DATA_DIR:-../qdata}:/data
+    ports:
+      - "127.0.0.1:8501:8501"
+  daily:
+    image: india-quant
+    volumes:
+      - ${INDIA_QUANT_DATA_DIR:-../qdata}:/data
+    command: ["python", "-m", "india_quant.live", "daily", "--root", "/data"]
+    profiles: ["jobs"]

@@ -11,10 +11,11 @@ license = {text = "MIT"}
 
 [project.optional-dependencies]
 research = ["pyarrow>=12", "numpy>=1.24"]
+dashboard = ["streamlit>=1.30", "pandas>=2.0"]
 
 [tool.setuptools]
 packages = ["india_quant", "india_quant.data", "india_quant.futures", "india_quant.options", "india_quant.paper",
-            "india_quant.research", "india_quant.risk", "india_quant.strategy"]
+            "india_quant.research", "india_quant.risk", "india_quant.strategy", "india_quant.live"]
 
 # Install editable from the repository so the dated rules in config/ stay next to the code:
 #   pip install -e .
