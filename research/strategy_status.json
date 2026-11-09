@@ -45,6 +45,15 @@
    "version": "1"
   }
  ],
+ "frog_in_pan": [
+  {
+   "date": "2026-11-10",
+   "evidence": "research/PREREGISTRATION_BATCH2.md",
+   "reason": "research batch 2: published factor, pre-registered",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
  "fut_basis_carry": [
   {
    "date": "2026-11-05",
@@ -231,6 +240,24 @@
    "date": "2026-11-02",
    "evidence": null,
    "reason": "Phase 2: defined from the directive's cash strategy list; not yet tested",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "low_volatility": [
+  {
+   "date": "2026-11-10",
+   "evidence": "research/PREREGISTRATION_BATCH2.md",
+   "reason": "research batch 2: published factor, pre-registered",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "lowvol_momentum": [
+  {
+   "date": "2026-11-10",
+   "evidence": "research/PREREGISTRATION_BATCH2.md",
+   "reason": "research batch 2: published factor, pre-registered",
    "status": "RESEARCH",
    "version": "1"
   }
@@ -498,6 +525,15 @@
    "evidence": "research/RERUN_PHASE1C.md",
    "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
    "status": "REJECTED",
+   "version": "1"
+  }
+ ],
+ "residual_momentum": [
+  {
+   "date": "2026-11-10",
+   "evidence": "research/PREREGISTRATION_BATCH2.md",
+   "reason": "research batch 2: published factor, pre-registered",
+   "status": "RESEARCH",
    "version": "1"
   }
  ],

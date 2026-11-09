@@ -588,6 +588,177 @@ class GapAndGo(ORB15):
         return None
 
 
+# ---------------------------------------------------------------- research batch 2 (2026-11-10): published cross-sectional factors
+# Defaults come from each source, fixed before any run on this data. research/PREREGISTRATION_BATCH2.md.
+
+
+def _returns(c, i, n):
+    """Daily simple returns ending at i, n of them (None if not enough history)."""
+    if i < n:
+        return None
+    return [c[k] / c[k - 1] - 1 for k in range(i - n + 1, i + 1)]
+
+
+def _std(xs):
+    m = sum(xs) / len(xs)
+    return (sum((x - m) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5
+
+
+class _MonthlyFactor(Strategy):
+    """Shared rules: first session of each month, Nifty 50 above its 200-day, stocks above their own 200-day,
+    the top `top` by score bought at the next open, sold at the next month's first open or a 3 x ATR(14) stop."""
+    TREND_FILTER = True
+
+    def prepare(self, bars, ctx):
+        c = [b["c"] for b in bars]
+        return {"c": c, "d": [b["d"] for b in bars], "ma200": F.sma(c, 200), "atr": F.atr(bars, 14)}
+
+    def rebalance_dates(self, calendar):
+        return first_sessions_of_month(calendar)
+
+    def _eligible(self, i, f):
+        p = self.definition.p
+        if f["atr"][i] is None or f["ma200"][i] is None or i < max(p.get("lookback", 0), p.get("vol_n", 0)) + 1:
+            return False
+        return f["c"][i] > f["ma200"][i] if self.TREND_FILTER else True
+
+    def _scores(self, d, snapshot, ctx):
+        """-> [(score, symbol, i, bars, f)], higher is better."""
+        raise NotImplementedError
+
+    def select(self, d, snapshot, ctx):
+        if not (ctx.get("market_up") or {}).get(d):
+            return []
+        p = self.definition.p
+        ranked = sorted(self._scores(d, {s: v for s, v in snapshot.items() if self._eligible(v[0], v[2])}, ctx),
+                        key=lambda x: (-x[0], x[1]))
+        out = []
+        for score, s, i, bars, f in ranked[:p["top"]]:
+            sig = self._signal(s, bars, i, p["atr_stop"] * f["atr"][i], None, "%s, score %+.3f" % (self.definition.id, score),
+                               {"score": score}, _regime(ctx, d))
+            sig.instrument = s
+            out.append(sig)
+        return out
+
+    def exit_plan(self, i, bars, f, ctx):
+        return ExitPlan(self.definition.p["atr_stop"] * f["atr"][i])
+
+
+class LowVolMomentum(_MonthlyFactor):
+    DEFINITION = Definition(
+        id="lowvol_momentum", version="1", name="Momentum among low-volatility stocks, monthly",
+        hypothesis="Among the past year's winners, the least volatile keep outperforming with smaller crashes: momentum "
+                   "and low volatility are separate rewarded factors in India.",
+        source="NSE Nifty Alpha Low-Volatility 30 methodology; Agarwalla, Jacob and Varma, IIMA Indian factor data",
+        kind="cross_sectional", timeframe="daily", universe="liquid200 (point in time)",
+        required_data=("daily OHLC", "Nifty 50 close"),
+        params=(("lookback", 252), ("skip", 21), ("winners_share", 0.3), ("vol_n", 252), ("top", 10), ("atr_stop", 3.0)),
+        entry="First session of each month, Nifty 50 above its 200-day: of stocks above their 200-day, take the top 30 % by "
+              "the return from 252 to 21 sessions ago, then the 10 with the lowest 252-day volatility; buy next open.",
+        exit="Sell at the open of the next month's first session.", stop="3 x ATR(14) below the entry open.")
+
+    def _scores(self, d, snapshot, ctx):
+        p = self.definition.p
+        mom = []
+        for s, (i, bars, f) in snapshot.items():
+            c = f["c"]
+            mom.append((c[i - p["skip"]] / c[i - p["lookback"]] - 1, s, i, bars, f))
+        mom.sort(key=lambda x: (-x[0], x[1]))
+        winners = mom[:max(p["top"], int(len(mom) * p["winners_share"]))]
+        return [(-_std(_returns(f["c"], i, p["vol_n"])), s, i, bars, f) for _, s, i, bars, f in winners]
+
+
+class ResidualMomentum(_MonthlyFactor):
+    DEFINITION = Definition(
+        id="residual_momentum", version="1", name="Residual momentum, monthly",
+        hypothesis="Momentum in the part of a stock's return the market does not explain persists, with smaller crashes "
+                   "than total-return momentum.",
+        source="Blitz, Huij and Martens (2011), Residual momentum, Journal of Empirical Finance",
+        kind="cross_sectional", timeframe="daily", universe="liquid200 (point in time)",
+        required_data=("daily OHLC", "Nifty 50 close"),
+        params=(("lookback", 252), ("skip", 21), ("top", 10), ("atr_stop", 3.0)),
+        entry="First session of each month, Nifty 50 above its 200-day: regress each stock's daily returns on the Nifty 50's "
+              "over the past 252 sessions; rank stocks above their 200-day by the sum of residuals from 252 to 21 sessions ago "
+              "divided by their standard deviation; buy the top 10 next open.",
+        exit="Sell at the open of the next month's first session.", stop="3 x ATR(14) below the entry open.")
+
+    def _scores(self, d, snapshot, ctx):
+        p = self.definition.p
+        idx = ctx.get("index_close") or {}
+        out = []
+        for s, (i, bars, f) in snapshot.items():
+            days, c = f["d"], f["c"]
+            xs, ys = [], []
+            for k in range(i - p["lookback"] + 1, i + 1):
+                a, b = idx.get(days[k - 1]), idx.get(days[k])
+                if a and b:
+                    xs.append(b / a - 1)
+                    ys.append(c[k] / c[k - 1] - 1)
+            if len(xs) < p["lookback"] * 0.8:
+                continue
+            mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+            vx = sum((x - mx) ** 2 for x in xs)
+            beta = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / vx if vx > 0 else 0.0
+            res = [y - my - beta * (x - mx) for x, y in zip(xs, ys)]
+            window = res[:len(res) - p["skip"]]
+            sd = _std(window)
+            if sd > 0:
+                out.append((sum(window) / sd, s, i, bars, f))
+        return out
+
+
+class LowVolatility(_MonthlyFactor):
+    TREND_FILTER = False
+    DEFINITION = Definition(
+        id="low_volatility", version="1", name="Low volatility, monthly",
+        hypothesis="The least volatile stocks earn as much as or more than the market with less risk (the low-volatility "
+                   "anomaly), documented for Indian stocks.",
+        source="NSE Nifty100 Low Volatility 30 methodology; Baker, Bradley and Wurgler (2011); IIMA Indian factor data",
+        kind="cross_sectional", timeframe="daily", universe="liquid200 (point in time)",
+        required_data=("daily OHLC", "Nifty 50 close"),
+        params=(("vol_n", 252), ("top", 10), ("atr_stop", 3.0)),
+        entry="First session of each month, Nifty 50 above its 200-day: buy the 10 stocks with the lowest standard deviation "
+              "of daily returns over the past 252 sessions, next open.",
+        exit="Sell at the open of the next month's first session.", stop="3 x ATR(14) below the entry open.")
+
+    def _scores(self, d, snapshot, ctx):
+        p = self.definition.p
+        return [(-_std(_returns(f["c"], i, p["vol_n"])), s, i, bars, f) for s, (i, bars, f) in snapshot.items()]
+
+
+class FrogInPan(_MonthlyFactor):
+    DEFINITION = Definition(
+        id="frog_in_pan", version="1", name="Frog-in-the-pan momentum, monthly",
+        hypothesis="Winners whose gains came in many small steps are under-noticed and keep drifting; winners made by a few "
+                   "jumps do not.",
+        source="Da, Gurun and Warachka (2014), Frog in the pan: continuous information and momentum, Review of Financial Studies",
+        kind="cross_sectional", timeframe="daily", universe="liquid200 (point in time)",
+        required_data=("daily OHLC", "Nifty 50 close"),
+        params=(("lookback", 252), ("skip", 21), ("winners_share", 0.3), ("top", 10), ("atr_stop", 3.0)),
+        entry="First session of each month, Nifty 50 above its 200-day: of stocks above their 200-day, take the top 30 % by the "
+              "return from 252 to 21 sessions ago, then the 10 with the most continuous path (lowest information discreteness: "
+              "share of down days minus share of up days, for a winner); buy next open.",
+        exit="Sell at the open of the next month's first session.", stop="3 x ATR(14) below the entry open.")
+
+    def _scores(self, d, snapshot, ctx):
+        p = self.definition.p
+        mom = []
+        for s, (i, bars, f) in snapshot.items():
+            c = f["c"]
+            mom.append((c[i - p["skip"]] / c[i - p["lookback"]] - 1, s, i, bars, f))
+        mom.sort(key=lambda x: (-x[0], x[1]))
+        winners = mom[:max(p["top"], int(len(mom) * p["winners_share"]))]
+        out = []
+        for ret, s, i, bars, f in winners:
+            c = f["c"]
+            r = [c[k] / c[k - 1] - 1 for k in range(i - p["lookback"] + 1, i - p["skip"] + 1)]
+            n = len(r)
+            disc = (1 if ret > 0 else -1) * (sum(x < 0 for x in r) / n - sum(x > 0 for x in r) / n)
+            out.append((-disc, s, i, bars, f))
+        return out
+
+
 ALL = [*SETUPS.values(), RSI2Trend, High52Trend, Momentum12_1, ORB15,
        TrendPullback, RVolBreakout, VolatilityExpansion, RSMomentum, SectorMomentum,
-       VWAPReclaim, IntradayMeanReversion, GapAndGo]
+       VWAPReclaim, IntradayMeanReversion, GapAndGo,
+       LowVolMomentum, ResidualMomentum, LowVolatility, FrogInPan]
