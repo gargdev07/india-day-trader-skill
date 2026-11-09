@@ -11,11 +11,11 @@ something about the test procedure and **nothing about any real market or strate
 | Reproducible results | **Tested: identical** |
 | 4. Look-ahead bias | **Tested: all planted cheats caught.** The engine defects it found are repaired (engine 3) |
 | 5. Survivorship bias | **Tested: a survivors-only dataset is caught** (new gate check, protocol v11). Stocks leaving the EQ series: measured, not fixed |
-| 6. Incorrect transaction costs | Not tested yet |
+| 6. Incorrect transaction costs | **Tested: 14 of 14 planted cost faults caught** (new gate check, protocol v12). Options reconciled per order only |
 | 7. Unrealistic fills | Not tested yet |
 | 8. Performance that vanishes with small parameter changes | Not tested yet |
 
-**Gate A (research engine trustworthy) is not passed.** Items 6 to 8 are untested.
+**Gate A (research engine trustworthy) is not passed.** Items 7 and 8 are untested.
 
 ## Tester validation 1: planted edge, noise and a loser
 
@@ -298,3 +298,60 @@ data and changes every result, so it gets its own pre-registered revision.
   not against an outside record of delistings.
 - **The check is about the universe, not prices.** A delisted stock's last trade may not be what holders finally got.
 - **The trap is exaggerated on purpose.** Real failures are rarer and less tidy.
+
+## Tester validation 5: incorrect transaction costs
+
+Pre-registered in `research/tester_validation/PREREGISTRATION_5_costs.md`, committed (c9d81d2) before the study ran.
+
+**The problem.** Every check works on net returns, so wrong costs make every check wrong, and nothing was checking them.
+**Protocol v12** adds **costs reconcile** to the development gate for cash and futures strategies: an independent reference
+(`india_quant/research/cost_check.py`, rates written out in its own code) re-prices every trade. It checks the segment, every order including
+both legs of each futures roll, and that costs were subtracted. It adds a way to fail and loosens nothing.
+
+### Pre-registered criteria: C1 to C9 met
+
+| id | criterion | result |
+| --- | --- | --- |
+| C1 | Cost engine equals the reference on the sweep | **5,248 orders, 0 differences** (worst ₹1.3e-15) |
+| C2 | Four orders worked by hand | **4 of 4** |
+| C3 | Every planted fault that changes a cost is caught | **14 of 14** |
+| C4 | No gate run leaves a changed trade unflagged | **none** |
+| C5 | Correct costs reconcile clean | **every baseline and trap run** |
+| C6 | Cost-only strategy fails with correct costs; no-costs fault flagged | **5 of 5; 5 of 5** |
+| C7 | Repeats in a new process | **identical** |
+| C8 | Real data reconciles | **21 of 21** cash and futures strategies, about 63,600 trades |
+| C9 | Earlier validations still met | **T1 to T6, L1 to L5, V1 to V4**, every number unchanged |
+
+### What caught each fault
+
+| planted fault | sweep | synthetic cash trades changed, flagged | real futures (tsmom, turn of month) |
+| --- | --- | --- | --- |
+| intraday STT missing | yes | 2, yes | |
+| delivery STT on sells only | yes | 1,509, yes | |
+| stamp duty on both sides | yes | 1,509, yes | |
+| GST not on the exchange fee | yes | 1,511, yes | |
+| cash exchange rate a tenth (from 2024-10) | yes | 308, yes | |
+| no DP charge | yes | 1,509, yes | |
+| no SEBI fee | yes | 1,511, yes | 126 and 114, yes |
+| no intraday brokerage cap | yes | 0 (no trade reached the cap) | |
+| futures STT rise dated 6 months late | yes | | 14 and 12, yes |
+| no futures stamp duty | yes | | 126 and 114, yes |
+| no costs at all | yes | 1,511, yes | 126 and 114, yes |
+| cash trades charged as delivery | no (engine fault) | 2, yes | |
+| costs not subtracted | no (engine fault) | 1,511, yes | |
+| futures roll orders not charged | no (engine fault) | | 83, yes; 0 (no rolls) |
+
+The sweep catches table faults; only the trade reconciliation catches engine faults. Both are needed.
+
+### The cost-only strategy
+
+`syn_event` with a 0.4 % edge, seeds 5000 to 5004: +0.04 to +0.11 R before costs, −0.03 to +0.04 R after. **The calibration was less
+clean than planned:** on 3 seeds it stayed slightly positive after costs, and on 2 it passed the development gate. Validation rejected it on
+all 5 (C6 met as written). With the no-costs fault it passed every performance check on 1 seed, and the reconciliation flagged all 5.
+
+### Limits
+
+- **The reference uses the same published rates as the schedule.** It catches coding and table mistakes, not a wrong rate at the source;
+  most rates are still graded `secondary`.
+- **Options are reconciled per order (the sweep), not per trade.** Their records do not keep each leg's fill.
+- **Not modelled, so not tested:** exercise and assignment STT, DP per scrip per day, rates before July 2020.

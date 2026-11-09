@@ -8,7 +8,7 @@ blocker. Nothing in this log has been independently verified: the tests and revi
 
 | gate | state |
 | --- | --- |
-| A. Research engine trustworthy | **Not passed.** 5 of 8 synthetic items tested, plus reproducibility; engine 3 repairs item 4's defects; the survivorship check joins the gate (v11); `BACKTEST_VALIDATION.md` |
+| A. Research engine trustworthy | **Not passed.** 6 of 8 synthetic items tested, plus reproducibility; engine 3 repairs item 4's defects; survivorship (v11) and cost reconciliation (v12) join the gate; `BACKTEST_VALIDATION.md` |
 | B. Genuine strategy validated | Not passed: 0 of 30 daily strategies |
 | C. Paper infrastructure operational | Not passed: paper broker built but not connected |
 | D. Genuine paper trading demonstrated | Blocked by B and C |
@@ -147,6 +147,32 @@ them it is +0.109 R. Those trades cannot be priced properly from EQ-only data.
 **Finding.** The survivors-only trap passed every performance check on 2 of 5 seeds (+0.20 R against −0.13 R with the failures).
 Only the new check caught those two.
 
+## 2026-11-10: Phase 1, item 6, incorrect transaction costs
+
+**Task.** Show the tester catches wrong costs: a wrong or missing rate, a wrong segment, missing orders, costs not subtracted.
+
+**Files changed**
+
+| file | change |
+| --- | --- |
+| `india_quant/research/cost_check.py` | New: independent cost reference, trade reconciliation, sweep |
+| `india_quant/research/runner.py` | **costs reconcile** joins the development gate for cash and futures; a revision's performance verdict leaves it out |
+| `config/research/protocol.json`, `research/protocol_lock.json` | Protocol v12 |
+| `research/tester_validation/PREREGISTRATION_5_costs.md`, `run_costs.py` | Criteria, committed before the run; fault study and real reconciliation |
+| `research/tester_validation/cost_*`, `research/experiments.jsonl` | Results; 21 real reconciliation records |
+| `tests/test_cost_check.py` | New: 12 tests |
+
+**Status**
+
+| item | state | evidence |
+| --- | --- | --- |
+| Cost engine equals the reference | Tested: 5,248 orders, 4 hand examples | `cost_results.json` C1, C2 |
+| Planted faults caught | Tested: 14 of 14 | C3, C4 |
+| Real cash and futures costs reconcile | Tested: 21 of 21 | registry, `cost_reconciliation` records |
+| Earlier validations unchanged | Tested | C9 |
+| Options per-trade reconciliation | **Not done**: records lack leg fills | |
+| No verdict or status moved; no holdout | Tested | registry, status file |
+
 ## Not created yet
 
 `STRATEGY_STATUS.md`, `DATA_SOURCE_STATUS.md`, `PAPER_TRADING_STATUS.md`, `RISK_MANAGEMENT.md` and
@@ -155,7 +181,6 @@ Only the new check caught those two.
 
 ## Next task
 
-**Phase 1, item 6: incorrect transaction costs.** Plant markets where a strategy is profitable before costs and not after, and check the
-tester charges Zerodha's real costs (brokerage, STT, exchange, SEBI, GST, stamp duty) correctly: a mis-set cost table, a missing charge
-and a wrong segment must each be caught. Still open from item 5: pricing stocks that leave the EQ series, which needs every series in the
-processed data and its own pre-registered revision.
+**Phase 1, item 7: unrealistic fills.** Plant fills the market could not give: an entry at a price the bar never traded, a stop filled
+better than the gap open, a fill on a day with no volume, an order larger than the day's volume allows. Then check that the tester flags each one, and
+that real trades never fill outside their bar's range. Still open: options per-trade cost reconciliation, and pricing stocks that leave the EQ series.

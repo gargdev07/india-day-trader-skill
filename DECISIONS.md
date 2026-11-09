@@ -2,6 +2,17 @@
 
 Newest first. Each records what was chosen, why, and what would reverse it.
 
+## 2026-11-10: Cost reconciliation is a gate check, not only a test
+
+**Decision.** Protocol v12 re-prices every cash and futures trade inside the development gate, rather than relying on unit tests of the
+cost table. **Why.** Two of the three planted engine faults (wrong segment, costs not subtracted) leave the cost table correct; only
+re-pricing the trades catches them. **Cost.** Seconds per run. **Limit.** The reference shares the schedule's published rates.
+
+## 2026-11-10: The trap's calibration miss is reported, not re-tuned
+
+**Decision.** The cost-only strategy came out slightly profitable after costs on 3 of 5 seeds, against the calibration. It is reported as
+measured; the edge is not re-tuned and re-run. **Why.** Changing the trap after seeing it is the same mistake as changing a criterion.
+
 ## 2026-11-10: EQ-series gaps are measured now and fixed later
 
 **Decision.** Trades held through gaps in a stock's EQ-series data (82, +92.6 R) are counted and published, not repaired in this task.
