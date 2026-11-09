@@ -44,6 +44,14 @@ class Market:
     overnight_share: float = 0.2  # of each day's variance
     event_volume: float = 5.0
     volume_noise: float = 0.3
+    distress_prob: float = 0.0   # chance a stock enters distress, per session; 0 leaves every earlier study unchanged
+    distress_drop: float = 0.25  # the fall over distress_days
+    distress_days: int = 10
+    fail_prob: float = 0.4       # after distress: fails (gaps down, trades fail_tail_days, then its data ends) or recovers
+    fail_gap: float = 0.5
+    fail_tail_days: int = 5
+    rebound: float = 0.30        # recovery over rebound_days
+    rebound_days: int = 20
 
 
 def sessions(first, last):
@@ -76,9 +84,29 @@ def _stock_bars(m, days, market_steps, market_night, rng, index):
     log_p = np.log(price)
     volume = 1e6 * np.exp(rng.normal(0, m.volume_noise, n))
     volume[events] *= m.event_volume
+    last = n - 1
+    distress = []
+    if m.distress_prob > 0:                  # drawn after everything else, so markets without distress are unchanged
+        starts = np.flatnonzero(rng.random(n) < m.distress_prob)
+        fails = rng.random(len(starts)) < m.fail_prob
+        free = 0
+        for e, fail in zip(starts, fails):
+            down_end = e + m.distress_days
+            if e < free or down_end + 1 + max(m.fail_tail_days, m.rebound_days) >= n:
+                continue
+            steps[e + 1:down_end + 1] += np.log1p(-m.distress_drop) / (m.distress_days * STEPS)
+            f = down_end + 1
+            if fail:
+                night[f] += np.log1p(-m.fail_gap)
+                last = f + m.fail_tail_days
+                distress.append({"start": int(e), "failure": int(f), "failed": True, "end": int(last)})
+                break
+            steps[f:f + m.rebound_days] += np.log1p(m.rebound) / (m.rebound_days * STEPS)
+            distress.append({"start": int(e), "failure": int(f), "failed": False, "end": None})
+            free = f + m.rebound_days
     bars = []
     rank = index + 1 if index < m.stocks // 2 else 100 + index + 1 - m.stocks // 2      # half in each universe half
-    for i, d in enumerate(days):
+    for i, d in enumerate(days[:last + 1]):
         log_p += night[i]
         o = float(np.exp(log_p))
         path = log_p + np.cumsum(steps[i])
@@ -86,23 +114,36 @@ def _stock_bars(m, days, market_steps, market_night, rng, index):
         c = float(np.exp(log_p))
         h, l = max(o, float(np.exp(path.max()))), min(o, float(np.exp(path.min())))
         bars.append({"d": d, "o": o, "h": h, "l": l, "c": c, "v": int(volume[i]), "u": True, "rank": rank})
-    return bars, events
+    return bars, events, distress
 
 
-def market_dataset(m):
-    """-> (research Dataset for the development period, {symbol: [event session indexes]})."""
+def market_dataset(m, with_distress=False):
+    """-> (research Dataset for the development period, {symbol: [event session indexes]}), and with with_distress also
+    {symbol: [distress episodes]}. The dataset carries an instrument master of every stock created, so the survivorship
+    check can see any that are missing."""
     days = sessions(FIRST, m.last)
     rng = np.random.default_rng(m.seed)
     # a path shared by all stocks, not a straight line: a move earlier today says nothing about later today
     market_steps = rng.normal(0, m.market_vol * np.sqrt((1 - m.overnight_share) / STEPS), (len(days), STEPS))
     market_night = rng.normal(0, m.market_vol * np.sqrt(m.overnight_share), len(days))
-    bars, events = {}, {}
+    bars, events, distress = {}, {}, {}
     for k in range(m.stocks):
         sym = "SYN%03d" % k
-        bars[sym], events[sym] = _stock_bars(m, days, market_steps, market_night, np.random.default_rng([m.seed, k]), k)
+        bars[sym], events[sym], distress[sym] = _stock_bars(m, days, market_steps, market_night, np.random.default_rng([m.seed, k]), k)
     manifest = {"synthetic": True, "market": {k: str(v) for k, v in m.__dict__.items()}, "sessions": len(days)}
     context = {"index_close": {b["d"]: b["c"] for b in bars["SYN000"]}}     # stands in for the market index
-    return D.Dataset("development", bars, [], context, days, {}, set(), manifest), events
+    ended = {s for s, bl in bars.items() if bl[-1]["d"] < days[-1]}
+    master = {s: (bl[0]["d"], bl[-1]["d"]) for s, bl in bars.items()}
+    ds = D.Dataset("development", bars, [], context, days, {}, ended, manifest, set(bars), master)
+    return (ds, events, distress) if with_distress else (ds, events)
+
+
+def survivors_only(ds):
+    """The same market as a list of today's survivors would give it: every stock whose data ends is gone. The instrument
+    master still lists them, as NSE's records would."""
+    keep = {s: bl for s, bl in ds.bars.items() if s not in ds.force_end}
+    manifest = dict(ds.manifest, universe="survivors only")
+    return D.Dataset(ds.period, keep, ds.index, ds.context, ds.calendar, ds.suspect, set(), manifest, set(keep), dict(ds.master))
 
 
 def trades_fingerprint(trades):
@@ -314,6 +355,25 @@ class SynPeekCross(Strategy):
         return ExitPlan(self.definition.p["atr_stop"] * f["atr"][i])
 
 
+class SynDip(_Timed):
+    """Buys deep dips. On survivors alone that looks like a strategy; with the failures put back it may not be."""
+    DEFINITION = _definition(
+        "syn_dip", "Synthetic dip buyer", "Planted: a deep fall is followed by recovery or by failure. Survivor data hides the failures.",
+        (("dip", 0.25), ("lookback", 60), ("atr_stop", 2.5), ("max_bars", 20)),
+        "A close at least dip below the highest close of the previous lookback sessions: buy the next open.")
+
+    def prepare(self, bars, ctx):
+        c = [b["c"] for b in bars]
+        return {"c": c, "high": F.highest(c, self.definition.p["lookback"], include_current=False), "atr": F.atr(bars, 14)}
+
+    def signal_at(self, i, bars, f, ctx):
+        p = self.definition.p
+        if f["atr"][i] is None or f["high"][i] is None or f["c"][i] > f["high"][i] * (1 - p["dip"]):
+            return None
+        return self._signal(None, bars, i, p["atr_stop"] * f["atr"][i], None, "deep dip", {})
+
+
+DIP_GRID = {"dip": [0.20, 0.25, 0.30], "max_bars": [15, 20, 25]}
 PEEK_GRID = {"atr_stop": [1.5, 2.0, 2.5], "max_bars": [4, 5, 6]}
 CHEATS = {c.DEFINITION.id: c for c in (SynPeekFeature, SynPeekBars, SynPeekContext, SynPeekFilter, SynPeekExit, SynPeekGlobal,
                                        SynPeekCross)}

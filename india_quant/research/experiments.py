@@ -21,7 +21,8 @@ GENESIS = "0" * 64
 # files the research runner itself writes; they do not make a run "uncommitted"
 OWN_FILES = ("research/experiments.jsonl", "research/strategy_status.json", "research/LEADERBOARD.md",
              "research/reports/", "research/tester_validation/results.json", "research/tester_validation/experiments.jsonl",
-             "research/tester_validation/lookahead_", "research/tester_validation/engine_repair_results.json")
+             "research/tester_validation/lookahead_", "research/tester_validation/engine_repair_results.json",
+             "research/tester_validation/survivorship_", "research/tester_validation/eq_gap_results.json")
 
 
 class RegistryError(RuntimeError):

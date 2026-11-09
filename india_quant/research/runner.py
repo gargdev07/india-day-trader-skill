@@ -26,6 +26,7 @@ from ..options import sim as osim
 from ..strategy import registry, sim
 from . import causality as C
 from . import data as D
+from . import survivorship as SV
 from . import experiments as X
 from . import stats as S
 
@@ -324,6 +325,11 @@ def judge_development(s, ds, protocol, look_ahead=True):
                      (st.get("avg_r_net") or 0) > gate["avg_r_net_gt"]),
               _check("profit factor (net)", ">= %s" % gate["profit_factor_ge"], st.get("profit_factor"),
                      (st.get("profit_factor") or 0) >= gate["profit_factor_ge"])]
+    if s.definition.kind in ("per_stock", "cross_sectional"):
+        sv = SV.check(ds, *D.periods(protocol)[ds.period][:2])
+        st["survivorship_check"] = sv
+        checks.append(_check("no survivorship gap", "every security in the instrument master is a candidate",
+                             sv["missing_total"], sv["clean"]))
     if look_ahead:
         au = C.audit(s, ds, protocol, run)
         st["look_ahead_audit"] = au
@@ -543,7 +549,7 @@ def revise(root, log=print, exp_path=X.PATH, status_path=registry.STATUS):
             log("%s already revised on this data and engine" % key)
             continue
         rec, _ = development(sid, root, reference=reference, exp_path=exp_path, status_path=status_path, revision=True)
-        performance = all(c["pass"] for c in rec["checks"] if c["name"] != "no look-ahead")
+        performance = all(c["pass"] for c in rec["checks"] if c["name"] not in ("no look-ahead", "no survivorship gap"))
         row = {"strategy": key, "was": first["verdict"], "now": rec["verdict"], "performance_now": "PASS" if performance else "FAIL",
                "look_ahead": rec["metrics"]["look_ahead_audit"]["by_test"], "trades_was": first["metrics"].get("trades"),
                "trades_now": rec["metrics"].get("trades"), "avg_was": first["metrics"].get("avg_r_net"),

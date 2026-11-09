@@ -46,6 +46,8 @@ class Dataset:
     suspect: dict                    # {symbol: set of dates with an unconfirmed jump}
     force_end: set                   # symbols whose data stops before the period end
     manifest: dict = field(default_factory=dict)
+    candidates: set = field(default_factory=set)   # every stock considered, before the universe filter
+    master: dict = None              # {symbol: (first date, last date)} from the instrument master, for the survivorship check
 
 
 def _sha(path):
@@ -240,9 +242,19 @@ def load(root, protocol, period, _cache={}):
     manifest = {"cash_eq_adjusted_sha256": _sha(path), "index": index_key, "industry": industry_key,
                 "bars_to": bars_to.isoformat(), "symbols": len(bars), "sessions": len(calendar),
                 "universe_months": len(months), "force_end_symbols": len(force_end)}
-    ds = Dataset(period, bars, index, ctx, calendar, suspect, force_end, manifest)
+    ds = Dataset(period, bars, index, ctx, calendar, suspect, force_end, manifest, set(spans), instrument_master(root))
     _cache[ck] = ds
     return ds
+
+
+def instrument_master(root):
+    """{symbol: (first, last)} for EQ series, from processed/instruments_cash.parquet, or None if it is missing."""
+    path = Path(root) / "processed" / "instruments_cash.parquet"
+    if not path.exists():
+        return None
+    import pyarrow.parquet as pq
+    return {r["symbol"]: (r["first"], r["last"]) for r in pq.read_table(path, columns=["symbol", "series", "first", "last"]).to_pylist()
+            if r["series"] == "EQ"}
 
 
 def load_futures(root, protocol, period, _cache={}):
