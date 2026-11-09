@@ -52,6 +52,20 @@
    "reason": "research batch 2: published factor, pre-registered",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-11-10",
+   "evidence": "research/reports/frog_in_pan_v1_development.md",
+   "reason": "development stage PASS (E00230)",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-10",
+   "evidence": "research/reports/frog_in_pan_v1_validation.md",
+   "reason": "validation stage FAIL (E00231)",
+   "status": "REJECTED",
+   "version": "1"
   }
  ],
  "fut_basis_carry": [
@@ -251,6 +265,13 @@
    "reason": "research batch 2: published factor, pre-registered",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-11-10",
+   "evidence": "research/reports/low_volatility_v1_development.md",
+   "reason": "development stage FAIL (E00232)",
+   "status": "REJECTED",
+   "version": "1"
   }
  ],
  "lowvol_momentum": [
@@ -259,6 +280,20 @@
    "evidence": "research/PREREGISTRATION_BATCH2.md",
    "reason": "research batch 2: published factor, pre-registered",
    "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-10",
+   "evidence": "research/reports/lowvol_momentum_v1_development.md",
+   "reason": "development stage PASS (E00233)",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-10",
+   "evidence": "research/reports/lowvol_momentum_v1_validation.md",
+   "reason": "validation stage FAIL (E00234)",
+   "status": "REJECTED",
    "version": "1"
   }
  ],
@@ -534,6 +569,20 @@
    "evidence": "research/PREREGISTRATION_BATCH2.md",
    "reason": "research batch 2: published factor, pre-registered",
    "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-10",
+   "evidence": "research/reports/residual_momentum_v1_development.md",
+   "reason": "development stage PASS (E00235)",
+   "status": "BACKTESTED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-10",
+   "evidence": "research/reports/residual_momentum_v1_validation.md",
+   "reason": "validation stage FAIL (E00236)",
+   "status": "REJECTED",
    "version": "1"
   }
  ],
