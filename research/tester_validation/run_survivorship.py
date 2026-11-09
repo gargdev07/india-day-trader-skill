@@ -91,7 +91,7 @@ def judge_one(seed):
     for name, ds in dss.items():
         trades, st, checks, dev = R.judge_development(s, ds, protocol, look_ahead=False)
         _, numbers, vchecks, val, n = R.judge_validation(s, ds, protocol, Y.DIP_GRID)
-        perf = [c for c in checks if c["name"] not in ("no survivorship gap", "costs reconcile")]
+        perf = [c for c in checks if c["name"] not in ("no survivorship gap", "costs reconcile", "fills realistic")]
         out["scenarios"][name] = {
             "stocks": len(ds.bars), "ended": len(ds.force_end), "trades": st["trades"], "avg_r_net": st.get("avg_r_net"),
             "profit_factor": st.get("profit_factor"), "survivorship": st["survivorship_check"],

@@ -27,6 +27,7 @@ from ..strategy import registry, sim
 from . import causality as C
 from . import data as D
 from . import cost_check as K
+from . import fill_check as FC
 from . import survivorship as SV
 from . import experiments as X
 from . import stats as S
@@ -331,6 +332,11 @@ def judge_development(s, ds, protocol, look_ahead=True):
         st["survivorship_check"] = sv
         checks.append(_check("no survivorship gap", "every security in the instrument master is a candidate",
                              sv["missing_total"], sv["clean"]))
+    if FC.applies(s.definition.kind):
+        fa = FC.audit(trades, ds, s.definition.kind, section(s.definition.kind, protocol)[3])
+        st["fill_audit"] = fa
+        checks.append(_check("fills realistic", "every fill a price its bar traded, by its rule, within volume",
+                             fa["problems_total"], fa["clean"]))
     if K.applies(s.definition.kind):
         rc = K.reconcile(trades, ds, s.definition.kind)
         st["cost_reconciliation"] = rc
@@ -555,7 +561,7 @@ def revise(root, log=print, exp_path=X.PATH, status_path=registry.STATUS):
             log("%s already revised on this data and engine" % key)
             continue
         rec, _ = development(sid, root, reference=reference, exp_path=exp_path, status_path=status_path, revision=True)
-        performance = all(c["pass"] for c in rec["checks"] if c["name"] not in ("no look-ahead", "no survivorship gap", "costs reconcile"))
+        performance = all(c["pass"] for c in rec["checks"] if c["name"] not in ("no look-ahead", "no survivorship gap", "costs reconcile", "fills realistic"))
         row = {"strategy": key, "was": first["verdict"], "now": rec["verdict"], "performance_now": "PASS" if performance else "FAIL",
                "look_ahead": rec["metrics"]["look_ahead_audit"]["by_test"], "trades_was": first["metrics"].get("trades"),
                "trades_now": rec["metrics"].get("trades"), "avg_was": first["metrics"].get("avg_r_net"),

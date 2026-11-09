@@ -168,7 +168,7 @@ def cash_market(seed):
 def _gate(s, ds, protocol):
     trades, st, checks, verdict = R.judge_development(s, ds, protocol, look_ahead=False)
     rc = [c for c in checks if c["name"] == "costs reconcile"][0]
-    perf = all(c["pass"] for c in checks if c["name"] not in ("costs reconcile", "no survivorship gap"))
+    perf = all(c["pass"] for c in checks if c["name"] not in ("costs reconcile", "no survivorship gap", "fills realistic"))
     return trades, st, rc, perf, verdict
 
 

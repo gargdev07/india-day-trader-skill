@@ -52,6 +52,8 @@ class Market:
     fail_tail_days: int = 5
     rebound: float = 0.30        # recovery over rebound_days
     rebound_days: int = 20
+    knife_pct: float = 0.0       # a jump knife_bars sessions after each event, given back the next session: only a hold of
+    knife_bars: int = 5          # exactly knife_bars captures it (a fragile edge). Deterministic, so 0 changes nothing
 
 
 def sessions(first, last):
@@ -75,6 +77,12 @@ def _stock_bars(m, days, market_steps, market_night, rng, index):
         per_step = np.log1p(m.edge_pct / 100.0) / (m.edge_sessions * STEPS)
         for e in events:
             steps[e + 1:e + 1 + m.edge_sessions] += per_step
+    if m.knife_pct:
+        jump = np.log1p(m.knife_pct / 100.0)
+        for e in events:
+            if e + m.knife_bars + 1 < n:
+                night[e + m.knife_bars] += jump
+                night[e + m.knife_bars + 1] -= jump
     # martingale: take off the convexity of each log step, so that only the planted drift is predictable
     var_step = (m.market_vol ** 2 * (1 - m.overnight_share) / STEPS + sd_step ** 2)
     var_night = m.market_vol ** 2 * m.overnight_share + sd_night ** 2
