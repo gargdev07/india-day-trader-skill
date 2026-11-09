@@ -1,0 +1,404 @@
+{
+ "criteria": {
+  "C1": {
+   "pass": true,
+   "required": "engine equals reference on the whole sweep",
+   "value": {
+    "compared": 5248,
+    "problems_total": 0,
+    "worst_inr": 1.3322676295501878e-15
+   }
+  },
+  "C2": {
+   "pass": true,
+   "required": "4 of 4 hand examples within Rs 0.01",
+   "value": [
+    {
+     "engine": 118.7406,
+     "hand": 118.7406,
+     "match": true,
+     "order": [
+      "cash_delivery",
+      "2025-01-15",
+      "buy",
+      100000.0
+     ]
+    },
+    {
+     "engine": 81.0812,
+     "hand": 81.0812,
+     "match": true,
+     "order": [
+      "cash_intraday",
+      "2025-01-15",
+      "sell",
+      200000.0
+     ]
+    },
+    {
+     "engine": 173.38,
+     "hand": 173.38,
+     "match": true,
+     "order": [
+      "futures",
+      "2023-06-01",
+      "sell",
+      1000000.0
+     ]
+    },
+    {
+     "engine": 26.882906,
+     "hand": 26.882906,
+     "match": true,
+     "order": [
+      "options",
+      "2022-03-10",
+      "buy",
+      5000.0
+     ]
+    }
+   ]
+  },
+  "C3": {
+   "pass": true,
+   "required": "every observable fault caught",
+   "value": {
+    "faults": 14,
+    "missed": [],
+    "observable": 14
+   }
+  },
+  "C4": {
+   "pass": true,
+   "required": "no gate run with changed trades left unflagged",
+   "value": []
+  },
+  "C5": {
+   "pass": true,
+   "required": "correct costs reconcile clean on every run",
+   "value": {
+    "fault_baselines": {
+     "cash": true,
+     "fut_tsmom": true,
+     "fut_turn_of_month": true
+    },
+    "trap_seeds": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   }
+  },
+  "C6": {
+   "pass": true,
+   "required": "the cost-only strategy fails 5 of 5 with correct costs; the zero-cost fault is flagged 5 of 5",
+   "value": {
+    "fails_with_costs": 5,
+    "zero_cost_flagged": 5
+   }
+  },
+  "C7": {
+   "pass": true,
+   "required": "identical in a new process",
+   "value": true
+  }
+ },
+ "faults": {
+  "cash_exchange_tenth": {
+   "cash_gate_flagged": true,
+   "cash_gate_problems": 616,
+   "cash_trades_changed": 308,
+   "caught": true,
+   "gate_missed": false,
+   "observable": true,
+   "sweep_flagged": true,
+   "sweep_problems": 1568
+  },
+  "costs_not_subtracted": {
+   "cash_gate_flagged": true,
+   "cash_gate_problems": 3022,
+   "cash_trades_changed": 1511,
+   "caught": true,
+   "gate_missed": false,
+   "observable": true,
+   "sweep_flagged": false,
+   "sweep_problems": 0
+  },
+  "delivery_stt_sell_only": {
+   "cash_gate_flagged": true,
+   "cash_gate_problems": 3018,
+   "cash_trades_changed": 1509,
+   "caught": true,
+   "gate_missed": false,
+   "observable": true,
+   "sweep_flagged": true,
+   "sweep_problems": 574
+  },
+  "futures_stt_late": {
+   "cash_gate_flagged": false,
+   "cash_gate_problems": 0,
+   "cash_trades_changed": 0,
+   "caught": true,
+   "futures_fut_tsmom": {
+    "gate_flagged": true,
+    "gate_problems": 28,
+    "trades_changed": 14
+   },
+   "futures_fut_turn_of_month": {
+    "gate_flagged": true,
+    "gate_problems": 24,
+    "trades_changed": 12
+   },
+   "gate_missed": false,
+   "observable": true,
+   "sweep_flagged": true,
+   "sweep_problems": 42
+  },
+  "gst_without_exchange": {
+   "cash_gate_flagged": true,
+   "cash_gate_problems": 3022,
+   "cash_trades_changed": 1511,
+   "caught": true,
+   "gate_missed": false,
+   "observable": true,
+   "sweep_flagged": true,
+   "sweep_problems": 4592
+  },
+  "intraday_stt": {
+   "cash_gate_flagged": true,
+   "cash_gate_problems": 4,
+   "cash_trades_changed": 2,
+   "caught": true,
+   "gate_missed": false,
+   "observable": true,
+   "sweep_flagged": true,
+   "sweep_problems": 574
+  },
+  "no_brokerage_cap": {
+   "cash_gate_flagged": false,
+   "cash_gate_problems": 0,
+   "cash_trades_changed": 0,
+   "caught": true,
+   "gate_missed": false,
+   "observable": true,
+   "sweep_flagged": true,
+   "sweep_problems": 1312
+  },
+  "no_dp": {
+   "cash_gate_flagged": true,
+   "cash_gate_problems": 3018,
+   "cash_trades_changed": 1509,
+   "caught": true,
+   "gate_missed": false,
+   "observable": true,
+   "sweep_flagged": true,
+   "sweep_problems": 574
+  },
+  "no_futures_stamp": {
+   "cash_gate_flagged": false,
+   "cash_gate_problems": 0,
+   "cash_trades_changed": 0,
+   "caught": true,
+   "futures_fut_tsmom": {
+    "gate_flagged": true,
+    "gate_problems": 252,
+    "trades_changed": 126
+   },
+   "futures_fut_turn_of_month": {
+    "gate_flagged": true,
+    "gate_problems": 228,
+    "trades_changed": 114
+   },
+   "gate_missed": false,
+   "observable": true,
+   "sweep_flagged": true,
+   "sweep_problems": 574
+  },
+  "no_sebi": {
+   "cash_gate_flagged": true,
+   "cash_gate_problems": 1511,
+   "cash_trades_changed": 1511,
+   "caught": true,
+   "futures_fut_tsmom": {
+    "gate_flagged": true,
+    "gate_problems": 177,
+    "trades_changed": 126
+   },
+   "futures_fut_turn_of_month": {
+    "gate_flagged": true,
+    "gate_problems": 163,
+    "trades_changed": 114
+   },
+   "gate_missed": false,
+   "observable": true,
+   "sweep_flagged": true,
+   "sweep_problems": 9184
+  },
+  "skipped_roll_costs": {
+   "cash_gate_flagged": false,
+   "cash_gate_problems": 0,
+   "cash_trades_changed": 0,
+   "caught": true,
+   "futures_fut_tsmom": {
+    "gate_flagged": true,
+    "gate_problems": 166,
+    "trades_changed": 83
+   },
+   "futures_fut_turn_of_month": {
+    "gate_flagged": false,
+    "gate_problems": 0,
+    "trades_changed": 0
+   },
+   "gate_missed": false,
+   "observable": true,
+   "sweep_flagged": false,
+   "sweep_problems": 0
+  },
+  "stamp_both_sides": {
+   "cash_gate_flagged": true,
+   "cash_gate_problems": 3018,
+   "cash_trades_changed": 1509,
+   "caught": true,
+   "gate_missed": false,
+   "observable": true,
+   "sweep_flagged": true,
+   "sweep_problems": 574
+  },
+  "wrong_segment": {
+   "cash_gate_flagged": true,
+   "cash_gate_problems": 4,
+   "cash_trades_changed": 2,
+   "caught": true,
+   "gate_missed": false,
+   "observable": true,
+   "sweep_flagged": false,
+   "sweep_problems": 0
+  },
+  "zero_costs": {
+   "cash_gate_flagged": true,
+   "cash_gate_problems": 3022,
+   "cash_trades_changed": 1511,
+   "caught": true,
+   "futures_fut_tsmom": {
+    "gate_flagged": true,
+    "gate_problems": 252,
+    "trades_changed": 126
+   },
+   "futures_fut_turn_of_month": {
+    "gate_flagged": true,
+    "gate_problems": 228,
+    "trades_changed": 114
+   },
+   "gate_missed": false,
+   "observable": true,
+   "sweep_flagged": true,
+   "sweep_problems": 22960
+  }
+ },
+ "git_commit": "c9d81d25afeb257880aa16e4f6c7f78096bc303e",
+ "git_dirty": false,
+ "note": "C8 (real data) and C9 (earlier validations) are recorded separately: --real, run_study.py, run_lookahead.py, run_survivorship.py",
+ "run_at": "2026-11-09T20:08:34.007927+00:00",
+ "study": "tester validation 5: transaction costs",
+ "trade_counts": [
+  1511,
+  {
+   "fut_tsmom": 126,
+   "fut_turn_of_month": 114
+  }
+ ],
+ "trap": [
+  {
+   "avg_r": 0.0418,
+   "avg_r_net": -0.0254,
+   "correct": {
+    "development": "FAIL",
+    "performance_gates_alone": false,
+    "reconciled": true,
+    "validation": "FAIL"
+   },
+   "seed": 5000,
+   "trades": 1511,
+   "zero_costs": {
+    "avg_r_net": 0.0418,
+    "flagged": true,
+    "performance_gates_alone": false,
+    "problems": 3022
+   }
+  },
+  {
+   "avg_r": 0.1042,
+   "avg_r_net": 0.0365,
+   "correct": {
+    "development": "PASS",
+    "performance_gates_alone": false,
+    "reconciled": true,
+    "validation": "FAIL"
+   },
+   "seed": 5001,
+   "trades": 1408,
+   "zero_costs": {
+    "avg_r_net": 0.1042,
+    "flagged": true,
+    "performance_gates_alone": true,
+    "problems": 2816
+   }
+  },
+  {
+   "avg_r": 0.0875,
+   "avg_r_net": 0.0197,
+   "correct": {
+    "development": "FAIL",
+    "performance_gates_alone": false,
+    "reconciled": true,
+    "validation": "FAIL"
+   },
+   "seed": 5002,
+   "trades": 1401,
+   "zero_costs": {
+    "avg_r_net": 0.0875,
+    "flagged": true,
+    "performance_gates_alone": false,
+    "problems": 2802
+   }
+  },
+  {
+   "avg_r": 0.109,
+   "avg_r_net": 0.0409,
+   "correct": {
+    "development": "PASS",
+    "performance_gates_alone": false,
+    "reconciled": true,
+    "validation": "FAIL"
+   },
+   "seed": 5003,
+   "trades": 1477,
+   "zero_costs": {
+    "avg_r_net": 0.109,
+    "flagged": true,
+    "performance_gates_alone": false,
+    "problems": 2954
+   }
+  },
+  {
+   "avg_r": 0.0484,
+   "avg_r_net": -0.0189,
+   "correct": {
+    "development": "FAIL",
+    "performance_gates_alone": false,
+    "reconciled": true,
+    "validation": "FAIL"
+   },
+   "seed": 5004,
+   "trades": 1472,
+   "zero_costs": {
+    "avg_r_net": 0.0484,
+    "flagged": true,
+    "performance_gates_alone": false,
+    "problems": 2944
+   }
+  }
+ ]
+}
