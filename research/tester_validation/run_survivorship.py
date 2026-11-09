@@ -11,6 +11,7 @@ status. --gaps counts trades held through a gap in a stock's EQ-series data and 
 """
 
 import argparse
+import bisect
 import datetime as dt
 import json
 import multiprocessing as mp
@@ -176,13 +177,13 @@ def gaps(root):
     out = {}
     for s in cash_strategies():
         ds = R.dataset(s.definition.kind, root, protocol, "development")
-        pos = {d: i for i, d in enumerate(ds.calendar)}
+        cal = ds.calendar        # a stock can trade on a day the index file lacks (2023-11-12, Muhurat): count by position
         trades, st, _, _ = R.judge_development(s, ds, protocol, look_ahead=False)
         hit = []
         for t in trades:
             bars = ds.bars[t["symbol"]]
             held = [b["d"] for b in bars if t["entry_date"] <= b["d"] <= t["exit_date"]]
-            widest = max((pos[b] - pos[a] for a, b in zip(held, held[1:])), default=1) - 1
+            widest = max((bisect.bisect_left(cal, b) - bisect.bisect_left(cal, a) for a, b in zip(held, held[1:])), default=1) - 1
             if widest > GAP_SESSIONS:
                 hit.append((t["symbol"], str(t["entry_date"]), str(t["exit_date"]), widest, t["r_net"]))
         sum_all = sum(t["r_net"] for t in trades)

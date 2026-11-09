@@ -1,0 +1,410 @@
+{
+ "gap_sessions_over": 10,
+ "git_commit": "c1d87e5fc338c7c5ba69e6dc7c8c00d72aaafac7",
+ "git_dirty": true,
+ "measured_at": "2026-11-09T18:37:33.948921+00:00",
+ "period": "development",
+ "strategies": {
+  "breakout_20d@1": {
+   "avg_r_net": -0.0577,
+   "avg_r_net_without": -0.0577,
+   "examples": [
+    [
+     "JSWENERGY",
+     "2021-07-26",
+     "2022-04-25",
+     182,
+     5.7959
+    ],
+    [
+     "JBMA",
+     "2023-08-29",
+     "2023-12-04",
+     62,
+     -2.5641
+    ],
+    [
+     "ATGL",
+     "2021-06-04",
+     "2021-09-13",
+     65,
+     -2.4955
+    ],
+    [
+     "ADANIENSOL",
+     "2021-06-03",
+     "2021-09-13",
+     65,
+     1.9332
+    ],
+    [
+     "CDSL",
+     "2021-07-20",
+     "2021-10-25",
+     64,
+     -1.397
+    ]
+   ],
+   "held_through_gap": 8,
+   "r_net_of_those": -1.594,
+   "trades": 13813
+  },
+  "bull_flag@1": {
+   "avg_r_net": -0.055,
+   "avg_r_net_without": -0.0562,
+   "examples": [
+    [
+     "SAREGAMA",
+     "2021-06-04",
+     "2021-09-13",
+     65,
+     7.4678
+    ],
+    [
+     "JBMA",
+     "2023-08-29",
+     "2023-12-04",
+     62,
+     -2.5641
+    ],
+    [
+     "ADANIENSOL",
+     "2021-09-13",
+     "2022-02-14",
+     103,
+     1.9256
+    ],
+    [
+     "SSWL",
+     "2021-09-02",
+     "2021-12-06",
+     60,
+     -1.361
+    ]
+   ],
+   "held_through_gap": 4,
+   "r_net_of_those": 5.468,
+   "trades": 5045
+  },
+  "high52_trend@1": {
+   "avg_r_net": 0.1122,
+   "avg_r_net_without": 0.1053,
+   "examples": [
+    [
+     "WEBELSOLAR",
+     "2024-04-01",
+     "2024-11-13",
+     121,
+     11.0186
+    ],
+    [
+     "TATAINVEST",
+     "2024-01-20",
+     "2024-06-20",
+     60,
+     4.7018
+    ],
+    [
+     "CDSL",
+     "2021-07-05",
+     "2021-11-23",
+     64,
+     3.647
+    ],
+    [
+     "ADANIENSOL",
+     "2021-06-04",
+     "2022-04-04",
+     103,
+     3.5823
+    ],
+    [
+     "WEBELSOLAR",
+     "2024-12-17",
+     "2025-03-25",
+     59,
+     -3.2347
+    ]
+   ],
+   "held_through_gap": 19,
+   "r_net_of_those": 21.767,
+   "trades": 2885
+  },
+  "momentum_12_1@1": {
+   "avg_r_net": 0.1542,
+   "avg_r_net_without": 0.1468,
+   "examples": [
+    [
+     "WEBELSOLAR",
+     "2024-04-02",
+     "2024-10-08",
+     121,
+     6.3271
+    ],
+    [
+     "SAREGAMA",
+     "2021-06-02",
+     "2021-09-13",
+     65,
+     3.3398
+    ],
+    [
+     "SHAKTIPUMP",
+     "2024-12-03",
+     "2025-01-01",
+     13,
+     1.7649
+    ],
+    [
+     "RPOWER",
+     "2025-06-03",
+     "2025-09-09",
+     58,
+     -1.6418
+    ],
+    [
+     "TTML",
+     "2022-09-02",
+     "2022-12-06",
+     57,
+     -1.6112
+    ]
+   ],
+   "held_through_gap": 15,
+   "r_net_of_those": 6.017,
+   "trades": 513
+  },
+  "oversold@1": {
+   "avg_r_net": 0.0627,
+   "avg_r_net_without": 0.0627,
+   "examples": [],
+   "held_through_gap": 0,
+   "r_net_of_those": 0,
+   "trades": 2633
+  },
+  "oversold_bounce@1": {
+   "avg_r_net": 0.0394,
+   "avg_r_net_without": 0.0394,
+   "examples": [],
+   "held_through_gap": 0,
+   "r_net_of_those": 0,
+   "trades": 2359
+  },
+  "reclaim_ma20@1": {
+   "avg_r_net": -0.0329,
+   "avg_r_net_without": -0.0349,
+   "examples": [
+    [
+     "SKYGOLD",
+     "2024-01-11",
+     "2025-01-27",
+     255,
+     24.6066
+    ],
+    [
+     "EASEMYTRIP",
+     "2021-10-08",
+     "2022-01-04",
+     57,
+     -1.0851
+    ]
+   ],
+   "held_through_gap": 2,
+   "r_net_of_those": 23.521,
+   "trades": 11997
+  },
+  "rs_momentum@1": {
+   "avg_r_net": 0.1478,
+   "avg_r_net_without": 0.1054,
+   "examples": [
+    [
+     "SKYGOLD",
+     "2024-01-02",
+     "2025-01-27",
+     255,
+     9.8297
+    ],
+    [
+     "WEBELSOLAR",
+     "2024-04-02",
+     "2024-10-08",
+     121,
+     6.3271
+    ],
+    [
+     "JSWENERGY",
+     "2021-07-02",
+     "2022-04-25",
+     182,
+     5.5818
+    ],
+    [
+     "SAREGAMA",
+     "2021-06-02",
+     "2021-09-13",
+     65,
+     3.3398
+    ],
+    [
+     "SHAKTIPUMP",
+     "2024-12-03",
+     "2025-01-01",
+     13,
+     1.7649
+    ]
+   ],
+   "held_through_gap": 19,
+   "r_net_of_those": 23.665,
+   "trades": 510
+  },
+  "rsi2_trend@1": {
+   "avg_r_net": 0.0069,
+   "avg_r_net_without": 0.0064,
+   "examples": [
+    [
+     "SAREGAMA",
+     "2021-06-07",
+     "2021-09-13",
+     65,
+     4.9682
+    ],
+    [
+     "HAPPSTMNDS",
+     "2021-09-22",
+     "2021-12-27",
+     64,
+     -1.2284
+    ],
+    [
+     "RELINFRA",
+     "2024-10-07",
+     "2025-01-02",
+     57,
+     0.164
+    ]
+   ],
+   "held_through_gap": 3,
+   "r_net_of_those": 3.904,
+   "trades": 7727
+  },
+  "rvol_breakout@1": {
+   "avg_r_net": -0.0241,
+   "avg_r_net_without": -0.0272,
+   "examples": [
+    [
+     "WEBELSOLAR",
+     "2024-04-05",
+     "2024-10-08",
+     121,
+     10.4556
+    ],
+    [
+     "JSWENERGY",
+     "2021-07-26",
+     "2022-04-25",
+     182,
+     5.7959
+    ],
+    [
+     "NAZARA",
+     "2021-10-11",
+     "2022-01-04",
+     57,
+     -3.3628
+    ],
+    [
+     "CDSL",
+     "2021-07-20",
+     "2021-10-25",
+     64,
+     -1.397
+    ],
+    [
+     "TATAINVEST",
+     "2024-02-23",
+     "2024-06-03",
+     60,
+     -1.0519
+    ]
+   ],
+   "held_through_gap": 5,
+   "r_net_of_those": 10.44,
+   "trades": 3446
+  },
+  "sector_momentum@1": {
+   "avg_r_net": 0.0911,
+   "avg_r_net_without": 0.085,
+   "examples": [
+    [
+     "ADANIENSOL",
+     "2021-06-02",
+     "2021-09-13",
+     65,
+     1.213
+    ],
+    [
+     "HFCL",
+     "2021-07-02",
+     "2021-10-11",
+     63,
+     0.8665
+    ],
+    [
+     "TRIDENT",
+     "2022-01-04",
+     "2022-04-25",
+     61,
+     -0.0722
+    ],
+    [
+     "ADANIPOWER",
+     "2021-06-02",
+     "2021-09-20",
+     67,
+     -0.0334
+    ]
+   ],
+   "held_through_gap": 4,
+   "r_net_of_those": 1.974,
+   "trades": 269
+  },
+  "trend_pullback@1": {
+   "avg_r_net": 0.1309,
+   "avg_r_net_without": 0.1309,
+   "examples": [],
+   "held_through_gap": 0,
+   "r_net_of_those": 0,
+   "trades": 313
+  },
+  "volatility_expansion@1": {
+   "avg_r_net": -0.0408,
+   "avg_r_net_without": -0.0406,
+   "examples": [
+    [
+     "JBMA",
+     "2023-08-28",
+     "2023-12-04",
+     62,
+     -3.4878
+    ],
+    [
+     "ADANIENSOL",
+     "2021-06-03",
+     "2021-09-13",
+     65,
+     2.5372
+    ],
+    [
+     "SKYGOLD",
+     "2025-02-06",
+     "2025-04-15",
+     41,
+     -1.5785
+    ]
+   ],
+   "held_through_gap": 3,
+   "r_net_of_those": -2.529,
+   "trades": 10540
+  }
+ }
+}
