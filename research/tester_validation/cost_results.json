@@ -297,10 +297,10 @@
    "sweep_problems": 22960
   }
  },
- "git_commit": "c9d81d25afeb257880aa16e4f6c7f78096bc303e",
+ "git_commit": "46a6881c801485c810eabae2034efc31920ad78c",
  "git_dirty": false,
  "note": "C8 (real data) and C9 (earlier validations) are recorded separately: --real, run_study.py, run_lookahead.py, run_survivorship.py",
- "run_at": "2026-11-09T20:08:34.007927+00:00",
+ "run_at": "2026-11-09T21:02:17.848351+00:00",
  "study": "tester validation 5: transaction costs",
  "trade_counts": [
   1511,

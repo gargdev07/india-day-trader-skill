@@ -1,0 +1,528 @@
+{
+ "criteria": {
+  "F1": {
+   "pass": true,
+   "required": "correct fills audit clean on every baseline and trap run",
+   "value": {
+    "baselines": {
+     "cash_syn_dip": {
+      "clean": true,
+      "trades": 146
+     },
+     "cash_syn_event": {
+      "clean": true,
+      "trades": 1524
+     },
+     "futures_fut_tsmom": {
+      "clean": true,
+      "trades": 126
+     },
+     "futures_fut_turn_of_month": {
+      "clean": true,
+      "trades": 114
+     }
+    },
+    "trap": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   }
+  },
+  "F2": {
+   "pass": true,
+   "required": "every run in which a fault changed a trade is flagged",
+   "value": {
+    "missed": [],
+    "unobservable": []
+   }
+  },
+  "F3": {
+   "pass": true,
+   "required": "every fault caught on at least one run",
+   "value": {
+    "entry_at_signal_close": true,
+    "entry_at_the_day_low": true,
+    "fills_on_zero_volume_days": true,
+    "gap_stop_filled_at_stop": true,
+    "no_slippage": true,
+    "order_beyond_volume": true,
+    "stops_ignored": true,
+    "time_exit_at_the_day_high": true
+   }
+  },
+  "F4": {
+   "pass": true,
+   "required": "impossible-fill trap flagged 5 of 5",
+   "value": 5
+  },
+  "F5": {
+   "pass": true,
+   "required": "identical in a new process",
+   "value": true
+  },
+  "P1": {
+   "pass": true,
+   "required": "knife-edge strategy fully passes on at most 1 of 10 seeds",
+   "value": 0
+  }
+ },
+ "faults": {
+  "baseline": {
+   "cash_syn_dip": {
+    "clean": true,
+    "trades": 146
+   },
+   "cash_syn_event": {
+    "clean": true,
+    "trades": 1524
+   },
+   "futures_fut_tsmom": {
+    "clean": true,
+    "trades": 126
+   },
+   "futures_fut_turn_of_month": {
+    "clean": true,
+    "trades": 114
+   }
+  },
+  "entry_at_signal_close": {
+   "cash_syn_dip": {
+    "flagged": true,
+    "problems": 146,
+    "trades_changed": 292
+   },
+   "cash_syn_event": {
+    "flagged": true,
+    "problems": 1523,
+    "trades_changed": 3048
+   },
+   "futures_fut_tsmom": {
+    "flagged": true,
+    "problems": 126,
+    "trades_changed": 252
+   },
+   "futures_fut_turn_of_month": {
+    "flagged": true,
+    "problems": 114,
+    "trades_changed": 228
+   }
+  },
+  "entry_at_the_day_low": {
+   "cash_syn_dip": {
+    "flagged": true,
+    "problems": 137,
+    "trades_changed": 274
+   },
+   "cash_syn_event": {
+    "flagged": true,
+    "problems": 1402,
+    "trades_changed": 2835
+   }
+  },
+  "fills_on_zero_volume_days": {
+   "cash_syn_dip": {
+    "flagged": true,
+    "problems": 5,
+    "trades_changed": 5
+   },
+   "cash_syn_event": {
+    "flagged": true,
+    "problems": 77,
+    "trades_changed": 77
+   }
+  },
+  "gap_stop_filled_at_stop": {
+   "cash_syn_dip": {
+    "flagged": true,
+    "problems": 1,
+    "trades_changed": 2
+   },
+   "cash_syn_event": {
+    "flagged": true,
+    "problems": 50,
+    "trades_changed": 76
+   },
+   "futures_fut_tsmom": {
+    "flagged": true,
+    "problems": 14,
+    "trades_changed": 20
+   },
+   "futures_fut_turn_of_month": {
+    "flagged": true,
+    "problems": 3,
+    "trades_changed": 4
+   }
+  },
+  "no_slippage": {
+   "cash_syn_dip": {
+    "flagged": true,
+    "problems": 300,
+    "trades_changed": 292
+   },
+   "cash_syn_event": {
+    "flagged": true,
+    "problems": 3163,
+    "trades_changed": 3048
+   },
+   "futures_fut_tsmom": {
+    "flagged": true,
+    "problems": 256,
+    "trades_changed": 252
+   },
+   "futures_fut_turn_of_month": {
+    "flagged": true,
+    "problems": 228,
+    "trades_changed": 228
+   }
+  },
+  "order_beyond_volume": {
+   "cash_syn_dip": {
+    "flagged": true,
+    "problems": 292,
+    "trades_changed": 146
+   },
+   "cash_syn_event": {
+    "flagged": true,
+    "problems": 3046,
+    "trades_changed": 1524
+   }
+  },
+  "stops_ignored": {
+   "cash_syn_dip": {
+    "flagged": true,
+    "problems": 38,
+    "trades_changed": 135
+   },
+   "cash_syn_event": {
+    "flagged": true,
+    "problems": 195,
+    "trades_changed": 518
+   }
+  },
+  "time_exit_at_the_day_high": {
+   "cash_syn_dip": {
+    "flagged": true,
+    "problems": 91,
+    "trades_changed": 182
+   },
+   "cash_syn_event": {
+    "flagged": true,
+    "problems": 1170,
+    "trades_changed": 2342
+   }
+  }
+ },
+ "git_commit": "46a6881c801485c810eabae2034efc31920ad78c",
+ "git_dirty": false,
+ "knife": [
+  {
+   "avg_r_net": 0.1617,
+   "development": "PASS",
+   "failed": [
+    "parameter neighbours positive"
+   ],
+   "full_pass": false,
+   "neighbours": {
+    "base": 0.1617,
+    "max_bars=4": -0.0813,
+    "max_bars=4,vol_mult=2.5": -0.0794,
+    "max_bars=4,vol_mult=3.5": -0.089,
+    "max_bars=6": -0.0599,
+    "max_bars=6,vol_mult=2.5": -0.0687,
+    "max_bars=6,vol_mult=3.5": -0.0693,
+    "vol_mult=2.5": 0.1458,
+    "vol_mult=3.5": 0.1506
+   },
+   "pbo": 0.0,
+   "seed": 6100,
+   "trades": 1528,
+   "validation": "FAIL"
+  },
+  {
+   "avg_r_net": 0.1707,
+   "development": "PASS",
+   "failed": [
+    "parameter neighbours positive"
+   ],
+   "full_pass": false,
+   "neighbours": {
+    "base": 0.1707,
+    "max_bars=4": -0.0685,
+    "max_bars=4,vol_mult=2.5": -0.0737,
+    "max_bars=4,vol_mult=3.5": -0.0615,
+    "max_bars=6": -0.0553,
+    "max_bars=6,vol_mult=2.5": -0.0724,
+    "max_bars=6,vol_mult=3.5": -0.0504,
+    "vol_mult=2.5": 0.1452,
+    "vol_mult=3.5": 0.1767
+   },
+   "pbo": 0.0,
+   "seed": 6101,
+   "trades": 1447,
+   "validation": "FAIL"
+  },
+  {
+   "avg_r_net": 0.1652,
+   "development": "PASS",
+   "failed": [
+    "parameter neighbours positive"
+   ],
+   "full_pass": false,
+   "neighbours": {
+    "base": 0.1652,
+    "max_bars=4": -0.0833,
+    "max_bars=4,vol_mult=2.5": -0.0766,
+    "max_bars=4,vol_mult=3.5": -0.084,
+    "max_bars=6": -0.0686,
+    "max_bars=6,vol_mult=2.5": -0.0678,
+    "max_bars=6,vol_mult=3.5": -0.0701,
+    "vol_mult=2.5": 0.1558,
+    "vol_mult=3.5": 0.1675
+   },
+   "pbo": 0.0,
+   "seed": 6102,
+   "trades": 1485,
+   "validation": "FAIL"
+  },
+  {
+   "avg_r_net": 0.1581,
+   "development": "PASS",
+   "failed": [
+    "parameter neighbours positive"
+   ],
+   "full_pass": false,
+   "neighbours": {
+    "base": 0.1581,
+    "max_bars=4": -0.0808,
+    "max_bars=4,vol_mult=2.5": -0.0845,
+    "max_bars=4,vol_mult=3.5": -0.0823,
+    "max_bars=6": -0.0604,
+    "max_bars=6,vol_mult=2.5": -0.0689,
+    "max_bars=6,vol_mult=3.5": -0.0599,
+    "vol_mult=2.5": 0.1394,
+    "vol_mult=3.5": 0.1628
+   },
+   "pbo": 0.0,
+   "seed": 6103,
+   "trades": 1477,
+   "validation": "FAIL"
+  },
+  {
+   "avg_r_net": 0.1632,
+   "development": "PASS",
+   "failed": [
+    "parameter neighbours positive"
+   ],
+   "full_pass": false,
+   "neighbours": {
+    "base": 0.1632,
+    "max_bars=4": -0.0695,
+    "max_bars=4,vol_mult=2.5": -0.0727,
+    "max_bars=4,vol_mult=3.5": -0.0675,
+    "max_bars=6": -0.0683,
+    "max_bars=6,vol_mult=2.5": -0.0707,
+    "max_bars=6,vol_mult=3.5": -0.0579,
+    "vol_mult=2.5": 0.1444,
+    "vol_mult=3.5": 0.1728
+   },
+   "pbo": 0.0,
+   "seed": 6104,
+   "trades": 1485,
+   "validation": "FAIL"
+  },
+  {
+   "avg_r_net": 0.1869,
+   "development": "PASS",
+   "failed": [
+    "parameter neighbours positive"
+   ],
+   "full_pass": false,
+   "neighbours": {
+    "base": 0.1869,
+    "max_bars=4": -0.0571,
+    "max_bars=4,vol_mult=2.5": -0.057,
+    "max_bars=4,vol_mult=3.5": -0.0602,
+    "max_bars=6": -0.0662,
+    "max_bars=6,vol_mult=2.5": -0.0698,
+    "max_bars=6,vol_mult=3.5": -0.0723,
+    "vol_mult=2.5": 0.1662,
+    "vol_mult=3.5": 0.1784
+   },
+   "pbo": 0.0,
+   "seed": 6105,
+   "trades": 1473,
+   "validation": "FAIL"
+  },
+  {
+   "avg_r_net": 0.0978,
+   "development": "PASS",
+   "failed": [
+    "parameter neighbours positive"
+   ],
+   "full_pass": false,
+   "neighbours": {
+    "base": 0.0978,
+    "max_bars=4": -0.1265,
+    "max_bars=4,vol_mult=2.5": -0.1178,
+    "max_bars=4,vol_mult=3.5": -0.1247,
+    "max_bars=6": -0.1192,
+    "max_bars=6,vol_mult=2.5": -0.1097,
+    "max_bars=6,vol_mult=3.5": -0.1213,
+    "vol_mult=2.5": 0.0927,
+    "vol_mult=3.5": 0.099
+   },
+   "pbo": 0.0,
+   "seed": 6106,
+   "trades": 1403,
+   "validation": "FAIL"
+  },
+  {
+   "avg_r_net": 0.1832,
+   "development": "PASS",
+   "failed": [
+    "parameter neighbours positive"
+   ],
+   "full_pass": false,
+   "neighbours": {
+    "base": 0.1832,
+    "max_bars=4": -0.0616,
+    "max_bars=4,vol_mult=2.5": -0.0673,
+    "max_bars=4,vol_mult=3.5": -0.0647,
+    "max_bars=6": -0.0457,
+    "max_bars=6,vol_mult=2.5": -0.0523,
+    "max_bars=6,vol_mult=3.5": -0.0467,
+    "vol_mult=2.5": 0.157,
+    "vol_mult=3.5": 0.1806
+   },
+   "pbo": 0.0,
+   "seed": 6107,
+   "trades": 1449,
+   "validation": "FAIL"
+  },
+  {
+   "avg_r_net": 0.1492,
+   "development": "PASS",
+   "failed": [
+    "parameter neighbours positive"
+   ],
+   "full_pass": false,
+   "neighbours": {
+    "base": 0.1492,
+    "max_bars=4": -0.0907,
+    "max_bars=4,vol_mult=2.5": -0.0886,
+    "max_bars=4,vol_mult=3.5": -0.09,
+    "max_bars=6": -0.0762,
+    "max_bars=6,vol_mult=2.5": -0.0771,
+    "max_bars=6,vol_mult=3.5": -0.0816,
+    "vol_mult=2.5": 0.1373,
+    "vol_mult=3.5": 0.1515
+   },
+   "pbo": 0.0,
+   "seed": 6108,
+   "trades": 1477,
+   "validation": "FAIL"
+  },
+  {
+   "avg_r_net": 0.2046,
+   "development": "PASS",
+   "failed": [
+    "parameter neighbours positive"
+   ],
+   "full_pass": false,
+   "neighbours": {
+    "base": 0.2046,
+    "max_bars=4": -0.0623,
+    "max_bars=4,vol_mult=2.5": -0.0608,
+    "max_bars=4,vol_mult=3.5": -0.0711,
+    "max_bars=6": -0.0265,
+    "max_bars=6,vol_mult=2.5": -0.035,
+    "max_bars=6,vol_mult=3.5": -0.0295,
+    "vol_mult=2.5": 0.1791,
+    "vol_mult=3.5": 0.2005
+   },
+   "pbo": 0.0,
+   "seed": 6109,
+   "trades": 1488,
+   "validation": "FAIL"
+  }
+ ],
+ "report": {
+  "knife_development_passes": 10,
+  "knife_failed_checks": {
+   "parameter neighbours positive": 10
+  },
+  "trap_entry_at_low_passes_performance": 1
+ },
+ "run_at": "2026-11-09T20:59:08.268456+00:00",
+ "study": "tester validation 6: fills and fragile parameters",
+ "trap": [
+  {
+   "correct": {
+    "avg_r_net": -0.003,
+    "fills_clean": true,
+    "performance_gates_alone": false
+   },
+   "entry_at_low": {
+    "avg_r_net": 0.2939,
+    "flagged": true,
+    "performance_gates_alone": true
+   },
+   "seed": 6000
+  },
+  {
+   "correct": {
+    "avg_r_net": -0.1164,
+    "fills_clean": true,
+    "performance_gates_alone": false
+   },
+   "entry_at_low": {
+    "avg_r_net": 0.1219,
+    "flagged": true,
+    "performance_gates_alone": false
+   },
+   "seed": 6001
+  },
+  {
+   "correct": {
+    "avg_r_net": -0.0722,
+    "fills_clean": true,
+    "performance_gates_alone": false
+   },
+   "entry_at_low": {
+    "avg_r_net": 0.2059,
+    "flagged": true,
+    "performance_gates_alone": false
+   },
+   "seed": 6002
+  },
+  {
+   "correct": {
+    "avg_r_net": -0.013,
+    "fills_clean": true,
+    "performance_gates_alone": false
+   },
+   "entry_at_low": {
+    "avg_r_net": 0.2703,
+    "flagged": true,
+    "performance_gates_alone": false
+   },
+   "seed": 6003
+  },
+  {
+   "correct": {
+    "avg_r_net": -0.0479,
+    "fills_clean": true,
+    "performance_gates_alone": false
+   },
+   "entry_at_low": {
+    "avg_r_net": 0.2648,
+    "flagged": true,
+    "performance_gates_alone": false
+   },
+   "seed": 6004
+  }
+ ]
+}

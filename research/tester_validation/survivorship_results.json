@@ -27,7 +27,7 @@
    "value": true
   }
  },
- "git_commit": "7451a505039798254ea0142c1074a12a212084b4",
+ "git_commit": "46a6881c801485c810eabae2034efc31920ad78c",
  "git_dirty": false,
  "note": "V5 (real data) and V6 (earlier validations) are recorded separately: --real, run_study.py, run_lookahead.py",
  "rows": [
@@ -616,7 +616,7 @@
    "seed": 3004
   }
  ],
- "run_at": "2026-11-09T20:11:35.658588+00:00",
+ "run_at": "2026-11-09T21:03:18.713298+00:00",
  "seeds": [
   3000,
   3001,
