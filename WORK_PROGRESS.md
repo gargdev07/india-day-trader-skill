@@ -8,7 +8,7 @@ blocker. Nothing in this log has been independently verified: the tests and revi
 
 | gate | state |
 | --- | --- |
-| A. Research engine trustworthy | **Not passed.** 4 of 8 synthetic items tested, plus reproducibility; the engine defects from item 4 are repaired (engine 3); `BACKTEST_VALIDATION.md` |
+| A. Research engine trustworthy | **Not passed.** 5 of 8 synthetic items tested, plus reproducibility; engine 3 repairs item 4's defects; the survivorship check joins the gate (v11); `BACKTEST_VALIDATION.md` |
 | B. Genuine strategy validated | Not passed: 0 of 30 daily strategies |
 | C. Paper infrastructure operational | Not passed: paper broker built but not connected |
 | D. Genuine paper trading demonstrated | Blocked by B and C |
@@ -116,6 +116,37 @@ a pass by itself, and the first may be flattering three results. No rule, lock o
 **Finding.** rs_momentum's rise from +0.114 to +0.148 R comes mostly from holds over 45 days on stocks that left the EQ series. Without
 them it is +0.109 R. Those trades cannot be priced properly from EQ-only data.
 
+## 2026-11-09 to 10: Phase 1, item 5, survivorship bias
+
+**Task.** Show the tester catches a survivors-only dataset, and measure trades held through gaps in EQ-series data.
+
+**Files changed**
+
+| file | change |
+| --- | --- |
+| `india_quant/research/survivorship.py` | New: the check, every master security that traded in the period must be a candidate |
+| `india_quant/research/data.py` | `Dataset.candidates`, `Dataset.master`; the loader fills them from the cash parquet and `instruments_cash.parquet` |
+| `india_quant/research/runner.py` | The check joins the development gate for cash strategies; a revision's performance verdict leaves it out |
+| `india_quant/research/synthetic.py` | Distress, failure and delisting (off by default, drawn last, so earlier markets are unchanged); `survivors_only`, `SynDip` |
+| `config/research/protocol.json`, `research/protocol_lock.json` | Protocol v11 |
+| `research/tester_validation/PREREGISTRATION_4_survivorship.md`, `run_survivorship.py` | Criteria, committed before the run, and the study, real check and gap count |
+| `research/tester_validation/survivorship_*`, `eq_gap_results.json`, `research/experiments.jsonl` | Results; 13 real survivorship records |
+| `tests/test_survivorship.py` | New: 15 tests |
+
+**Status**
+
+| item | state | evidence |
+| --- | --- | --- |
+| Survivors-only data caught | Tested: 5 of 5 | `survivorship_results.json` V1 |
+| No false flags | Tested: 0 of 10 | V2 |
+| No position in a failing stock lost | Tested: 0 problems in 4,887 signals | V3 |
+| Real data complete against the master | Tested: 13 of 13 clean, 0 of 2,662 missing | registry, `survivorship_check` records |
+| EQ-series gaps | **Measured, not fixed**: 82 trades, +92.6 R | `eq_gap_results.json` |
+| No verdict or status moved; no holdout | Tested | registry, status file |
+
+**Finding.** The survivors-only trap passed every performance check on 2 of 5 seeds (+0.20 R against −0.13 R with the failures).
+Only the new check caught those two.
+
 ## Not created yet
 
 `STRATEGY_STATUS.md`, `DATA_SOURCE_STATUS.md`, `PAPER_TRADING_STATUS.md`, `RISK_MANAGEMENT.md` and
@@ -124,8 +155,7 @@ them it is +0.109 R. Those trades cannot be priced properly from EQ-only data.
 
 ## Next task
 
-**Phase 1, item 5: survivorship bias.** Build a synthetic market where some stocks fail and are delisted, and check that a
-universe built only from survivors is caught. In the same task, address the open problem found here: research data
-holds EQ-series prices only, so a stock that moves to another series cannot be valued or sold, and its trades are held
-at prices the data does not see. That needs prices from every series in the processed data, plus a check that a
-position is never held through a gap without being marked.
+**Phase 1, item 6: incorrect transaction costs.** Plant markets where a strategy is profitable before costs and not after, and check the
+tester charges Zerodha's real costs (brokerage, STT, exchange, SEBI, GST, stamp duty) correctly: a mis-set cost table, a missing charge
+and a wrong segment must each be caught. Still open from item 5: pricing stocks that leave the EQ series, which needs every series in the
+processed data and its own pre-registered revision.

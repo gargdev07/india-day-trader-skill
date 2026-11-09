@@ -2,6 +2,18 @@
 
 Newest first. Each records what was chosen, why, and what would reverse it.
 
+## 2026-11-10: EQ-series gaps are measured now and fixed later
+
+**Decision.** Trades held through gaps in a stock's EQ-series data (82, +92.6 R) are counted and published, not repaired in this task.
+**Why.** A repair needs every series in the processed data and changes every result, so it needs its own pre-registered revision.
+No verdict depends on it now: all 13 cash strategies are rejected either way. **Reverse if.** A cash strategy comes close to passing:
+then the repair comes first.
+
+## 2026-11-09: A dataset with no instrument master fails the survivorship check
+
+**Decision.** Protocol v11 rejects a cash dataset that cannot be compared with the instrument master, instead of skipping the check.
+**Why.** Missing proof of completeness is not proof of completeness. **Cost.** Data without a master cannot be researched until one exists.
+
 ## 2026-11-09: A failed criterion stays failed
 
 **Decision.** Engine 3's R2 failed on 1 trade of about 66,000, which inspection explains. It is recorded as failed, as written, and not

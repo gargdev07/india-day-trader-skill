@@ -10,12 +10,12 @@ something about the test procedure and **nothing about any real market or strate
 | 3. Deliberately losing strategy | **Tested: rejected** |
 | Reproducible results | **Tested: identical** |
 | 4. Look-ahead bias | **Tested: all planted cheats caught.** The engine defects it found are repaired (engine 3) |
-| 5. Survivorship bias | Not tested yet |
+| 5. Survivorship bias | **Tested: a survivors-only dataset is caught** (new gate check, protocol v11). Stocks leaving the EQ series: measured, not fixed |
 | 6. Incorrect transaction costs | Not tested yet |
 | 7. Unrealistic fills | Not tested yet |
 | 8. Performance that vanishes with small parameter changes | Not tested yet |
 
-**Gate A (research engine trustworthy) is not passed.** Items 5 to 8 are untested.
+**Gate A (research engine trustworthy) is not passed.** Items 6 to 8 are untested.
 
 ## Tester validation 1: planted edge, noise and a loser
 
@@ -241,5 +241,60 @@ hold. The same split for momentum_12_1 gives +0.150 R, and for sector_momentum +
   trade but one is accounted for.
 - **A weak acceptance check let a broken repair through.** That is a lesson about checks, and the reason R7 exists.
 - **It does not show the engine has no other defects.** The options band issue was found by reading numbers, not by the audit.
-- **Open:** a stock leaving the EQ series is held at a price this data cannot see. A proper fix needs prices from every series in the
-  research data, which belongs with item 5 (survivorship).
+- **Open:** a stock leaving the EQ series is held at a price this data cannot see. Measured in validation 4 below; not fixed.
+
+## Tester validation 4: survivorship bias
+
+Pre-registered in `research/tester_validation/PREREGISTRATION_4_survivorship.md`, committed (ab492b1) before the study ran.
+
+**The problem.** Data holding only the stocks that survived makes strategies look better, and nothing inside such data shows it. It can
+only be caught by comparing the data with an independent list of everything that traded. **Protocol v11** adds that as a development
+check for cash-stock strategies: every EQ security the instrument master shows trading in the period must be a candidate. A dataset
+with no master fails. It adds a way to fail and loosens nothing.
+
+**The trap.** Synthetic markets of 160 stocks (seeds 3000 to 3004) where stocks fall 25 % in distress, then either fail (a 50 % gap,
+five more sessions, then delisted) or recover 30 %. A dip buyer is judged on three views: point-in-time (failures included), survivors
+only (failures removed, as a list of today's stocks would give it), and a control market where every distress recovers.
+
+### Pre-registered criteria: V1 to V6 met
+
+| id | criterion | result |
+| --- | --- | --- |
+| V1 | survivors_only flagged, 5 of 5 | **5 of 5** (35 to 51 missing securities each) |
+| V2 | point_in_time and control not flagged, 0 of 10 | **0 of 10** |
+| V3 | No position in a failing stock lost | **0 problems**: 4,887 signals checked, 108 positions held over the failure gap, 227 exits when the data ended |
+| V4 | Repeats in a new process | **identical** |
+| V5 | Real cash data clean, 13 of 13 | **13 of 13**: 2,662 master securities, 2,891 candidates, 0 missing, 215 ended in the period |
+| V6 | Earlier validations still meet their criteria | **T1 to T6 and L1 to L5 met**, every number identical to the previous runs (code at 2869f7a; marked dirty only for documentation edits during the run) |
+
+### The trap fools the performance checks
+
+| view | average net R (5 seeds) | passed every performance check |
+| --- | --- | --- |
+| point in time | −0.13 (−0.25 to −0.08) | 0 of 5 |
+| survivors only | **+0.20** (+0.17 to +0.27) | **2 of 5** |
+| control (no failures) | +0.36 | 5 of 5 |
+
+Removing the failed stocks turns a losing strategy into an apparently good one. On 2 seeds it passed every performance check
+and only the survivorship check stopped it. On the other 3, a performance check failed too (parameter neighbours).
+
+### Stocks that leave the EQ series: measured
+
+The research data holds EQ-series prices only. A held stock that moves to BE, BZ or another series has no bars until it comes back,
+and the trade is closed at a price the strategy could not have had. On engine 3, development period (`eq_gap_results.json`):
+
+| | |
+| --- | --- |
+| trades held through a gap of more than 10 sessions | **82 of about 62,000** |
+| their total | **+92.6 R**: the gaps flatter results |
+| largest effect | rs_momentum +0.148 → +0.105 R without them; high52_trend +0.112 → +0.105; momentum_12_1 +0.154 → +0.147 |
+
+No verdict moves: all 13 strategies are rejected either way. **Not fixed here,** because a fix needs every series in the processed
+data and changes every result, so it gets its own pre-registered revision.
+
+### Limits
+
+- **The master comes from the same NSE files as the research data.** It shows the data is complete against what NSE published,
+  not against an outside record of delistings.
+- **The check is about the universe, not prices.** A delisted stock's last trade may not be what holders finally got.
+- **The trap is exaggerated on purpose.** Real failures are rarer and less tidy.
