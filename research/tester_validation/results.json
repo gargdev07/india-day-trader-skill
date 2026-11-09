@@ -52,9 +52,9 @@
    }
   }
  },
- "git_commit": "e5394426d1551cd3238c9dc36e00fa1f4a3396a8",
+ "git_commit": "3e0c2e622298c4dd9100349276bb349d1b922f8a",
  "git_dirty": false,
- "run_at": "2026-11-09T17:56:27.922579+00:00",
+ "run_at": "2026-11-09T19:26:51.065305+00:00",
  "scenarios": {
   "loser": {
    "avg_bootstrap_lower": -0.3672666666666667,
