@@ -240,7 +240,8 @@ class RecordedRepair(unittest.TestCase):
     def test_every_recorded_strategy_was_re_run_on_engine_3_from_a_clean_commit(self):
         recs = R.X.read()
         v3 = [r for r in recs if r.get("engine_version") == 3]
-        before = {r["strategy"] for r in recs if r["kind"] in ("development", "reference")}
+        # strategies first recorded on an earlier engine; later ones are developed on engine 3 directly
+        before = {r["strategy"] for r in recs if r["kind"] in ("development", "reference") and r.get("engine_version", 1) < 3}
         self.assertEqual({r["strategy"] for r in v3 if r["kind"] == "revision_development"}, before)
         self.assertFalse([r["id"] for r in v3 if r["git_dirty"]])
 

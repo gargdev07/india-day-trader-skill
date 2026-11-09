@@ -166,16 +166,21 @@ def membership(universe, d):
 
 # ---------------------------------------------------------------- load
 
+FORWARD_END = _dt.date(2099, 12, 31)
+
+
 def periods(protocol):
     p = protocol["periods"]
     dev, hold = p["development"], p["holdout"]
     f = _dt.date.fromisoformat
     return {"development": (f(dev["signals_from"]), f(dev["signals_to"]), f(dev["bars_to"])),
-            "holdout": (f(hold["signals_from"]), f(hold["signals_to"]), f(hold["bars_to"]))}
+            "holdout": (f(hold["signals_from"]), f(hold["signals_to"]), f(hold["bars_to"])),
+            # forward paper: signals from the first session after the holdout, bars to whatever has been ingested
+            "forward": (f(p.get("forward_paper_from", "2026-11-02")), FORWARD_END, FORWARD_END)}
 
 
 def load(root, protocol, period, _cache={}):
-    if period not in ("development", "holdout"):
+    if period not in ("development", "holdout", "forward"):
         raise DataError("period is development or holdout")
     _, _, bars_to = periods(protocol)[period]
     path = Path(root) / "processed" / "cash_eq_adjusted.parquet"
@@ -260,7 +265,7 @@ def instrument_master(root):
 def load_futures(root, protocol, period, _cache={}):
     """Index-futures continuous series for a period: bars to the period's end only (the holdout cut)."""
     from ..futures import series as FS
-    if period not in ("development", "holdout"):
+    if period not in ("development", "holdout", "forward"):
         raise DataError("period is development or holdout")
     _, _, bars_to = periods(protocol)[period]
     fu = protocol["futures"]
@@ -289,7 +294,7 @@ def load_options(root, protocol, period, _cache={}):
     """Option chains and the futures series for a period: rows to the period's end only (the holdout cut)."""
     from ..futures import series as FS
     from ..options import chain as OC
-    if period not in ("development", "holdout"):
+    if period not in ("development", "holdout", "forward"):
         raise DataError("period is development or holdout")
     _, _, bars_to = periods(protocol)[period]
     path = Path(root) / "processed" / "optidx.parquet"

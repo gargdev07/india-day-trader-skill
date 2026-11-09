@@ -1,0 +1,7 @@
+{
+ "version": "2026-11-10",
+ "note": "Forward tracking is evidence only: it never moves a status. A rejected strategy listed here stays rejected; its forward record is what a future, pre-registered decision about it would rest on.",
+ "track": ["lowvol_momentum", "frog_in_pan", "rs_momentum", "momentum_12_1", "residual_momentum", "high52_trend", "trend_pullback",
+           "sector_momentum", "fut_turn_of_month", "fut_basis_reversion"],
+ "paper": {"capital": 100000.0, "strategies_from_status": ["PAPER_APPROVED", "PAPER_ACTIVE"]}
+}
