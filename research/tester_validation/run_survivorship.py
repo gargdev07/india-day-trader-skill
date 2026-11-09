@@ -150,15 +150,15 @@ def study(workers):
 
 
 def cash_strategies():
-    return sorted(k for k in registry.keys() if registry.REGISTRY[k]().definition.kind in ("per_stock", "cross_sectional"))
+    """-> [strategy instance] for every registered cash-stock strategy, by key."""
+    return [registry.REGISTRY[k]() for k in sorted(registry.keys()) if registry.REGISTRY[k]().definition.kind in ("per_stock", "cross_sectional")]
 
 
 def real(root):
     protocol, psha = R.load_protocol()
     lo, hi, _ = R.D.periods(protocol)["development"]
     clean = 0
-    for sid in cash_strategies():
-        s = registry.get(sid)
+    for s in cash_strategies():
         ds = R.dataset(s.definition.kind, root, protocol, "development")
         sv = SV.check(ds, lo, hi)
         clean += sv["clean"]
@@ -174,8 +174,7 @@ def gaps(root):
     """Trades held across a gap of more than GAP_SESSIONS sessions in a stock's EQ-series bars, per cash strategy, engine as is."""
     protocol, _ = R.load_protocol()
     out = {}
-    for sid in cash_strategies():
-        s = registry.get(sid)
+    for s in cash_strategies():
         ds = R.dataset(s.definition.kind, root, protocol, "development")
         pos = {d: i for i, d in enumerate(ds.calendar)}
         trades, st, _, _ = R.judge_development(s, ds, protocol, look_ahead=False)

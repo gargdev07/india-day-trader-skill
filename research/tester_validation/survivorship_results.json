@@ -1,0 +1,681 @@
+{
+ "criteria": {
+  "V1": {
+   "pass": true,
+   "required": "5 of 5",
+   "value": 5
+  },
+  "V2": {
+   "pass": true,
+   "required": "0 of 10",
+   "value": 0
+  },
+  "V3": {
+   "pass": true,
+   "required": "no position in a failing stock lost",
+   "value": {
+    "data_ended_exits": 227,
+    "held_over_failure_gap": 108,
+    "problems": [],
+    "problems_total": 0,
+    "signals_checked": 4887
+   }
+  },
+  "V4": {
+   "pass": true,
+   "required": "identical in a new process",
+   "value": true
+  }
+ },
+ "git_commit": "ab492b106d1f2a6e2db290e3cc5b1020ba3ec1c9",
+ "git_dirty": false,
+ "note": "V5 (real data) and V6 (earlier validations) are recorded separately: --real, run_study.py, run_lookahead.py",
+ "rows": [
+  {
+   "fingerprint": "{\"control\": {\"candidates\": 160, \"clean\": true, \"ended_symbols\": 0, \"master_symbols\": 160, \"missing_shown\": [], \"missing_total\": 0, \"reason\": \"\"}, \"point_in_time\": {\"candidates\": 160, \"clean\": true, \"ended_symbols\": 51, \"master_symbols\": 138, \"missing_shown\": [], \"missing_total\": 0, \"reason\": \"\"}, \"survivors_only\": {\"candidates\": 87, \"clean\": false, \"ended_symbols\": 51, \"master_symbols\": 138, \"missing_shown\": [\"SYN003\", \"SYN004\", \"SYN005\", \"SYN009\", \"SYN011\", \"SYN026\", \"SYN027\", \"SYN028\", \"SYN033\", \"SYN037\", \"SYN038\", \"SYN039\", \"SYN040\", \"SYN041\", \"SYN043\", \"SYN045\", \"SYN049\", \"SYN052\", \"SYN057\", \"SYN068\"], \"missing_total\": 51, \"reason\": \"51 securities that traded in the period are not in the data\"}}",
+   "positions": {
+    "data_ended_exits": 51,
+    "failed_stocks": 73,
+    "held_over_failure_gap": 17,
+    "problems": [],
+    "signals_checked": 996
+   },
+   "scenarios": {
+    "control": {
+     "avg_r_net": 0.3554,
+     "development": "PASS",
+     "ended": 0,
+     "failed": [],
+     "flagged": false,
+     "pbo": 0.0,
+     "performance_gates_alone": true,
+     "profit_factor": 1.784,
+     "stocks": 160,
+     "survivorship": {
+      "candidates": 160,
+      "clean": true,
+      "ended_symbols": 0,
+      "master_symbols": 160,
+      "missing_shown": [],
+      "missing_total": 0,
+      "reason": ""
+     },
+     "trades": 657,
+     "validation": "PASS",
+     "variants": 9
+    },
+    "point_in_time": {
+     "avg_r_net": -0.0821,
+     "development": "FAIL",
+     "ended": 73,
+     "failed": [
+      "average net R",
+      "profit factor (net)",
+      "bootstrap lower 5 %",
+      "costs x2.0",
+      "slippage 10.0 bps",
+      "walk-forward out of sample",
+      "positive years (base rules)",
+      "parameter neighbours positive",
+      "both universe halves",
+      "without the 5 best stocks"
+     ],
+     "flagged": false,
+     "pbo": 0.0873,
+     "performance_gates_alone": false,
+     "profit_factor": 0.871,
+     "stocks": 160,
+     "survivorship": {
+      "candidates": 160,
+      "clean": true,
+      "ended_symbols": 51,
+      "master_symbols": 138,
+      "missing_shown": [],
+      "missing_total": 0,
+      "reason": ""
+     },
+     "trades": 481,
+     "validation": "FAIL",
+     "variants": 9
+    },
+    "survivors_only": {
+     "avg_r_net": 0.1976,
+     "development": "FAIL",
+     "ended": 0,
+     "failed": [
+      "no survivorship gap"
+     ],
+     "flagged": true,
+     "pbo": 0.0,
+     "performance_gates_alone": true,
+     "profit_factor": 1.424,
+     "stocks": 87,
+     "survivorship": {
+      "candidates": 87,
+      "clean": false,
+      "ended_symbols": 51,
+      "master_symbols": 138,
+      "missing_shown": [
+       "SYN003",
+       "SYN004",
+       "SYN005",
+       "SYN009",
+       "SYN011",
+       "SYN026",
+       "SYN027",
+       "SYN028",
+       "SYN033",
+       "SYN037",
+       "SYN038",
+       "SYN039",
+       "SYN040",
+       "SYN041",
+       "SYN043",
+       "SYN045",
+       "SYN049",
+       "SYN052",
+       "SYN057",
+       "SYN068"
+      ],
+      "missing_total": 51,
+      "reason": "51 securities that traded in the period are not in the data"
+     },
+     "trades": 313,
+     "validation": "PASS",
+     "variants": 9
+    }
+   },
+   "seed": 3000
+  },
+  {
+   "fingerprint": "{\"control\": {\"candidates\": 160, \"clean\": true, \"ended_symbols\": 0, \"master_symbols\": 160, \"missing_shown\": [], \"missing_total\": 0, \"reason\": \"\"}, \"point_in_time\": {\"candidates\": 160, \"clean\": true, \"ended_symbols\": 35, \"master_symbols\": 142, \"missing_shown\": [], \"missing_total\": 0, \"reason\": \"\"}, \"survivors_only\": {\"candidates\": 107, \"clean\": false, \"ended_symbols\": 35, \"master_symbols\": 142, \"missing_shown\": [\"SYN012\", \"SYN014\", \"SYN027\", \"SYN028\", \"SYN043\", \"SYN047\", \"SYN049\", \"SYN050\", \"SYN056\", \"SYN057\", \"SYN058\", \"SYN060\", \"SYN061\", \"SYN067\", \"SYN079\", \"SYN088\", \"SYN090\", \"SYN094\", \"SYN096\", \"SYN097\"], \"missing_total\": 35, \"reason\": \"35 securities that traded in the period are not in the data\"}}",
+   "positions": {
+    "data_ended_exits": 35,
+    "failed_stocks": 53,
+    "held_over_failure_gap": 20,
+    "problems": [],
+    "signals_checked": 675
+   },
+   "scenarios": {
+    "control": {
+     "avg_r_net": 0.3139,
+     "development": "PASS",
+     "ended": 0,
+     "failed": [],
+     "flagged": false,
+     "pbo": 0.0,
+     "performance_gates_alone": true,
+     "profit_factor": 1.702,
+     "stocks": 160,
+     "survivorship": {
+      "candidates": 160,
+      "clean": true,
+      "ended_symbols": 0,
+      "master_symbols": 160,
+      "missing_shown": [],
+      "missing_total": 0,
+      "reason": ""
+     },
+     "trades": 655,
+     "validation": "PASS",
+     "variants": 9
+    },
+    "point_in_time": {
+     "avg_r_net": -0.0774,
+     "development": "FAIL",
+     "ended": 53,
+     "failed": [
+      "average net R",
+      "profit factor (net)",
+      "bootstrap lower 5 %",
+      "costs x2.0",
+      "slippage 10.0 bps",
+      "walk-forward out of sample",
+      "positive years (base rules)",
+      "parameter neighbours positive",
+      "PBO (CSCV)",
+      "both universe halves",
+      "without the 5 best stocks"
+     ],
+     "flagged": false,
+     "pbo": 0.5119,
+     "performance_gates_alone": false,
+     "profit_factor": 0.878,
+     "stocks": 160,
+     "survivorship": {
+      "candidates": 160,
+      "clean": true,
+      "ended_symbols": 35,
+      "master_symbols": 142,
+      "missing_shown": [],
+      "missing_total": 0,
+      "reason": ""
+     },
+     "trades": 533,
+     "validation": "FAIL",
+     "variants": 9
+    },
+    "survivors_only": {
+     "avg_r_net": 0.191,
+     "development": "FAIL",
+     "ended": 0,
+     "failed": [
+      "no survivorship gap",
+      "parameter neighbours positive"
+     ],
+     "flagged": true,
+     "pbo": 0.0,
+     "performance_gates_alone": false,
+     "profit_factor": 1.423,
+     "stocks": 107,
+     "survivorship": {
+      "candidates": 107,
+      "clean": false,
+      "ended_symbols": 35,
+      "master_symbols": 142,
+      "missing_shown": [
+       "SYN012",
+       "SYN014",
+       "SYN027",
+       "SYN028",
+       "SYN043",
+       "SYN047",
+       "SYN049",
+       "SYN050",
+       "SYN056",
+       "SYN057",
+       "SYN058",
+       "SYN060",
+       "SYN061",
+       "SYN067",
+       "SYN079",
+       "SYN088",
+       "SYN090",
+       "SYN094",
+       "SYN096",
+       "SYN097"
+      ],
+      "missing_total": 35,
+      "reason": "35 securities that traded in the period are not in the data"
+     },
+     "trades": 409,
+     "validation": "FAIL",
+     "variants": 9
+    }
+   },
+   "seed": 3001
+  },
+  {
+   "fingerprint": "{\"control\": {\"candidates\": 160, \"clean\": true, \"ended_symbols\": 0, \"master_symbols\": 160, \"missing_shown\": [], \"missing_total\": 0, \"reason\": \"\"}, \"point_in_time\": {\"candidates\": 160, \"clean\": true, \"ended_symbols\": 42, \"master_symbols\": 143, \"missing_shown\": [], \"missing_total\": 0, \"reason\": \"\"}, \"survivors_only\": {\"candidates\": 101, \"clean\": false, \"ended_symbols\": 42, \"master_symbols\": 143, \"missing_shown\": [\"SYN000\", \"SYN001\", \"SYN006\", \"SYN007\", \"SYN008\", \"SYN009\", \"SYN016\", \"SYN024\", \"SYN025\", \"SYN029\", \"SYN032\", \"SYN039\", \"SYN041\", \"SYN043\", \"SYN049\", \"SYN054\", \"SYN058\", \"SYN060\", \"SYN064\", \"SYN069\"], \"missing_total\": 42, \"reason\": \"42 securities that traded in the period are not in the data\"}}",
+   "positions": {
+    "data_ended_exits": 42,
+    "failed_stocks": 59,
+    "held_over_failure_gap": 21,
+    "problems": [],
+    "signals_checked": 948
+   },
+   "scenarios": {
+    "control": {
+     "avg_r_net": 0.3349,
+     "development": "PASS",
+     "ended": 0,
+     "failed": [],
+     "flagged": false,
+     "pbo": 0.0,
+     "performance_gates_alone": true,
+     "profit_factor": 1.709,
+     "stocks": 160,
+     "survivorship": {
+      "candidates": 160,
+      "clean": true,
+      "ended_symbols": 0,
+      "master_symbols": 160,
+      "missing_shown": [],
+      "missing_total": 0,
+      "reason": ""
+     },
+     "trades": 659,
+     "validation": "PASS",
+     "variants": 9
+    },
+    "point_in_time": {
+     "avg_r_net": -0.083,
+     "development": "FAIL",
+     "ended": 59,
+     "failed": [
+      "average net R",
+      "profit factor (net)",
+      "bootstrap lower 5 %",
+      "costs x2.0",
+      "slippage 10.0 bps",
+      "parameter neighbours positive",
+      "both universe halves",
+      "without the 5 best stocks"
+     ],
+     "flagged": false,
+     "pbo": 0.0675,
+     "performance_gates_alone": false,
+     "profit_factor": 0.876,
+     "stocks": 160,
+     "survivorship": {
+      "candidates": 160,
+      "clean": true,
+      "ended_symbols": 42,
+      "master_symbols": 143,
+      "missing_shown": [],
+      "missing_total": 0,
+      "reason": ""
+     },
+     "trades": 543,
+     "validation": "FAIL",
+     "variants": 9
+    },
+    "survivors_only": {
+     "avg_r_net": 0.1656,
+     "development": "FAIL",
+     "ended": 0,
+     "failed": [
+      "no survivorship gap",
+      "bootstrap lower 5 %"
+     ],
+     "flagged": true,
+     "pbo": 0.0,
+     "performance_gates_alone": false,
+     "profit_factor": 1.342,
+     "stocks": 101,
+     "survivorship": {
+      "candidates": 101,
+      "clean": false,
+      "ended_symbols": 42,
+      "master_symbols": 143,
+      "missing_shown": [
+       "SYN000",
+       "SYN001",
+       "SYN006",
+       "SYN007",
+       "SYN008",
+       "SYN009",
+       "SYN016",
+       "SYN024",
+       "SYN025",
+       "SYN029",
+       "SYN032",
+       "SYN039",
+       "SYN041",
+       "SYN043",
+       "SYN049",
+       "SYN054",
+       "SYN058",
+       "SYN060",
+       "SYN064",
+       "SYN069"
+      ],
+      "missing_total": 42,
+      "reason": "42 securities that traded in the period are not in the data"
+     },
+     "trades": 392,
+     "validation": "FAIL",
+     "variants": 9
+    }
+   },
+   "seed": 3002
+  },
+  {
+   "fingerprint": "{\"control\": {\"candidates\": 160, \"clean\": true, \"ended_symbols\": 0, \"master_symbols\": 160, \"missing_shown\": [], \"missing_total\": 0, \"reason\": \"\"}, \"point_in_time\": {\"candidates\": 160, \"clean\": true, \"ended_symbols\": 51, \"master_symbols\": 133, \"missing_shown\": [], \"missing_total\": 0, \"reason\": \"\"}, \"survivors_only\": {\"candidates\": 82, \"clean\": false, \"ended_symbols\": 51, \"master_symbols\": 133, \"missing_shown\": [\"SYN000\", \"SYN001\", \"SYN003\", \"SYN007\", \"SYN008\", \"SYN009\", \"SYN017\", \"SYN020\", \"SYN021\", \"SYN023\", \"SYN028\", \"SYN030\", \"SYN035\", \"SYN039\", \"SYN041\", \"SYN043\", \"SYN054\", \"SYN057\", \"SYN058\", \"SYN060\"], \"missing_total\": 51, \"reason\": \"51 securities that traded in the period are not in the data\"}}",
+   "positions": {
+    "data_ended_exits": 51,
+    "failed_stocks": 78,
+    "held_over_failure_gap": 22,
+    "problems": [],
+    "signals_checked": 1034
+   },
+   "scenarios": {
+    "control": {
+     "avg_r_net": 0.4524,
+     "development": "PASS",
+     "ended": 0,
+     "failed": [],
+     "flagged": false,
+     "pbo": 0.0,
+     "performance_gates_alone": true,
+     "profit_factor": 2.039,
+     "stocks": 160,
+     "survivorship": {
+      "candidates": 160,
+      "clean": true,
+      "ended_symbols": 0,
+      "master_symbols": 160,
+      "missing_shown": [],
+      "missing_total": 0,
+      "reason": ""
+     },
+     "trades": 592,
+     "validation": "PASS",
+     "variants": 9
+    },
+    "point_in_time": {
+     "avg_r_net": -0.1686,
+     "development": "FAIL",
+     "ended": 78,
+     "failed": [
+      "average net R",
+      "profit factor (net)",
+      "bootstrap lower 5 %",
+      "costs x2.0",
+      "slippage 10.0 bps",
+      "walk-forward out of sample",
+      "positive years (base rules)",
+      "parameter neighbours positive",
+      "PBO (CSCV)",
+      "both universe halves",
+      "without the 5 best stocks"
+     ],
+     "flagged": false,
+     "pbo": 0.5437,
+     "performance_gates_alone": false,
+     "profit_factor": 0.766,
+     "stocks": 160,
+     "survivorship": {
+      "candidates": 160,
+      "clean": true,
+      "ended_symbols": 51,
+      "master_symbols": 133,
+      "missing_shown": [],
+      "missing_total": 0,
+      "reason": ""
+     },
+     "trades": 437,
+     "validation": "FAIL",
+     "variants": 9
+    },
+    "survivors_only": {
+     "avg_r_net": 0.2726,
+     "development": "FAIL",
+     "ended": 0,
+     "failed": [
+      "no survivorship gap"
+     ],
+     "flagged": true,
+     "pbo": 0.0,
+     "performance_gates_alone": true,
+     "profit_factor": 1.595,
+     "stocks": 82,
+     "survivorship": {
+      "candidates": 82,
+      "clean": false,
+      "ended_symbols": 51,
+      "master_symbols": 133,
+      "missing_shown": [
+       "SYN000",
+       "SYN001",
+       "SYN003",
+       "SYN007",
+       "SYN008",
+       "SYN009",
+       "SYN017",
+       "SYN020",
+       "SYN021",
+       "SYN023",
+       "SYN028",
+       "SYN030",
+       "SYN035",
+       "SYN039",
+       "SYN041",
+       "SYN043",
+       "SYN054",
+       "SYN057",
+       "SYN058",
+       "SYN060"
+      ],
+      "missing_total": 51,
+      "reason": "51 securities that traded in the period are not in the data"
+     },
+     "trades": 268,
+     "validation": "PASS",
+     "variants": 9
+    }
+   },
+   "seed": 3003
+  },
+  {
+   "fingerprint": "{\"control\": {\"candidates\": 160, \"clean\": true, \"ended_symbols\": 0, \"master_symbols\": 160, \"missing_shown\": [], \"missing_total\": 0, \"reason\": \"\"}, \"point_in_time\": {\"candidates\": 160, \"clean\": true, \"ended_symbols\": 48, \"master_symbols\": 140, \"missing_shown\": [], \"missing_total\": 0, \"reason\": \"\"}, \"survivors_only\": {\"candidates\": 92, \"clean\": false, \"ended_symbols\": 48, \"master_symbols\": 140, \"missing_shown\": [\"SYN003\", \"SYN006\", \"SYN009\", \"SYN011\", \"SYN012\", \"SYN021\", \"SYN026\", \"SYN028\", \"SYN029\", \"SYN030\", \"SYN032\", \"SYN043\", \"SYN045\", \"SYN047\", \"SYN048\", \"SYN051\", \"SYN060\", \"SYN068\", \"SYN069\", \"SYN079\"], \"missing_total\": 48, \"reason\": \"48 securities that traded in the period are not in the data\"}}",
+   "positions": {
+    "data_ended_exits": 48,
+    "failed_stocks": 68,
+    "held_over_failure_gap": 28,
+    "problems": [],
+    "signals_checked": 1234
+   },
+   "scenarios": {
+    "control": {
+     "avg_r_net": 0.3541,
+     "development": "PASS",
+     "ended": 0,
+     "failed": [],
+     "flagged": false,
+     "pbo": 0.0,
+     "performance_gates_alone": true,
+     "profit_factor": 1.757,
+     "stocks": 160,
+     "survivorship": {
+      "candidates": 160,
+      "clean": true,
+      "ended_symbols": 0,
+      "master_symbols": 160,
+      "missing_shown": [],
+      "missing_total": 0,
+      "reason": ""
+     },
+     "trades": 695,
+     "validation": "PASS",
+     "variants": 9
+    },
+    "point_in_time": {
+     "avg_r_net": -0.248,
+     "development": "FAIL",
+     "ended": 68,
+     "failed": [
+      "average net R",
+      "profit factor (net)",
+      "bootstrap lower 5 %",
+      "costs x2.0",
+      "slippage 10.0 bps",
+      "walk-forward out of sample",
+      "positive years (base rules)",
+      "parameter neighbours positive",
+      "PBO (CSCV)",
+      "both universe halves",
+      "without the 5 best stocks"
+     ],
+     "flagged": false,
+     "pbo": 0.4325,
+     "performance_gates_alone": false,
+     "profit_factor": 0.675,
+     "stocks": 160,
+     "survivorship": {
+      "candidates": 160,
+      "clean": true,
+      "ended_symbols": 48,
+      "master_symbols": 140,
+      "missing_shown": [],
+      "missing_total": 0,
+      "reason": ""
+     },
+     "trades": 542,
+     "validation": "FAIL",
+     "variants": 9
+    },
+    "survivors_only": {
+     "avg_r_net": 0.1973,
+     "development": "FAIL",
+     "ended": 0,
+     "failed": [
+      "no survivorship gap",
+      "bootstrap lower 5 %"
+     ],
+     "flagged": true,
+     "pbo": 0.0,
+     "performance_gates_alone": false,
+     "profit_factor": 1.42,
+     "stocks": 92,
+     "survivorship": {
+      "candidates": 92,
+      "clean": false,
+      "ended_symbols": 48,
+      "master_symbols": 140,
+      "missing_shown": [
+       "SYN003",
+       "SYN006",
+       "SYN009",
+       "SYN011",
+       "SYN012",
+       "SYN021",
+       "SYN026",
+       "SYN028",
+       "SYN029",
+       "SYN030",
+       "SYN032",
+       "SYN043",
+       "SYN045",
+       "SYN047",
+       "SYN048",
+       "SYN051",
+       "SYN060",
+       "SYN068",
+       "SYN069",
+       "SYN079"
+      ],
+      "missing_total": 48,
+      "reason": "48 securities that traded in the period are not in the data"
+     },
+     "trades": 341,
+     "validation": "FAIL",
+     "variants": 9
+    }
+   },
+   "seed": 3004
+  }
+ ],
+ "run_at": "2026-11-09T18:30:26.677075+00:00",
+ "seeds": [
+  3000,
+  3001,
+  3002,
+  3003,
+  3004
+ ],
+ "study": "tester validation 4: survivorship",
+ "trap": {
+  "control": {
+   "avg_r_net": [
+    0.3554,
+    0.3139,
+    0.3349,
+    0.4524,
+    0.3541
+   ],
+   "performance_gates_alone": 5,
+   "trades": [
+    657,
+    655,
+    659,
+    592,
+    695
+   ]
+  },
+  "point_in_time": {
+   "avg_r_net": [
+    -0.0821,
+    -0.0774,
+    -0.083,
+    -0.1686,
+    -0.248
+   ],
+   "performance_gates_alone": 0,
+   "trades": [
+    481,
+    533,
+    543,
+    437,
+    542
+   ]
+  },
+  "survivors_only": {
+   "avg_r_net": [
+    0.1976,
+    0.191,
+    0.1656,
+    0.2726,
+    0.1973
+   ],
+   "performance_gates_alone": 2,
+   "trades": [
+    313,
+    409,
+    392,
+    268,
+    341
+   ]
+  }
+ }
+}
