@@ -1,5 +1,5 @@
 {
- "version": "16",
+ "version": "17",
  "written": "2026-11-02",
  "changes": {
   "2": "2026-11-02, before any run: a stock must have traded in the 5 sessions before the month start to be eligible (version 1 let a delisted stock keep its place on stale volume; found by tests/test_research.py)",
@@ -16,7 +16,8 @@
   "13": "2026-11-10, before the fill and fragility study ran: the development gate gains a fill audit for cash and futures (india_quant/research/fill_check.py): entries at the next open plus slippage, exits at prices their bar traded and by their rule, no stop held through, volume traded and at most 1 % of it. An added check; nothing is loosened.",
   "14": "2026-11-10, before any run of them: research batch 2 adds four cross-sectional strategies from published factor research (lowvol_momentum, residual_momentum, low_volatility, frog_in_pan) and their validation grids. No gate, period, cost or engine rule changes.",
   "15": "2026-11-10, data revision for the EQ-series gap finding: a cash stock's BE and BZ trading days join its bars as exit-only bars (processed/cash_exit_series_adjusted.parquet, adjusted with the confirmed corporate actions), so stops and exits are judged on prices that really traded; entries stay on EQ bars only; a timed exit due while no series traded fills at the next real open (engine 4). No gate, threshold, strategy rule or period changes.",
-  "16": "2026-11-11: options trades keep a record per leg; the development gate's fills realistic and costs reconcile checks are extended to options leg by leg (india_quant/research/options_check.py). Added checks only; options liquidity is measured and reported, not judged. No threshold, strategy rule, period or engine behaviour changes."
+  "16": "2026-11-11: options trades keep a record per leg; the development gate's fills realistic and costs reconcile checks are extended to options leg by leg (india_quant/research/options_check.py). Added checks only; options liquidity is measured and reported, not judged. No threshold, strategy rule, period or engine behaviour changes.",
+  "17": "2026-11-11, frozen before its effect was measured (research/tester_validation/PREREGISTRATION_7_liquidity.md): engine 5 applies the execution-liquidity policy config/execution/liquidity.json v1: stock entries capped at 1 % of the trailing 20-session median volume and traded value, exits filled up to the same capacity with the rest carried to later opens, thin option exit legs filled late with hedges kept. No gate threshold, strategy rule or period changes."
  },
  "note": "Frozen before any Phase 3 run. The sha256 of this file is locked in research/protocol_lock.json; the research engine refuses to run validation or a holdout under a different protocol. Changing a rule means a new version, a new lock and a written reason in docs/VALIDATION_PROTOCOL.md.",
  "data": {
@@ -57,7 +58,11 @@
   },
   "costs": "india_quant.costs, schedule zerodha_nse, dated",
   "suspect_jumps": "a trade is dropped when an unconfirmed price jump lies between 63 sessions before the signal and the exit",
-  "data_end": "a position in a stock whose data stops before the period end (suspended, delisted, moved out of EQ) is closed at its last close and counted, flagged data_ended"
+  "data_end": "a position in a stock whose data stops before the period end (suspended, delisted, moved out of EQ) is closed at its last close and counted, flagged data_ended",
+  "liquidity": {
+   "file": "config/execution/liquidity.json",
+   "version": "1"
+  }
  },
  "walk_forward": {
   "folds": [

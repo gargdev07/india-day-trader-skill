@@ -19,6 +19,7 @@ import json
 from pathlib import Path
 
 from .. import calendar as cal
+from .. import liquidity as L
 from ..paper.broker import WORKING
 from ..paper.models import Instrument, OrderRequest, Quote
 from ..risk import engine as RE
@@ -32,6 +33,13 @@ MAX_POSITION_PCT = 20.0        # of capital per position
 
 def _at(d, h, m):
     return _dt.datetime(d.year, d.month, d.day, h, m, tzinfo=cal.ist())
+
+
+def entry_liquidity_cap(full_bars, d, price):
+    """The execution-liquidity policy's entry cap, through the same function the backtest uses: sessions completed before d."""
+    bl = _upto(full_bars, d)
+    k = len(bl) - 1 if bl and bl[-1]["d"] < d else len(bl) - 2      # the decision session: the last one before d
+    return L.stock_entry_cap(bl, k, price, L.policy())[0]
 
 
 def _upto(bars, d):
@@ -96,6 +104,7 @@ class Bridge:
                 eq = self.b.equity(now) or self.b.state.capital
                 est_stop = bars[e["symbol"]]["o"] - e["stop_distance"]
                 qty = RE.size_by_risk(eq, RISK_PCT, bars[e["symbol"]]["o"], est_stop, max_notional=eq * MAX_POSITION_PCT / 100)
+                qty = min(qty, entry_liquidity_cap(ds.bars[e["symbol"]], d, bars[e["symbol"]]["o"]))   # the backtest's own rule
                 if qty > 0:
                     coid = "%s-%s-B" % (d, e["symbol"])
                     res = self._submit(coid, ds, e["symbol"], "BUY", qty, now, stop_loss=round(est_stop, 2), strategy=e["strategy"], reason=e["reason"])

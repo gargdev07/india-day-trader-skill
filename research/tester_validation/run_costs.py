@@ -127,8 +127,8 @@ def wrong_segment():
 def costs_not_subtracted():
     real = sim.size_and_cost
 
-    def fake(t, sizing=None, schedule="zerodha_nse"):
-        ok = real(t, sizing, schedule)
+    def fake(t, sizing=None, schedule="zerodha_nse", bars=None):
+        ok = real(t, sizing, schedule, bars=bars)
         if ok:
             t.update(net=t["gross"], r_net=round(t["gross"] / (t["risk"] * t["shares"]), 4))
         return ok

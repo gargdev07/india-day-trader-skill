@@ -16,13 +16,16 @@ import datetime as _dt
 from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
 
 from .. import costs
+from .. import liquidity as L
 
 # 2: monthly picks no longer depend on a bar existing on the next rebalance date; the last rebalance trades;
 # a position the data cannot finish keeps its instrument busy (research/tester_validation/PREREGISTRATION_3_engine_repair.md)
 # 3: an option leg outside the stored strike band is priced at intrinsic value at the planned exit, so the position closes
 # 4: cash bars may include exit-only bars (BE / BZ days, "series" set): no position opens on one; a timed exit counts
 #    sessions when bars carry "k", and one that fell due while nothing traded fills at the next real open
-ENGINE_VERSION = 4
+# 5: the execution-liquidity policy (config/execution/liquidity.json): entries capped by trailing volume and traded value,
+#    exits filled up to trailing capacity with the rest carried to later opens; options thin legs fill late (india_quant.options.sim)
+ENGINE_VERSION = 5
 OVERDUE = "time (first trade after a halt)"
 TICK_BANDS = [(250, "0.01"), (1000, "0.05"), (5000, "0.10"), (10000, "0.50"), (20000, "1.00")]
 DEFAULT_SIZING = {"budget": 100000.0, "max_loss_per_trade_inr": 1000.0, "max_position_pct": 75.0}
@@ -160,14 +163,26 @@ def run_intraday(day_bars, k, stop_price, target_r, flat_bar, slip_bps=3.0):
             "r": round((exit_px - entry) / risk, 4)}
 
 
-def size_and_cost(t, sizing=None, schedule="zerodha_nse"):
-    """Shares, costs and net R for a simulated trade (in place). False if no whole share fits."""
+def size_and_cost(t, sizing=None, schedule="zerodha_nse", bars=None):
+    """Shares, costs and net R for a simulated trade (in place). False if no whole share fits (t["skip_reason"] says why).
+    With sizing["liquidity"] (the policy) and the bars, the entry is capped by trailing liquidity and the exit fills up to
+    trailing capacity, the rest at later opens (engine 5)."""
     s = dict(DEFAULT_SIZING, **(sizing or {}))
     by_loss = int(s["max_loss_per_trade_inr"] // t["risk"]) if t["risk"] > 0 else 0
     by_cap = int(s["budget"] * s["max_position_pct"] / 100 // t["entry"])
     shares = max(0, min(by_loss, by_cap))
+    pol = s.get("liquidity")
+    if pol and bars is not None:
+        cap, info = L.stock_entry_cap(bars, t["entry_index"] - 1, t["entry"], pol)
+        t["sizing"] = dict(info, by_risk=by_loss, by_capital=by_cap, by_liquidity=cap,
+                           binding="liquidity" if cap < shares else ("risk" if by_loss <= by_cap else "capital"))
+        shares = max(0, min(shares, cap))
     if shares <= 0:
+        t["skip_reason"] = ("below 1 share after the liquidity cap" if pol and bars is not None and t["sizing"]["by_liquidity"] < 1
+                            else "below 1 share by risk or capital")
         return False
+    if pol and bars is not None and _split_exit(t, bars, shares, pol):
+        return _cost_split(t, shares, schedule)
     segment = "cash_intraday" if t["entry_date"] == t["exit_date"] else "cash_delivery"
     cost = costs.round_trip(segment, t["entry_date"], t["entry"] * shares, t["exit"] * shares, t["exit_date"],
                             schedule)[0]
@@ -179,7 +194,52 @@ def size_and_cost(t, sizing=None, schedule="zerodha_nse"):
 
 # ---------------------------------------------------------------- engines
 
-def run_per_stock(strategy, charts, context=None, sizing=None, slip_bps=3.0, force_end=()):
+def _split_exit(t, bars, shares, pol):
+    """Fill the exit up to trailing capacity at its bar, the rest at following opens with residual slippage. -> True if split."""
+    xi = t["exit_index"]
+    cap = L.stock_exit_capacity(bars, xi, pol)
+    if shares <= cap:
+        return False
+    slip = pol["stock"]["residual_slippage_bps"] / 1e4
+    fills, left = [], shares
+    if cap > 0:
+        fills.append({"index": xi, "date": _date(bars[xi]), "qty": cap, "price": t["exit"], "how": t["exit_why"]})
+        left -= cap
+    k = xi + 1
+    while left > 0 and k < len(bars):
+        c = L.stock_exit_capacity(bars, k, pol)
+        if c > 0:
+            q = min(left, c)
+            fills.append({"index": k, "date": _date(bars[k]), "qty": q, "price": round(bars[k]["o"] * (1 - slip), 2),
+                          "how": "residual at the open"})
+            left -= q
+        k += 1
+    if left > 0:                          # the data ends first: the rest at the last close, flagged
+        last = len(bars) - 1
+        fills.append({"index": last, "date": _date(bars[last]), "qty": left, "price": round(bars[last]["c"] * (1 - slip), 2),
+                      "how": "residual at the last close (data ended)"})
+    t["exit_fills"] = fills
+    t["rule_exit_index"] = xi
+    t["residual_sessions"] = fills[-1]["index"] - xi
+    t["exit_index"], t["exit_date"] = fills[-1]["index"], fills[-1]["date"]
+    t["exit"] = round(sum(f["qty"] * f["price"] for f in fills) / shares, 4)
+    t["r"] = round((t["exit"] - t["entry"]) / t["risk"], 4)
+    return True
+
+
+def _cost_split(t, shares, schedule):
+    """A split exit is a multi-day position whatever its first fill: delivery, one buy order and one sell order per fill."""
+    segment = "cash_delivery"
+    cost = costs.order_costs(segment, t["entry_date"], "buy", t["entry"] * shares, schedule).total
+    for f in t["exit_fills"]:
+        cost += costs.order_costs(segment, f["date"], "sell", f["price"] * f["qty"], schedule).total
+    gross = sum((f["price"] - t["entry"]) * f["qty"] for f in t["exit_fills"])
+    t.update(shares=shares, segment=segment, gross=round(gross, 2), costs=round(cost, 2),
+             net=round(gross - cost, 2), r_net=round((gross - cost) / (t["risk"] * shares), 4))
+    return True
+
+
+def run_per_stock(strategy, charts, context=None, sizing=None, slip_bps=3.0, force_end=(), skipped=None):
     """Every signal of a per-stock daily strategy, one open trade per stock at a time. -> (trades, signals).
     force_end: symbols whose data stops early; their last open position is closed at the last close."""
     context = context or {}
@@ -201,7 +261,9 @@ def run_per_stock(strategy, charts, context=None, sizing=None, slip_bps=3.0, for
                 if opens(bars, i, plan, slip_bps):
                     break                     # still open when the data ends: no further entries on this stock
                 continue
-            if not size_and_cost(t, sizing):
+            if not size_and_cost(t, sizing, bars=bars):
+                if skipped is not None:
+                    skipped.append({"symbol": sym, "signal_date": _date(bars[i]), "reason": t.get("skip_reason")})
                 continue
             t.update(symbol=sym, strategy=strategy.definition.key(), signal_date=_date(bars[i]),
                      reason=sig.reason)
@@ -211,7 +273,7 @@ def run_per_stock(strategy, charts, context=None, sizing=None, slip_bps=3.0, for
     return trades, signals
 
 
-def run_cross_sectional(strategy, charts, calendar, context=None, sizing=None, slip_bps=3.0, force_end=()):
+def run_cross_sectional(strategy, charts, calendar, context=None, sizing=None, slip_bps=3.0, force_end=(), skipped=None):
     """A rebalancing strategy: at each rebalance date strategy.select() picks signals; each position
     is held to the next rebalance or its stop. It is sold at the open of the first bar at or after that date, so a
     stock with no bar that day is sold when it next trades. A pick with no bar before the next rebalance lapses. The
@@ -237,7 +299,11 @@ def run_cross_sectional(strategy, charts, calendar, context=None, sizing=None, s
             plan = strategy.exit_plan(i, charts[s], feats[s], context)
             plan = type(plan)(plan.stop_distance, plan.target_r, plan.max_bars, plan.exit_fn, hard)
             t = run_daily(charts[s], i, plan, slip_bps, s in force_end)
-            if t is None or not size_and_cost(t, sizing):
+            if t is None:
+                continue
+            if not size_and_cost(t, sizing, bars=charts[s]):
+                if skipped is not None:
+                    skipped.append({"symbol": s, "signal_date": d, "reason": t.get("skip_reason")})
                 continue
             t.update(symbol=s, strategy=strategy.definition.key(), signal_date=d, reason=sig.reason)
             trades.append(t)

@@ -286,7 +286,7 @@ class AuditAgreement(unittest.TestCase):
         self.assertGreater(n, 50)
 
     def test_records_say_which_engine_made_them(self):
-        self.assertEqual(sim.ENGINE_VERSION, 4)        # 4: exit-only BE / BZ bars, session-counted timed exits (test_eq_series.py)
+        self.assertEqual(sim.ENGINE_VERSION, 5)        # 5: execution-liquidity policy (test_liquidity.py); 4: BE / BZ exit-only bars
 
 
 if __name__ == "__main__":

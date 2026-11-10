@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from typing import Any, List, Optional
 
 from .. import costs
+from .. import liquidity as L
 from .chain import weekdays_after
 
 MIN_SLIP = 0.10
@@ -80,8 +81,9 @@ def lot_of(quote_lot, forward):
     return max(1, math.ceil(MIN_CONTRACT_VALUE / forward)), "assumed_5_lakh"
 
 
-def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule="zerodha_nse"):
-    """Simulate structure st signalled at sessions[i]. -> trade dict, None when it cannot be entered, or UNFINISHED."""
+def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule="zerodha_nse", liquidity=None):
+    """Simulate structure st signalled at sessions[i]. -> trade dict, None when it cannot be entered, or UNFINISHED.
+    With the execution-liquidity policy, a leg too thin to exit when planned fills later (_delay_thin_legs)."""
     e = i + 1
     if e >= len(sessions):
         return None
@@ -127,15 +129,26 @@ def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule="zerodha
         j += 1
     if why is None:
         return UNFINISHED
+    leg_xi = [xi] * len(st.legs)
+    leg_slip = [slip_bps] * len(st.legs)
+    planned_xi = xi
+    if liquidity:
+        thin = _delay_thin_legs(chain, sym, sessions, e, xi, st, slip_bps, liquidity, exit_fills, exit_info, leg_xi, leg_slip)
+        if thin is UNFINISHED:
+            return UNFINISHED
+        if thin:
+            exit_px = sum(l.qty * f for l, f in zip(st.legs, exit_fills))
+            xi = max(leg_xi)
     points = exit_px - v0
     lot, src = lot_of(lot_q, st.forward)
     c = 0.0
     for l, f in zip(st.legs, fills):
         c += costs.order_costs("options", d0, "buy" if l.qty > 0 else "sell", f * lot * abs(l.qty), schedule).total
-    for l, price in zip(st.legs, exit_fills):
-        c += costs.order_costs("options", sessions[xi], "sell" if l.qty > 0 else "buy", price * lot * abs(l.qty), schedule).total
+    for l, price, k in zip(st.legs, exit_fills, leg_xi):
+        c += costs.order_costs("options", sessions[k], "sell" if l.qty > 0 else "buy", price * lot * abs(l.qty), schedule).total
     gross = points * lot
-    legs = _leg_records(chain, sym, sessions, i, e, xi, st, lot, fills, entry_q, exit_fills, exit_info, why, schedule)
+    legs = _leg_records(chain, sym, sessions, i, e, planned_xi, st, lot, fills, entry_q, exit_fills, exit_info, why, schedule,
+                        leg_xi, leg_slip)
     return {"entry_index": e, "exit_index": xi, "entry_date": d0, "exit_date": sessions[xi], "direction": st.label,
             "entry": round(v0, 2), "stop": None, "target": None, "exit": round(exit_px, 2), "exit_why": why,
             "risk": round(risk, 4), "points": round(points, 4), "r": round(points / risk, 4), "shares": lot,
@@ -143,10 +156,81 @@ def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule="zerodha
             "net": round(gross - c, 2), "r_net": round((gross - c) / (risk * lot), 4), "stale_legs": stale,
             "rolls": 0, "expiry": st.expiry, "strikes": ",".join("%+d%s%g" % (l.qty, l.kind, l.strike) for l in st.legs),
             "turnover_inr": round((sum(abs(l.qty) * f for l, f in zip(st.legs, fills)) +
-                                   sum(abs(l.qty) * x for l, x in zip(st.legs, exit_fills))) * lot, 2), "legs": legs}
+                                   sum(abs(l.qty) * x for l, x in zip(st.legs, exit_fills))) * lot, 2), "legs": legs,
+            **({"legging_sessions": xi - planned_xi, "planned_exit_date": sessions[planned_xi]} if xi != planned_xi else {})}
 
 
 CLOSE_TRADED, OPEN_TRADED = "traded close", "traded open"
+DELAYED, SETTLED = "thin: traded close of a later session", "thin: settled at expiry at intrinsic value"
+
+
+def _delay_thin_legs(chain, sym, sessions, e, xi, st, slip_bps, pol, exit_fills, exit_info, leg_xi, leg_slip):
+    """The execution-liquidity policy for option exits (config/execution/liquidity.json, options.thin_exit), in place.
+
+    A leg is thin when the session before its exit order traded too few contracts to give it capacity for its lots. It is
+    never rejected: it fills at the close of the next session its contract trades, with thin slippage, or settles at expiry
+    at intrinsic value. While a short leg is open, the long legs of the same option type stay open with it and close in the
+    same session, so no short is ever uncovered. -> list of delayed leg numbers, [] if none, or UNFINISHED."""
+    dec = xi - 1
+    thin = []
+    for n, l in enumerate(st.legs):
+        q = chain.quote(sym, sessions[dec], st.expiry, l.strike, l.kind) if dec >= e else None
+        n_dec = q.contracts if q is not None else 0
+        if dec >= e and abs(l.qty) > L.option_leg_capacity(n_dec, pol):
+            thin.append(n)
+    if not thin:
+        return []
+    hedged = {n for n, l in enumerate(st.legs) if l.qty > 0 and any(st.legs[t].qty < 0 and st.legs[t].kind == l.kind for t in thin)}
+    delayed = sorted(set(thin) | hedged)
+    thin_slip = pol["options"]["thin_slippage_bps"]
+    when = {}
+    for n in thin:                                     # each thin leg: its first later session with a trade, or expiry
+        l = st.legs[n]
+        k, done = xi + 1, None
+        while k < len(sessions):
+            d = sessions[k]
+            exp_now = chain.resolve(sym, st.expiry, d)
+            if d > exp_now:                            # expiry was not a session in the data: settle at the last one before it
+                done = (k - 1, "expiry", None) if k - 1 > xi else (xi, "expiry", None)
+                break
+            q = chain.quote(sym, d, st.expiry, l.strike, l.kind)
+            if q is not None and q.contracts >= 1 and q.close > 0:
+                done = (k, "traded", q)
+                break
+            if d == exp_now:
+                done = (k, "expiry", None)
+                break
+            k += 1
+        if done is None:
+            return UNFINISHED                           # the data ends before the contract trades again or expires
+        when[n] = done
+    for n in delayed:                                  # a hedge closes with the latest short it covers
+        l = st.legs[n]
+        if n in when:
+            k, how, q = when[n]
+        else:
+            k = max(when[t][0] for t in thin if st.legs[t].qty < 0 and st.legs[t].kind == l.kind)
+            q = chain.quote(sym, sessions[k], st.expiry, l.strike, l.kind)
+            how = "traded" if q is not None and q.contracts >= 1 and q.close > 0 else "stale"
+        d = sessions[k]
+        if how == "traded":
+            bps = thin_slip if n in thin else slip_bps
+            px = q.close
+            f = slipped(px, -l.qty, bps)
+            info = (px, DELAYED if n in thin else CLOSE_TRADED, q.contracts)
+        elif how == "stale" and q is not None:
+            bps = slip_bps
+            px = min(q.close, q.settle) if l.qty > 0 else max(q.close, q.settle)
+            f = slipped(px, -l.qty, bps) if px > 0 else (0.0 if l.qty > 0 else MIN_FILL)
+            info = (px, STALE, q.contracts)
+        else:                                          # expiry: index options settle in cash at intrinsic value
+            bps = 0.0
+            fwd = chain.forward(sym, d, chain.resolve(sym, st.expiry, d)) or st.forward
+            px = max(fwd - l.strike, 0.0) if l.kind == "CE" else max(l.strike - fwd, 0.0)
+            f = px
+            info = (px, SETTLED, None)
+        exit_fills[n], exit_info[n], leg_xi[n], leg_slip[n] = f, info, k, bps
+    return delayed
 STALE, INTRINSIC = "stale: worse of close and settlement", "outside the strike band: intrinsic from the forward"
 
 
@@ -204,10 +288,12 @@ def _components(segment_date, side, value, schedule):
     return {k: round(v, 6) for k, v in costs.order_costs("options", segment_date, side, value, schedule).components.items()}
 
 
-def _leg_records(chain, sym, sessions, i, e, xi, st, lot, fills, entry_q, exit_fills, exit_info, why, schedule):
+def _leg_records(chain, sym, sessions, i, e, xi, st, lot, fills, entry_q, exit_fills, exit_info, why, schedule, leg_xi=None,
+                 leg_slip=None):
     """One record per leg: the whole life of the contract position inside this structure. Liquidity is recorded as of the
     session BEFORE each order (the decision session), never the order's own session: its volume is not known in advance."""
     exit_at = "open" if why in ("profit take", "stop") else "close"
+    leg_xi = leg_xi or [xi] * len(st.legs)
     out = []
     for n, (l, f_in, q_in, f_out, (px_out, how, n_out)) in enumerate(zip(st.legs, fills, entry_q, exit_fills, exit_info)):
         side_in, side_out = ("buy", "sell") if l.qty > 0 else ("sell", "buy")
@@ -216,7 +302,8 @@ def _leg_records(chain, sym, sessions, i, e, xi, st, lot, fills, entry_q, exit_f
         dec_out = xi - 1 if exit_at == "open" else xi - 1
         q_xdec = chain.quote(sym, sessions[dec_out], st.expiry, l.strike, l.kind) if dec_out >= e else None
         c_in = _components(sessions[e], side_in, f_in * units, schedule)
-        c_out = _components(sessions[xi], side_out, f_out * units, schedule)
+        lx = leg_xi[n]
+        c_out = _components(sessions[lx], side_out, f_out * units, schedule)
         gross = l.qty * (f_out - f_in) * lot
         cost = sum(c_in.values()) + sum(c_out.values())
         out.append({
@@ -227,15 +314,18 @@ def _leg_records(chain, sym, sessions, i, e, xi, st, lot, fills, entry_q, exit_f
             "entry_date": str(sessions[e]), "entry_time": "open", "entry_price": q_in.open, "entry_fill": f_in,
             "entry_slippage": round(abs(f_in - q_in.open), 6), "entry_contracts": q_in.contracts,
             "entry_decision_contracts": q_dec.contracts if q_dec else 0,
-            "exit_date": str(sessions[xi]), "exit_time": exit_at, "exit_price": px_out, "exit_priced_by": how, "exit_fill": f_out,
+            "exit_date": str(sessions[lx]), "exit_time": exit_at if lx == xi else "close", "exit_price": px_out,
+            "exit_priced_by": how, "exit_fill": f_out,
             "exit_slippage": round(abs(f_out - px_out), 6), "exit_contracts": n_out,
             "exit_decision_contracts": q_xdec.contracts if q_xdec else None,
+            **({"exit_delayed_sessions": lx - xi, "planned_exit_date": str(sessions[xi]), "exit_slippage_bps": leg_slip[n]}
+               if lx != xi else {}),
             "entry_costs": c_in, "exit_costs": c_out, "costs": round(cost, 6),
             "gross": round(gross, 6), "net": round(gross - cost, 6)})
     return out
 
 
-def run_options(strategy, series, chain, context=None, slip_bps=100.0, schedule="zerodha_nse"):
+def run_options(strategy, series, chain, context=None, slip_bps=100.0, schedule="zerodha_nse", liquidity=None):
     """Every signal of an options strategy, one structure per instrument at a time and one per expiry.
     series = {symbol: continuous futures bars}, used for sessions and features. -> (trades, unfilled)."""
     context = context or {}
@@ -251,7 +341,7 @@ def run_options(strategy, series, chain, context=None, slip_bps=100.0, schedule=
             st = strategy.structure_at(i, bars, f, chain, sym, context)
             if st is None or st.expiry in {chain.resolve(sym, u, sessions[i]) for u in used}:
                 continue                    # one structure per contract, also after NSE re-dates it
-            t = run_structure(chain, sym, sessions, i, st, slip_bps, schedule)
+            t = run_structure(chain, sym, sessions, i, st, slip_bps, schedule, liquidity)
             if t is UNFINISHED:
                 break                       # still open when the data ends: no further entries on this instrument
             if t is None:                   # no fill: the next session in the window may try again

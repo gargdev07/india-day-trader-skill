@@ -124,13 +124,21 @@ def audit_fills(trades, chain, slip_bps):
                 ok = qx is not None and abs(px - (min(qx.close, qx.settle) if s > 0 else max(qx.close, qx.settle))) < 1e-9
             elif how == OS.INTRINSIC:
                 ok = qx is None and px >= 0
+            elif how == OS.DELAYED:
+                ok = qx is not None and qx.contracts >= 1 and abs(px - qx.close) < 1e-9
+            elif how == OS.SETTLED:
+                ok = px >= 0 and str(g["exit_date"]) >= str(g.get("expiry_at_exit") or g["expiry"])[:10]
             else:
                 ok = False
             if not ok:
                 P.add(t, "exit price breaks its rule", contract=g["contract"], priced_by=how)
             if how in (OS.CLOSE_TRADED, OS.OPEN_TRADED) and qx is not None and not (qx.low - 1e-9 <= px <= qx.high + 1e-9):
                 P.add(t, "exit outside the contract's range", contract=g["contract"])
-            want = OS.slipped(px, -s, slip_bps) if px > 0 else (0.0 if s > 0 else OS.MIN_FILL)
+            bps = g.get("exit_slippage_bps", slip_bps)
+            if how == OS.SETTLED:
+                want = px
+            else:
+                want = OS.slipped(px, -s, bps) if px > 0 else (0.0 if s > 0 else OS.MIN_FILL)
             if abs(g["exit_fill"] - want) > 1e-9:
                 P.add(t, "exit slippage wrong", contract=g["contract"])
     return P.result(len(trades))

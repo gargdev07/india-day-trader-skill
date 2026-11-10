@@ -150,6 +150,18 @@ class FutGated:
         return self.inner.exit_plan(i, bars, f, ctx, direction)
 
 
+SKIPPED = {}        # strategy key -> entries the last run skipped, with the reason (execution-liquidity policy)
+
+
+def liquidity_policy(spec):
+    """The policy file named by the protocol, checked against the version the protocol froze."""
+    from .. import liquidity as L
+    pol = L.policy()
+    if str(pol.get("version")) != str(spec.get("version")):
+        raise ResearchError("config/execution/liquidity.json is version %s; protocol froze %s" % (pol.get("version"), spec.get("version")))
+    return pol
+
+
 def section(kind, protocol):
     """The protocol parts a strategy kind is judged by: (gates, grids, stress, slippage_bps)."""
     if kind in ("futures", "options"):
@@ -199,8 +211,9 @@ def run(strategy, ds, protocol, slip_bps=None, sizing=None, keep_suspect=False):
         if kind == "futures":
             trades, _ = fsim.run_futures(FutGated(strategy, lo, hi), ds.bars, ds.context, slip)
         else:
+            pol = liquidity_policy(ex["liquidity"]) if ex.get("liquidity") else None
             trades, ds.manifest["unfilled_attempts"] = osim.run_options(OptGated(strategy, lo, hi), ds.bars,
-                                                                        ds.context["chain"], ds.context, slip)
+                                                                        ds.context["chain"], ds.context, slip, liquidity=pol)
         out = []
         for t in trades:
             if lo <= t["signal_date"] <= hi:
@@ -208,12 +221,16 @@ def run(strategy, ds, protocol, slip_bps=None, sizing=None, keep_suspect=False):
                 out.append(t)
         return out
     g = Gated(strategy, lo, hi)
+    if ex.get("liquidity") and "liquidity" not in sizing:     # protocol v17: the execution-liquidity policy
+        sizing = dict(sizing, liquidity=liquidity_policy(ex["liquidity"]))
+    skipped = []
     if kind == "per_stock":
-        trades, _ = sim.run_per_stock(g, ds.bars, ds.context, sizing, slip, ds.force_end)
+        trades, _ = sim.run_per_stock(g, ds.bars, ds.context, sizing, slip, ds.force_end, skipped)
     elif kind == "cross_sectional":
-        trades, _ = sim.run_cross_sectional(g, ds.bars, ds.calendar, ds.context, sizing, slip, ds.force_end)
+        trades, _ = sim.run_cross_sectional(g, ds.bars, ds.calendar, ds.context, sizing, slip, ds.force_end, skipped)
     else:
         raise ResearchError("%s is intraday: not testable on daily data" % strategy.definition.key())
+    SKIPPED[strategy.definition.key()] = [x for x in skipped if lo <= x["signal_date"] <= hi]
     out = []
     for t in trades:
         if not lo <= t["signal_date"] <= hi:
@@ -332,6 +349,9 @@ def judge_development(s, ds, protocol, look_ahead=True):
     if "unfilled_attempts" in ds.manifest:
         st["unfilled_attempts"] = ds.manifest.pop("unfilled_attempts")
         st["stale_legs"] = sum(t.get("stale_legs", 0) for t in trades)
+    if s.definition.key() in SKIPPED:
+        sk = SKIPPED[s.definition.key()]
+        st["skipped_entries"] = {"total": len(sk), "by_reason": {r: sum(1 for x in sk if x["reason"] == r) for r in {x["reason"] for x in sk}}}
     gate = section(s.definition.kind, protocol)[0]["development"]
     mt = _min_trades(s.definition.kind, gate)
     checks = [_check("trades", ">= %d" % mt, st["trades"], st["trades"] >= mt),

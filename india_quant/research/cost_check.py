@@ -73,6 +73,11 @@ MAX_SHOWN = 20
 
 
 def _cash_expected(t):
+    if t.get("exit_fills"):                   # engine 5 split exit: delivery, one sell order per fill
+        cost = reference_total("cash_delivery", t["entry_date"], "buy", t["entry"] * t["shares"])
+        for f in t["exit_fills"]:
+            cost += reference_total("cash_delivery", f["date"], "sell", f["price"] * f["qty"])
+        return "cash_delivery", cost
     segment = "cash_intraday" if t["entry_date"] == t["exit_date"] else "cash_delivery"
     cost = (reference_total(segment, t["entry_date"], "buy", t["entry"] * t["shares"]) +
             reference_total(segment, t["exit_date"], "sell", t["exit"] * t["shares"]))

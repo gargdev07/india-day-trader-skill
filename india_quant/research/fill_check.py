@@ -17,6 +17,11 @@ OPEN_RULES = ("stop (gap)", "target (gap)", "exit signal", "rebalance", "time (f
 CLOSE_RULES = ("time", "data ended")
 
 
+def _residual_slip():
+    from .. import liquidity as L
+    return L.policy()["stock"]["residual_slippage_bps"] / 1e4
+
+
 def applies(kind):
     return kind in ("per_stock", "cross_sectional", "futures")
 
@@ -44,12 +49,30 @@ def audit(trades, ds, kind, slip_bps):
             bad(t, "entry is not the session after the signal")
         if abs(t["entry"] - bars[e]["o"] * (1 + s * slip)) > TOL:
             bad(t, "entry is not the next open plus slippage", entry=t["entry"], open=bars[e]["o"])
-        raw = t["exit"] / (1 - s * slip)
-        tol = TOL / (1 - s * slip) + 1e-9
-        b = bars[x]
-        if not (b["l"] - tol <= raw <= b["h"] + tol):
-            bad(t, "exit outside the bar's range", exit_before_slippage=round(raw, 4), low=b["l"], high=b["h"])
         why, stop, target = t["exit_why"], t["stop"], t.get("target")
+        fills = t.get("exit_fills")
+        if fills:                                   # engine 5: a split exit; the rule fill is checked below, the rest here
+            rslip = _residual_slip()
+            if sum(f["qty"] for f in fills) != t["shares"]:
+                bad(t, "exit fills do not add up to the position", fills=sum(f["qty"] for f in fills), shares=t["shares"])
+            for f in fills[1:] if fills[0]["how"] == why else fills:
+                fb = bars[f["index"]]
+                ref = fb["c"] if "last close" in f["how"] else fb["o"]
+                if abs(f["price"] - round(ref * (1 - rslip), 2)) > TOL:
+                    bad(t, "residual fill not at its open less residual slippage", date=str(fb["d"]), price=f["price"], open=fb["o"])
+                if "v" in fb and f["qty"] > (fb.get("v") or 0) * MAX_PARTICIPATION_PCT / 100:
+                    bad(t, "order larger than %g %% of the day's volume" % MAX_PARTICIPATION_PCT, side="residual exit", shares=f["qty"],
+                        volume=fb.get("v"))
+            rule = fills[0] if fills[0]["how"] == why else None
+            x = t.get("rule_exit_index", fills[0]["index"]) if rule is None else rule["index"]
+            exit_px, exit_qty = (rule["price"], rule["qty"]) if rule else (None, 0)
+        else:
+            exit_px, exit_qty = t["exit"], t["shares"]
+        b = bars[x]
+        tol = TOL / (1 - s * slip) + 1e-9
+        raw = exit_px / (1 - s * slip) if exit_px is not None else None
+        if raw is not None and not (b["l"] - tol <= raw <= b["h"] + tol):
+            bad(t, "exit outside the bar's range", exit_before_slippage=round(raw, 4), low=b["l"], high=b["h"])
         if why in OPEN_RULES:
             want = b["o"]
         elif why in CLOSE_RULES:
@@ -62,7 +85,7 @@ def audit(trades, ds, kind, slip_bps):
             want = None
         if want is None:
             bad(t, "unknown exit reason", why=why)
-        elif abs(raw - want) > tol:
+        elif raw is not None and abs(raw - want) > tol:
             bad(t, "exit price breaks its rule", why=why, exit_before_slippage=round(raw, 4), rule_price=want)
         o = t["entry"] if x == e else b["o"]
         past = (lambda p: p <= stop) if s > 0 else (lambda p: p >= stop)
@@ -79,10 +102,12 @@ def audit(trades, ds, kind, slip_bps):
                 bad(t, "held through a stop", stop=stop, date=str(bars[j]["d"]))
                 break
         if "v" in b:
-            for k, label in ((e, "entry"), (x, "exit")):
+            for k, label, qty in ((e, "entry", t["shares"]), (x, "exit", exit_qty)):
                 v = bars[k].get("v") or 0
+                if qty <= 0:
+                    continue
                 if v <= 0:
                     bad(t, "filled on a day with no volume", side=label, date=str(bars[k]["d"]))
-                elif t["shares"] > v * MAX_PARTICIPATION_PCT / 100:
-                    bad(t, "order larger than %g %% of the day's volume" % MAX_PARTICIPATION_PCT, side=label, shares=t["shares"], volume=v)
+                elif qty > v * MAX_PARTICIPATION_PCT / 100:
+                    bad(t, "order larger than %g %% of the day's volume" % MAX_PARTICIPATION_PCT, side=label, shares=qty, volume=v)
     return {"clean": not problems, "checked": len(trades), "problems_total": len(problems), "by_problem": by, "shown": problems[:MAX_SHOWN]}
