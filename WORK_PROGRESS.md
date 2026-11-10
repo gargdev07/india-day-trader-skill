@@ -204,8 +204,17 @@ Only the new check caught those two.
   `config/research/protocol.json`, `research/protocol_lock.json`, `research/tester_validation/verify_options_legs.py` (new),
   `options_legs_results.json` (new), `tests/test_options_legs.py` (new, 19 tests).
 
+## 2026-11-11: Execution-liquidity policy (protocol v17, engine 5)
+
+- Baseline reconciled (`liquidity_baseline.json`); policy frozen and pre-registered before measuring (`PREREGISTRATION_7_liquidity.md`).
+- `india_quant/liquidity.py` is the one implementation for the backtest and the paper bridge. Stock entries are capped by trailing
+  volume and value; stock exits are carried, never blocked; thin option legs fill late with their hedges kept.
+- 6 strategies affected and revised; 11 stock strategies identical. One verdict changed: opt_bull_put_spread validation now passes
+  (PBO 0.405 to 0.238). Its status stays REJECTED, and the decision is the owner's.
+- Bug fixed on the way: options leg files could not hold the optional late-fill fields.
+
 ## Next task
 
-**Liquidity-aware execution, decided before it is applied.** Pre-register how thin markets change execution: volume-capped sizing for cash
-(F6), and wider modelled slippage for options exits whose decision session traded fewer than the strategy's `min_contracts`. Then measure
-the effect on recorded results as a revision.
+**Owner decision on opt_bull_put_spread, then PBO robustness.** Its validation now passes on a PBO that moved from 0.405 to 0.238 under a
+cost-model change. Before any new version is pre-registered for a holdout look, measure how stable PBO is for this family, using
+seeds, block counts and the base, adverse and severe scenarios, on development data only.

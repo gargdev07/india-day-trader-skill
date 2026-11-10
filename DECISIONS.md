@@ -2,6 +2,19 @@
 
 Newest first. Each records what was chosen, why, and what would reverse it.
 
+## 2026-11-11: The execution-liquidity policy reuses existing thresholds only
+
+**Decision.** Policy v1 uses the protocol's own numbers: the 1 % fill-gate participation, the 20-session window, and the stress and info
+slippage ladder. It was frozen before any effect was measured. **Why.** A threshold chosen after seeing returns would be tuned. **Cost.** The
+cap equals the audit threshold, so a cap-bound order can still breach the audit when its own session trades below its median (seen in
+GOLDBETA). **Reverse if.** Licensed historical order-book data allows calibration.
+
+## 2026-11-11: opt_bull_put_spread stays REJECTED after its validation flipped
+
+**Decision.** Its revised validation passes (PBO 0.238), but its status does not move. **Why.** A revision never moves a status, and the
+flip came from a cost-model change to grid variants (at most 0.004 R), not from new evidence. Under the severe cost scenario it is +0.002 R.
+**What would change it.** A new version, pre-registered, with PBO stability measured first, and its single holdout look.
+
 ## 2026-11-11: Options liquidity is reported, not judged
 
 **Decision.** Options liquidity is measured on the session before each order and reported. It is not a gate check. **Why.** Every

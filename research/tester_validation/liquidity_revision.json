@@ -1,0 +1,916 @@
+{
+ "affected": [
+  "opt_bull_put_spread@1",
+  "opt_monthly_condor@1",
+  "opt_straddle_low_iv@1",
+  "opt_tsmom_debit_spread@1",
+  "opt_tsmom_long_option@1",
+  "volatility_expansion@1"
+ ],
+ "engine_version": 5,
+ "git": [
+  "39dba17202ea0f8e0c729f8a2ca692380a0031b9",
+  false
+ ],
+ "policy_version": "1",
+ "protocol": "17",
+ "run_at": "2026-11-10T20:18:03.634863+00:00",
+ "scenarios_note": "ESTIMATED execution costs: slippage levels are assumptions from the protocol's stress ladder, not measurements",
+ "strategies": {
+  "breakout_20d@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": -0.0577,
+    "costs_inr": 915042.52,
+    "max_dd_r": 971.92,
+    "net_inr": -766259.67,
+    "profit_factor": 0.869,
+    "trades": 13821
+   },
+   "skipped_entries": 327,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": -0.0577,
+    "costs_inr": 915042.52,
+    "development": "FAIL",
+    "max_dd_r": 971.92,
+    "net_inr": -766259.67,
+    "profit_factor": 0.869,
+    "record": "E00237",
+    "trades": 13821,
+    "validation": null
+   }
+  },
+  "bull_flag@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": -0.0563,
+    "costs_inr": 281259.26,
+    "max_dd_r": 420.55,
+    "net_inr": -277460.68,
+    "profit_factor": 0.859,
+    "trades": 5042
+   },
+   "skipped_entries": 117,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": -0.0563,
+    "costs_inr": 281259.26,
+    "development": "FAIL",
+    "max_dd_r": 420.55,
+    "net_inr": -277460.68,
+    "profit_factor": 0.859,
+    "record": "E00238",
+    "trades": 5042,
+    "validation": null
+   }
+  },
+  "frog_in_pan@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": 0.1322,
+    "costs_inr": 18468.25,
+    "max_dd_r": 29.66,
+    "net_inr": 65737.86,
+    "profit_factor": 1.355,
+    "trades": 504
+   },
+   "skipped_entries": 12,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": 0.1322,
+    "costs_inr": 18468.25,
+    "development": "PASS",
+    "max_dd_r": 29.66,
+    "net_inr": 65737.86,
+    "profit_factor": 1.355,
+    "record": "E00239",
+    "trades": 504,
+    "validation": "FAIL"
+   }
+  },
+  "high52_trend@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": 0.1094,
+    "costs_inr": 122202.02,
+    "max_dd_r": 133.42,
+    "net_inr": 341809.09,
+    "profit_factor": 1.299,
+    "trades": 2891
+   },
+   "skipped_entries": 243,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": 0.1094,
+    "costs_inr": 122202.02,
+    "development": "PASS",
+    "max_dd_r": 133.42,
+    "net_inr": 341809.09,
+    "profit_factor": 1.299,
+    "record": "E00241",
+    "trades": 2891,
+    "validation": null
+   }
+  },
+  "low_volatility@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": -0.0594,
+    "costs_inr": 33578.29,
+    "max_dd_r": 58.28,
+    "net_inr": -5153.1,
+    "profit_factor": 0.865,
+    "trades": 518
+   },
+   "skipped_entries": 4,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": -0.0594,
+    "costs_inr": 33578.29,
+    "development": "FAIL",
+    "max_dd_r": 58.28,
+    "net_inr": -5153.1,
+    "profit_factor": 0.865,
+    "record": "E00242",
+    "trades": 518,
+    "validation": null
+   }
+  },
+  "lowvol_momentum@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": 0.1733,
+    "costs_inr": 20072.14,
+    "max_dd_r": 23.81,
+    "net_inr": 82152.7,
+    "profit_factor": 1.522,
+    "trades": 502
+   },
+   "skipped_entries": 17,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": 0.1733,
+    "costs_inr": 20072.14,
+    "development": "PASS",
+    "max_dd_r": 23.81,
+    "net_inr": 82152.7,
+    "profit_factor": 1.522,
+    "record": "E00243",
+    "trades": 502,
+    "validation": "FAIL"
+   }
+  },
+  "momentum_12_1@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": 0.1759,
+    "costs_inr": 16098.25,
+    "max_dd_r": 20.99,
+    "net_inr": 84489.02,
+    "profit_factor": 1.482,
+    "trades": 508
+   },
+   "skipped_entries": 9,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": 0.1759,
+    "costs_inr": 16098.25,
+    "development": "PASS",
+    "max_dd_r": 20.99,
+    "net_inr": 84489.02,
+    "profit_factor": 1.482,
+    "record": "E00245",
+    "trades": 508,
+    "validation": null
+   }
+  },
+  "opt_breakout_long_weekly@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": -0.1882,
+    "costs_inr": 14784.38,
+    "max_dd_r": 58.16,
+    "net_inr": -269728.64,
+    "profit_factor": 0.617,
+    "trades": 263
+   },
+   "skipped_entries": null,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": -0.1882,
+    "costs_inr": 14784.38,
+    "development": "FAIL",
+    "max_dd_r": 58.16,
+    "net_inr": -269728.64,
+    "profit_factor": 0.617,
+    "record": "E00153",
+    "trades": 263,
+    "validation": null
+   }
+  },
+  "opt_bull_put_spread@1": {
+   "late_option_legs": 3,
+   "liquidity_bound_entries": 0,
+   "now": {
+    "development": "PASS",
+    "failed": [],
+    "performance": "PASS",
+    "record": "E00260",
+    "validation": "PASS",
+    "validation_failed": []
+   },
+   "now_trades": {
+    "avg_r_net": 0.0504,
+    "costs_inr": 10644.2,
+    "max_dd_r": 1.06,
+    "net_inr": 63659.7,
+    "profit_factor": 2.463,
+    "trades": 103
+   },
+   "scenarios_estimated": {
+    "adverse": {
+     "avg_r_net": 0.0414,
+     "costs_inr": 10633.14,
+     "max_dd_r": 1.35,
+     "net_inr": 55582.45,
+     "profit_factor": 2.103,
+     "trades": 103
+    },
+    "base": {
+     "avg_r_net": 0.0504,
+     "costs_inr": 10644.2,
+     "max_dd_r": 1.06,
+     "net_inr": 63659.7,
+     "profit_factor": 2.463,
+     "trades": 103
+    },
+    "severe": {
+     "avg_r_net": 0.0017,
+     "costs_inr": 10669.07,
+     "max_dd_r": 2.74,
+     "net_inr": 12428.5,
+     "profit_factor": 1.028,
+     "trades": 103
+    }
+   },
+   "skipped_entries": null,
+   "split_stock_exits": 0,
+   "trades_changed": 4,
+   "was": {
+    "avg_r_net": 0.0505,
+    "costs_inr": 10644.39,
+    "development": "PASS",
+    "max_dd_r": 1.06,
+    "net_inr": 63687.73,
+    "profit_factor": 2.463,
+    "record": "E00154",
+    "trades": 103,
+    "validation": "FAIL"
+   }
+  },
+  "opt_expiry_day_condor@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": -0.0364,
+    "costs_inr": 91721.0,
+    "max_dd_r": 29.77,
+    "net_inr": -46524.76,
+    "profit_factor": 0.84,
+    "trades": 476
+   },
+   "skipped_entries": null,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": -0.0364,
+    "costs_inr": 91721.0,
+    "development": "FAIL",
+    "max_dd_r": 29.77,
+    "net_inr": -46524.76,
+    "profit_factor": 0.84,
+    "record": "E00156",
+    "trades": 476,
+    "validation": null
+   }
+  },
+  "opt_expiry_straddle@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": -0.1384,
+    "costs_inr": 50589.84,
+    "max_dd_r": 70.4,
+    "net_inr": -393174.99,
+    "profit_factor": 0.61,
+    "trades": 492
+   },
+   "skipped_entries": null,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": -0.1384,
+    "costs_inr": 50589.84,
+    "development": "FAIL",
+    "max_dd_r": 70.4,
+    "net_inr": -393174.99,
+    "profit_factor": 0.61,
+    "record": "E00157",
+    "trades": 492,
+    "validation": null
+   }
+  },
+  "opt_monthly_condor@1": {
+   "late_option_legs": 13,
+   "liquidity_bound_entries": 0,
+   "now": {
+    "development": "FAIL",
+    "failed": [
+     "average net R",
+     "profit factor (net)"
+    ],
+    "performance": "FAIL",
+    "record": "E00262"
+   },
+   "now_trades": {
+    "avg_r_net": -0.0529,
+    "costs_inr": 26799.08,
+    "max_dd_r": 9.65,
+    "net_inr": -49287.52,
+    "profit_factor": 0.733,
+    "trades": 128
+   },
+   "scenarios_estimated": {
+    "adverse": {
+     "avg_r_net": -0.0662,
+     "costs_inr": 26807.47,
+     "max_dd_r": 10.99,
+     "net_inr": -64845.26,
+     "profit_factor": 0.673,
+     "trades": 128
+    },
+    "base": {
+     "avg_r_net": -0.0529,
+     "costs_inr": 26799.08,
+     "max_dd_r": 9.65,
+     "net_inr": -49287.52,
+     "profit_factor": 0.733,
+     "trades": 128
+    },
+    "severe": {
+     "avg_r_net": -0.111,
+     "costs_inr": 26759.6,
+     "max_dd_r": 15.19,
+     "net_inr": -128173.89,
+     "profit_factor": 0.515,
+     "trades": 128
+    }
+   },
+   "skipped_entries": null,
+   "split_stock_exits": 0,
+   "trades_changed": 12,
+   "was": {
+    "avg_r_net": -0.0419,
+    "costs_inr": 26799.11,
+    "development": "FAIL",
+    "max_dd_r": 8.22,
+    "net_inr": -29228.39,
+    "profit_factor": 0.778,
+    "record": "E00158",
+    "trades": 128,
+    "validation": null
+   }
+  },
+  "opt_straddle_low_iv@1": {
+   "late_option_legs": 15,
+   "liquidity_bound_entries": 0,
+   "now": {
+    "development": "FAIL",
+    "failed": [
+     "trades",
+     "average net R",
+     "profit factor (net)"
+    ],
+    "performance": "FAIL",
+    "record": "E00263"
+   },
+   "now_trades": {
+    "avg_r_net": -0.0685,
+    "costs_inr": 7636.19,
+    "max_dd_r": 5.22,
+    "net_inr": -153572.47,
+    "profit_factor": 0.653,
+    "trades": 55
+   },
+   "scenarios_estimated": {
+    "adverse": {
+     "avg_r_net": -0.0903,
+     "costs_inr": 7622.96,
+     "max_dd_r": 6.28,
+     "net_inr": -185893.55,
+     "profit_factor": 0.561,
+     "trades": 55
+    },
+    "base": {
+     "avg_r_net": -0.0685,
+     "costs_inr": 7636.19,
+     "max_dd_r": 5.22,
+     "net_inr": -153572.47,
+     "profit_factor": 0.653,
+     "trades": 55
+    },
+    "severe": {
+     "avg_r_net": -0.1326,
+     "costs_inr": 7596.5,
+     "max_dd_r": 8.35,
+     "net_inr": -250540.76,
+     "profit_factor": 0.407,
+     "trades": 55
+    }
+   },
+   "skipped_entries": null,
+   "split_stock_exits": 0,
+   "trades_changed": 30,
+   "was": {
+    "avg_r_net": -0.0358,
+    "costs_inr": 7685.77,
+    "development": "FAIL",
+    "max_dd_r": 4.2,
+    "net_inr": -109615.02,
+    "profit_factor": 0.815,
+    "record": "E00159",
+    "trades": 55,
+    "validation": null
+   }
+  },
+  "opt_tsmom_debit_spread@1": {
+   "late_option_legs": 13,
+   "liquidity_bound_entries": 0,
+   "now": {
+    "development": "FAIL",
+    "failed": [
+     "average net R",
+     "profit factor (net)"
+    ],
+    "performance": "FAIL",
+    "record": "E00264"
+   },
+   "now_trades": {
+    "avg_r_net": -0.2852,
+    "costs_inr": 15095.39,
+    "max_dd_r": 36.51,
+    "net_inr": -415158.18,
+    "profit_factor": 0.478,
+    "trades": 128
+   },
+   "scenarios_estimated": {
+    "adverse": {
+     "avg_r_net": -0.3123,
+     "costs_inr": 15084.72,
+     "max_dd_r": 39.97,
+     "net_inr": -452618.05,
+     "profit_factor": 0.435,
+     "trades": 128
+    },
+    "base": {
+     "avg_r_net": -0.2852,
+     "costs_inr": 15095.39,
+     "max_dd_r": 36.51,
+     "net_inr": -415158.18,
+     "profit_factor": 0.478,
+     "trades": 128
+    },
+    "severe": {
+     "avg_r_net": -0.3638,
+     "costs_inr": 15063.24,
+     "max_dd_r": 46.56,
+     "net_inr": -527626.51,
+     "profit_factor": 0.357,
+     "trades": 128
+    }
+   },
+   "skipped_entries": null,
+   "split_stock_exits": 0,
+   "trades_changed": 20,
+   "was": {
+    "avg_r_net": -0.2649,
+    "costs_inr": 15153.46,
+    "development": "FAIL",
+    "max_dd_r": 33.91,
+    "net_inr": -395387.01,
+    "profit_factor": 0.515,
+    "record": "E00160",
+    "trades": 128,
+    "validation": null
+   }
+  },
+  "opt_tsmom_long_option@1": {
+   "late_option_legs": 9,
+   "liquidity_bound_entries": 0,
+   "now": {
+    "development": "FAIL",
+    "failed": [
+     "average net R",
+     "profit factor (net)"
+    ],
+    "performance": "FAIL",
+    "record": "E00265"
+   },
+   "now_trades": {
+    "avg_r_net": -0.28,
+    "costs_inr": 8303.84,
+    "max_dd_r": 35.85,
+    "net_inr": -621978.02,
+    "profit_factor": 0.514,
+    "trades": 128
+   },
+   "scenarios_estimated": {
+    "adverse": {
+     "avg_r_net": -0.2958,
+     "costs_inr": 8297.56,
+     "max_dd_r": 37.86,
+     "net_inr": -651704.83,
+     "profit_factor": 0.49,
+     "trades": 128
+    },
+    "base": {
+     "avg_r_net": -0.28,
+     "costs_inr": 8303.84,
+     "max_dd_r": 35.85,
+     "net_inr": -621978.02,
+     "profit_factor": 0.514,
+     "trades": 128
+    },
+    "severe": {
+     "avg_r_net": -0.3264,
+     "costs_inr": 8284.99,
+     "max_dd_r": 41.78,
+     "net_inr": -711177.72,
+     "profit_factor": 0.442,
+     "trades": 128
+    }
+   },
+   "skipped_entries": null,
+   "split_stock_exits": 0,
+   "trades_changed": 18,
+   "was": {
+    "avg_r_net": -0.2612,
+    "costs_inr": 8333.71,
+    "development": "FAIL",
+    "max_dd_r": 33.43,
+    "net_inr": -595482.3,
+    "profit_factor": 0.547,
+    "record": "E00161",
+    "trades": 128,
+    "validation": null
+   }
+  },
+  "opt_weekly_condor@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": -0.0805,
+    "costs_inr": 102991.61,
+    "max_dd_r": 42.71,
+    "net_inr": -157517.0,
+    "profit_factor": 0.619,
+    "trades": 518
+   },
+   "skipped_entries": null,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": -0.0805,
+    "costs_inr": 102991.61,
+    "development": "FAIL",
+    "max_dd_r": 42.71,
+    "net_inr": -157517.0,
+    "profit_factor": 0.619,
+    "record": "E00162",
+    "trades": 518,
+    "validation": null
+   }
+  },
+  "oversold@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": 0.0622,
+    "costs_inr": 154930.94,
+    "max_dd_r": 80.07,
+    "net_inr": 164165.4,
+    "profit_factor": 1.171,
+    "trades": 2633
+   },
+   "skipped_entries": 85,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": 0.0622,
+    "costs_inr": 154930.94,
+    "development": "FAIL",
+    "max_dd_r": 80.07,
+    "net_inr": 164165.4,
+    "profit_factor": 1.171,
+    "record": "E00246",
+    "trades": 2633,
+    "validation": null
+   }
+  },
+  "oversold_bounce@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": 0.04,
+    "costs_inr": 139560.07,
+    "max_dd_r": 77.41,
+    "net_inr": 97629.04,
+    "profit_factor": 1.122,
+    "trades": 2359
+   },
+   "skipped_entries": 50,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": 0.04,
+    "costs_inr": 139560.07,
+    "development": "FAIL",
+    "max_dd_r": 77.41,
+    "net_inr": 97629.04,
+    "profit_factor": 1.122,
+    "record": "E00247",
+    "trades": 2359,
+    "validation": null
+   }
+  },
+  "reclaim_ma20@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": -0.0351,
+    "costs_inr": 798306.34,
+    "max_dd_r": 621.85,
+    "net_inr": -240137.14,
+    "profit_factor": 0.915,
+    "trades": 12001
+   },
+   "skipped_entries": 127,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": -0.0351,
+    "costs_inr": 798306.34,
+    "development": "FAIL",
+    "max_dd_r": 621.85,
+    "net_inr": -240137.14,
+    "profit_factor": 0.915,
+    "record": "E00248",
+    "trades": 12001,
+    "validation": null
+   }
+  },
+  "residual_momentum@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": 0.1162,
+    "costs_inr": 19764.11,
+    "max_dd_r": 20.03,
+    "net_inr": 56745.53,
+    "profit_factor": 1.373,
+    "trades": 506
+   },
+   "skipped_entries": 12,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": 0.1162,
+    "costs_inr": 19764.11,
+    "development": "PASS",
+    "max_dd_r": 20.03,
+    "net_inr": 56745.53,
+    "profit_factor": 1.373,
+    "record": "E00249",
+    "trades": 506,
+    "validation": "FAIL"
+   }
+  },
+  "rs_momentum@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": 0.0858,
+    "costs_inr": 15670.15,
+    "max_dd_r": 22.75,
+    "net_inr": 43928.59,
+    "profit_factor": 1.235,
+    "trades": 511
+   },
+   "skipped_entries": 11,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": 0.0858,
+    "costs_inr": 15670.15,
+    "development": "PASS",
+    "max_dd_r": 22.75,
+    "net_inr": 43928.59,
+    "profit_factor": 1.235,
+    "record": "E00251",
+    "trades": 511,
+    "validation": "FAIL"
+   }
+  },
+  "rsi2_trend@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": 0.0065,
+    "costs_inr": 338154.46,
+    "max_dd_r": 153.71,
+    "net_inr": 53932.69,
+    "profit_factor": 1.035,
+    "trades": 7709
+   },
+   "skipped_entries": 273,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": 0.0065,
+    "costs_inr": 338154.46,
+    "development": "FAIL",
+    "max_dd_r": 153.71,
+    "net_inr": 53932.69,
+    "profit_factor": 1.035,
+    "record": "E00253",
+    "trades": 7709,
+    "validation": null
+   }
+  },
+  "rvol_breakout@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": -0.0275,
+    "costs_inr": 214069.52,
+    "max_dd_r": 221.61,
+    "net_inr": -94624.58,
+    "profit_factor": 0.952,
+    "trades": 3453
+   },
+   "skipped_entries": 43,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": -0.0275,
+    "costs_inr": 214069.52,
+    "development": "FAIL",
+    "max_dd_r": 221.61,
+    "net_inr": -94624.58,
+    "profit_factor": 0.952,
+    "record": "E00254",
+    "trades": 3453,
+    "validation": null
+   }
+  },
+  "sector_momentum@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": 0.1025,
+    "costs_inr": 8957.31,
+    "max_dd_r": 15.98,
+    "net_inr": 26022.78,
+    "profit_factor": 1.261,
+    "trades": 269
+   },
+   "skipped_entries": 9,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": 0.1025,
+    "costs_inr": 8957.31,
+    "development": "PASS",
+    "max_dd_r": 15.98,
+    "net_inr": 26022.78,
+    "profit_factor": 1.261,
+    "record": "E00255",
+    "trades": 269,
+    "validation": "FAIL"
+   }
+  },
+  "trend_pullback@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 0,
+   "now_trades": {
+    "avg_r_net": 0.1395,
+    "costs_inr": 15218.75,
+    "max_dd_r": 17.29,
+    "net_inr": 43062.28,
+    "profit_factor": 1.449,
+    "trades": 311
+   },
+   "skipped_entries": 7,
+   "split_stock_exits": 0,
+   "trades_changed": 0,
+   "was": {
+    "avg_r_net": 0.1395,
+    "costs_inr": 15218.75,
+    "development": "PASS",
+    "max_dd_r": 17.29,
+    "net_inr": 43062.28,
+    "profit_factor": 1.449,
+    "record": "E00257",
+    "trades": 311,
+    "validation": "FAIL"
+   }
+  },
+  "volatility_expansion@1": {
+   "late_option_legs": 0,
+   "liquidity_bound_entries": 2,
+   "now": {
+    "development": "FAIL",
+    "failed": [
+     "average net R",
+     "profit factor (net)",
+     "fills realistic"
+    ],
+    "performance": "FAIL",
+    "record": "E00266"
+   },
+   "now_trades": {
+    "avg_r_net": -0.041,
+    "costs_inr": 888952.17,
+    "max_dd_r": 623.73,
+    "net_inr": -413503.83,
+    "profit_factor": 0.923,
+    "trades": 10540
+   },
+   "robustness_60_sessions": {
+    "avg_r_net": -0.041,
+    "costs_inr": 888949.93,
+    "max_dd_r": 623.73,
+    "net_inr": -413663.87,
+    "profit_factor": 0.923,
+    "trades": 10540
+   },
+   "scenarios_estimated": {
+    "adverse": {
+     "avg_r_net": -0.0875,
+     "costs_inr": 869448.2,
+     "max_dd_r": 993.23,
+     "net_inr": -890766.28,
+     "profit_factor": 0.84,
+     "trades": 10538
+    },
+    "base": {
+     "avg_r_net": -0.041,
+     "costs_inr": 888952.17,
+     "max_dd_r": 623.73,
+     "net_inr": -413503.83,
+     "profit_factor": 0.923,
+     "trades": 10540
+    },
+    "severe": {
+     "avg_r_net": -0.1498,
+     "costs_inr": 843036.8,
+     "max_dd_r": 1592.45,
+     "net_inr": -1531780.92,
+     "profit_factor": 0.735,
+     "trades": 10536
+    }
+   },
+   "skipped_entries": 67,
+   "split_stock_exits": 3,
+   "trades_changed": 8,
+   "was": {
+    "avg_r_net": -0.041,
+    "costs_inr": 888951.45,
+    "development": "FAIL",
+    "max_dd_r": 623.73,
+    "net_inr": -413668.09,
+    "profit_factor": 0.923,
+    "record": "E00259",
+    "trades": 10540,
+    "validation": null
+   }
+  }
+ }
+}

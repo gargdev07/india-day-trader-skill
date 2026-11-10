@@ -14,6 +14,12 @@ As of 2026-11-10. Nothing here is paid for. No paid source is used or planned wi
 | Bid/ask history | none free | - | spreads are modelled, never assumed zero |
 | Live quotes | none connected | - | the paper broker replays EOD bars; live quotes need Kite Connect (paid) or a vendor |
 
+**Execution-cost evidence.** No historical bid/ask, depth or order-level data is held, so every slippage figure is an
+**estimate** (`config/execution/liquidity.json` scenarios). Empirical calibration would need licensed data. NSE licenses tick-by-tick
+and order-book feeds through NSE Data & Analytics and authorised vendors (for example TrueData and Global Datafeeds, both real-time
+vendors), and appears to offer a historical order-and-trade product. Whether any of them sells **historical** depth for NSE stocks and
+options, and at what price, was not established: it needs a direct quote. Nothing was bought or downloaded.
+
 **Open items**
 - Fixed (protocol v15): BE / BZ days are in `processed/cash_exit_series_adjusted.parquet` and join each stock's bars as exit-only bars.
   The 82 gap trades' contribution fell from +92.6 R to +25.1 R (`BACKTEST_VALIDATION.md`).

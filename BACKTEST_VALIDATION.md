@@ -467,3 +467,51 @@ slippage when the decision session is thin). That is a decision for a separate, 
 **Not measurable:** bid/ask spreads and market depth (NSE's end-of-day files carry neither). **Not modelled:** exchange margin (SPAN plus
 exposure); research risk is the structure's largest loss at expiry, which is the cash a defined-risk structure can lose, not the margin
 blocked. The paper broker's options support (Black-76 delta and vega limits, no naked shorts, 5 % participation) is unchanged.
+
+## Execution-liquidity policy (protocol v17, engine 5)
+
+Pre-registered and frozen before any effect was measured: `research/tester_validation/PREREGISTRATION_7_liquidity.md`, policy
+`config/execution/liquidity.json` v1, baseline `liquidity_baseline.json` (commit 0dd37f2).
+
+**Baseline, reconciled.**
+- **Stocks:** 5 orders over 1 % of their own session's volume, on 3 trades, all `volatility_expansion` in GOLDBETA, a gold ETF in the
+  stock universe. These are order-level flags. A decision-time cap would bind on one; the other two breach because volume fell on the
+  order day itself.
+- **Options:** 42 leg orders on 39 trades (31 distinct contract orders), **all exits**. These are leg-level flags: 40 were below
+  `min_contracts`, and 2 had no trade in the decision session.
+- **41 against 42:** "41" was an arithmetic slip in a progress message; 42 is the computed count.
+
+**The policy, using only numbers the protocol already had:**
+- **Participation:** 1 % (the fill gate's threshold since v13) of the median volume and traded value of the 20 completed sessions up to
+  the decision. The 60-session lookback is reported as robustness.
+- **Stock entries:** min(risk, capital, liquidity); below 1 share the entry is skipped and recorded.
+- **Stock exits:** never blocked; filled up to the same trailing capacity, the rest at later opens with 10 bps (stress) slippage.
+- **Options:** entries are unchanged, since strikes already need `min_contracts`, which is exactly 1 lot at 1 %.
+  - A thin exit leg fills at the next session its contract trades, with 200 bps (stress) slippage, or settles at expiry at intrinsic value.
+  - While a short is open, the long legs of the same type stay open with it, so legging never leaves a short uncovered.
+- **No look-ahead:** no order uses its own session's volume (tests in `tests/test_liquidity.py`).
+
+**Results** (`liquidity_revision.json`; originals kept, corrections recorded as revisions). 6 strategies were affected; the 11 other stock
+strategies are identical, because no Rs 1 lakh entry reaches 1 % of trailing volume there.
+
+| strategy | change | avg net R | net Rs | profit factor | max DD (R) | costs Rs | verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| volatility_expansion | 2 entries capped, 3 exits split | -0.0410 to -0.0410 | -413,668 to -413,504 | 0.923 | 623.73 | 888,951 to 888,952 | FAIL (unchanged; fills realistic still fails) |
+| opt_bull_put_spread | 3 late legs | +0.0505 to +0.0504 | 63,688 to 63,660 | 2.463 | 1.06 | 10,644 | development PASS; **validation FAIL to PASS** (below) |
+| opt_monthly_condor | 13 late legs | -0.0419 to -0.0529 | -29,228 to -49,288 | 0.778 to 0.733 | 8.22 to 9.65 | 26,799 | FAIL (unchanged) |
+| opt_straddle_low_iv | 15 late legs | -0.0358 to -0.0685 | -109,615 to -153,572 | 0.815 to 0.653 | 4.20 to 5.22 | 7,686 to 7,636 | FAIL (unchanged) |
+| opt_tsmom_debit_spread | 13 late legs | -0.2649 to -0.2852 | -395,387 to -415,158 | 0.515 to 0.478 | 33.91 to 36.51 | 15,153 to 15,095 | FAIL (unchanged) |
+| opt_tsmom_long_option | 9 late legs | -0.2612 to -0.2800 | -595,482 to -621,978 | 0.547 to 0.514 | 33.43 to 35.85 | 8,334 to 8,304 | FAIL (unchanged) |
+
+**ESTIMATED execution-cost scenarios** (assumed slippage from the protocol's stress ladder; not measured) for these 6 are in
+`liquidity_revision.json`. Every strategy gets worse from base to adverse to severe; opt_bull_put_spread falls from +0.050 to +0.041 to +0.002 R.
+
+**The one verdict that changed.** opt_bull_put_spread's validation moved from FAIL to PASS only because PBO fell from 0.405 to 0.238.
+- The base rules barely moved, but late fills shifted some grid variants by up to 0.004 R, and that reordered them.
+- Its status stays **REJECTED**: a revision never moves a status.
+- The flip shows how sensitive PBO is near its limit. It is not evidence of an edge, and under the severe cost scenario the strategy is
+  close to zero (+0.002 R).
+
+**Known tension.** A cap at the audit's own threshold, measured on past sessions, cannot guarantee the audit, because an order's own session can
+trade less than its median. On synthetic markets with deliberately oversized orders the audit still flags 1,486 fills. On real Rs 1 lakh
+trading it is GOLDBETA only. Not changed: the policy is frozen.

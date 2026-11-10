@@ -21,5 +21,8 @@ repository can reach a broker.
 That is the backtest's conservative order. It is not a substitute for live quotes. A forward paper result is therefore close to a
 forward backtest, and that is how it should be read.
 
+**Liquidity:** the bridge sizes entries with the backtest's own liquidity cap (`india_quant.liquidity.stock_entry_cap`). The risk
+engine's 5 % and the matching engine's 10 % are real-time, intraday checks on top of it, recorded in `config/execution/liquidity.json`.
+
 **Known limit:** the risk engine allows 5 open positions. A monthly 10-stock strategy, if approved, would have half its picks refused.
 Either the limit or the strategy's size would need a decision before approval.
