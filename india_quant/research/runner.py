@@ -290,7 +290,8 @@ def save_trades(root, name, trades):
                      **{k: (json.dumps(v, sort_keys=True) if isinstance(v, dict) else v) for k, v in g.items()})
                 for t in sorted(trades, key=lambda t: (t["signal_date"], t["symbol"])) for g in t.get("legs") or []]
         with gzip.open(lp, "wt", encoding="utf-8", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+            fields = list(dict.fromkeys(k for r in rows for k in r))          # optional leg fields (late fills) included
+            w = csv.DictWriter(fh, fieldnames=fields)
             w.writeheader()
             w.writerows(rows)
     return str(p), hashlib.sha256(p.read_bytes()).hexdigest()
