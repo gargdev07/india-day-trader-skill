@@ -1,0 +1,3762 @@
+{
+ "controls": {
+  "strong (planted edge)": {
+   "by_family": {
+    "blocks": {
+     "max": 0.2,
+     "min": 0.0997,
+     "share_at_or_under_limit": 1.0
+    },
+    "boundaries": {
+     "max": 0.131,
+     "min": 0.0794,
+     "share_at_or_under_limit": 1.0
+    },
+    "date subsampling": {
+     "max": 0.1865,
+     "min": 0.0357,
+     "share_at_or_under_limit": 1.0
+    },
+    "leave one year out": {
+     "max": 0.2222,
+     "min": 0.0119,
+     "share_at_or_under_limit": 1.0
+    }
+   },
+   "max": 0.2222,
+   "median": 0.119,
+   "min": 0.0119,
+   "n": 117,
+   "protocol_value": 0.127,
+   "rows": [
+    [
+     "blocks",
+     "6",
+     0.2
+    ],
+    [
+     "blocks",
+     "8",
+     0.1286
+    ],
+    [
+     "blocks",
+     "10",
+     0.127
+    ],
+    [
+     "blocks",
+     "12",
+     0.1061
+    ],
+    [
+     "blocks",
+     "14",
+     0.0997
+    ],
+    [
+     "boundaries",
+     "start +0 months",
+     0.127
+    ],
+    [
+     "boundaries",
+     "start +1 months",
+     0.131
+    ],
+    [
+     "boundaries",
+     "start +2 months",
+     0.1111
+    ],
+    [
+     "boundaries",
+     "start +3 months",
+     0.0873
+    ],
+    [
+     "boundaries",
+     "start +4 months",
+     0.0794
+    ],
+    [
+     "boundaries",
+     "start +5 months",
+     0.1071
+    ],
+    [
+     "leave one year out",
+     "2020",
+     0.1349
+    ],
+    [
+     "leave one year out",
+     "2021",
+     0.2103
+    ],
+    [
+     "leave one year out",
+     "2022",
+     0.0952
+    ],
+    [
+     "leave one year out",
+     "2023",
+     0.0119
+    ],
+    [
+     "leave one year out",
+     "2024",
+     0.0119
+    ],
+    [
+     "leave one year out",
+     "2025",
+     0.2222
+    ],
+    [
+     "date subsampling",
+     "seed 0",
+     0.127
+    ],
+    [
+     "date subsampling",
+     "seed 1",
+     0.1151
+    ],
+    [
+     "date subsampling",
+     "seed 2",
+     0.0952
+    ],
+    [
+     "date subsampling",
+     "seed 3",
+     0.0952
+    ],
+    [
+     "date subsampling",
+     "seed 4",
+     0.123
+    ],
+    [
+     "date subsampling",
+     "seed 5",
+     0.0833
+    ],
+    [
+     "date subsampling",
+     "seed 6",
+     0.0913
+    ],
+    [
+     "date subsampling",
+     "seed 7",
+     0.1151
+    ],
+    [
+     "date subsampling",
+     "seed 8",
+     0.0675
+    ],
+    [
+     "date subsampling",
+     "seed 9",
+     0.123
+    ],
+    [
+     "date subsampling",
+     "seed 10",
+     0.1706
+    ],
+    [
+     "date subsampling",
+     "seed 11",
+     0.1349
+    ],
+    [
+     "date subsampling",
+     "seed 12",
+     0.1627
+    ],
+    [
+     "date subsampling",
+     "seed 13",
+     0.1151
+    ],
+    [
+     "date subsampling",
+     "seed 14",
+     0.1071
+    ],
+    [
+     "date subsampling",
+     "seed 15",
+     0.0992
+    ],
+    [
+     "date subsampling",
+     "seed 16",
+     0.1349
+    ],
+    [
+     "date subsampling",
+     "seed 17",
+     0.0516
+    ],
+    [
+     "date subsampling",
+     "seed 18",
+     0.1508
+    ],
+    [
+     "date subsampling",
+     "seed 19",
+     0.1786
+    ],
+    [
+     "date subsampling",
+     "seed 20",
+     0.1508
+    ],
+    [
+     "date subsampling",
+     "seed 21",
+     0.1151
+    ],
+    [
+     "date subsampling",
+     "seed 22",
+     0.1111
+    ],
+    [
+     "date subsampling",
+     "seed 23",
+     0.0516
+    ],
+    [
+     "date subsampling",
+     "seed 24",
+     0.131
+    ],
+    [
+     "date subsampling",
+     "seed 25",
+     0.127
+    ],
+    [
+     "date subsampling",
+     "seed 26",
+     0.1865
+    ],
+    [
+     "date subsampling",
+     "seed 27",
+     0.0992
+    ],
+    [
+     "date subsampling",
+     "seed 28",
+     0.1786
+    ],
+    [
+     "date subsampling",
+     "seed 29",
+     0.0952
+    ],
+    [
+     "date subsampling",
+     "seed 30",
+     0.123
+    ],
+    [
+     "date subsampling",
+     "seed 31",
+     0.1429
+    ],
+    [
+     "date subsampling",
+     "seed 32",
+     0.127
+    ],
+    [
+     "date subsampling",
+     "seed 33",
+     0.1667
+    ],
+    [
+     "date subsampling",
+     "seed 34",
+     0.119
+    ],
+    [
+     "date subsampling",
+     "seed 35",
+     0.0992
+    ],
+    [
+     "date subsampling",
+     "seed 36",
+     0.123
+    ],
+    [
+     "date subsampling",
+     "seed 37",
+     0.123
+    ],
+    [
+     "date subsampling",
+     "seed 38",
+     0.1667
+    ],
+    [
+     "date subsampling",
+     "seed 39",
+     0.0357
+    ],
+    [
+     "date subsampling",
+     "seed 40",
+     0.1667
+    ],
+    [
+     "date subsampling",
+     "seed 41",
+     0.1706
+    ],
+    [
+     "date subsampling",
+     "seed 42",
+     0.0873
+    ],
+    [
+     "date subsampling",
+     "seed 43",
+     0.1548
+    ],
+    [
+     "date subsampling",
+     "seed 44",
+     0.1151
+    ],
+    [
+     "date subsampling",
+     "seed 45",
+     0.1349
+    ],
+    [
+     "date subsampling",
+     "seed 46",
+     0.131
+    ],
+    [
+     "date subsampling",
+     "seed 47",
+     0.1389
+    ],
+    [
+     "date subsampling",
+     "seed 48",
+     0.127
+    ],
+    [
+     "date subsampling",
+     "seed 49",
+     0.1071
+    ],
+    [
+     "date subsampling",
+     "seed 50",
+     0.1349
+    ],
+    [
+     "date subsampling",
+     "seed 51",
+     0.119
+    ],
+    [
+     "date subsampling",
+     "seed 52",
+     0.0873
+    ],
+    [
+     "date subsampling",
+     "seed 53",
+     0.1548
+    ],
+    [
+     "date subsampling",
+     "seed 54",
+     0.131
+    ],
+    [
+     "date subsampling",
+     "seed 55",
+     0.123
+    ],
+    [
+     "date subsampling",
+     "seed 56",
+     0.119
+    ],
+    [
+     "date subsampling",
+     "seed 57",
+     0.123
+    ],
+    [
+     "date subsampling",
+     "seed 58",
+     0.0794
+    ],
+    [
+     "date subsampling",
+     "seed 59",
+     0.131
+    ],
+    [
+     "date subsampling",
+     "seed 60",
+     0.1151
+    ],
+    [
+     "date subsampling",
+     "seed 61",
+     0.0675
+    ],
+    [
+     "date subsampling",
+     "seed 62",
+     0.119
+    ],
+    [
+     "date subsampling",
+     "seed 63",
+     0.1429
+    ],
+    [
+     "date subsampling",
+     "seed 64",
+     0.0873
+    ],
+    [
+     "date subsampling",
+     "seed 65",
+     0.1032
+    ],
+    [
+     "date subsampling",
+     "seed 66",
+     0.0794
+    ],
+    [
+     "date subsampling",
+     "seed 67",
+     0.0873
+    ],
+    [
+     "date subsampling",
+     "seed 68",
+     0.0754
+    ],
+    [
+     "date subsampling",
+     "seed 69",
+     0.0913
+    ],
+    [
+     "date subsampling",
+     "seed 70",
+     0.0992
+    ],
+    [
+     "date subsampling",
+     "seed 71",
+     0.127
+    ],
+    [
+     "date subsampling",
+     "seed 72",
+     0.0675
+    ],
+    [
+     "date subsampling",
+     "seed 73",
+     0.1111
+    ],
+    [
+     "date subsampling",
+     "seed 74",
+     0.1429
+    ],
+    [
+     "date subsampling",
+     "seed 75",
+     0.0675
+    ],
+    [
+     "date subsampling",
+     "seed 76",
+     0.1032
+    ],
+    [
+     "date subsampling",
+     "seed 77",
+     0.1587
+    ],
+    [
+     "date subsampling",
+     "seed 78",
+     0.0794
+    ],
+    [
+     "date subsampling",
+     "seed 79",
+     0.1151
+    ],
+    [
+     "date subsampling",
+     "seed 80",
+     0.131
+    ],
+    [
+     "date subsampling",
+     "seed 81",
+     0.127
+    ],
+    [
+     "date subsampling",
+     "seed 82",
+     0.1706
+    ],
+    [
+     "date subsampling",
+     "seed 83",
+     0.131
+    ],
+    [
+     "date subsampling",
+     "seed 84",
+     0.1151
+    ],
+    [
+     "date subsampling",
+     "seed 85",
+     0.0873
+    ],
+    [
+     "date subsampling",
+     "seed 86",
+     0.0754
+    ],
+    [
+     "date subsampling",
+     "seed 87",
+     0.0794
+    ],
+    [
+     "date subsampling",
+     "seed 88",
+     0.1468
+    ],
+    [
+     "date subsampling",
+     "seed 89",
+     0.0714
+    ],
+    [
+     "date subsampling",
+     "seed 90",
+     0.119
+    ],
+    [
+     "date subsampling",
+     "seed 91",
+     0.0516
+    ],
+    [
+     "date subsampling",
+     "seed 92",
+     0.1508
+    ],
+    [
+     "date subsampling",
+     "seed 93",
+     0.123
+    ],
+    [
+     "date subsampling",
+     "seed 94",
+     0.0397
+    ],
+    [
+     "date subsampling",
+     "seed 95",
+     0.0794
+    ],
+    [
+     "date subsampling",
+     "seed 96",
+     0.1032
+    ],
+    [
+     "date subsampling",
+     "seed 97",
+     0.1548
+    ],
+    [
+     "date subsampling",
+     "seed 98",
+     0.1389
+    ],
+    [
+     "date subsampling",
+     "seed 99",
+     0.0754
+    ]
+   ],
+   "share_at_or_under_limit": 1.0
+  },
+  "zero (no edge)": {
+   "by_family": {
+    "blocks": {
+     "max": 0.3009,
+     "min": 0.15,
+     "share_at_or_under_limit": 0.8
+    },
+    "boundaries": {
+     "max": 0.381,
+     "min": 0.1865,
+     "share_at_or_under_limit": 0.5
+    },
+    "date subsampling": {
+     "max": 0.5754,
+     "min": 0.0873,
+     "share_at_or_under_limit": 0.49
+    },
+    "leave one year out": {
+     "max": 0.4325,
+     "min": 0.2024,
+     "share_at_or_under_limit": 0.333
+    }
+   },
+   "max": 0.5754,
+   "median": 0.3009,
+   "min": 0.0873,
+   "n": 117,
+   "protocol_value": 0.246,
+   "rows": [
+    [
+     "blocks",
+     "6",
+     0.15
+    ],
+    [
+     "blocks",
+     "8",
+     0.1857
+    ],
+    [
+     "blocks",
+     "10",
+     0.246
+    ],
+    [
+     "blocks",
+     "12",
+     0.3009
+    ],
+    [
+     "blocks",
+     "14",
+     0.1909
+    ],
+    [
+     "boundaries",
+     "start +0 months",
+     0.246
+    ],
+    [
+     "boundaries",
+     "start +1 months",
+     0.1865
+    ],
+    [
+     "boundaries",
+     "start +2 months",
+     0.2421
+    ],
+    [
+     "boundaries",
+     "start +3 months",
+     0.381
+    ],
+    [
+     "boundaries",
+     "start +4 months",
+     0.373
+    ],
+    [
+     "boundaries",
+     "start +5 months",
+     0.3135
+    ],
+    [
+     "leave one year out",
+     "2020",
+     0.3968
+    ],
+    [
+     "leave one year out",
+     "2021",
+     0.2024
+    ],
+    [
+     "leave one year out",
+     "2022",
+     0.2381
+    ],
+    [
+     "leave one year out",
+     "2023",
+     0.373
+    ],
+    [
+     "leave one year out",
+     "2024",
+     0.3333
+    ],
+    [
+     "leave one year out",
+     "2025",
+     0.4325
+    ],
+    [
+     "date subsampling",
+     "seed 0",
+     0.1587
+    ],
+    [
+     "date subsampling",
+     "seed 1",
+     0.4722
+    ],
+    [
+     "date subsampling",
+     "seed 2",
+     0.5079
+    ],
+    [
+     "date subsampling",
+     "seed 3",
+     0.2659
+    ],
+    [
+     "date subsampling",
+     "seed 4",
+     0.2143
+    ],
+    [
+     "date subsampling",
+     "seed 5",
+     0.3056
+    ],
+    [
+     "date subsampling",
+     "seed 6",
+     0.4921
+    ],
+    [
+     "date subsampling",
+     "seed 7",
+     0.2421
+    ],
+    [
+     "date subsampling",
+     "seed 8",
+     0.1944
+    ],
+    [
+     "date subsampling",
+     "seed 9",
+     0.2738
+    ],
+    [
+     "date subsampling",
+     "seed 10",
+     0.5
+    ],
+    [
+     "date subsampling",
+     "seed 11",
+     0.2341
+    ],
+    [
+     "date subsampling",
+     "seed 12",
+     0.2024
+    ],
+    [
+     "date subsampling",
+     "seed 13",
+     0.2738
+    ],
+    [
+     "date subsampling",
+     "seed 14",
+     0.3333
+    ],
+    [
+     "date subsampling",
+     "seed 15",
+     0.1984
+    ],
+    [
+     "date subsampling",
+     "seed 16",
+     0.2897
+    ],
+    [
+     "date subsampling",
+     "seed 17",
+     0.2857
+    ],
+    [
+     "date subsampling",
+     "seed 18",
+     0.377
+    ],
+    [
+     "date subsampling",
+     "seed 19",
+     0.3452
+    ],
+    [
+     "date subsampling",
+     "seed 20",
+     0.2817
+    ],
+    [
+     "date subsampling",
+     "seed 21",
+     0.1667
+    ],
+    [
+     "date subsampling",
+     "seed 22",
+     0.2857
+    ],
+    [
+     "date subsampling",
+     "seed 23",
+     0.1667
+    ],
+    [
+     "date subsampling",
+     "seed 24",
+     0.3413
+    ],
+    [
+     "date subsampling",
+     "seed 25",
+     0.2381
+    ],
+    [
+     "date subsampling",
+     "seed 26",
+     0.3056
+    ],
+    [
+     "date subsampling",
+     "seed 27",
+     0.1429
+    ],
+    [
+     "date subsampling",
+     "seed 28",
+     0.2619
+    ],
+    [
+     "date subsampling",
+     "seed 29",
+     0.2817
+    ],
+    [
+     "date subsampling",
+     "seed 30",
+     0.2183
+    ],
+    [
+     "date subsampling",
+     "seed 31",
+     0.0873
+    ],
+    [
+     "date subsampling",
+     "seed 32",
+     0.1746
+    ],
+    [
+     "date subsampling",
+     "seed 33",
+     0.3333
+    ],
+    [
+     "date subsampling",
+     "seed 34",
+     0.3413
+    ],
+    [
+     "date subsampling",
+     "seed 35",
+     0.254
+    ],
+    [
+     "date subsampling",
+     "seed 36",
+     0.4167
+    ],
+    [
+     "date subsampling",
+     "seed 37",
+     0.2976
+    ],
+    [
+     "date subsampling",
+     "seed 38",
+     0.2063
+    ],
+    [
+     "date subsampling",
+     "seed 39",
+     0.2063
+    ],
+    [
+     "date subsampling",
+     "seed 40",
+     0.4405
+    ],
+    [
+     "date subsampling",
+     "seed 41",
+     0.2817
+    ],
+    [
+     "date subsampling",
+     "seed 42",
+     0.4484
+    ],
+    [
+     "date subsampling",
+     "seed 43",
+     0.3889
+    ],
+    [
+     "date subsampling",
+     "seed 44",
+     0.2262
+    ],
+    [
+     "date subsampling",
+     "seed 45",
+     0.25
+    ],
+    [
+     "date subsampling",
+     "seed 46",
+     0.4444
+    ],
+    [
+     "date subsampling",
+     "seed 47",
+     0.1984
+    ],
+    [
+     "date subsampling",
+     "seed 48",
+     0.3333
+    ],
+    [
+     "date subsampling",
+     "seed 49",
+     0.3492
+    ],
+    [
+     "date subsampling",
+     "seed 50",
+     0.246
+    ],
+    [
+     "date subsampling",
+     "seed 51",
+     0.4167
+    ],
+    [
+     "date subsampling",
+     "seed 52",
+     0.369
+    ],
+    [
+     "date subsampling",
+     "seed 53",
+     0.4365
+    ],
+    [
+     "date subsampling",
+     "seed 54",
+     0.5119
+    ],
+    [
+     "date subsampling",
+     "seed 55",
+     0.1627
+    ],
+    [
+     "date subsampling",
+     "seed 56",
+     0.127
+    ],
+    [
+     "date subsampling",
+     "seed 57",
+     0.4325
+    ],
+    [
+     "date subsampling",
+     "seed 58",
+     0.5754
+    ],
+    [
+     "date subsampling",
+     "seed 59",
+     0.4683
+    ],
+    [
+     "date subsampling",
+     "seed 60",
+     0.4444
+    ],
+    [
+     "date subsampling",
+     "seed 61",
+     0.2897
+    ],
+    [
+     "date subsampling",
+     "seed 62",
+     0.2302
+    ],
+    [
+     "date subsampling",
+     "seed 63",
+     0.2817
+    ],
+    [
+     "date subsampling",
+     "seed 64",
+     0.4246
+    ],
+    [
+     "date subsampling",
+     "seed 65",
+     0.2421
+    ],
+    [
+     "date subsampling",
+     "seed 66",
+     0.1746
+    ],
+    [
+     "date subsampling",
+     "seed 67",
+     0.1865
+    ],
+    [
+     "date subsampling",
+     "seed 68",
+     0.4722
+    ],
+    [
+     "date subsampling",
+     "seed 69",
+     0.3651
+    ],
+    [
+     "date subsampling",
+     "seed 70",
+     0.3016
+    ],
+    [
+     "date subsampling",
+     "seed 71",
+     0.5079
+    ],
+    [
+     "date subsampling",
+     "seed 72",
+     0.3452
+    ],
+    [
+     "date subsampling",
+     "seed 73",
+     0.3532
+    ],
+    [
+     "date subsampling",
+     "seed 74",
+     0.4087
+    ],
+    [
+     "date subsampling",
+     "seed 75",
+     0.1508
+    ],
+    [
+     "date subsampling",
+     "seed 76",
+     0.3968
+    ],
+    [
+     "date subsampling",
+     "seed 77",
+     0.2302
+    ],
+    [
+     "date subsampling",
+     "seed 78",
+     0.3214
+    ],
+    [
+     "date subsampling",
+     "seed 79",
+     0.3492
+    ],
+    [
+     "date subsampling",
+     "seed 80",
+     0.4087
+    ],
+    [
+     "date subsampling",
+     "seed 81",
+     0.2421
+    ],
+    [
+     "date subsampling",
+     "seed 82",
+     0.5079
+    ],
+    [
+     "date subsampling",
+     "seed 83",
+     0.4365
+    ],
+    [
+     "date subsampling",
+     "seed 84",
+     0.4008
+    ],
+    [
+     "date subsampling",
+     "seed 85",
+     0.25
+    ],
+    [
+     "date subsampling",
+     "seed 86",
+     0.3452
+    ],
+    [
+     "date subsampling",
+     "seed 87",
+     0.5238
+    ],
+    [
+     "date subsampling",
+     "seed 88",
+     0.1548
+    ],
+    [
+     "date subsampling",
+     "seed 89",
+     0.4087
+    ],
+    [
+     "date subsampling",
+     "seed 90",
+     0.3294
+    ],
+    [
+     "date subsampling",
+     "seed 91",
+     0.4365
+    ],
+    [
+     "date subsampling",
+     "seed 92",
+     0.2778
+    ],
+    [
+     "date subsampling",
+     "seed 93",
+     0.2302
+    ],
+    [
+     "date subsampling",
+     "seed 94",
+     0.5635
+    ],
+    [
+     "date subsampling",
+     "seed 95",
+     0.2421
+    ],
+    [
+     "date subsampling",
+     "seed 96",
+     0.4048
+    ],
+    [
+     "date subsampling",
+     "seed 97",
+     0.5159
+    ],
+    [
+     "date subsampling",
+     "seed 98",
+     0.4167
+    ],
+    [
+     "date subsampling",
+     "seed 99",
+     0.1151
+    ]
+   ],
+   "share_at_or_under_limit": 0.496
+  }
+ },
+ "git": [
+  "3f5f3b1a874d3f1725de5b747d099f4d6e993202",
+  false
+ ],
+ "limit": 0.3,
+ "opt_bull_put_spread": {
+  "reading": "unstable",
+  "settings": {
+   "E4 (no liquidity policy)": {
+    "by_family": {
+     "blocks": {
+      "max": 0.5,
+      "min": 0.3564,
+      "share_at_or_under_limit": 0.0
+     },
+     "boundaries": {
+      "max": 0.5397,
+      "min": 0.377,
+      "share_at_or_under_limit": 0.0
+     },
+     "date subsampling": {
+      "max": 0.75,
+      "min": 0.0873,
+      "share_at_or_under_limit": 0.09
+     },
+     "leave one year out": {
+      "max": 0.7698,
+      "min": 0.1032,
+      "share_at_or_under_limit": 0.167
+     }
+    },
+    "max": 0.7698,
+    "median": 0.4881,
+    "min": 0.0873,
+    "n": 117,
+    "protocol_value": 0.4048,
+    "rows": [
+     [
+      "blocks",
+      "6",
+      0.5
+     ],
+     [
+      "blocks",
+      "8",
+      0.4429
+     ],
+     [
+      "blocks",
+      "10",
+      0.4048
+     ],
+     [
+      "blocks",
+      "12",
+      0.4708
+     ],
+     [
+      "blocks",
+      "14",
+      0.3564
+     ],
+     [
+      "boundaries",
+      "start +0 months",
+      0.4048
+     ],
+     [
+      "boundaries",
+      "start +1 months",
+      0.377
+     ],
+     [
+      "boundaries",
+      "start +2 months",
+      0.381
+     ],
+     [
+      "boundaries",
+      "start +3 months",
+      0.3889
+     ],
+     [
+      "boundaries",
+      "start +4 months",
+      0.5397
+     ],
+     [
+      "boundaries",
+      "start +5 months",
+      0.5119
+     ],
+     [
+      "leave one year out",
+      "2020",
+      0.5556
+     ],
+     [
+      "leave one year out",
+      "2021",
+      0.1032
+     ],
+     [
+      "leave one year out",
+      "2022",
+      0.5873
+     ],
+     [
+      "leave one year out",
+      "2023",
+      0.5198
+     ],
+     [
+      "leave one year out",
+      "2024",
+      0.7698
+     ],
+     [
+      "leave one year out",
+      "2025",
+      0.5754
+     ],
+     [
+      "date subsampling",
+      "seed 0",
+      0.4524
+     ],
+     [
+      "date subsampling",
+      "seed 1",
+      0.4444
+     ],
+     [
+      "date subsampling",
+      "seed 2",
+      0.3413
+     ],
+     [
+      "date subsampling",
+      "seed 3",
+      0.1627
+     ],
+     [
+      "date subsampling",
+      "seed 4",
+      0.4246
+     ],
+     [
+      "date subsampling",
+      "seed 5",
+      0.5357
+     ],
+     [
+      "date subsampling",
+      "seed 6",
+      0.5476
+     ],
+     [
+      "date subsampling",
+      "seed 7",
+      0.3968
+     ],
+     [
+      "date subsampling",
+      "seed 8",
+      0.3452
+     ],
+     [
+      "date subsampling",
+      "seed 9",
+      0.5476
+     ],
+     [
+      "date subsampling",
+      "seed 10",
+      0.5317
+     ],
+     [
+      "date subsampling",
+      "seed 11",
+      0.5317
+     ],
+     [
+      "date subsampling",
+      "seed 12",
+      0.3968
+     ],
+     [
+      "date subsampling",
+      "seed 13",
+      0.4762
+     ],
+     [
+      "date subsampling",
+      "seed 14",
+      0.5397
+     ],
+     [
+      "date subsampling",
+      "seed 15",
+      0.4841
+     ],
+     [
+      "date subsampling",
+      "seed 16",
+      0.5397
+     ],
+     [
+      "date subsampling",
+      "seed 17",
+      0.5635
+     ],
+     [
+      "date subsampling",
+      "seed 18",
+      0.623
+     ],
+     [
+      "date subsampling",
+      "seed 19",
+      0.7183
+     ],
+     [
+      "date subsampling",
+      "seed 20",
+      0.6349
+     ],
+     [
+      "date subsampling",
+      "seed 21",
+      0.5476
+     ],
+     [
+      "date subsampling",
+      "seed 22",
+      0.5516
+     ],
+     [
+      "date subsampling",
+      "seed 23",
+      0.4841
+     ],
+     [
+      "date subsampling",
+      "seed 24",
+      0.5754
+     ],
+     [
+      "date subsampling",
+      "seed 25",
+      0.5238
+     ],
+     [
+      "date subsampling",
+      "seed 26",
+      0.2341
+     ],
+     [
+      "date subsampling",
+      "seed 27",
+      0.3016
+     ],
+     [
+      "date subsampling",
+      "seed 28",
+      0.3175
+     ],
+     [
+      "date subsampling",
+      "seed 29",
+      0.3492
+     ],
+     [
+      "date subsampling",
+      "seed 30",
+      0.4087
+     ],
+     [
+      "date subsampling",
+      "seed 31",
+      0.4683
+     ],
+     [
+      "date subsampling",
+      "seed 32",
+      0.4643
+     ],
+     [
+      "date subsampling",
+      "seed 33",
+      0.5238
+     ],
+     [
+      "date subsampling",
+      "seed 34",
+      0.5317
+     ],
+     [
+      "date subsampling",
+      "seed 35",
+      0.3056
+     ],
+     [
+      "date subsampling",
+      "seed 36",
+      0.2024
+     ],
+     [
+      "date subsampling",
+      "seed 37",
+      0.504
+     ],
+     [
+      "date subsampling",
+      "seed 38",
+      0.3373
+     ],
+     [
+      "date subsampling",
+      "seed 39",
+      0.4405
+     ],
+     [
+      "date subsampling",
+      "seed 40",
+      0.3571
+     ],
+     [
+      "date subsampling",
+      "seed 41",
+      0.5119
+     ],
+     [
+      "date subsampling",
+      "seed 42",
+      0.4762
+     ],
+     [
+      "date subsampling",
+      "seed 43",
+      0.5397
+     ],
+     [
+      "date subsampling",
+      "seed 44",
+      0.5635
+     ],
+     [
+      "date subsampling",
+      "seed 45",
+      0.5119
+     ],
+     [
+      "date subsampling",
+      "seed 46",
+      0.5794
+     ],
+     [
+      "date subsampling",
+      "seed 47",
+      0.3413
+     ],
+     [
+      "date subsampling",
+      "seed 48",
+      0.3452
+     ],
+     [
+      "date subsampling",
+      "seed 49",
+      0.0873
+     ],
+     [
+      "date subsampling",
+      "seed 50",
+      0.5159
+     ],
+     [
+      "date subsampling",
+      "seed 51",
+      0.4048
+     ],
+     [
+      "date subsampling",
+      "seed 52",
+      0.6587
+     ],
+     [
+      "date subsampling",
+      "seed 53",
+      0.6508
+     ],
+     [
+      "date subsampling",
+      "seed 54",
+      0.4206
+     ],
+     [
+      "date subsampling",
+      "seed 55",
+      0.5357
+     ],
+     [
+      "date subsampling",
+      "seed 56",
+      0.5794
+     ],
+     [
+      "date subsampling",
+      "seed 57",
+      0.6151
+     ],
+     [
+      "date subsampling",
+      "seed 58",
+      0.4881
+     ],
+     [
+      "date subsampling",
+      "seed 59",
+      0.4881
+     ],
+     [
+      "date subsampling",
+      "seed 60",
+      0.631
+     ],
+     [
+      "date subsampling",
+      "seed 61",
+      0.5556
+     ],
+     [
+      "date subsampling",
+      "seed 62",
+      0.3056
+     ],
+     [
+      "date subsampling",
+      "seed 63",
+      0.3413
+     ],
+     [
+      "date subsampling",
+      "seed 64",
+      0.75
+     ],
+     [
+      "date subsampling",
+      "seed 65",
+      0.4603
+     ],
+     [
+      "date subsampling",
+      "seed 66",
+      0.5675
+     ],
+     [
+      "date subsampling",
+      "seed 67",
+      0.3968
+     ],
+     [
+      "date subsampling",
+      "seed 68",
+      0.5278
+     ],
+     [
+      "date subsampling",
+      "seed 69",
+      0.2183
+     ],
+     [
+      "date subsampling",
+      "seed 70",
+      0.5992
+     ],
+     [
+      "date subsampling",
+      "seed 71",
+      0.5238
+     ],
+     [
+      "date subsampling",
+      "seed 72",
+      0.2897
+     ],
+     [
+      "date subsampling",
+      "seed 73",
+      0.6825
+     ],
+     [
+      "date subsampling",
+      "seed 74",
+      0.6944
+     ],
+     [
+      "date subsampling",
+      "seed 75",
+      0.4127
+     ],
+     [
+      "date subsampling",
+      "seed 76",
+      0.496
+     ],
+     [
+      "date subsampling",
+      "seed 77",
+      0.4881
+     ],
+     [
+      "date subsampling",
+      "seed 78",
+      0.4603
+     ],
+     [
+      "date subsampling",
+      "seed 79",
+      0.4325
+     ],
+     [
+      "date subsampling",
+      "seed 80",
+      0.4722
+     ],
+     [
+      "date subsampling",
+      "seed 81",
+      0.5476
+     ],
+     [
+      "date subsampling",
+      "seed 82",
+      0.5476
+     ],
+     [
+      "date subsampling",
+      "seed 83",
+      0.3373
+     ],
+     [
+      "date subsampling",
+      "seed 84",
+      0.5833
+     ],
+     [
+      "date subsampling",
+      "seed 85",
+      0.4127
+     ],
+     [
+      "date subsampling",
+      "seed 86",
+      0.2619
+     ],
+     [
+      "date subsampling",
+      "seed 87",
+      0.7063
+     ],
+     [
+      "date subsampling",
+      "seed 88",
+      0.5556
+     ],
+     [
+      "date subsampling",
+      "seed 89",
+      0.1865
+     ],
+     [
+      "date subsampling",
+      "seed 90",
+      0.5873
+     ],
+     [
+      "date subsampling",
+      "seed 91",
+      0.4444
+     ],
+     [
+      "date subsampling",
+      "seed 92",
+      0.6667
+     ],
+     [
+      "date subsampling",
+      "seed 93",
+      0.4722
+     ],
+     [
+      "date subsampling",
+      "seed 94",
+      0.7103
+     ],
+     [
+      "date subsampling",
+      "seed 95",
+      0.3929
+     ],
+     [
+      "date subsampling",
+      "seed 96",
+      0.4206
+     ],
+     [
+      "date subsampling",
+      "seed 97",
+      0.5079
+     ],
+     [
+      "date subsampling",
+      "seed 98",
+      0.246
+     ],
+     [
+      "date subsampling",
+      "seed 99",
+      0.4722
+     ]
+    ],
+    "share_at_or_under_limit": 0.085,
+    "variant_avg_r": {
+     "base": 0.0505,
+     "short_mult=0.75": 0.0443,
+     "short_mult=0.75,wing_mult=1.75": 0.0589,
+     "short_mult=0.75,wing_mult=2.0": 0.0518,
+     "short_mult=1.25": 0.0253,
+     "short_mult=1.25,wing_mult=1.75": 0.0349,
+     "short_mult=1.25,wing_mult=2.0": 0.0251,
+     "wing_mult=1.75": 0.0487,
+     "wing_mult=2.0": 0.0391
+    }
+   },
+   "adverse": {
+    "by_family": {
+     "blocks": {
+      "max": 0.2381,
+      "min": 0.1177,
+      "share_at_or_under_limit": 1.0
+     },
+     "boundaries": {
+      "max": 0.2976,
+      "min": 0.1151,
+      "share_at_or_under_limit": 1.0
+     },
+     "date subsampling": {
+      "max": 0.5476,
+      "min": 0.0198,
+      "share_at_or_under_limit": 0.92
+     },
+     "leave one year out": {
+      "max": 0.3413,
+      "min": 0.1151,
+      "share_at_or_under_limit": 0.833
+     }
+    },
+    "max": 0.5476,
+    "median": 0.1865,
+    "min": 0.0198,
+    "n": 117,
+    "protocol_value": 0.127,
+    "rows": [
+     [
+      "blocks",
+      "6",
+      0.15
+     ],
+     [
+      "blocks",
+      "8",
+      0.1429
+     ],
+     [
+      "blocks",
+      "10",
+      0.127
+     ],
+     [
+      "blocks",
+      "12",
+      0.2381
+     ],
+     [
+      "blocks",
+      "14",
+      0.1177
+     ],
+     [
+      "boundaries",
+      "start +0 months",
+      0.127
+     ],
+     [
+      "boundaries",
+      "start +1 months",
+      0.119
+     ],
+     [
+      "boundaries",
+      "start +2 months",
+      0.1151
+     ],
+     [
+      "boundaries",
+      "start +3 months",
+      0.1508
+     ],
+     [
+      "boundaries",
+      "start +4 months",
+      0.2976
+     ],
+     [
+      "boundaries",
+      "start +5 months",
+      0.2738
+     ],
+     [
+      "leave one year out",
+      "2020",
+      0.1865
+     ],
+     [
+      "leave one year out",
+      "2021",
+      0.1151
+     ],
+     [
+      "leave one year out",
+      "2022",
+      0.2341
+     ],
+     [
+      "leave one year out",
+      "2023",
+      0.2183
+     ],
+     [
+      "leave one year out",
+      "2024",
+      0.3413
+     ],
+     [
+      "leave one year out",
+      "2025",
+      0.2183
+     ],
+     [
+      "date subsampling",
+      "seed 0",
+      0.1548
+     ],
+     [
+      "date subsampling",
+      "seed 1",
+      0.2857
+     ],
+     [
+      "date subsampling",
+      "seed 2",
+      0.1151
+     ],
+     [
+      "date subsampling",
+      "seed 3",
+      0.0992
+     ],
+     [
+      "date subsampling",
+      "seed 4",
+      0.1706
+     ],
+     [
+      "date subsampling",
+      "seed 5",
+      0.1706
+     ],
+     [
+      "date subsampling",
+      "seed 6",
+      0.1706
+     ],
+     [
+      "date subsampling",
+      "seed 7",
+      0.2619
+     ],
+     [
+      "date subsampling",
+      "seed 8",
+      0.1429
+     ],
+     [
+      "date subsampling",
+      "seed 9",
+      0.1786
+     ],
+     [
+      "date subsampling",
+      "seed 10",
+      0.2183
+     ],
+     [
+      "date subsampling",
+      "seed 11",
+      0.1984
+     ],
+     [
+      "date subsampling",
+      "seed 12",
+      0.0833
+     ],
+     [
+      "date subsampling",
+      "seed 13",
+      0.1984
+     ],
+     [
+      "date subsampling",
+      "seed 14",
+      0.254
+     ],
+     [
+      "date subsampling",
+      "seed 15",
+      0.1667
+     ],
+     [
+      "date subsampling",
+      "seed 16",
+      0.2222
+     ],
+     [
+      "date subsampling",
+      "seed 17",
+      0.2619
+     ],
+     [
+      "date subsampling",
+      "seed 18",
+      0.2579
+     ],
+     [
+      "date subsampling",
+      "seed 19",
+      0.246
+     ],
+     [
+      "date subsampling",
+      "seed 20",
+      0.2222
+     ],
+     [
+      "date subsampling",
+      "seed 21",
+      0.2024
+     ],
+     [
+      "date subsampling",
+      "seed 22",
+      0.2063
+     ],
+     [
+      "date subsampling",
+      "seed 23",
+      0.1905
+     ],
+     [
+      "date subsampling",
+      "seed 24",
+      0.1905
+     ],
+     [
+      "date subsampling",
+      "seed 25",
+      0.1825
+     ],
+     [
+      "date subsampling",
+      "seed 26",
+      0.1706
+     ],
+     [
+      "date subsampling",
+      "seed 27",
+      0.1786
+     ],
+     [
+      "date subsampling",
+      "seed 28",
+      0.1587
+     ],
+     [
+      "date subsampling",
+      "seed 29",
+      0.0714
+     ],
+     [
+      "date subsampling",
+      "seed 30",
+      0.2619
+     ],
+     [
+      "date subsampling",
+      "seed 31",
+      0.246
+     ],
+     [
+      "date subsampling",
+      "seed 32",
+      0.1587
+     ],
+     [
+      "date subsampling",
+      "seed 33",
+      0.1429
+     ],
+     [
+      "date subsampling",
+      "seed 34",
+      0.1865
+     ],
+     [
+      "date subsampling",
+      "seed 35",
+      0.1865
+     ],
+     [
+      "date subsampling",
+      "seed 36",
+      0.0952
+     ],
+     [
+      "date subsampling",
+      "seed 37",
+      0.2024
+     ],
+     [
+      "date subsampling",
+      "seed 38",
+      0.1111
+     ],
+     [
+      "date subsampling",
+      "seed 39",
+      0.2341
+     ],
+     [
+      "date subsampling",
+      "seed 40",
+      0.1349
+     ],
+     [
+      "date subsampling",
+      "seed 41",
+      0.123
+     ],
+     [
+      "date subsampling",
+      "seed 42",
+      0.1746
+     ],
+     [
+      "date subsampling",
+      "seed 43",
+      0.1746
+     ],
+     [
+      "date subsampling",
+      "seed 44",
+      0.246
+     ],
+     [
+      "date subsampling",
+      "seed 45",
+      0.1548
+     ],
+     [
+      "date subsampling",
+      "seed 46",
+      0.2381
+     ],
+     [
+      "date subsampling",
+      "seed 47",
+      0.2143
+     ],
+     [
+      "date subsampling",
+      "seed 48",
+      0.1667
+     ],
+     [
+      "date subsampling",
+      "seed 49",
+      0.0198
+     ],
+     [
+      "date subsampling",
+      "seed 50",
+      0.1984
+     ],
+     [
+      "date subsampling",
+      "seed 51",
+      0.2262
+     ],
+     [
+      "date subsampling",
+      "seed 52",
+      0.1944
+     ],
+     [
+      "date subsampling",
+      "seed 53",
+      0.2619
+     ],
+     [
+      "date subsampling",
+      "seed 54",
+      0.1905
+     ],
+     [
+      "date subsampling",
+      "seed 55",
+      0.1944
+     ],
+     [
+      "date subsampling",
+      "seed 56",
+      0.2183
+     ],
+     [
+      "date subsampling",
+      "seed 57",
+      0.2024
+     ],
+     [
+      "date subsampling",
+      "seed 58",
+      0.1825
+     ],
+     [
+      "date subsampling",
+      "seed 59",
+      0.1508
+     ],
+     [
+      "date subsampling",
+      "seed 60",
+      0.2143
+     ],
+     [
+      "date subsampling",
+      "seed 61",
+      0.2302
+     ],
+     [
+      "date subsampling",
+      "seed 62",
+      0.0952
+     ],
+     [
+      "date subsampling",
+      "seed 63",
+      0.1627
+     ],
+     [
+      "date subsampling",
+      "seed 64",
+      0.3452
+     ],
+     [
+      "date subsampling",
+      "seed 65",
+      0.2143
+     ],
+     [
+      "date subsampling",
+      "seed 66",
+      0.3294
+     ],
+     [
+      "date subsampling",
+      "seed 67",
+      0.1468
+     ],
+     [
+      "date subsampling",
+      "seed 68",
+      0.2579
+     ],
+     [
+      "date subsampling",
+      "seed 69",
+      0.0317
+     ],
+     [
+      "date subsampling",
+      "seed 70",
+      0.3056
+     ],
+     [
+      "date subsampling",
+      "seed 71",
+      0.2063
+     ],
+     [
+      "date subsampling",
+      "seed 72",
+      0.0754
+     ],
+     [
+      "date subsampling",
+      "seed 73",
+      0.3492
+     ],
+     [
+      "date subsampling",
+      "seed 74",
+      0.4325
+     ],
+     [
+      "date subsampling",
+      "seed 75",
+      0.127
+     ],
+     [
+      "date subsampling",
+      "seed 76",
+      0.1746
+     ],
+     [
+      "date subsampling",
+      "seed 77",
+      0.1984
+     ],
+     [
+      "date subsampling",
+      "seed 78",
+      0.1865
+     ],
+     [
+      "date subsampling",
+      "seed 79",
+      0.0437
+     ],
+     [
+      "date subsampling",
+      "seed 80",
+      0.2183
+     ],
+     [
+      "date subsampling",
+      "seed 81",
+      0.1587
+     ],
+     [
+      "date subsampling",
+      "seed 82",
+      0.2063
+     ],
+     [
+      "date subsampling",
+      "seed 83",
+      0.1151
+     ],
+     [
+      "date subsampling",
+      "seed 84",
+      0.2143
+     ],
+     [
+      "date subsampling",
+      "seed 85",
+      0.0675
+     ],
+     [
+      "date subsampling",
+      "seed 86",
+      0.0992
+     ],
+     [
+      "date subsampling",
+      "seed 87",
+      0.3611
+     ],
+     [
+      "date subsampling",
+      "seed 88",
+      0.373
+     ],
+     [
+      "date subsampling",
+      "seed 89",
+      0.0556
+     ],
+     [
+      "date subsampling",
+      "seed 90",
+      0.1746
+     ],
+     [
+      "date subsampling",
+      "seed 91",
+      0.1786
+     ],
+     [
+      "date subsampling",
+      "seed 92",
+      0.2381
+     ],
+     [
+      "date subsampling",
+      "seed 93",
+      0.1429
+     ],
+     [
+      "date subsampling",
+      "seed 94",
+      0.5476
+     ],
+     [
+      "date subsampling",
+      "seed 95",
+      0.127
+     ],
+     [
+      "date subsampling",
+      "seed 96",
+      0.2103
+     ],
+     [
+      "date subsampling",
+      "seed 97",
+      0.1706
+     ],
+     [
+      "date subsampling",
+      "seed 98",
+      0.0794
+     ],
+     [
+      "date subsampling",
+      "seed 99",
+      0.1865
+     ]
+    ],
+    "share_at_or_under_limit": 0.923,
+    "variant_avg_r": {
+     "base": 0.0414,
+     "short_mult=0.75": 0.0376,
+     "short_mult=0.75,wing_mult=1.75": 0.057,
+     "short_mult=0.75,wing_mult=2.0": 0.0492,
+     "short_mult=1.25": 0.0026,
+     "short_mult=1.25,wing_mult=1.75": 0.0158,
+     "short_mult=1.25,wing_mult=2.0": 0.0205,
+     "wing_mult=1.75": 0.04,
+     "wing_mult=2.0": 0.0277
+    }
+   },
+   "base": {
+    "by_family": {
+     "blocks": {
+      "max": 0.3604,
+      "min": 0.2381,
+      "share_at_or_under_limit": 0.4
+     },
+     "boundaries": {
+      "max": 0.4206,
+      "min": 0.2183,
+      "share_at_or_under_limit": 0.667
+     },
+     "date subsampling": {
+      "max": 0.6706,
+      "min": 0.0754,
+      "share_at_or_under_limit": 0.44
+     },
+     "leave one year out": {
+      "max": 0.5357,
+      "min": 0.1032,
+      "share_at_or_under_limit": 0.167
+     }
+    },
+    "max": 0.6706,
+    "median": 0.3175,
+    "min": 0.0754,
+    "n": 117,
+    "protocol_value": 0.2381,
+    "rows": [
+     [
+      "blocks",
+      "6",
+      0.35
+     ],
+     [
+      "blocks",
+      "8",
+      0.3571
+     ],
+     [
+      "blocks",
+      "10",
+      0.2381
+     ],
+     [
+      "blocks",
+      "12",
+      0.3604
+     ],
+     [
+      "blocks",
+      "14",
+      0.2512
+     ],
+     [
+      "boundaries",
+      "start +0 months",
+      0.2381
+     ],
+     [
+      "boundaries",
+      "start +1 months",
+      0.2183
+     ],
+     [
+      "boundaries",
+      "start +2 months",
+      0.2976
+     ],
+     [
+      "boundaries",
+      "start +3 months",
+      0.2619
+     ],
+     [
+      "boundaries",
+      "start +4 months",
+      0.4206
+     ],
+     [
+      "boundaries",
+      "start +5 months",
+      0.3889
+     ],
+     [
+      "leave one year out",
+      "2020",
+      0.3492
+     ],
+     [
+      "leave one year out",
+      "2021",
+      0.1032
+     ],
+     [
+      "leave one year out",
+      "2022",
+      0.4167
+     ],
+     [
+      "leave one year out",
+      "2023",
+      0.3175
+     ],
+     [
+      "leave one year out",
+      "2024",
+      0.5357
+     ],
+     [
+      "leave one year out",
+      "2025",
+      0.3571
+     ],
+     [
+      "date subsampling",
+      "seed 0",
+      0.2738
+     ],
+     [
+      "date subsampling",
+      "seed 1",
+      0.4524
+     ],
+     [
+      "date subsampling",
+      "seed 2",
+      0.2698
+     ],
+     [
+      "date subsampling",
+      "seed 3",
+      0.1627
+     ],
+     [
+      "date subsampling",
+      "seed 4",
+      0.254
+     ],
+     [
+      "date subsampling",
+      "seed 5",
+      0.3095
+     ],
+     [
+      "date subsampling",
+      "seed 6",
+      0.3214
+     ],
+     [
+      "date subsampling",
+      "seed 7",
+      0.3016
+     ],
+     [
+      "date subsampling",
+      "seed 8",
+      0.2103
+     ],
+     [
+      "date subsampling",
+      "seed 9",
+      0.3135
+     ],
+     [
+      "date subsampling",
+      "seed 10",
+      0.3492
+     ],
+     [
+      "date subsampling",
+      "seed 11",
+      0.3532
+     ],
+     [
+      "date subsampling",
+      "seed 12",
+      0.2778
+     ],
+     [
+      "date subsampling",
+      "seed 13",
+      0.3135
+     ],
+     [
+      "date subsampling",
+      "seed 14",
+      0.3294
+     ],
+     [
+      "date subsampling",
+      "seed 15",
+      0.2897
+     ],
+     [
+      "date subsampling",
+      "seed 16",
+      0.3651
+     ],
+     [
+      "date subsampling",
+      "seed 17",
+      0.4008
+     ],
+     [
+      "date subsampling",
+      "seed 18",
+      0.4802
+     ],
+     [
+      "date subsampling",
+      "seed 19",
+      0.4167
+     ],
+     [
+      "date subsampling",
+      "seed 20",
+      0.3968
+     ],
+     [
+      "date subsampling",
+      "seed 21",
+      0.3651
+     ],
+     [
+      "date subsampling",
+      "seed 22",
+      0.3651
+     ],
+     [
+      "date subsampling",
+      "seed 23",
+      0.3254
+     ],
+     [
+      "date subsampling",
+      "seed 24",
+      0.3492
+     ],
+     [
+      "date subsampling",
+      "seed 25",
+      0.3373
+     ],
+     [
+      "date subsampling",
+      "seed 26",
+      0.1865
+     ],
+     [
+      "date subsampling",
+      "seed 27",
+      0.2937
+     ],
+     [
+      "date subsampling",
+      "seed 28",
+      0.2183
+     ],
+     [
+      "date subsampling",
+      "seed 29",
+      0.1865
+     ],
+     [
+      "date subsampling",
+      "seed 30",
+      0.2698
+     ],
+     [
+      "date subsampling",
+      "seed 31",
+      0.3056
+     ],
+     [
+      "date subsampling",
+      "seed 32",
+      0.2341
+     ],
+     [
+      "date subsampling",
+      "seed 33",
+      0.3532
+     ],
+     [
+      "date subsampling",
+      "seed 34",
+      0.2817
+     ],
+     [
+      "date subsampling",
+      "seed 35",
+      0.2063
+     ],
+     [
+      "date subsampling",
+      "seed 36",
+      0.1627
+     ],
+     [
+      "date subsampling",
+      "seed 37",
+      0.3611
+     ],
+     [
+      "date subsampling",
+      "seed 38",
+      0.3254
+     ],
+     [
+      "date subsampling",
+      "seed 39",
+      0.2897
+     ],
+     [
+      "date subsampling",
+      "seed 40",
+      0.1944
+     ],
+     [
+      "date subsampling",
+      "seed 41",
+      0.2976
+     ],
+     [
+      "date subsampling",
+      "seed 42",
+      0.2976
+     ],
+     [
+      "date subsampling",
+      "seed 43",
+      0.3095
+     ],
+     [
+      "date subsampling",
+      "seed 44",
+      0.3849
+     ],
+     [
+      "date subsampling",
+      "seed 45",
+      0.2778
+     ],
+     [
+      "date subsampling",
+      "seed 46",
+      0.3452
+     ],
+     [
+      "date subsampling",
+      "seed 47",
+      0.3373
+     ],
+     [
+      "date subsampling",
+      "seed 48",
+      0.2143
+     ],
+     [
+      "date subsampling",
+      "seed 49",
+      0.0754
+     ],
+     [
+      "date subsampling",
+      "seed 50",
+      0.3214
+     ],
+     [
+      "date subsampling",
+      "seed 51",
+      0.2619
+     ],
+     [
+      "date subsampling",
+      "seed 52",
+      0.4008
+     ],
+     [
+      "date subsampling",
+      "seed 53",
+      0.4444
+     ],
+     [
+      "date subsampling",
+      "seed 54",
+      0.2817
+     ],
+     [
+      "date subsampling",
+      "seed 55",
+      0.3333
+     ],
+     [
+      "date subsampling",
+      "seed 56",
+      0.4127
+     ],
+     [
+      "date subsampling",
+      "seed 57",
+      0.4048
+     ],
+     [
+      "date subsampling",
+      "seed 58",
+      0.2897
+     ],
+     [
+      "date subsampling",
+      "seed 59",
+      0.3294
+     ],
+     [
+      "date subsampling",
+      "seed 60",
+      0.4444
+     ],
+     [
+      "date subsampling",
+      "seed 61",
+      0.381
+     ],
+     [
+      "date subsampling",
+      "seed 62",
+      0.2937
+     ],
+     [
+      "date subsampling",
+      "seed 63",
+      0.2024
+     ],
+     [
+      "date subsampling",
+      "seed 64",
+      0.6111
+     ],
+     [
+      "date subsampling",
+      "seed 65",
+      0.369
+     ],
+     [
+      "date subsampling",
+      "seed 66",
+      0.4365
+     ],
+     [
+      "date subsampling",
+      "seed 67",
+      0.2421
+     ],
+     [
+      "date subsampling",
+      "seed 68",
+      0.3532
+     ],
+     [
+      "date subsampling",
+      "seed 69",
+      0.1984
+     ],
+     [
+      "date subsampling",
+      "seed 70",
+      0.4841
+     ],
+     [
+      "date subsampling",
+      "seed 71",
+      0.3214
+     ],
+     [
+      "date subsampling",
+      "seed 72",
+      0.123
+     ],
+     [
+      "date subsampling",
+      "seed 73",
+      0.5913
+     ],
+     [
+      "date subsampling",
+      "seed 74",
+      0.5
+     ],
+     [
+      "date subsampling",
+      "seed 75",
+      0.3214
+     ],
+     [
+      "date subsampling",
+      "seed 76",
+      0.3016
+     ],
+     [
+      "date subsampling",
+      "seed 77",
+      0.2857
+     ],
+     [
+      "date subsampling",
+      "seed 78",
+      0.2897
+     ],
+     [
+      "date subsampling",
+      "seed 79",
+      0.2421
+     ],
+     [
+      "date subsampling",
+      "seed 80",
+      0.2778
+     ],
+     [
+      "date subsampling",
+      "seed 81",
+      0.3492
+     ],
+     [
+      "date subsampling",
+      "seed 82",
+      0.4087
+     ],
+     [
+      "date subsampling",
+      "seed 83",
+      0.1905
+     ],
+     [
+      "date subsampling",
+      "seed 84",
+      0.377
+     ],
+     [
+      "date subsampling",
+      "seed 85",
+      0.2659
+     ],
+     [
+      "date subsampling",
+      "seed 86",
+      0.2659
+     ],
+     [
+      "date subsampling",
+      "seed 87",
+      0.4881
+     ],
+     [
+      "date subsampling",
+      "seed 88",
+      0.4365
+     ],
+     [
+      "date subsampling",
+      "seed 89",
+      0.1627
+     ],
+     [
+      "date subsampling",
+      "seed 90",
+      0.373
+     ],
+     [
+      "date subsampling",
+      "seed 91",
+      0.3294
+     ],
+     [
+      "date subsampling",
+      "seed 92",
+      0.4524
+     ],
+     [
+      "date subsampling",
+      "seed 93",
+      0.2778
+     ],
+     [
+      "date subsampling",
+      "seed 94",
+      0.6706
+     ],
+     [
+      "date subsampling",
+      "seed 95",
+      0.2381
+     ],
+     [
+      "date subsampling",
+      "seed 96",
+      0.2778
+     ],
+     [
+      "date subsampling",
+      "seed 97",
+      0.3175
+     ],
+     [
+      "date subsampling",
+      "seed 98",
+      0.1706
+     ],
+     [
+      "date subsampling",
+      "seed 99",
+      0.2937
+     ]
+    ],
+    "share_at_or_under_limit": 0.436,
+    "variant_avg_r": {
+     "base": 0.0504,
+     "short_mult=0.75": 0.0481,
+     "short_mult=0.75,wing_mult=1.75": 0.0619,
+     "short_mult=0.75,wing_mult=2.0": 0.0516,
+     "short_mult=1.25": 0.0247,
+     "short_mult=1.25,wing_mult=1.75": 0.0346,
+     "short_mult=1.25,wing_mult=2.0": 0.0247,
+     "wing_mult=1.75": 0.0486,
+     "wing_mult=2.0": 0.0389
+    }
+   },
+   "severe": {
+    "by_family": {
+     "blocks": {
+      "max": 0.158,
+      "min": 0.0429,
+      "share_at_or_under_limit": 1.0
+     },
+     "boundaries": {
+      "max": 0.1944,
+      "min": 0.1151,
+      "share_at_or_under_limit": 1.0
+     },
+     "date subsampling": {
+      "max": 0.2381,
+      "min": 0.0,
+      "share_at_or_under_limit": 1.0
+     },
+     "leave one year out": {
+      "max": 0.2381,
+      "min": 0.0317,
+      "share_at_or_under_limit": 1.0
+     }
+    },
+    "max": 0.2381,
+    "median": 0.1389,
+    "min": 0.0,
+    "n": 117,
+    "protocol_value": 0.127,
+    "rows": [
+     [
+      "blocks",
+      "6",
+      0.1
+     ],
+     [
+      "blocks",
+      "8",
+      0.0429
+     ],
+     [
+      "blocks",
+      "10",
+      0.127
+     ],
+     [
+      "blocks",
+      "12",
+      0.158
+     ],
+     [
+      "blocks",
+      "14",
+      0.1209
+     ],
+     [
+      "boundaries",
+      "start +0 months",
+      0.127
+     ],
+     [
+      "boundaries",
+      "start +1 months",
+      0.1389
+     ],
+     [
+      "boundaries",
+      "start +2 months",
+      0.1151
+     ],
+     [
+      "boundaries",
+      "start +3 months",
+      0.1429
+     ],
+     [
+      "boundaries",
+      "start +4 months",
+      0.1944
+     ],
+     [
+      "boundaries",
+      "start +5 months",
+      0.1468
+     ],
+     [
+      "leave one year out",
+      "2020",
+      0.1349
+     ],
+     [
+      "leave one year out",
+      "2021",
+      0.0317
+     ],
+     [
+      "leave one year out",
+      "2022",
+      0.119
+     ],
+     [
+      "leave one year out",
+      "2023",
+      0.1944
+     ],
+     [
+      "leave one year out",
+      "2024",
+      0.2381
+     ],
+     [
+      "leave one year out",
+      "2025",
+      0.1587
+     ],
+     [
+      "date subsampling",
+      "seed 0",
+      0.1468
+     ],
+     [
+      "date subsampling",
+      "seed 1",
+      0.0754
+     ],
+     [
+      "date subsampling",
+      "seed 2",
+      0.0873
+     ],
+     [
+      "date subsampling",
+      "seed 3",
+      0.0794
+     ],
+     [
+      "date subsampling",
+      "seed 4",
+      0.1429
+     ],
+     [
+      "date subsampling",
+      "seed 5",
+      0.1389
+     ],
+     [
+      "date subsampling",
+      "seed 6",
+      0.1587
+     ],
+     [
+      "date subsampling",
+      "seed 7",
+      0.1825
+     ],
+     [
+      "date subsampling",
+      "seed 8",
+      0.1786
+     ],
+     [
+      "date subsampling",
+      "seed 9",
+      0.131
+     ],
+     [
+      "date subsampling",
+      "seed 10",
+      0.0754
+     ],
+     [
+      "date subsampling",
+      "seed 11",
+      0.131
+     ],
+     [
+      "date subsampling",
+      "seed 12",
+      0.127
+     ],
+     [
+      "date subsampling",
+      "seed 13",
+      0.1429
+     ],
+     [
+      "date subsampling",
+      "seed 14",
+      0.2222
+     ],
+     [
+      "date subsampling",
+      "seed 15",
+      0.1349
+     ],
+     [
+      "date subsampling",
+      "seed 16",
+      0.1429
+     ],
+     [
+      "date subsampling",
+      "seed 17",
+      0.1508
+     ],
+     [
+      "date subsampling",
+      "seed 18",
+      0.123
+     ],
+     [
+      "date subsampling",
+      "seed 19",
+      0.1389
+     ],
+     [
+      "date subsampling",
+      "seed 20",
+      0.1032
+     ],
+     [
+      "date subsampling",
+      "seed 21",
+      0.0952
+     ],
+     [
+      "date subsampling",
+      "seed 22",
+      0.0635
+     ],
+     [
+      "date subsampling",
+      "seed 23",
+      0.0992
+     ],
+     [
+      "date subsampling",
+      "seed 24",
+      0.0992
+     ],
+     [
+      "date subsampling",
+      "seed 25",
+      0.1429
+     ],
+     [
+      "date subsampling",
+      "seed 26",
+      0.1111
+     ],
+     [
+      "date subsampling",
+      "seed 27",
+      0.123
+     ],
+     [
+      "date subsampling",
+      "seed 28",
+      0.1389
+     ],
+     [
+      "date subsampling",
+      "seed 29",
+      0.1071
+     ],
+     [
+      "date subsampling",
+      "seed 30",
+      0.1865
+     ],
+     [
+      "date subsampling",
+      "seed 31",
+      0.1825
+     ],
+     [
+      "date subsampling",
+      "seed 32",
+      0.1667
+     ],
+     [
+      "date subsampling",
+      "seed 33",
+      0.1151
+     ],
+     [
+      "date subsampling",
+      "seed 34",
+      0.1508
+     ],
+     [
+      "date subsampling",
+      "seed 35",
+      0.1746
+     ],
+     [
+      "date subsampling",
+      "seed 36",
+      0.131
+     ],
+     [
+      "date subsampling",
+      "seed 37",
+      0.1587
+     ],
+     [
+      "date subsampling",
+      "seed 38",
+      0.0556
+     ],
+     [
+      "date subsampling",
+      "seed 39",
+      0.1667
+     ],
+     [
+      "date subsampling",
+      "seed 40",
+      0.1667
+     ],
+     [
+      "date subsampling",
+      "seed 41",
+      0.0992
+     ],
+     [
+      "date subsampling",
+      "seed 42",
+      0.1429
+     ],
+     [
+      "date subsampling",
+      "seed 43",
+      0.123
+     ],
+     [
+      "date subsampling",
+      "seed 44",
+      0.1627
+     ],
+     [
+      "date subsampling",
+      "seed 45",
+      0.1468
+     ],
+     [
+      "date subsampling",
+      "seed 46",
+      0.1905
+     ],
+     [
+      "date subsampling",
+      "seed 47",
+      0.0
+     ],
+     [
+      "date subsampling",
+      "seed 48",
+      0.1706
+     ],
+     [
+      "date subsampling",
+      "seed 49",
+      0.0
+     ],
+     [
+      "date subsampling",
+      "seed 50",
+      0.1786
+     ],
+     [
+      "date subsampling",
+      "seed 51",
+      0.2063
+     ],
+     [
+      "date subsampling",
+      "seed 52",
+      0.1508
+     ],
+     [
+      "date subsampling",
+      "seed 53",
+      0.1786
+     ],
+     [
+      "date subsampling",
+      "seed 54",
+      0.1349
+     ],
+     [
+      "date subsampling",
+      "seed 55",
+      0.1587
+     ],
+     [
+      "date subsampling",
+      "seed 56",
+      0.1548
+     ],
+     [
+      "date subsampling",
+      "seed 57",
+      0.1508
+     ],
+     [
+      "date subsampling",
+      "seed 58",
+      0.1429
+     ],
+     [
+      "date subsampling",
+      "seed 59",
+      0.1429
+     ],
+     [
+      "date subsampling",
+      "seed 60",
+      0.1349
+     ],
+     [
+      "date subsampling",
+      "seed 61",
+      0.1389
+     ],
+     [
+      "date subsampling",
+      "seed 62",
+      0.0
+     ],
+     [
+      "date subsampling",
+      "seed 63",
+      0.1111
+     ],
+     [
+      "date subsampling",
+      "seed 64",
+      0.1349
+     ],
+     [
+      "date subsampling",
+      "seed 65",
+      0.1389
+     ],
+     [
+      "date subsampling",
+      "seed 66",
+      0.2381
+     ],
+     [
+      "date subsampling",
+      "seed 67",
+      0.1032
+     ],
+     [
+      "date subsampling",
+      "seed 68",
+      0.1627
+     ],
+     [
+      "date subsampling",
+      "seed 69",
+      0.0
+     ],
+     [
+      "date subsampling",
+      "seed 70",
+      0.1746
+     ],
+     [
+      "date subsampling",
+      "seed 71",
+      0.1429
+     ],
+     [
+      "date subsampling",
+      "seed 72",
+      0.1151
+     ],
+     [
+      "date subsampling",
+      "seed 73",
+      0.1508
+     ],
+     [
+      "date subsampling",
+      "seed 74",
+      0.127
+     ],
+     [
+      "date subsampling",
+      "seed 75",
+      0.0754
+     ],
+     [
+      "date subsampling",
+      "seed 76",
+      0.1349
+     ],
+     [
+      "date subsampling",
+      "seed 77",
+      0.1627
+     ],
+     [
+      "date subsampling",
+      "seed 78",
+      0.1032
+     ],
+     [
+      "date subsampling",
+      "seed 79",
+      0.0913
+     ],
+     [
+      "date subsampling",
+      "seed 80",
+      0.1786
+     ],
+     [
+      "date subsampling",
+      "seed 81",
+      0.1508
+     ],
+     [
+      "date subsampling",
+      "seed 82",
+      0.0833
+     ],
+     [
+      "date subsampling",
+      "seed 83",
+      0.1548
+     ],
+     [
+      "date subsampling",
+      "seed 84",
+      0.1667
+     ],
+     [
+      "date subsampling",
+      "seed 85",
+      0.0754
+     ],
+     [
+      "date subsampling",
+      "seed 86",
+      0.0913
+     ],
+     [
+      "date subsampling",
+      "seed 87",
+      0.127
+     ],
+     [
+      "date subsampling",
+      "seed 88",
+      0.1944
+     ],
+     [
+      "date subsampling",
+      "seed 89",
+      0.0
+     ],
+     [
+      "date subsampling",
+      "seed 90",
+      0.1468
+     ],
+     [
+      "date subsampling",
+      "seed 91",
+      0.1071
+     ],
+     [
+      "date subsampling",
+      "seed 92",
+      0.1825
+     ],
+     [
+      "date subsampling",
+      "seed 93",
+      0.131
+     ],
+     [
+      "date subsampling",
+      "seed 94",
+      0.1429
+     ],
+     [
+      "date subsampling",
+      "seed 95",
+      0.1349
+     ],
+     [
+      "date subsampling",
+      "seed 96",
+      0.1667
+     ],
+     [
+      "date subsampling",
+      "seed 97",
+      0.1151
+     ],
+     [
+      "date subsampling",
+      "seed 98",
+      0.0119
+     ],
+     [
+      "date subsampling",
+      "seed 99",
+      0.1667
+     ]
+    ],
+    "share_at_or_under_limit": 1.0,
+    "variant_avg_r": {
+     "base": 0.0017,
+     "short_mult=0.75": 0.003,
+     "short_mult=0.75,wing_mult=1.75": 0.0456,
+     "short_mult=0.75,wing_mult=2.0": 0.036,
+     "short_mult=1.25": -0.039,
+     "short_mult=1.25,wing_mult=1.75": -0.0023,
+     "short_mult=1.25,wing_mult=2.0": 0.0102,
+     "wing_mult=1.75": 0.0261,
+     "wing_mult=2.0": 0.0258
+    }
+   }
+  }
+ },
+ "protocol": "17",
+ "run_at": "2026-11-10T20:26:47.139414+00:00"
+}

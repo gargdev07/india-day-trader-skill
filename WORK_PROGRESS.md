@@ -213,8 +213,16 @@ Only the new check caught those two.
   (PBO 0.405 to 0.238). Its status stays REJECTED, and the decision is the owner's.
 - Bug fixed on the way: options leg files could not hold the optional late-fill fields.
 
+## 2026-11-11: PBO stability measured (pre-registration 8)
+
+- opt_bull_put_spread: **unstable**. The revised PBO pass holds in 44 % of 117 perturbations under base costs (no-edge control: 50 %).
+  It stays REJECTED, and no new version is warranted on this evidence.
+- Gate finding: PBO from one block configuration varies widely (no-edge control 0.09 to 0.58, 0.246 at protocol settings).
+- Files: `research/tester_validation/PREREGISTRATION_8_pbo_stability.md`, `run_pbo_stability.py`, `pbo_stability.json`; docs.
+
 ## Next task
 
-**Owner decision on opt_bull_put_spread, then PBO robustness.** Its validation now passes on a PBO that moved from 0.405 to 0.238 under a
-cost-model change. Before any new version is pre-registered for a holdout look, measure how stable PBO is for this family, using
-seeds, block counts and the base, adverse and severe scenarios, on development data only.
+**PBO as a distribution (methodology, synthetic first).** Pre-register a version of the validation gate that judges PBO over a fixed set of
+evaluation perturbations (for example, the median of the 117 used here must be at most 0.30). Run it on the full synthetic tester suite
+(validation 1's 300 runs) to show it still passes planted edges and rejects noise better than the single-configuration PBO. Apply it only
+to future strategy versions.

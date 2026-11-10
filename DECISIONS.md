@@ -2,6 +2,13 @@
 
 Newest first. Each records what was chosen, why, and what would reverse it.
 
+## 2026-11-11: opt_bull_put_spread's PBO pass is not relied on
+
+**Decision.** No new version is pre-registered on the strength of the revised validation pass. **Why.** Pre-registered measurement 8 reads
+unstable: under base costs the pass holds in 44 % of 117 evaluation perturbations, the same as a no-edge synthetic market (50 %).
+**What would revisit it.** A protocol-level change to judge PBO by its distribution over perturbations rather than one configuration. That
+would be pre-registered, tested first on the synthetic validation suite, and applied only to new strategy versions, never retroactively.
+
 ## 2026-11-11: The execution-liquidity policy reuses existing thresholds only
 
 **Decision.** Policy v1 uses the protocol's own numbers: the 1 % fill-gate participation, the 20-session window, and the stress and info

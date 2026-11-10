@@ -515,3 +515,35 @@ strategies are identical, because no Rs 1 lakh entry reaches 1 % of trailing vol
 **Known tension.** A cap at the audit's own threshold, measured on past sessions, cannot guarantee the audit, because an order's own session can
 trade less than its median. On synthetic markets with deliberately oversized orders the audit still flags 1,486 fills. On real Rs 1 lakh
 trading it is GOLDBETA only. Not changed: the policy is frozen.
+
+## PBO stability: opt_bull_put_spread (pre-registration 8)
+
+Pre-registered before running (`PREREGISTRATION_8_pbo_stability.md`, commit 3f5f3b1); results in `pbo_stability.json`.
+- **Data:** development data only.
+- **Perturbations:** 117 per execution setting, in four families: block count (6 to 14), block boundaries (start moved 0 to 5 months),
+  leaving one year out, and 100 seeded subsamples that each drop 10 % of signal dates.
+- **Unchanged:** the strategy and the PBO computation.
+
+| setting | PBO at protocol settings | share of perturbations at or under 0.30 | min / median / max |
+| --- | --- | --- | --- |
+| E4, no liquidity policy (what validation saw before) | 0.405 | 8.5 % | 0.087 / 0.488 / 0.770 |
+| **base** (the revised verdict) | **0.238** | **43.6 %** | 0.075 / 0.318 / 0.671 |
+| adverse (estimated) | 0.127 | 92.3 % | 0.020 / 0.186 / 0.548 |
+| severe (estimated) | 0.127 | 100 % | 0.000 / 0.139 / 0.238 |
+| control: synthetic planted edge | 0.127 | 100 % | 0.012 / 0.119 / 0.222 |
+| control: synthetic no edge | 0.246 | 49.6 % | 0.087 / 0.301 / 0.575 |
+
+**Reading, by the pre-registered rule: unstable.**
+- Under the base costs the revised pass holds in only 44 % of perturbations, which is the same as the no-edge control (50 %).
+- The protocol's 0.238 was one favourable draw. With 2024 left out it is 0.536; with 2021 left out it is 0.103.
+
+**Why the stressed settings look "stable" without meaning an edge.** PBO measures whether the in-sample best variant stays good out of
+sample, not whether anything makes money. Heavier slippage hurts some variants consistently more than others, which makes the ranking
+predictable. Under the severe scenario PBO is always low, yet the strategy earns +0.002 R. A low PBO under stress is therefore not evidence.
+
+**A wider finding about the gate.** The no-edge synthetic control scores 0.246 at the protocol's settings, below the 0.30 limit. PBO from a single
+block configuration has wide sampling variation: here it ranges from 0.09 to 0.58 on the same no-edge market. The other validation checks still
+reject that control, so PBO alone was never the barrier. But a pass or fail decided by PBO alone, as for the momentum family and this
+strategy, is close to a coin toss near the limit.
+
+**Effect.** None on any status: opt_bull_put_spread stays REJECTED, and the result does not support writing a new version for a holdout look.
