@@ -1,5 +1,5 @@
 {
- "version": "15",
+ "version": "16",
  "written": "2026-11-02",
  "changes": {
   "2": "2026-11-02, before any run: a stock must have traded in the 5 sessions before the month start to be eligible (version 1 let a delisted stock keep its place on stale volume; found by tests/test_research.py)",
@@ -15,7 +15,8 @@
   "12": "2026-11-10, before the cost study ran: the development gate gains a cost reconciliation for cash and futures: every trade is re-priced by an independent reference (india_quant/research/cost_check.py). An added check; no rate, gate or strategy rule changes.",
   "13": "2026-11-10, before the fill and fragility study ran: the development gate gains a fill audit for cash and futures (india_quant/research/fill_check.py): entries at the next open plus slippage, exits at prices their bar traded and by their rule, no stop held through, volume traded and at most 1 % of it. An added check; nothing is loosened.",
   "14": "2026-11-10, before any run of them: research batch 2 adds four cross-sectional strategies from published factor research (lowvol_momentum, residual_momentum, low_volatility, frog_in_pan) and their validation grids. No gate, period, cost or engine rule changes.",
-  "15": "2026-11-10, data revision for the EQ-series gap finding: a cash stock's BE and BZ trading days join its bars as exit-only bars (processed/cash_exit_series_adjusted.parquet, adjusted with the confirmed corporate actions), so stops and exits are judged on prices that really traded; entries stay on EQ bars only; a timed exit due while no series traded fills at the next real open (engine 4). No gate, threshold, strategy rule or period changes."
+  "15": "2026-11-10, data revision for the EQ-series gap finding: a cash stock's BE and BZ trading days join its bars as exit-only bars (processed/cash_exit_series_adjusted.parquet, adjusted with the confirmed corporate actions), so stops and exits are judged on prices that really traded; entries stay on EQ bars only; a timed exit due while no series traded fills at the next real open (engine 4). No gate, threshold, strategy rule or period changes.",
+  "16": "2026-11-11: options trades keep a record per leg; the development gate's fills realistic and costs reconcile checks are extended to options leg by leg (india_quant/research/options_check.py). Added checks only; options liquidity is measured and reported, not judged. No threshold, strategy rule, period or engine behaviour changes."
  },
  "note": "Frozen before any Phase 3 run. The sha256 of this file is locked in research/protocol_lock.json; the research engine refuses to run validation or a holdout under a different protocol. Changing a rule means a new version, a new lock and a written reason in docs/VALIDATION_PROTOCOL.md.",
  "data": {
@@ -601,5 +602,10 @@
    "BZ"
   ],
   "rule": "exit-only bars: never a signal or an entry; stops, targets and exits are judged on them; trade-for-trade, so delivery only"
+ },
+ "options_leg_audit": {
+  "fills": "each leg: entry at the contract's open plus slippage; exit priced by its rule (traded close in range, traded open, worse of close and settlement, intrinsic outside the band)",
+  "reconcile": "every expected leg, quantities ordered/filled/exited, nothing left open, leg values, gross, costs (independent reference) and net sum to the trade, risk = largest loss at expiry",
+  "liquidity": "reported only: decision-session contracts (the session before each order), strategy min_contracts, 1 % participation proposed; spreads and depth not measurable"
  }
 }

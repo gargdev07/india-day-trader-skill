@@ -1,0 +1,763 @@
+{
+ "git": [
+  "c3149b28df8e72ac5ced03d9ed2c264b5a3aea43",
+  true
+ ],
+ "protocol": "16",
+ "run_at": "2026-11-10T19:46:18.647820+00:00",
+ "strategies": {
+  "opt_breakout_long_weekly@1": {
+   "fills": {},
+   "legs": 263,
+   "liquidity": {
+    "depth": "not measurable: no order-book history",
+    "flags": {},
+    "measured_on": "the session before each order",
+    "orders": 522,
+    "shown": [],
+    "spreads": "not measurable: no bid/ask history"
+   },
+   "new_checks": {
+    "costs reconcile": {
+     "pass": true,
+     "value": 0
+    },
+    "fills realistic": {
+     "pass": true,
+     "value": 0
+    }
+   },
+   "reconciliation": {},
+   "record": "E00153",
+   "recorded_checks_identical": true,
+   "recorded_verdict": "FAIL",
+   "trades": 263,
+   "trades_identical": true
+  },
+  "opt_bull_put_spread@1": {
+   "fills": {},
+   "legs": 206,
+   "liquidity": {
+    "depth": "not measurable: no order-book history",
+    "flags": {
+     "below the strategy's min_contracts": 1,
+     "participation over 1 %": 1
+    },
+    "measured_on": "the session before each order",
+    "orders": 411,
+    "shown": [
+     {
+      "contract": "BANKNIFTY-27800-PE-2020-12-31",
+      "decision_contracts": 71,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     }
+    ],
+    "spreads": "not measurable: no bid/ask history"
+   },
+   "new_checks": {
+    "costs reconcile": {
+     "pass": true,
+     "value": 0
+    },
+    "fills realistic": {
+     "pass": true,
+     "value": 0
+    }
+   },
+   "reconciliation": {},
+   "record": "E00154",
+   "recorded_checks_identical": true,
+   "recorded_verdict": "PASS",
+   "trades": 103,
+   "trades_identical": true
+  },
+  "opt_expiry_day_condor@1": {
+   "fills": {},
+   "legs": 1904,
+   "liquidity": {
+    "depth": "not measurable: no order-book history",
+    "flags": {},
+    "measured_on": "the session before each order",
+    "orders": 1904,
+    "shown": [],
+    "spreads": "not measurable: no bid/ask history"
+   },
+   "new_checks": {
+    "costs reconcile": {
+     "pass": true,
+     "value": 0
+    },
+    "fills realistic": {
+     "pass": true,
+     "value": 0
+    }
+   },
+   "reconciliation": {},
+   "record": "E00156",
+   "recorded_checks_identical": true,
+   "recorded_verdict": "FAIL",
+   "trades": 476,
+   "trades_identical": true
+  },
+  "opt_expiry_straddle@1": {
+   "fills": {},
+   "legs": 984,
+   "liquidity": {
+    "depth": "not measurable: no order-book history",
+    "flags": {},
+    "measured_on": "the session before each order",
+    "orders": 984,
+    "shown": [],
+    "spreads": "not measurable: no bid/ask history"
+   },
+   "new_checks": {
+    "costs reconcile": {
+     "pass": true,
+     "value": 0
+    },
+    "fills realistic": {
+     "pass": true,
+     "value": 0
+    }
+   },
+   "reconciliation": {},
+   "record": "E00157",
+   "recorded_checks_identical": true,
+   "recorded_verdict": "FAIL",
+   "trades": 492,
+   "trades_identical": true
+  },
+  "opt_monthly_condor@1": {
+   "fills": {},
+   "legs": 512,
+   "liquidity": {
+    "depth": "not measurable: no order-book history",
+    "flags": {
+     "below the strategy's min_contracts": 7,
+     "participation over 1 %": 7
+    },
+    "measured_on": "the session before each order",
+    "orders": 1021,
+    "shown": [
+     {
+      "contract": "BANKNIFTY-24100-CE-2020-08-27",
+      "decision_contracts": 71,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-32600-CE-2021-02-25",
+      "decision_contracts": 24,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "NIFTY-12250-CE-2020-11-26",
+      "decision_contracts": 42,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-12550-CE-2020-11-26",
+      "decision_contracts": 25,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-11100-PE-2020-11-26",
+      "decision_contracts": 86,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-16050-CE-2021-05-27",
+      "decision_contracts": 94,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-15950-PE-2022-06-30",
+      "decision_contracts": 19,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     }
+    ],
+    "spreads": "not measurable: no bid/ask history"
+   },
+   "new_checks": {
+    "costs reconcile": {
+     "pass": true,
+     "value": 0
+    },
+    "fills realistic": {
+     "pass": true,
+     "value": 0
+    }
+   },
+   "reconciliation": {},
+   "record": "E00158",
+   "recorded_checks_identical": true,
+   "recorded_verdict": "FAIL",
+   "trades": 128,
+   "trades_identical": true
+  },
+  "opt_straddle_low_iv@1": {
+   "fills": {},
+   "legs": 110,
+   "liquidity": {
+    "depth": "not measurable: no order-book history",
+    "flags": {
+     "below the strategy's min_contracts": 15,
+     "participation over 1 %": 15
+    },
+    "measured_on": "the session before each order",
+    "orders": 220,
+    "shown": [
+     {
+      "contract": "BANKNIFTY-22300-CE-2020-10-29",
+      "decision_contracts": 7,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-26300-CE-2020-11-26",
+      "decision_contracts": 24,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-33300-CE-2021-02-25",
+      "decision_contracts": 2,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-36700-PE-2021-03-25",
+      "decision_contracts": 6,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-36700-PE-2021-12-30",
+      "decision_contracts": 69,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-35600-CE-2022-01-27",
+      "decision_contracts": 54,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-35700-PE-2022-06-30",
+      "decision_contracts": 3,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-47200-CE-2024-06-26",
+      "decision_contracts": 25,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "NIFTY-11450-CE-2020-10-29",
+      "decision_contracts": 53,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-14350-CE-2021-02-25",
+      "decision_contracts": 22,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-14950-PE-2021-04-29",
+      "decision_contracts": 35,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-17450-PE-2021-12-30",
+      "decision_contracts": 95,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-17250-CE-2022-01-27",
+      "decision_contracts": 66,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-17250-PE-2022-05-26",
+      "decision_contracts": 31,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-21900-CE-2024-06-27",
+      "decision_contracts": 71,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     }
+    ],
+    "spreads": "not measurable: no bid/ask history"
+   },
+   "new_checks": {
+    "costs reconcile": {
+     "pass": true,
+     "value": 0
+    },
+    "fills realistic": {
+     "pass": true,
+     "value": 0
+    }
+   },
+   "reconciliation": {},
+   "record": "E00159",
+   "recorded_checks_identical": true,
+   "recorded_verdict": "FAIL",
+   "trades": 55,
+   "trades_identical": true
+  },
+  "opt_tsmom_debit_spread@1": {
+   "fills": {},
+   "legs": 256,
+   "liquidity": {
+    "depth": "not measurable: no order-book history",
+    "flags": {
+     "below the strategy's min_contracts": 9,
+     "decision session had no trades": 1,
+     "more lots than the decision session traded": 1,
+     "participation over 1 %": 9
+    },
+    "measured_on": "the session before each order",
+    "orders": 510,
+    "shown": [
+     {
+      "contract": "BANKNIFTY-23600-PE-2020-09-24",
+      "decision_contracts": 9,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-30400-PE-2021-02-25",
+      "decision_contracts": 1,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-37600-CE-2021-10-28",
+      "decision_contracts": 33,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-35200-CE-2022-01-27",
+      "decision_contracts": 2,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-35700-PE-2022-06-30",
+      "decision_contracts": 3,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-37400-CE-2022-08-25",
+      "decision_contracts": 29,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "NIFTY-13850-CE-2021-02-25",
+      "decision_contracts": 0,
+      "flags": [
+       "decision session had no trades",
+       "more lots than the decision session traded"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-14550-CE-2021-02-25",
+      "decision_contracts": 17,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-17250-CE-2022-01-27",
+      "decision_contracts": 66,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-16950-CE-2022-08-25",
+      "decision_contracts": 21,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     }
+    ],
+    "spreads": "not measurable: no bid/ask history"
+   },
+   "new_checks": {
+    "costs reconcile": {
+     "pass": true,
+     "value": 0
+    },
+    "fills realistic": {
+     "pass": true,
+     "value": 0
+    }
+   },
+   "reconciliation": {},
+   "record": "E00160",
+   "recorded_checks_identical": true,
+   "recorded_verdict": "FAIL",
+   "trades": 128,
+   "trades_identical": true
+  },
+  "opt_tsmom_long_option@1": {
+   "fills": {},
+   "legs": 128,
+   "liquidity": {
+    "depth": "not measurable: no order-book history",
+    "flags": {
+     "below the strategy's min_contracts": 8,
+     "decision session had no trades": 1,
+     "more lots than the decision session traded": 1,
+     "participation over 1 %": 8
+    },
+    "measured_on": "the session before each order",
+    "orders": 256,
+    "shown": [
+     {
+      "contract": "BANKNIFTY-23600-PE-2020-09-24",
+      "decision_contracts": 9,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-30400-PE-2021-02-25",
+      "decision_contracts": 1,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-37600-CE-2021-10-28",
+      "decision_contracts": 33,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-35200-CE-2022-01-27",
+      "decision_contracts": 2,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-35700-PE-2022-06-30",
+      "decision_contracts": 3,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "BANKNIFTY-37400-CE-2022-08-25",
+      "decision_contracts": 29,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "BANKNIFTY"
+     },
+     {
+      "contract": "NIFTY-13850-CE-2021-02-25",
+      "decision_contracts": 0,
+      "flags": [
+       "decision session had no trades",
+       "more lots than the decision session traded"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-17250-CE-2022-01-27",
+      "decision_contracts": 66,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     },
+     {
+      "contract": "NIFTY-16950-CE-2022-08-25",
+      "decision_contracts": 21,
+      "flags": [
+       "below the strategy's min_contracts",
+       "participation over 1 %"
+      ],
+      "lots": 1,
+      "order": "exit",
+      "symbol": "NIFTY"
+     }
+    ],
+    "spreads": "not measurable: no bid/ask history"
+   },
+   "new_checks": {
+    "costs reconcile": {
+     "pass": true,
+     "value": 0
+    },
+    "fills realistic": {
+     "pass": true,
+     "value": 0
+    }
+   },
+   "reconciliation": {},
+   "record": "E00161",
+   "recorded_checks_identical": true,
+   "recorded_verdict": "FAIL",
+   "trades": 128,
+   "trades_identical": true
+  },
+  "opt_weekly_condor@1": {
+   "fills": {},
+   "legs": 2072,
+   "liquidity": {
+    "depth": "not measurable: no order-book history",
+    "flags": {},
+    "measured_on": "the session before each order",
+    "orders": 4144,
+    "shown": [],
+    "spreads": "not measurable: no bid/ask history"
+   },
+   "new_checks": {
+    "costs reconcile": {
+     "pass": true,
+     "value": 0
+    },
+    "fills realistic": {
+     "pass": true,
+     "value": 0
+    }
+   },
+   "reconciliation": {},
+   "record": "E00162",
+   "recorded_checks_identical": true,
+   "recorded_verdict": "FAIL",
+   "trades": 518,
+   "trades_identical": true
+  }
+ },
+ "summary": {
+  "all_new_checks_pass": true,
+  "all_recorded_checks_identical": true,
+  "all_trades_identical": true,
+  "legs": 6435,
+  "liquidity_flags": {
+   "below the strategy's min_contracts": 40,
+   "decision session had no trades": 2,
+   "more lots than the decision session traded": 2,
+   "participation over 1 %": 40
+  },
+  "liquidity_orders": 9972,
+  "strategies": 9,
+  "trades": 2291
+ }
+}

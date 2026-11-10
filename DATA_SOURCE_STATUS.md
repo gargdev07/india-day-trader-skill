@@ -4,7 +4,7 @@ As of 2026-11-10. Nothing here is paid for. No paid source is used or planned wi
 
 | need | source | grade | state |
 | --- | --- | --- | --- |
-| Cash EOD prices, all series | NSE CM bhavcopy (`india_quant.data`) | official | ingested 2019 to 2026-11-09; daily via `python -m india_quant.live daily` |
+| Cash EOD prices, all series | NSE CM bhavcopy (`india_quant.data`) | official | ingested 2019 to 2026-11-09; EQ for entries, BE / BZ as exit-only days; daily via `python -m india_quant.live daily` |
 | Corporate actions | derived from bhavcopy price breaks + ISIN follow-ons | derived | 735 splits/bonuses confirmed; unconfirmed candidates flagged, never guessed |
 | Instrument master | NSE bhavcopies (`instruments_cash.parquet`) | official | used by the survivorship check; built from the same files as the prices |
 | Index futures and options EOD | NSE F&O bhavcopy | official | ingested to 2026-11-09 |
@@ -15,7 +15,7 @@ As of 2026-11-10. Nothing here is paid for. No paid source is used or planned wi
 | Live quotes | none connected | - | the paper broker replays EOD bars; live quotes need Kite Connect (paid) or a vendor |
 
 **Open items**
-- Research prices hold the EQ series only. 82 trades of about 62,000 are held through gaps when a stock leaves EQ, adding +92.6 R
-  (`research/tester_validation/eq_gap_results.json`). The fix needs every series in the processed data.
+- Fixed (protocol v15): BE / BZ days are in `processed/cash_exit_series_adjusted.parquet` and join each stock's bars as exit-only bars.
+  The 82 gap trades' contribution fell from +92.6 R to +25.1 R (`BACKTEST_VALIDATION.md`).
 - The Yahoo index lags NSE by a day at times (11-09 missing on 11-10). An official index source (NSE index bhavcopy) would remove the dependency.
 - Automated downloads from NSE archives are rate-limited (0.6 s between requests). NSE's terms on automated access were not reviewed by a lawyer.

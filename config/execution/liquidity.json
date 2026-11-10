@@ -1,0 +1,35 @@
+{
+ "version": "1",
+ "frozen": "2026-11-11, before its effect on any strategy was measured (research/tester_validation/PREREGISTRATION_7_liquidity.md)",
+ "note": "Execution feasibility only: it never selects a strategy and never changes an entry or exit rule. Every number reuses a threshold the protocol already had; none was chosen by its effect on returns.",
+ "participation_pct": 1.0,
+ "participation_source": "the research fill gate's threshold since protocol v13 (orders at most 1 % of a session's volume)",
+ "lookback_sessions": 20,
+ "robustness_lookback_sessions": 60,
+ "measure": "median of completed sessions' volume (units) and traded value (Rs), zero-volume sessions included; a decision uses the sessions up to and including the decision session, never the order's own session",
+ "min_tradable": {"cash": 1, "futures_lots": 1, "options_lots": 1},
+ "stock": {
+  "entry": "quantity = min(risk-based, capital and position cap, participation x median volume, participation x median traded value / reference price); below 1 share the entry is skipped and recorded",
+  "exit": "never blocked. An exit order fills up to participation x the median volume of the sessions completed before its session; the rest stays open and is offered at each following session's open, with residual slippage, until filled or the data ends (then closed at the last close)",
+  "residual_slippage_bps": 10.0,
+  "residual_slippage_source": "protocol stress.slippage_bps"
+ },
+ "options": {
+  "leg_capacity": "floor(participation x contracts traded in the decision session) lots; with a strategy's min_contracts of 100 that is exactly 1 lot, so a leg below the strategy's own min_contracts is thin by the same rule",
+  "entry": "unchanged: strikes already need min_contracts on the decision session, so every entry leg has capacity for its lot; the least liquid leg constrains the structure (one lot a leg)",
+  "thin_exit": "never rejected. A thin leg does not fill at the planned exit; it fills at the close of the next session in which its contract trades, with thin slippage; with no such session by expiry it settles at expiry at intrinsic value from the forward. While a short leg is open, long legs of the same option type stay open with it, so no short is ever left uncovered",
+  "thin_slippage_bps": 200.0,
+  "thin_slippage_source": "protocol options.stress.slippage_bps"
+ },
+ "scenarios": {
+  "base": {"cash_slippage_bps": 3.0, "futures_slippage_bps": 2.0, "options_slippage_bps": 100.0, "thin_multiple": 2.0},
+  "adverse": {"cash_slippage_bps": 10.0, "futures_slippage_bps": 5.0, "options_slippage_bps": 200.0, "thin_multiple": 2.0},
+  "severe": {"cash_slippage_bps": 20.0, "futures_slippage_bps": 10.0, "options_slippage_bps": 400.0, "thin_multiple": 2.0},
+  "source": "the protocol's execution, stress and info slippage levels. ESTIMATES, not measurements: no historical bid/ask or depth is available"
+ },
+ "paper": {
+  "max_participation_pct": 5.0,
+  "fill_participation_pct": 10.0,
+  "basis": "real time: percent of the volume traded so far in the session or of the displayed size, at the order's moment (config/risk/limits.json, config/paper/execution.json). The end-of-day decision cap above is applied first, by the bridge, through the same function as the backtest; the real-time limits are a second, intraday check, not a different rule"
+ }
+}

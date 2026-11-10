@@ -1,0 +1,614 @@
+# rs_momentum@1: revision_validation stage
+
+Experiment E00252, 2026-11-11. Verdict: **FAIL**.
+
+| check | rule | value | pass |
+| --- | --- | --- | --- |
+| bootstrap lower 5 % | > 0 | -0.0122 | **no** |
+| costs x2.0 | avg net R > 0 | 0.0534 | yes |
+| slippage 10.0 bps | avg net R > 0 | 0.0749 | yes |
+| walk-forward out of sample | avg net R > 0 | 0.1404 | yes |
+| positive years (base rules) | >= 3 of 5 | 2 | **no** |
+| parameter neighbours positive | >= 70 % | 100 % | yes |
+| PBO (CSCV) | <= 0.3 | 0.1944 | yes |
+| both universe halves | avg net R > 0 | {'top100': 0.102, 'next100': 0.0723} | yes |
+| without the 5 best stocks | avg net R > 0 | 0.0187 | yes |
+
+```json
+{
+ "base": {
+  "trades": 511,
+  "win_rate": 0.4795,
+  "avg_r": 0.1181,
+  "avg_r_net": 0.0858,
+  "sum_r_net": 43.82,
+  "profit_factor": 1.235,
+  "max_drawdown_r": 22.75,
+  "net_inr": 43928.59,
+  "costs_inr": 15670.15,
+  "avg_hold_days": 25.3,
+  "data_ended": 0,
+  "by_year": {
+   "2020": {
+    "trades": 50,
+    "avg_r_net": 0.2386
+   },
+   "2021": {
+    "trades": 120,
+    "avg_r_net": 0.1372
+   },
+   "2022": {
+    "trades": 69,
+    "avg_r_net": -0.0204
+   },
+   "2023": {
+    "trades": 110,
+    "avg_r_net": 0.2801
+   },
+   "2024": {
+    "trades": 119,
+    "avg_r_net": -0.0842
+   },
+   "2025": {
+    "trades": 43,
+    "avg_r_net": -0.0918
+   }
+  },
+  "performance": {
+   "trades": 511,
+   "period": [
+    "2020-07-01",
+    "2025-10-31"
+   ],
+   "sharpe": 0.628,
+   "sortino": 1.102,
+   "recovery_factor": 1.926,
+   "worst_trade_r": -1.3796,
+   "tail_loss_5pct_r": -1.096,
+   "worst_month_r": -10.161,
+   "round_trips_per_year": 95.8,
+   "turnover_inr_per_year": 1343367.0,
+   "cost_to_gross_profit": 0.0686,
+   "cost_to_total_gross": 0.2629,
+   "exposure": 0.8096,
+   "avg_open_positions": 6.907,
+   "max_consecutive_losses": 13,
+   "positive_months": 0.4531,
+   "monthly": {
+    "2020-07": {
+     "trades": 0,
+     "sum_r_net": 0.0,
+     "net_inr": 0.0
+    },
+    "2020-08": {
+     "trades": 1,
+     "sum_r_net": -1.033,
+     "net_inr": -1014.22
+    },
+    "2020-09": {
+     "trades": 9,
+     "sum_r_net": 4.07,
+     "net_inr": 3976.47
+    },
+    "2020-10": {
+     "trades": 13,
+     "sum_r_net": 4.126,
+     "net_inr": 4056.7
+    },
+    "2020-11": {
+     "trades": 9,
+     "sum_r_net": -1.57,
+     "net_inr": -1559.23
+    },
+    "2020-12": {
+     "trades": 11,
+     "sum_r_net": 4.42,
+     "net_inr": 4172.91
+    },
+    "2021-01": {
+     "trades": 9,
+     "sum_r_net": -0.149,
+     "net_inr": -189.54
+    },
+    "2021-02": {
+     "trades": 8,
+     "sum_r_net": -0.983,
+     "net_inr": -1002.98
+    },
+    "2021-03": {
+     "trades": 12,
+     "sum_r_net": 8.762,
+     "net_inr": 8840.91
+    },
+    "2021-04": {
+     "trades": 8,
+     "sum_r_net": 0.733,
+     "net_inr": 578.21
+    },
+    "2021-05": {
+     "trades": 11,
+     "sum_r_net": 6.38,
+     "net_inr": 6127.95
+    },
+    "2021-06": {
+     "trades": 12,
+     "sum_r_net": 3.112,
+     "net_inr": 3144.86
+    },
+    "2021-07": {
+     "trades": 9,
+     "sum_r_net": 0.032,
+     "net_inr": 51.76
+    },
+    "2021-08": {
+     "trades": 11,
+     "sum_r_net": 5.612,
+     "net_inr": 5447.2
+    },
+    "2021-09": {
+     "trades": 9,
+     "sum_r_net": -3.262,
+     "net_inr": -2827.78
+    },
+    "2021-10": {
+     "trades": 12,
+     "sum_r_net": -0.224,
+     "net_inr": -195.63
+    },
+    "2021-11": {
+     "trades": 8,
+     "sum_r_net": 0.244,
+     "net_inr": 73.14
+    },
+    "2021-12": {
+     "trades": 10,
+     "sum_r_net": -4.306,
+     "net_inr": -3991.98
+    },
+    "2022-01": {
+     "trades": 11,
+     "sum_r_net": -0.668,
+     "net_inr": -649.83
+    },
+    "2022-02": {
+     "trades": 13,
+     "sum_r_net": -4.865,
+     "net_inr": -4607.07
+    },
+    "2022-03": {
+     "trades": 4,
+     "sum_r_net": -0.78,
+     "net_inr": -715.98
+    },
+    "2022-04": {
+     "trades": 3,
+     "sum_r_net": -3.101,
+     "net_inr": -3041.09
+    },
+    "2022-05": {
+     "trades": 6,
+     "sum_r_net": 4.414,
+     "net_inr": 4199.22
+    },
+    "2022-06": {
+     "trades": 0,
+     "sum_r_net": 0.0,
+     "net_inr": 0.0
+    },
+    "2022-07": {
+     "trades": 0,
+     "sum_r_net": 0.0,
+     "net_inr": 0.0
+    },
+    "2022-08": {
+     "trades": 2,
+     "sum_r_net": -2.084,
+     "net_inr": -1809.4
+    },
+    "2022-09": {
+     "trades": 12,
+     "sum_r_net": 3.212,
+     "net_inr": 2756.28
+    },
+    "2022-10": {
+     "trades": 6,
+     "sum_r_net": 1.9,
+     "net_inr": 1829.96
+    },
+    "2022-11": {
+     "trades": 0,
+     "sum_r_net": 0.0,
+     "net_inr": 0.0
+    },
+    "2022-12": {
+     "trades": 17,
+     "sum_r_net": 1.128,
+     "net_inr": 1227.97
+    },
+    "2023-01": {
+     "trades": 5,
+     "sum_r_net": -0.192,
+     "net_inr": -170.01
+    },
+    "2023-02": {
+     "trades": 13,
+     "sum_r_net": -5.148,
+     "net_inr": -5076.38
+    },
+    "2023-03": {
+     "trades": 7,
+     "sum_r_net": -1.084,
+     "net_inr": -1025.41
+    },
+    "2023-04": {
+     "trades": 8,
+     "sum_r_net": 1.501,
+     "net_inr": 1334.28
+    },
+    "2023-05": {
+     "trades": 2,
+     "sum_r_net": -2.088,
+     "net_inr": -2025.86
+    },
+    "2023-06": {
+     "trades": 8,
+     "sum_r_net": 8.975,
+     "net_inr": 8762.79
+    },
+    "2023-07": {
+     "trades": 10,
+     "sum_r_net": 3.332,
+     "net_inr": 3189.57
+    },
+    "2023-08": {
+     "trades": 13,
+     "sum_r_net": 6.011,
+     "net_inr": 5667.77
+    },
+    "2023-09": {
+     "trades": 9,
+     "sum_r_net": -0.713,
+     "net_inr": -747.2
+    },
+    "2023-10": {
+     "trades": 9,
+     "sum_r_net": 5.973,
+     "net_inr": 5912.56
+    },
+    "2023-11": {
+     "trades": 9,
+     "sum_r_net": 0.844,
+     "net_inr": 843.93
+    },
+    "2023-12": {
+     "trades": 10,
+     "sum_r_net": 10.235,
+     "net_inr": 9773.62
+    },
+    "2024-01": {
+     "trades": 12,
+     "sum_r_net": 2.961,
+     "net_inr": 3070.16
+    },
+    "2024-02": {
+     "trades": 14,
+     "sum_r_net": 0.426,
+     "net_inr": 315.44
+    },
+    "2024-03": {
+     "trades": 14,
+     "sum_r_net": -10.161,
+     "net_inr": -9919.53
+    },
+    "2024-04": {
+     "trades": 0,
+     "sum_r_net": 0.0,
+     "net_inr": 0.0
+    },
+    "2024-05": {
+     "trades": 13,
+     "sum_r_net": 3.084,
+     "net_inr": 3029.21
+    },
+    "2024-06": {
+     "trades": 13,
+     "sum_r_net": -0.214,
+     "net_inr": 406.3
+    },
+    "2024-07": {
+     "trades": 8,
+     "sum_r_net": -4.758,
+     "net_inr": -4247.27
+    },
+    "2024-08": {
+     "trades": 9,
+     "sum_r_net": -2.912,
+     "net_inr": -2869.82
+    },
+    "2024-09": {
+     "trades": 8,
+     "sum_r_net": -0.637,
+     "net_inr": -503.68
+    },
+    "2024-10": {
+     "trades": 13,
+     "sum_r_net": 2.96,
+     "net_inr": 2837.18
+    },
+    "2024-11": {
+     "trades": 8,
+     "sum_r_net": -2.312,
+     "net_inr": -2415.82
+    },
+    "2024-12": {
+     "trades": 9,
+     "sum_r_net": -1.513,
+     "net_inr": -1383.93
+    },
+    "2025-01": {
+     "trades": 8,
+     "sum_r_net": 8.085,
+     "net_inr": 6929.59
+    },
+    "2025-02": {
+     "trades": 0,
+     "sum_r_net": 0.0,
+     "net_inr": 0.0
+    },
+    "2025-03": {
+     "trades": 0,
+     "sum_r_net": 0.0,
+     "net_inr": 0.0
+    },
+    "2025-04": {
+     "trades": 0,
+     "sum_r_net": 0.0,
+     "net_inr": 0.0
+    },
+    "2025-05": {
+     "trades": 2,
+     "sum_r_net": -2.087,
+     "net_inr": -2018.52
+    },
+    "2025-06": {
+     "trades": 7,
+     "sum_r_net": 4.065,
+     "net_inr": 3761.7
+    },
+    "2025-07": {
+     "trades": 13,
+     "sum_r_net": -5.758,
+     "net_inr": -4853.6
+    },
+    "2025-08": {
+     "trades": 4,
+     "sum_r_net": -3.411,
+     "net_inr": -2871.99
+    },
+    "2025-09": {
+     "trades": 7,
+     "sum_r_net": 1.518,
+     "net_inr": 1477.46
+    },
+    "2025-10": {
+     "trades": 10,
+     "sum_r_net": 1.723,
+     "net_inr": 1867.24
+    }
+   }
+  }
+ },
+ "bootstrap": {
+  "mean": 0.0858,
+  "lower": -0.0122,
+  "upper": 0.1787,
+  "p_le_0": 0.0736,
+  "blocks": 56
+ },
+ "stress_costs": {
+  "trades": 511,
+  "win_rate": 0.4736,
+  "avg_r": 0.1181,
+  "avg_r_net": 0.0534,
+  "sum_r_net": 27.29,
+  "profit_factor": 1.14,
+  "max_drawdown_r": 26.15,
+  "net_inr": 28258.44,
+  "costs_inr": 31340.3,
+  "avg_hold_days": 25.3,
+  "data_ended": 0,
+  "by_year": {
+   "2020": {
+    "trades": 50,
+    "avg_r_net": 0.2071
+   },
+   "2021": {
+    "trades": 120,
+    "avg_r_net": 0.1059
+   },
+   "2022": {
+    "trades": 69,
+    "avg_r_net": -0.0541
+   },
+   "2023": {
+    "trades": 110,
+    "avg_r_net": 0.247
+   },
+   "2024": {
+    "trades": 119,
+    "avg_r_net": -0.1149
+   },
+   "2025": {
+    "trades": 43,
+    "avg_r_net": -0.1289
+   }
+  }
+ },
+ "stress_slippage": {
+  "trades": 511,
+  "win_rate": 0.4775,
+  "avg_r": 0.1072,
+  "avg_r_net": 0.0749,
+  "sum_r_net": 38.28,
+  "profit_factor": 1.204,
+  "max_drawdown_r": 23.63,
+  "net_inr": 39229.35,
+  "costs_inr": 15620.21,
+  "avg_hold_days": 25.3,
+  "data_ended": 0,
+  "by_year": {
+   "2020": {
+    "trades": 50,
+    "avg_r_net": 0.2279
+   },
+   "2021": {
+    "trades": 120,
+    "avg_r_net": 0.1271
+   },
+   "2022": {
+    "trades": 69,
+    "avg_r_net": -0.0319
+   },
+   "2023": {
+    "trades": 110,
+    "avg_r_net": 0.2675
+   },
+   "2024": {
+    "trades": 119,
+    "avg_r_net": -0.0938
+   },
+   "2025": {
+    "trades": 43,
+    "avg_r_net": -0.103
+   }
+  }
+ },
+ "info_slippage_20bps": {
+  "trades": 511,
+  "win_rate": 0.4755,
+  "avg_r": 0.0918,
+  "avg_r_net": 0.0596,
+  "sum_r_net": 30.47,
+  "profit_factor": 1.16,
+  "max_drawdown_r": 24.88,
+  "net_inr": 32507.24,
+  "costs_inr": 15543.34,
+  "avg_hold_days": 25.3,
+  "data_ended": 0,
+  "by_year": {
+   "2020": {
+    "trades": 50,
+    "avg_r_net": 0.2123
+   },
+   "2021": {
+    "trades": 120,
+    "avg_r_net": 0.113
+   },
+   "2022": {
+    "trades": 69,
+    "avg_r_net": -0.048
+   },
+   "2023": {
+    "trades": 110,
+    "avg_r_net": 0.2497
+   },
+   "2024": {
+    "trades": 119,
+    "avg_r_net": -0.1072
+   },
+   "2025": {
+    "trades": 43,
+    "avg_r_net": -0.1189
+   }
+  }
+ },
+ "walk_forward": {
+  "chosen": {
+   "2021": "lookback=126",
+   "2022": "lookback=126,top=15",
+   "2023": "lookback=126",
+   "2024": "lookback=126,top=15",
+   "2025": "lookback=126,top=5"
+  },
+  "oos": {
+   "trades": 525,
+   "win_rate": 0.4781,
+   "avg_r": 0.1739,
+   "avg_r_net": 0.1404,
+   "sum_r_net": 73.7,
+   "profit_factor": 1.373,
+   "max_drawdown_r": 33.33,
+   "net_inr": 71046.09,
+   "costs_inr": 16572.82,
+   "avg_hold_days": 25.0,
+   "data_ended": 0,
+   "by_year": {
+    "2021": {
+     "trades": 120,
+     "avg_r_net": 0.1489
+    },
+    "2022": {
+     "trades": 103,
+     "avg_r_net": -0.0747
+    },
+    "2023": {
+     "trades": 110,
+     "avg_r_net": 0.2821
+    },
+    "2024": {
+     "trades": 173,
+     "avg_r_net": 0.1476
+    },
+    "2025": {
+     "trades": 19,
+     "avg_r_net": 0.3667
+    }
+   }
+  },
+  "base_by_year": {
+   "2021": 0.1372,
+   "2022": -0.0204,
+   "2023": 0.2801,
+   "2024": -0.0842,
+   "2025": -0.0918
+  }
+ },
+ "sensitivity": {
+  "base": 0.0858,
+  "lookback=42,top=5": 0.1488,
+  "lookback=42": 0.0651,
+  "lookback=42,top=15": 0.1129,
+  "top=5": 0.1371,
+  "top=15": 0.1162,
+  "lookback=126,top=5": 0.2201,
+  "lookback=126": 0.1782,
+  "lookback=126,top=15": 0.1905
+ },
+ "pbo": {
+  "pbo": 0.1944,
+  "splits": 252,
+  "median_logit": 0.8473
+ },
+ "halves": {
+  "top100": 0.102,
+  "next100": 0.0723
+ },
+ "top5_symbols": [
+  "BSE",
+  "JINDALSAW",
+  "ADANIGREEN",
+  "MAZDOCK",
+  "GRAPHITE"
+ ],
+ "suspect_windows": {
+  "trades_dropped": 0,
+  "their_avg_r_net": null,
+  "avg_r_net_if_kept": 0.0858
+ }
+}
+```
+
+- Universe liquid200 is point in time (no survivorship from today's index lists); a stock whose data stops is closed at its last close and counted.
+- Results are backtests on end-of-day data with modelled costs and slippage; they are evidence, not a forecast of profit.
+- 9 variants were run for this strategy (the trials PBO accounts for).
+- Data revision: the same rules on corrected data. Its status does not change.

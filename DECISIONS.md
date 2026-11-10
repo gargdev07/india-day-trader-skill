@@ -2,6 +2,19 @@
 
 Newest first. Each records what was chosen, why, and what would reverse it.
 
+## 2026-11-11: Options liquidity is reported, not judged
+
+**Decision.** Options liquidity is measured on the session before each order and reported. It is not a gate check. **Why.** Every
+flag is on an exit, and an exit can never be refused; a fair rule would change execution (slippage), not approval, and that change must be
+pre-registered before anyone sees its effect. **Evidence.** 42 of 9,972 orders flagged, all exits; no current verdict depends on it.
+
+## 2026-11-11: BE / BZ days are exit-only
+
+**Decision.** A stock's BE and BZ trading days are real prices for a held position (stops, targets, exits), but never an entry, and a timed
+exit counts NSE sessions. **Why.** BE and BZ are trade-for-trade: a holder can sell, but there is no same-day square-off, so an entry
+there could not have its stop honoured that day. Every one of the 82 gap trades could in fact be sold during its gap, so treating the gap
+as untradable was the error. **Effect.** No verdict changed.
+
 ## 2026-11-10: PBO stays at 0.30 after batch 2
 
 **Decision.** lowvol_momentum, frog_in_pan and rs_momentum fail only PBO. The limit is not changed. **Why.** Changing a gate after

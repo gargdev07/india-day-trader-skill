@@ -2,7 +2,7 @@
 
 Generated 2026-11-10 from `research/strategy_status.json` and `research/experiments.jsonl`; the live view is the dashboard and
 `research/LEADERBOARD.md`. Figures are from each strategy's original development run: development period, net of modelled costs,
-in R. **No strategy has passed every gate, so none is approved for paper trading.**
+in R. **No strategy has passed every gate, so none is approved for paper trading.** Corrected figures after the EQ-series fix (protocol v15) are in `research/tester_validation/eq_series_revision.json` and `research/LEADERBOARD.md`; no verdict changed.
 
 | strategy | kind | status | trades | avg net R | first failed checks (validation if it got there, else development) |
 | --- | --- | --- | --- | --- | --- |

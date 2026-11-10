@@ -1,0 +1,1292 @@
+{
+ "data": {
+  "cash_eq_adjusted_sha256": "a0b7e28d10ce23f55bf9217392d4f6464282a31836cee0766c6428ad0a88e995",
+  "cash_exit_series_sha256": "30300d9dd73c334b0829ecf8761e0c25e6311f2aa18e775980e6e090f9ac8533"
+ },
+ "engine_version": 4,
+ "git": [
+  "c3149b28df8e72ac5ced03d9ed2c264b5a3aea43",
+  false
+ ],
+ "original_82": {
+  "found_in_corrected_runs": 76,
+  "no_longer_traded": [
+   [
+    "breakout_20d@1",
+    "SKYGOLD",
+    "2025-02-04",
+    -0.7736
+   ],
+   [
+    "bull_flag@1",
+    "ADANIENSOL",
+    "2021-09-13",
+    1.9256
+   ],
+   [
+    "high52_trend@1",
+    "SHAKTIPUMP",
+    "2024-11-18",
+    0.8474
+   ],
+   [
+    "momentum_12_1@1",
+    "TTML",
+    "2022-09-02",
+    -1.6112
+   ],
+   [
+    "momentum_12_1@1",
+    "RPOWER",
+    "2025-06-03",
+    -1.6418
+   ],
+   [
+    "rs_momentum@1",
+    "SHAKTIPUMP",
+    "2024-12-03",
+    1.7649
+   ]
+  ],
+  "no_longer_traded_sum_r_was": 0.511,
+  "sum_r_net_was": 92.633,
+  "their_sum_r_net_now": 25.078,
+  "trades": [
+   {
+    "entry_date": "2021-06-03",
+    "now_exit": "2021-06-09",
+    "now_r_net": -0.1415,
+    "now_why": "time",
+    "strategy": "breakout_20d@1",
+    "symbol": "ADANIENSOL",
+    "was_exit": "2021-09-13",
+    "was_r_net": 1.9332,
+    "was_why": "target"
+   },
+   {
+    "entry_date": "2021-06-04",
+    "now_exit": "2021-06-10",
+    "now_r_net": -0.5058,
+    "now_why": "time",
+    "strategy": "breakout_20d@1",
+    "symbol": "ATGL",
+    "was_exit": "2021-09-13",
+    "was_r_net": -2.4955,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2021-07-20",
+    "now_exit": "2021-07-23",
+    "now_r_net": -1.5668,
+    "now_why": "stop (gap)",
+    "strategy": "breakout_20d@1",
+    "symbol": "CDSL",
+    "was_exit": "2021-10-25",
+    "was_r_net": -1.397,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2023-08-29",
+    "now_exit": "2023-09-04",
+    "now_r_net": -0.6273,
+    "now_why": "time",
+    "strategy": "breakout_20d@1",
+    "symbol": "JBMA",
+    "was_exit": "2023-12-04",
+    "was_r_net": -2.5641,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2021-07-26",
+    "now_exit": "2021-07-30",
+    "now_r_net": 0.6431,
+    "now_why": "time",
+    "strategy": "breakout_20d@1",
+    "symbol": "JSWENERGY",
+    "was_exit": "2022-04-25",
+    "was_r_net": 5.7959,
+    "was_why": "target (gap)"
+   },
+   {
+    "entry_date": "2021-06-08",
+    "now_exit": "2021-06-14",
+    "now_r_net": -0.7169,
+    "now_why": "time",
+    "strategy": "breakout_20d@1",
+    "symbol": "PRAJIND",
+    "was_exit": "2021-09-13",
+    "was_r_net": -1.0409,
+    "was_why": "stop"
+   },
+   {
+    "entry_date": "2024-02-23",
+    "now_exit": "2024-02-29",
+    "now_r_net": 0.4953,
+    "now_why": "time",
+    "strategy": "breakout_20d@1",
+    "symbol": "TATAINVEST",
+    "was_exit": "2024-06-03",
+    "was_r_net": -1.0519,
+    "was_why": "stop"
+   },
+   {
+    "entry_date": "2023-08-29",
+    "now_exit": "2023-09-04",
+    "now_r_net": -0.6273,
+    "now_why": "time",
+    "strategy": "bull_flag@1",
+    "symbol": "JBMA",
+    "was_exit": "2023-12-04",
+    "was_r_net": -2.5641,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2021-06-04",
+    "now_exit": "2021-06-10",
+    "now_r_net": -0.1375,
+    "now_why": "time",
+    "strategy": "bull_flag@1",
+    "symbol": "SAREGAMA",
+    "was_exit": "2021-09-13",
+    "was_r_net": 7.4678,
+    "was_why": "target (gap)"
+   },
+   {
+    "entry_date": "2021-09-02",
+    "now_exit": "2021-09-07",
+    "now_r_net": -1.203,
+    "now_why": "stop (gap)",
+    "strategy": "bull_flag@1",
+    "symbol": "SSWL",
+    "was_exit": "2021-12-06",
+    "was_r_net": -1.361,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2021-06-04",
+    "now_exit": "2021-06-16",
+    "now_r_net": -1.1272,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "ADANIENSOL",
+    "was_exit": "2022-04-04",
+    "was_r_net": 3.5823,
+    "was_why": "time"
+   },
+   {
+    "entry_date": "2021-06-07",
+    "now_exit": "2021-06-21",
+    "now_r_net": -0.3024,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "ADANIPOWER",
+    "was_exit": "2021-09-20",
+    "was_r_net": -1.3219,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2022-08-05",
+    "now_exit": "2022-09-14",
+    "now_r_net": 0.9932,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "ADANIPOWER",
+    "was_exit": "2022-11-29",
+    "was_r_net": -0.4457,
+    "was_why": "exit signal"
+   },
+   {
+    "entry_date": "2023-11-29",
+    "now_exit": "2024-01-02",
+    "now_r_net": 1.4523,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "ADANIPOWER",
+    "was_exit": "2024-04-29",
+    "was_r_net": 3.0816,
+    "was_why": "exit signal"
+   },
+   {
+    "entry_date": "2021-05-19",
+    "now_exit": "2021-06-16",
+    "now_r_net": 0.2963,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "ATGL",
+    "was_exit": "2021-09-14",
+    "was_r_net": 0.1755,
+    "was_why": "exit signal"
+   },
+   {
+    "entry_date": "2021-07-05",
+    "now_exit": "2021-08-09",
+    "now_r_net": 3.1367,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "CDSL",
+    "was_exit": "2021-11-23",
+    "was_r_net": 3.647,
+    "was_why": "exit signal"
+   },
+   {
+    "entry_date": "2021-07-05",
+    "now_exit": "2021-07-23",
+    "now_r_net": 0.2027,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "HFCL",
+    "was_exit": "2021-10-21",
+    "was_r_net": -0.0055,
+    "was_why": "exit signal"
+   },
+   {
+    "entry_date": "2023-08-22",
+    "now_exit": "2023-09-13",
+    "now_r_net": -0.2947,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "JBMA",
+    "was_exit": "2023-12-04",
+    "was_r_net": -1.2526,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2022-09-02",
+    "now_exit": "2022-09-14",
+    "now_r_net": -0.662,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "PCJEWELLER",
+    "was_exit": "2022-12-22",
+    "was_r_net": 0.4711,
+    "was_why": "exit signal"
+   },
+   {
+    "entry_date": "2024-09-06",
+    "now_exit": "2024-10-14",
+    "now_r_net": 1.3717,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "PCJEWELLER",
+    "was_exit": "2025-01-06",
+    "was_r_net": 1.3668,
+    "was_why": "exit signal"
+   },
+   {
+    "entry_date": "2021-06-08",
+    "now_exit": "2021-06-17",
+    "now_r_net": -0.6263,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "PRAJIND",
+    "was_exit": "2021-09-15",
+    "was_r_net": -0.5536,
+    "was_why": "exit signal"
+   },
+   {
+    "entry_date": "2024-09-23",
+    "now_exit": "2024-10-11",
+    "now_r_net": -0.5277,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "RELINFRA",
+    "was_exit": "2025-01-07",
+    "was_r_net": -0.3909,
+    "was_why": "exit signal"
+   },
+   {
+    "entry_date": "2025-06-03",
+    "now_exit": "2025-07-04",
+    "now_r_net": 0.2315,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "RPOWER",
+    "was_exit": "2025-09-09",
+    "was_r_net": -1.6418,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2021-06-14",
+    "now_exit": "2021-07-07",
+    "now_r_net": 0.0644,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "SARDAEN",
+    "was_exit": "2021-11-09",
+    "was_r_net": 3.0082,
+    "was_why": "time"
+   },
+   {
+    "entry_date": "2024-01-20",
+    "now_exit": "2024-03-18",
+    "now_r_net": 5.9741,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "TATAINVEST",
+    "was_exit": "2024-06-20",
+    "was_r_net": 4.7018,
+    "was_why": "time"
+   },
+   {
+    "entry_date": "2022-01-13",
+    "now_exit": "2022-02-09",
+    "now_r_net": -0.1633,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "TRIDENT",
+    "was_exit": "2022-04-25",
+    "was_r_net": -1.2868,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2024-04-01",
+    "now_exit": "2024-05-10",
+    "now_r_net": 2.0894,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "WEBELSOLAR",
+    "was_exit": "2024-11-13",
+    "was_r_net": 11.0186,
+    "was_why": "exit signal"
+   },
+   {
+    "entry_date": "2024-12-17",
+    "now_exit": "2025-01-14",
+    "now_r_net": -0.4655,
+    "now_why": "exit signal",
+    "strategy": "high52_trend@1",
+    "symbol": "WEBELSOLAR",
+    "was_exit": "2025-03-25",
+    "was_r_net": -3.2347,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2021-06-02",
+    "now_exit": "2021-06-21",
+    "now_r_net": -1.1789,
+    "now_why": "stop (gap)",
+    "strategy": "momentum_12_1@1",
+    "symbol": "ATGL",
+    "was_exit": "2021-09-13",
+    "was_r_net": -0.5017,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-06-02",
+    "now_exit": "2021-07-01",
+    "now_r_net": 1.6789,
+    "now_why": "rebalance",
+    "strategy": "momentum_12_1@1",
+    "symbol": "GPIL",
+    "was_exit": "2021-09-27",
+    "was_r_net": 1.0225,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-06-02",
+    "now_exit": "2021-07-01",
+    "now_r_net": 1.3236,
+    "now_why": "rebalance",
+    "strategy": "momentum_12_1@1",
+    "symbol": "SAREGAMA",
+    "was_exit": "2021-09-13",
+    "was_r_net": 3.3398,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-06-02",
+    "now_exit": "2021-06-18",
+    "now_r_net": -1.1998,
+    "now_why": "stop (gap)",
+    "strategy": "momentum_12_1@1",
+    "symbol": "ADANIENSOL",
+    "was_exit": "2021-09-13",
+    "was_r_net": 1.213,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-09-02",
+    "now_exit": "2021-10-01",
+    "now_r_net": -0.7401,
+    "now_why": "rebalance",
+    "strategy": "momentum_12_1@1",
+    "symbol": "SSWL",
+    "was_exit": "2021-12-06",
+    "was_r_net": -0.69,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2022-01-04",
+    "now_exit": "2022-02-01",
+    "now_r_net": 0.9568,
+    "now_why": "rebalance",
+    "strategy": "momentum_12_1@1",
+    "symbol": "TRIDENT",
+    "was_exit": "2022-04-25",
+    "was_r_net": -0.0722,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2022-08-02",
+    "now_exit": "2022-09-01",
+    "now_r_net": 2.7935,
+    "now_why": "rebalance",
+    "strategy": "momentum_12_1@1",
+    "symbol": "ADANIPOWER",
+    "was_exit": "2022-11-28",
+    "was_r_net": 0.1377,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2023-08-02",
+    "now_exit": "2023-09-01",
+    "now_r_net": 0.5735,
+    "now_why": "rebalance",
+    "strategy": "momentum_12_1@1",
+    "symbol": "JBMA",
+    "was_exit": "2023-12-04",
+    "was_r_net": -0.6517,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2024-04-02",
+    "now_exit": "2024-05-02",
+    "now_r_net": 2.9807,
+    "now_why": "rebalance",
+    "strategy": "momentum_12_1@1",
+    "symbol": "WEBELSOLAR",
+    "was_exit": "2024-10-08",
+    "was_r_net": 6.3271,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2024-09-03",
+    "now_exit": "2024-10-01",
+    "now_r_net": -0.6205,
+    "now_why": "rebalance",
+    "strategy": "momentum_12_1@1",
+    "symbol": "COCHINSHIP",
+    "was_exit": "2024-12-30",
+    "was_r_net": -1.2255,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2024-10-03",
+    "now_exit": "2024-10-28",
+    "now_r_net": -1.0267,
+    "now_why": "stop",
+    "strategy": "momentum_12_1@1",
+    "symbol": "PCJEWELLER",
+    "was_exit": "2024-12-31",
+    "was_r_net": -0.2283,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2024-12-03",
+    "now_exit": "2025-01-01",
+    "now_r_net": 1.5067,
+    "now_why": "rebalance",
+    "strategy": "momentum_12_1@1",
+    "symbol": "WEBELSOLAR",
+    "was_exit": "2025-03-25",
+    "was_r_net": -1.1659,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2024-12-03",
+    "now_exit": "2025-01-01",
+    "now_r_net": 2.1086,
+    "now_why": "rebalance",
+    "strategy": "momentum_12_1@1",
+    "symbol": "SHAKTIPUMP",
+    "was_exit": "2025-01-01",
+    "was_r_net": 1.7649,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-10-08",
+    "now_exit": "2021-10-14",
+    "now_r_net": -1.0411,
+    "now_why": "stop",
+    "strategy": "reclaim_ma20@1",
+    "symbol": "EASEMYTRIP",
+    "was_exit": "2022-01-04",
+    "was_r_net": -1.0851,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2024-01-11",
+    "now_exit": "2024-01-17",
+    "now_r_net": 0.5418,
+    "now_why": "time",
+    "strategy": "reclaim_ma20@1",
+    "symbol": "SKYGOLD",
+    "was_exit": "2025-01-27",
+    "was_r_net": 24.6066,
+    "was_why": "target (gap)"
+   },
+   {
+    "entry_date": "2021-06-02",
+    "now_exit": "2021-06-21",
+    "now_r_net": -1.1789,
+    "now_why": "stop (gap)",
+    "strategy": "rs_momentum@1",
+    "symbol": "ATGL",
+    "was_exit": "2021-09-13",
+    "was_r_net": -0.5017,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-06-02",
+    "now_exit": "2021-07-01",
+    "now_r_net": 1.3236,
+    "now_why": "rebalance",
+    "strategy": "rs_momentum@1",
+    "symbol": "SAREGAMA",
+    "was_exit": "2021-09-13",
+    "was_r_net": 3.3398,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-06-02",
+    "now_exit": "2021-07-01",
+    "now_r_net": 0.5276,
+    "now_why": "rebalance",
+    "strategy": "rs_momentum@1",
+    "symbol": "PRAJIND",
+    "was_exit": "2021-09-13",
+    "was_r_net": 0.3701,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-06-02",
+    "now_exit": "2021-06-18",
+    "now_r_net": -1.1998,
+    "now_why": "stop (gap)",
+    "strategy": "rs_momentum@1",
+    "symbol": "ADANIENSOL",
+    "was_exit": "2021-09-13",
+    "was_r_net": 1.213,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-07-02",
+    "now_exit": "2021-08-02",
+    "now_r_net": 0.6325,
+    "now_why": "rebalance",
+    "strategy": "rs_momentum@1",
+    "symbol": "HFCL",
+    "was_exit": "2021-10-11",
+    "was_r_net": 0.8665,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-07-02",
+    "now_exit": "2021-08-02",
+    "now_r_net": 2.5953,
+    "now_why": "rebalance",
+    "strategy": "rs_momentum@1",
+    "symbol": "JSWENERGY",
+    "was_exit": "2022-04-25",
+    "was_r_net": 5.5818,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-09-02",
+    "now_exit": "2021-10-01",
+    "now_r_net": -0.7401,
+    "now_why": "rebalance",
+    "strategy": "rs_momentum@1",
+    "symbol": "SSWL",
+    "was_exit": "2021-12-06",
+    "was_r_net": -0.69,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-09-02",
+    "now_exit": "2021-10-01",
+    "now_r_net": -0.3651,
+    "now_why": "rebalance",
+    "strategy": "rs_momentum@1",
+    "symbol": "HAPPSTMNDS",
+    "was_exit": "2021-12-27",
+    "was_r_net": -0.962,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2022-01-04",
+    "now_exit": "2022-02-01",
+    "now_r_net": 0.9568,
+    "now_why": "rebalance",
+    "strategy": "rs_momentum@1",
+    "symbol": "TRIDENT",
+    "was_exit": "2022-04-25",
+    "was_r_net": -0.0722,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2022-09-02",
+    "now_exit": "2022-10-03",
+    "now_r_net": 0.9537,
+    "now_why": "rebalance",
+    "strategy": "rs_momentum@1",
+    "symbol": "PCJEWELLER",
+    "was_exit": "2022-12-06",
+    "was_r_net": 1.6251,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2023-08-02",
+    "now_exit": "2023-09-01",
+    "now_r_net": 0.5735,
+    "now_why": "rebalance",
+    "strategy": "rs_momentum@1",
+    "symbol": "JBMA",
+    "was_exit": "2023-12-04",
+    "was_r_net": -0.6517,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2024-01-02",
+    "now_exit": "2024-02-01",
+    "now_r_net": 0.9292,
+    "now_why": "rebalance",
+    "strategy": "rs_momentum@1",
+    "symbol": "SKYGOLD",
+    "was_exit": "2025-01-27",
+    "was_r_net": 9.8297,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2024-04-02",
+    "now_exit": "2024-05-02",
+    "now_r_net": 2.9807,
+    "now_why": "rebalance",
+    "strategy": "rs_momentum@1",
+    "symbol": "WEBELSOLAR",
+    "was_exit": "2024-10-08",
+    "was_r_net": 6.3271,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2024-10-03",
+    "now_exit": "2024-10-28",
+    "now_r_net": -1.0267,
+    "now_why": "stop",
+    "strategy": "rs_momentum@1",
+    "symbol": "PCJEWELLER",
+    "was_exit": "2024-12-31",
+    "was_r_net": -0.2283,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2024-10-03",
+    "now_exit": "2024-11-01",
+    "now_r_net": -0.2365,
+    "now_why": "rebalance",
+    "strategy": "rs_momentum@1",
+    "symbol": "MOTISONS",
+    "was_exit": "2024-12-31",
+    "was_r_net": -0.7196,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2024-10-03",
+    "now_exit": "2024-10-18",
+    "now_r_net": -1.0269,
+    "now_why": "stop",
+    "strategy": "rs_momentum@1",
+    "symbol": "RELINFRA",
+    "was_exit": "2024-12-31",
+    "was_r_net": -0.6201,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2024-12-03",
+    "now_exit": "2025-01-01",
+    "now_r_net": 1.5067,
+    "now_why": "rebalance",
+    "strategy": "rs_momentum@1",
+    "symbol": "WEBELSOLAR",
+    "was_exit": "2025-03-25",
+    "was_r_net": -1.1659,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2025-06-03",
+    "now_exit": "2025-07-01",
+    "now_r_net": 0.8136,
+    "now_why": "rebalance",
+    "strategy": "rs_momentum@1",
+    "symbol": "RPOWER",
+    "was_exit": "2025-09-09",
+    "was_r_net": -1.6418,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-09-22",
+    "now_exit": "2021-10-05",
+    "now_r_net": -0.5144,
+    "now_why": "exit signal",
+    "strategy": "rsi2_trend@1",
+    "symbol": "HAPPSTMNDS",
+    "was_exit": "2021-12-27",
+    "was_r_net": -1.2284,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2024-10-07",
+    "now_exit": "2024-10-17",
+    "now_r_net": -0.2371,
+    "now_why": "exit signal",
+    "strategy": "rsi2_trend@1",
+    "symbol": "RELINFRA",
+    "was_exit": "2025-01-02",
+    "was_r_net": 0.164,
+    "was_why": "exit signal"
+   },
+   {
+    "entry_date": "2021-06-07",
+    "now_exit": "2021-06-09",
+    "now_r_net": 0.2381,
+    "now_why": "exit signal",
+    "strategy": "rsi2_trend@1",
+    "symbol": "SAREGAMA",
+    "was_exit": "2021-09-13",
+    "was_r_net": 4.9682,
+    "was_why": "exit signal"
+   },
+   {
+    "entry_date": "2021-07-20",
+    "now_exit": "2021-07-23",
+    "now_r_net": -1.5668,
+    "now_why": "stop (gap)",
+    "strategy": "rvol_breakout@1",
+    "symbol": "CDSL",
+    "was_exit": "2021-10-25",
+    "was_r_net": -1.397,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2021-07-26",
+    "now_exit": "2021-08-06",
+    "now_r_net": 0.4204,
+    "now_why": "time",
+    "strategy": "rvol_breakout@1",
+    "symbol": "JSWENERGY",
+    "was_exit": "2022-04-25",
+    "was_r_net": 5.7959,
+    "was_why": "target (gap)"
+   },
+   {
+    "entry_date": "2021-10-11",
+    "now_exit": "2021-10-13",
+    "now_r_net": -1.1534,
+    "now_why": "stop (gap)",
+    "strategy": "rvol_breakout@1",
+    "symbol": "NAZARA",
+    "was_exit": "2022-01-04",
+    "was_r_net": -3.3628,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2024-02-23",
+    "now_exit": "2024-03-02",
+    "now_r_net": 1.9667,
+    "now_why": "target (gap)",
+    "strategy": "rvol_breakout@1",
+    "symbol": "TATAINVEST",
+    "was_exit": "2024-06-03",
+    "was_r_net": -1.0519,
+    "was_why": "stop"
+   },
+   {
+    "entry_date": "2024-04-05",
+    "now_exit": "2024-04-19",
+    "now_r_net": 1.9328,
+    "now_why": "target",
+    "strategy": "rvol_breakout@1",
+    "symbol": "WEBELSOLAR",
+    "was_exit": "2024-10-08",
+    "was_r_net": 10.4556,
+    "was_why": "target (gap)"
+   },
+   {
+    "entry_date": "2021-06-02",
+    "now_exit": "2021-06-18",
+    "now_r_net": -1.1998,
+    "now_why": "stop (gap)",
+    "strategy": "sector_momentum@1",
+    "symbol": "ADANIENSOL",
+    "was_exit": "2021-09-13",
+    "was_r_net": 1.213,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-06-02",
+    "now_exit": "2021-07-01",
+    "now_r_net": 1.4298,
+    "now_why": "rebalance",
+    "strategy": "sector_momentum@1",
+    "symbol": "ADANIPOWER",
+    "was_exit": "2021-09-20",
+    "was_r_net": -0.0334,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-07-02",
+    "now_exit": "2021-08-02",
+    "now_r_net": 0.6325,
+    "now_why": "rebalance",
+    "strategy": "sector_momentum@1",
+    "symbol": "HFCL",
+    "was_exit": "2021-10-11",
+    "was_r_net": 0.8665,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2022-01-04",
+    "now_exit": "2022-02-01",
+    "now_r_net": 0.9568,
+    "now_why": "rebalance",
+    "strategy": "sector_momentum@1",
+    "symbol": "TRIDENT",
+    "was_exit": "2022-04-25",
+    "was_r_net": -0.0722,
+    "was_why": "rebalance"
+   },
+   {
+    "entry_date": "2021-06-03",
+    "now_exit": "2021-06-09",
+    "now_r_net": -0.2022,
+    "now_why": "time",
+    "strategy": "volatility_expansion@1",
+    "symbol": "ADANIENSOL",
+    "was_exit": "2021-09-13",
+    "was_r_net": 2.5372,
+    "was_why": "target (gap)"
+   },
+   {
+    "entry_date": "2023-08-28",
+    "now_exit": "2023-09-01",
+    "now_r_net": -0.4977,
+    "now_why": "time",
+    "strategy": "volatility_expansion@1",
+    "symbol": "JBMA",
+    "was_exit": "2023-12-04",
+    "was_r_net": -3.4878,
+    "was_why": "stop (gap)"
+   },
+   {
+    "entry_date": "2025-02-06",
+    "now_exit": "2025-02-10",
+    "now_r_net": -1.0598,
+    "now_why": "stop",
+    "strategy": "volatility_expansion@1",
+    "symbol": "SKYGOLD",
+    "was_exit": "2025-04-15",
+    "was_r_net": -1.5785,
+    "was_why": "stop (gap)"
+   }
+  ]
+ },
+ "protocol": "15",
+ "run_at": "2026-11-10T18:32:55.496190+00:00",
+ "strategies": {
+  "breakout_20d@1": {
+   "now": {
+    "avg_r_net": -0.0577,
+    "development": "FAIL",
+    "failed": [
+     "average net R",
+     "profit factor (net)",
+     "no look-ahead"
+    ],
+    "performance": "FAIL",
+    "record": "E00237",
+    "trades": 13821
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 42,
+   "was": {
+    "avg_r_net": -0.0577,
+    "development": "FAIL",
+    "kind": "revision_development",
+    "record": "E00138",
+    "trades": 13813,
+    "validation": null
+   }
+  },
+  "bull_flag@1": {
+   "now": {
+    "avg_r_net": -0.0563,
+    "development": "FAIL",
+    "failed": [
+     "average net R",
+     "profit factor (net)",
+     "no look-ahead"
+    ],
+    "performance": "FAIL",
+    "record": "E00238",
+    "trades": 5042
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 19,
+   "was": {
+    "avg_r_net": -0.055,
+    "development": "FAIL",
+    "kind": "revision_development",
+    "record": "E00139",
+    "trades": 5045,
+    "validation": null
+   }
+  },
+  "frog_in_pan@1": {
+   "now": {
+    "avg_r_net": 0.1322,
+    "development": "PASS",
+    "failed": [],
+    "performance": "PASS",
+    "record": "E00239",
+    "trades": 504,
+    "validation": "FAIL",
+    "validation_failed": [
+     "PBO (CSCV)"
+    ]
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 62,
+   "was": {
+    "avg_r_net": 0.1232,
+    "development": "PASS",
+    "kind": "development",
+    "record": "E00230",
+    "trades": 506,
+    "validation": "FAIL"
+   }
+  },
+  "high52_trend@1": {
+   "now": {
+    "avg_r_net": 0.1094,
+    "development": "PASS",
+    "failed": [],
+    "performance": "PASS",
+    "record": "E00241",
+    "trades": 2891
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 62,
+   "was": {
+    "avg_r_net": 0.1122,
+    "development": "PASS",
+    "kind": "revision_development",
+    "record": "E00151",
+    "trades": 2885,
+    "validation": null
+   }
+  },
+  "low_volatility@1": {
+   "now": {
+    "avg_r_net": -0.0594,
+    "development": "FAIL",
+    "failed": [
+     "average net R",
+     "profit factor (net)"
+    ],
+    "performance": "FAIL",
+    "record": "E00242",
+    "trades": 518
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 6,
+   "was": {
+    "avg_r_net": -0.0597,
+    "development": "FAIL",
+    "kind": "development",
+    "record": "E00232",
+    "trades": 518,
+    "validation": null
+   }
+  },
+  "lowvol_momentum@1": {
+   "now": {
+    "avg_r_net": 0.1733,
+    "development": "PASS",
+    "failed": [],
+    "performance": "PASS",
+    "record": "E00243",
+    "trades": 502,
+    "validation": "FAIL",
+    "validation_failed": [
+     "PBO (CSCV)"
+    ]
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 41,
+   "was": {
+    "avg_r_net": 0.1906,
+    "development": "PASS",
+    "kind": "development",
+    "record": "E00233",
+    "trades": 503,
+    "validation": "FAIL"
+   }
+  },
+  "momentum_12_1@1": {
+   "now": {
+    "avg_r_net": 0.1759,
+    "development": "PASS",
+    "failed": [],
+    "performance": "PASS",
+    "record": "E00245",
+    "trades": 508
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 153,
+   "was": {
+    "avg_r_net": 0.1542,
+    "development": "PASS",
+    "kind": "revision_development",
+    "record": "E00152",
+    "trades": 513,
+    "validation": null
+   }
+  },
+  "oversold@1": {
+   "now": {
+    "avg_r_net": 0.0622,
+    "development": "FAIL",
+    "failed": [
+     "no look-ahead"
+    ],
+    "performance": "PASS",
+    "record": "E00246",
+    "trades": 2633
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 20,
+   "was": {
+    "avg_r_net": 0.0627,
+    "development": "FAIL",
+    "kind": "revision_development",
+    "record": "E00163",
+    "trades": 2633,
+    "validation": null
+   }
+  },
+  "oversold_bounce@1": {
+   "now": {
+    "avg_r_net": 0.04,
+    "development": "FAIL",
+    "failed": [
+     "no look-ahead"
+    ],
+    "performance": "PASS",
+    "record": "E00247",
+    "trades": 2359
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 12,
+   "was": {
+    "avg_r_net": 0.0394,
+    "development": "FAIL",
+    "kind": "revision_development",
+    "record": "E00164",
+    "trades": 2359,
+    "validation": null
+   }
+  },
+  "reclaim_ma20@1": {
+   "now": {
+    "avg_r_net": -0.0351,
+    "development": "FAIL",
+    "failed": [
+     "average net R",
+     "profit factor (net)",
+     "no look-ahead"
+    ],
+    "performance": "FAIL",
+    "record": "E00248",
+    "trades": 12001
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 26,
+   "was": {
+    "avg_r_net": -0.0329,
+    "development": "FAIL",
+    "kind": "revision_development",
+    "record": "E00165",
+    "trades": 11997,
+    "validation": null
+   }
+  },
+  "residual_momentum@1": {
+   "now": {
+    "avg_r_net": 0.1162,
+    "development": "PASS",
+    "failed": [],
+    "performance": "PASS",
+    "record": "E00249",
+    "trades": 506,
+    "validation": "FAIL",
+    "validation_failed": [
+     "PBO (CSCV)"
+    ]
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 44,
+   "was": {
+    "avg_r_net": 0.0903,
+    "development": "PASS",
+    "kind": "development",
+    "record": "E00235",
+    "trades": 506,
+    "validation": "FAIL"
+   }
+  },
+  "rs_momentum@1": {
+   "now": {
+    "avg_r_net": 0.0858,
+    "development": "PASS",
+    "failed": [],
+    "performance": "PASS",
+    "record": "E00251",
+    "trades": 511,
+    "validation": "FAIL",
+    "validation_failed": [
+     "bootstrap lower 5 %",
+     "positive years (base rules)"
+    ]
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 77,
+   "was": {
+    "avg_r_net": 0.1478,
+    "development": "PASS",
+    "kind": "revision_development",
+    "record": "E00166",
+    "trades": 510,
+    "validation": "FAIL"
+   }
+  },
+  "rsi2_trend@1": {
+   "now": {
+    "avg_r_net": 0.0065,
+    "development": "FAIL",
+    "failed": [
+     "profit factor (net)"
+    ],
+    "performance": "FAIL",
+    "record": "E00253",
+    "trades": 7709
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 58,
+   "was": {
+    "avg_r_net": 0.0069,
+    "development": "FAIL",
+    "kind": "revision_development",
+    "record": "E00168",
+    "trades": 7727,
+    "validation": null
+   }
+  },
+  "rvol_breakout@1": {
+   "now": {
+    "avg_r_net": -0.0275,
+    "development": "FAIL",
+    "failed": [
+     "average net R",
+     "profit factor (net)"
+    ],
+    "performance": "FAIL",
+    "record": "E00254",
+    "trades": 3453
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 25,
+   "was": {
+    "avg_r_net": -0.0241,
+    "development": "FAIL",
+    "kind": "revision_development",
+    "record": "E00169",
+    "trades": 3446,
+    "validation": null
+   }
+  },
+  "sector_momentum@1": {
+   "now": {
+    "avg_r_net": 0.1025,
+    "development": "PASS",
+    "failed": [],
+    "performance": "PASS",
+    "record": "E00255",
+    "trades": 269,
+    "validation": "FAIL",
+    "validation_failed": [
+     "bootstrap lower 5 %",
+     "PBO (CSCV)",
+     "without the 5 best stocks"
+    ]
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 22,
+   "was": {
+    "avg_r_net": 0.0911,
+    "development": "PASS",
+    "kind": "revision_development",
+    "record": "E00170",
+    "trades": 269,
+    "validation": "FAIL"
+   }
+  },
+  "trend_pullback@1": {
+   "now": {
+    "avg_r_net": 0.1395,
+    "development": "PASS",
+    "failed": [],
+    "performance": "PASS",
+    "record": "E00257",
+    "trades": 311,
+    "validation": "FAIL",
+    "validation_failed": [
+     "PBO (CSCV)"
+    ]
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 2,
+   "was": {
+    "avg_r_net": 0.1309,
+    "development": "PASS",
+    "kind": "revision_development",
+    "record": "E00172",
+    "trades": 313,
+    "validation": "FAIL"
+   }
+  },
+  "volatility_expansion@1": {
+   "now": {
+    "avg_r_net": -0.041,
+    "development": "FAIL",
+    "failed": [
+     "average net R",
+     "profit factor (net)",
+     "fills realistic"
+    ],
+    "performance": "FAIL",
+    "record": "E00259",
+    "trades": 10540
+   },
+   "still_held_through_gaps": 0,
+   "trades_changed": 16,
+   "was": {
+    "avg_r_net": -0.0408,
+    "development": "FAIL",
+    "kind": "revision_development",
+    "record": "E00174",
+    "trades": 10540,
+    "validation": null
+   }
+  }
+ }
+}

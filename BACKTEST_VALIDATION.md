@@ -10,12 +10,12 @@ something about the test procedure and **nothing about any real market or strate
 | 3. Deliberately losing strategy | **Tested: rejected** |
 | Reproducible results | **Tested: identical** |
 | 4. Look-ahead bias | **Tested: all planted cheats caught.** The engine defects it found are repaired (engine 3) |
-| 5. Survivorship bias | **Tested: a survivors-only dataset is caught** (new gate check, protocol v11). Stocks leaving the EQ series: measured, not fixed |
+| 5. Survivorship bias | **Tested: a survivors-only dataset is caught** (new gate check, protocol v11). Stocks leaving the EQ series: **fixed** (protocol v15, engine 4) |
 | 6. Incorrect transaction costs | **Tested: 14 of 14 planted cost faults caught** (new gate check, protocol v12). Options reconciled per order only |
 | 7. Unrealistic fills | **Tested: 11 of 11 planted fill faults caught** (fill audit in the gate, protocol v13). Real data: 20 of 21 clean, F6 failed |
 | 8. Performance that vanishes with small parameter changes | **Tested: a knife-edge strategy rejected on 10 of 10 seeds**, by the parameter-neighbour check alone |
 
-**Gate A (research engine trustworthy): all eight items tested.** Every planted fault, cheat and trap was caught. One real-data criterion failed (F6, below): the engine sizes by money and risk, not by volume, so 5 of about 63,600 real trades exceed 1 % of the day's volume. The gate now rejects such trades, so the failure can only make it stricter. Open: options trades are not reconciled or fill-audited trade by trade.
+**Gate A (research engine trustworthy): all eight items tested.** Every planted fault, cheat and trap was caught. One real-data criterion failed (F6, below): the engine sizes by money and risk, not by volume, so 5 of about 63,600 real trades exceed 1 % of the day's volume. The gate now rejects such trades, so the failure can only make it stricter. Options trades are now reconciled and fill-audited leg by leg (protocol v16, below).
 
 ## Tester validation 1: planted edge, noise and a loser
 
@@ -289,8 +289,7 @@ and the trade is closed at a price the strategy could not have had. On engine 3,
 | their total | **+92.6 R**: the gaps flatter results |
 | largest effect | rs_momentum +0.148 → +0.105 R without them; high52_trend +0.112 → +0.105; momentum_12_1 +0.154 → +0.147 |
 
-No verdict moves: all 13 strategies are rejected either way. **Not fixed here,** because a fix needs every series in the processed
-data and changes every result, so it gets its own pre-registered revision.
+No verdict moves: all 13 strategies are rejected either way. **Fixed later: see "EQ-series gap correction" below.**
 
 ### Limits
 
@@ -379,3 +378,92 @@ Pre-registered in `research/tester_validation/PREREGISTRATION_6_fills_and_fragil
 
 **Limits.** Fills are checked against daily bars: an intraday stop's exact price cannot be. The 1 % participation limit is a modelling
 choice. Only one check stands between a knife-edge strategy and a pass.
+
+## EQ-series gap correction (protocol v15, engine 4)
+
+**The defect.** Research prices held the EQ series only. When a stock moved to BE (trade-for-trade), the engine saw no bars, so it
+checked no stop and ran no timed exit until the stock came back to EQ, then judged the position at that price.
+
+**Traced.** All 82 trades of the original measurement were reproduced on the unchanged code: 82 trades, +92.633 R
+(`research/tester_validation/eq_gap_trades_original.json`). **Every one of them was tradable during its gap:** 82 of 82 traded in BE
+throughout (the 7 ADANIENSOL trades as ADANITRANS, in 2021-22). None was a genuine suspension.
+
+**The fix, smallest correct:**
+- `india_quant.data.pipeline.process_exit_series` builds `processed/cash_exit_series_adjusted.parquet` from the validated NSE files: BE and
+  BZ rows, symbols stitched across renames, prices adjusted with the corporate actions already confirmed for the EQ series. It runs
+  offline; the 9 gaps with a split inside are adjusted at the split's date.
+- The loader merges those days into each stock's bars as **exit-only** bars: not in the universe, so never a signal.
+- The engine (`sim.ENGINE_VERSION = 4`) opens positions on EQ bars only, because BE / BZ are delivery-only, with no same-day exit.
+  Stops, targets and exits are judged on the real BE prices.
+- A timed exit counts NSE sessions. If it fell due on a day nothing traded in any series, it fills at the next real open, after any gap stop.
+- Synthetic markets carry neither, so the synthetic validations are unchanged: 4 of 4 recorded runs re-run identically.
+
+**Original against corrected** (`research/tester_validation/eq_series_revision.json`; originals kept, corrections recorded as revisions):
+
+| | original | corrected |
+| --- | --- | --- |
+| the 82 trades | +92.633 R | 76 still occur: **+25.078 R**; 6 no longer occur (they summed +0.511 R) |
+| trades held through a gap of more than 10 sessions with no trade in any series | 82 | **0**, in every cash strategy |
+| rs_momentum | +0.148 R, fails PBO | +0.086 R, fails bootstrap and positive years |
+| momentum_12_1 | +0.154 R | +0.176 R (development PASS; it has no validation grid) |
+| lowvol_momentum | +0.191 R, fails PBO | +0.173 R, fails PBO |
+| any development or validation verdict | | **unchanged**; no status moved; no holdout read |
+
+All 17 cash strategies' trade lists changed (bars now include real BE days, which also enter their indicators), so all 17 were revised;
+futures and options were not re-run. Regression tests: `tests/test_eq_series.py` (series transitions, entries refused on BE, stops
+hit in BE, suspensions, overdue timed exits, delisting from BE, the loader merge).
+
+**Report files.** Revision reports used to overwrite the previous revision's report of the same name. The originals are
+restored; this revision's reports are in `research/reports/eq_series_v15/`, and later revisions add the record id to the name.
+
+**Still open, separately:** a delisted stock is closed at its last traded price ("data ended"). That price traded, but a holder may have
+received an exit offer or nothing; this is unchanged.
+
+## Options leg-level accounting (protocol v16)
+
+**Already correct before this change:**
+- the engine filled, slipped and costed every leg separately;
+- an entry needed every leg to trade at the open;
+- strikes were picked with the strategy's `min_contracts` (100) traded on the decision session;
+- the largest loss at expiry was computed from the legs;
+- a naked short call was refused.
+
+**What was missing:** the trade record kept only the net premium. A leg could not be audited, so options were outside the cost and
+fill checks.
+
+**Changed, without touching any trade's numbers:**
+- each options trade carries `legs`, one record per contract position. Each record holds:
+  - the contract id (the paper broker's), underlying, expiry (and expiry at exit if NSE re-dated it), strike, call/put, side and lot;
+  - quantities ordered, filled and exited, open quantity and fill status;
+  - entry and exit price, fill, slippage, date and time;
+  - how the exit was priced, and contracts traded on the order's session and on the session before it;
+  - every charge by component, and gross and net P&L.
+- They are saved beside each trades file as `*_legs.csv.gz`; the trades file's columns are unchanged.
+- `india_quant/research/options_check.py`:
+  - `reconcile`: every expected leg, partial fills, unclosed legs (an unclosed short is named), leg values, gross, costs and net summing to
+    the trade, each order's charges against the independent reference, and risk against the structure's largest loss;
+  - `audit_fills`: entries at the contract's open plus slippage, and exits priced by their rule and inside the day's range;
+  - `liquidity`: measured on the **session before each order**, reported only.
+- The development gate's **fills realistic** and **costs reconcile** checks now apply to options leg by leg (added checks; nothing loosened).
+
+**Defect fixed (latent):** the engine costed each leg on one lot whatever the leg's quantity, while P&L used the quantity. Every
+strategy trades one lot a leg, so no result changed; a ratio structure would have had its costs undercounted.
+
+**Evidence** (`research/tester_validation/options_legs_results.json`, development period, no holdout read):
+
+| | |
+| --- | --- |
+| options strategies / trades / legs | 9 / 2,291 / 6,435 |
+| trades identical to the recorded trades files, column by column | **9 of 9** |
+| every previously recorded development check identical | **9 of 9** |
+| leg reconciliation and leg fill audit | **0 problems** |
+| liquidity flags (report only), of 9,972 orders | 40 below the strategy's `min_contracts` and over 1 % participation, 2 with no trade on the decision session; **all are exits** (far-from-the-money BANKNIFTY contracts, 2020-21); no entry flagged |
+
+**Liquidity threshold, proposed, not adopted.** For options, the measurement reuses the strategy's own `min_contracts` and the research
+gate's 1 % participation for cash. Making it a gate check would change no current verdict, since all flags are on exits and every options
+strategy is already rejected. But an exit can never be refused, so a gate rule would need a different form (for example, a wider modelled
+slippage when the decision session is thin). That is a decision for a separate, pre-registered change.
+
+**Not measurable:** bid/ask spreads and market depth (NSE's end-of-day files carry neither). **Not modelled:** exchange margin (SPAN plus
+exposure); research risk is the structure's largest loss at expiry, which is the cash a defined-risk structure can lose, not the margin
+blocked. The paper broker's options support (Black-76 delta and vega limits, no naked shorts, 5 % participation) is unchanged.

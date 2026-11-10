@@ -27,6 +27,7 @@ from ..strategy import registry, sim
 from . import causality as C
 from . import data as D
 from . import cost_check as K
+from . import options_check as OC
 from . import fill_check as FC
 from . import survivorship as SV
 from . import experiments as X
@@ -266,6 +267,15 @@ def save_trades(root, name, trades):
         w.writerow(cols)
         for t in sorted(trades, key=lambda t: (t["signal_date"], t["symbol"])):
             w.writerow([t.get(c) for c in cols])
+    if any(t.get("legs") for t in trades):            # options: every leg beside the trades file, linked by symbol and signal date
+        lp = d / (name + "_legs.csv.gz")
+        rows = [dict({"symbol": t["symbol"], "signal_date": t["signal_date"], "strategy": t.get("strategy")},
+                     **{k: (json.dumps(v, sort_keys=True) if isinstance(v, dict) else v) for k, v in g.items()})
+                for t in sorted(trades, key=lambda t: (t["signal_date"], t["symbol"])) for g in t.get("legs") or []]
+        with gzip.open(lp, "wt", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
     return str(p), hashlib.sha256(p.read_bytes()).hexdigest()
 
 
@@ -276,6 +286,8 @@ def _fname(key):
 def write_report(key, stage, verdict, checks, numbers, notes, exp_id):
     REPORTS.mkdir(parents=True, exist_ok=True)
     p = REPORTS / ("%s_%s.md" % (_fname(key), stage))
+    if stage.startswith("revision") and p.exists():      # a later revision never overwrites an earlier one's report
+        p = REPORTS / ("%s_%s_%s.md" % (_fname(key), stage, exp_id))
     lines = ["# %s: %s stage" % (key, stage), "",
              "Experiment %s, %s. Verdict: **%s**." % (exp_id, _dt.date.today().isoformat(), verdict), "",
              "| check | rule | value | pass |", "| --- | --- | --- | --- |"]
@@ -341,6 +353,15 @@ def judge_development(s, ds, protocol, look_ahead=True):
         rc = K.reconcile(trades, ds, s.definition.kind)
         st["cost_reconciliation"] = rc
         checks.append(_check("costs reconcile", "every trade re-priced by the independent reference: segment, orders, subtraction",
+                             rc["problems_total"], rc["clean"]))
+    if s.definition.kind == "options":           # protocol v16: the same two checks, on each leg
+        slip = section("options", protocol)[3]
+        fa = OC.audit_fills(trades, ds.context["chain"], slip)
+        rc = OC.reconcile(trades)
+        st["fill_audit"], st["cost_reconciliation"] = fa, rc
+        st["options_liquidity"] = OC.liquidity(trades, s.definition.p.get("min_contracts"))   # reported, not judged
+        checks.append(_check("fills realistic", "every leg filled at its contract's price, by its rule", fa["problems_total"], fa["clean"]))
+        checks.append(_check("costs reconcile", "legs complete and closed, values, P&L, costs (reference) and max loss reconcile",
                              rc["problems_total"], rc["clean"]))
     if look_ahead:
         au = C.audit(s, ds, protocol, run)

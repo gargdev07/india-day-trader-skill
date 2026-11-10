@@ -86,19 +86,20 @@ def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule="zerodha
     if e >= len(sessions):
         return None
     d0 = sessions[e]
-    fills, lot_q = [], None
+    fills, lot_q, entry_q = [], None, []
     for l in st.legs:
         q = chain.quote(sym, d0, st.expiry, l.strike, l.kind)
         if q is None or q.contracts < 1 or q.open <= 0:
             return None
         fills.append(slipped(q.open, l.qty, slip_bps))
+        entry_q.append(q)
         lot_q = lot_q or q.lot
     v0 = sum(l.qty * f for l, f in zip(st.legs, fills))
     risk = max_loss(st.legs, v0)
     if risk <= 0:
         return None
     credit = -v0 if v0 < 0 else 0.0
-    exit_px, why, xi, stale, exit_fills = None, None, None, 0, []
+    exit_px, why, xi, stale, exit_fills, exit_info = None, None, None, 0, [], []
     forward = st.forward
     j = e
     while j < len(sessions):
@@ -108,7 +109,7 @@ def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule="zerodha
         qs = [chain.quote(sym, d, st.expiry, l.strike, l.kind) for l in st.legs]
         marked = all(q is not None and q.contracts >= 1 and q.close > 0 for q in qs)
         if d >= exp_now or weekdays_after(d, exp_now) <= st.exit_left:
-            exit_px, stale, exit_fills = _at_close(st.legs, qs, slip_bps, forward)
+            exit_px, stale, exit_fills, exit_info = _at_close_detail(st.legs, qs, slip_bps, forward)
             if exit_px is None:
                 j += 1
                 continue
@@ -119,9 +120,9 @@ def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule="zerodha
             rule = ("profit take" if st.profit_take and pnl >= st.profit_take * credit else
                     "stop" if st.stop_mult and -pnl >= st.stop_mult * credit else None)
             if rule and j + 1 < len(sessions):
-                px, fills_out = _at_open(chain, sym, sessions[j + 1], st, slip_bps)
+                px, fills_out, info = _at_open_detail(chain, sym, sessions[j + 1], st, slip_bps)
                 if px is not None:
-                    exit_px, why, xi, exit_fills = px, rule, j + 1, fills_out
+                    exit_px, why, xi, exit_fills, exit_info = px, rule, j + 1, fills_out, info
                     break
         j += 1
     if why is None:
@@ -130,47 +131,108 @@ def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule="zerodha
     lot, src = lot_of(lot_q, st.forward)
     c = 0.0
     for l, f in zip(st.legs, fills):
-        c += costs.order_costs("options", d0, "buy" if l.qty > 0 else "sell", f * lot, schedule).total
+        c += costs.order_costs("options", d0, "buy" if l.qty > 0 else "sell", f * lot * abs(l.qty), schedule).total
     for l, price in zip(st.legs, exit_fills):
-        c += costs.order_costs("options", sessions[xi], "sell" if l.qty > 0 else "buy", price * lot, schedule).total
+        c += costs.order_costs("options", sessions[xi], "sell" if l.qty > 0 else "buy", price * lot * abs(l.qty), schedule).total
     gross = points * lot
+    legs = _leg_records(chain, sym, sessions, i, e, xi, st, lot, fills, entry_q, exit_fills, exit_info, why, schedule)
     return {"entry_index": e, "exit_index": xi, "entry_date": d0, "exit_date": sessions[xi], "direction": st.label,
             "entry": round(v0, 2), "stop": None, "target": None, "exit": round(exit_px, 2), "exit_why": why,
             "risk": round(risk, 4), "points": round(points, 4), "r": round(points / risk, 4), "shares": lot,
             "lot_source": src, "segment": "options", "gross": round(gross, 2), "costs": round(c, 2),
             "net": round(gross - c, 2), "r_net": round((gross - c) / (risk * lot), 4), "stale_legs": stale,
             "rolls": 0, "expiry": st.expiry, "strikes": ",".join("%+d%s%g" % (l.qty, l.kind, l.strike) for l in st.legs),
-            "turnover_inr": round((sum(fills) + sum(exit_fills)) * lot, 2)}
+            "turnover_inr": round((sum(abs(l.qty) * f for l, f in zip(st.legs, fills)) +
+                                   sum(abs(l.qty) * x for l, x in zip(st.legs, exit_fills))) * lot, 2), "legs": legs}
+
+
+CLOSE_TRADED, OPEN_TRADED = "traded close", "traded open"
+STALE, INTRINSIC = "stale: worse of close and settlement", "outside the strike band: intrinsic from the forward"
 
 
 def _at_close(legs, qs, slip_bps, forward):
     """(value, stale legs, fills) at this session's close, worst-case for untraded legs."""
-    v, stale, prices = 0.0, 0, []
+    v, stale, prices, _ = _at_close_detail(legs, qs, slip_bps, forward)
+    return v, stale, prices
+
+
+def _at_close_detail(legs, qs, slip_bps, forward):
+    """_at_close, plus for each leg (price before slippage, how it was priced, contracts traded that session)."""
+    v, stale, prices, info = 0.0, 0, [], []
     for l, q in zip(legs, qs):
         if q is None:                       # outside the stored strike band
             stale += 1
             px = max(forward - l.strike, 0.0) if l.kind == "CE" else max(l.strike - forward, 0.0)
+            how, n = INTRINSIC, None
         elif q.contracts >= 1 and q.close > 0:
-            px = q.close
+            px, how, n = q.close, CLOSE_TRADED, q.contracts
         else:
             stale += 1
             px = min(q.close, q.settle) if l.qty > 0 else max(q.close, q.settle)
+            how, n = STALE, q.contracts
         f = slipped(px, -l.qty, slip_bps) if px > 0 else (0.0 if l.qty > 0 else MIN_FILL)
         prices.append(f)
+        info.append((px, how, n))
         v += l.qty * f
-    return v, stale, prices
+    return v, stale, prices, info
 
 
 def _at_open(chain, sym, d, st, slip_bps):
-    v, prices = 0.0, []
+    v, prices, _ = _at_open_detail(chain, sym, d, st, slip_bps)
+    return v, prices
+
+
+def _at_open_detail(chain, sym, d, st, slip_bps):
+    v, prices, info = 0.0, [], []
     for l in st.legs:
         q = chain.quote(sym, d, st.expiry, l.strike, l.kind)
         if q is None or q.contracts < 1 or q.open <= 0:
-            return None, []
+            return None, [], []
         f = slipped(q.open, -l.qty, slip_bps)
         prices.append(f)
+        info.append((q.open, OPEN_TRADED, q.contracts))
         v += l.qty * f
-    return v, prices
+    return v, prices, info
+
+
+def contract_id(sym, strike, kind, expiry):
+    """The paper broker's identifier for an option contract (india_quant.paper.models.Instrument.id)."""
+    return "%s-%g-%s-%s" % (sym, strike, kind, expiry)
+
+
+def _components(segment_date, side, value, schedule):
+    return {k: round(v, 6) for k, v in costs.order_costs("options", segment_date, side, value, schedule).components.items()}
+
+
+def _leg_records(chain, sym, sessions, i, e, xi, st, lot, fills, entry_q, exit_fills, exit_info, why, schedule):
+    """One record per leg: the whole life of the contract position inside this structure. Liquidity is recorded as of the
+    session BEFORE each order (the decision session), never the order's own session: its volume is not known in advance."""
+    exit_at = "open" if why in ("profit take", "stop") else "close"
+    out = []
+    for n, (l, f_in, q_in, f_out, (px_out, how, n_out)) in enumerate(zip(st.legs, fills, entry_q, exit_fills, exit_info)):
+        side_in, side_out = ("buy", "sell") if l.qty > 0 else ("sell", "buy")
+        units = abs(l.qty) * lot
+        q_dec = chain.quote(sym, sessions[i], st.expiry, l.strike, l.kind)
+        dec_out = xi - 1 if exit_at == "open" else xi - 1
+        q_xdec = chain.quote(sym, sessions[dec_out], st.expiry, l.strike, l.kind) if dec_out >= e else None
+        c_in = _components(sessions[e], side_in, f_in * units, schedule)
+        c_out = _components(sessions[xi], side_out, f_out * units, schedule)
+        gross = l.qty * (f_out - f_in) * lot
+        cost = sum(c_in.values()) + sum(c_out.values())
+        out.append({
+            "leg": n, "contract": contract_id(sym, l.strike, l.kind, st.expiry), "underlying": sym, "expiry": str(st.expiry),
+            "expiry_at_exit": str(chain.resolve(sym, st.expiry, sessions[xi])), "strike": l.strike, "option_type": l.kind,
+            "side": side_in.upper(), "lots": abs(l.qty), "lot": lot, "qty_ordered": units, "qty_filled": units,
+            "qty_exited": units, "open_qty": 0, "fill_status": "filled",
+            "entry_date": str(sessions[e]), "entry_time": "open", "entry_price": q_in.open, "entry_fill": f_in,
+            "entry_slippage": round(abs(f_in - q_in.open), 6), "entry_contracts": q_in.contracts,
+            "entry_decision_contracts": q_dec.contracts if q_dec else 0,
+            "exit_date": str(sessions[xi]), "exit_time": exit_at, "exit_price": px_out, "exit_priced_by": how, "exit_fill": f_out,
+            "exit_slippage": round(abs(f_out - px_out), 6), "exit_contracts": n_out,
+            "exit_decision_contracts": q_xdec.contracts if q_xdec else None,
+            "entry_costs": c_in, "exit_costs": c_out, "costs": round(cost, 6),
+            "gross": round(gross, 6), "net": round(gross - cost, 6)})
+    return out
 
 
 def run_options(strategy, series, chain, context=None, slip_bps=100.0, schedule="zerodha_nse"):

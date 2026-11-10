@@ -4,7 +4,8 @@ A fill the market could not give makes any strategy look better, and nothing in 
 the entry is the open after the signal bar, plus slippage; every exit is a price its bar traded, and follows the rule its
 reason names (a stop gapped through fills at the open, never at the stop; a timed exit at the close...); no earlier bar
 reached the stop; and, for stocks, both bars traded volume and the order is at most MAX_PARTICIPATION_PCT of it.
-Options are not covered: their records do not keep each leg's fill.
+Options are not covered: their records do not keep each leg's fill. Futures volume is in the processed data but
+not in the futures series, so futures orders are not checked against volume.
 """
 
 import bisect

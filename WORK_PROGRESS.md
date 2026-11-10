@@ -184,8 +184,28 @@ Only the new check caught those two.
 - **Research-assistant skill** `trader-research` (read-only summaries of the records).
 - Forward data ingested to 2026-11-09. The stale "tracked forward" claims in three docs are corrected.
 
+## 2026-11-11: EQ-series gap finding closed; execution findings audited
+
+- **EQ-series gaps fixed** (protocol v15, engine 4): BE / BZ days as exit-only bars, entries on EQ only, session-counted timed exits.
+  The 82 trades: +92.633 R to +25.078 R; no trade is held through a no-trade gap now. 17 cash strategies revised, no verdict changed.
+- **Options leg accounting**: legs are filled, slipped and costed one by one inside the engine. Missing: each leg's fill and contracts in
+  the trade record, so options cannot be reconciled or fill-audited trade by trade.
+- **Liquidity sizing**: cash and futures size by money and risk only. The gate flags cash orders over 1 % of day volume (5 trades,
+  volatility_expansion), and the paper risk engine refuses orders over 5 %. Options trade one lot with at least 1 contract traded,
+  without a participation cap.
+
+## 2026-11-11: Options leg-level accounting (protocol v16)
+
+- Every options trade records its legs, saved as `*_legs.csv.gz` beside the trades file. Fills realistic and costs reconcile now
+  cover options leg by leg. Liquidity is measured on the session before each order and reported only.
+- 2,291 options trades re-run: identical to the records, every recorded check identical, 0 leg problems; 42 liquidity flags, all exits.
+- Latent defect fixed: legs larger than one lot were costed on one lot (no strategy used such a leg).
+- Files: `india_quant/options/sim.py`, `india_quant/research/options_check.py` (new), `india_quant/research/runner.py`,
+  `config/research/protocol.json`, `research/protocol_lock.json`, `research/tester_validation/verify_options_legs.py` (new),
+  `options_legs_results.json` (new), `tests/test_options_legs.py` (new, 19 tests).
+
 ## Next task
 
-Run `python -m india_quant.live daily --root ../qdata` each evening (or schedule it) so forward evidence accumulates. Open technical
-items: per-trade checks for options, every series in the processed cash data (EQ gaps), volume-aware sizing in the engine, an
-official index source instead of Yahoo.
+**Liquidity-aware execution, decided before it is applied.** Pre-register how thin markets change execution: volume-capped sizing for cash
+(F6), and wider modelled slippage for options exits whose decision session traded fewer than the strategy's `min_contracts`. Then measure
+the effect on recorded results as a revision.

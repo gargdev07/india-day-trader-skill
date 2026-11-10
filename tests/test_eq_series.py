@@ -131,3 +131,19 @@ class LoaderMerge(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RevisionReports(unittest.TestCase):
+    def test_a_later_revision_keeps_the_earlier_report(self):
+        from pathlib import Path
+        from unittest import mock
+        from india_quant.research import runner as R
+        tmp = Path(tempfile.mkdtemp())
+        with mock.patch.object(R, "REPORTS", tmp), mock.patch.object(R, "ROOT", tmp):
+            a = R.write_report("x@1", "revision_development", "FAIL", [], {}, [], "E1")
+            b = R.write_report("x@1", "revision_development", "PASS", [], {}, [], "E2")
+            c = R.write_report("x@1", "development", "PASS", [], {}, [], "E3")
+        self.assertNotEqual(a, b)
+        self.assertIn("E1", (tmp / a).read_text(encoding="utf-8"))
+        self.assertIn("E2", (tmp / b).read_text(encoding="utf-8"))
+        self.assertEqual(c, "x_v1_development.md")
