@@ -342,6 +342,11 @@ class TestLoader(unittest.TestCase):
                              "close_raw": c, "volume": vol, "suspect_jump": sym == "BBB" and k == 500})
         os.makedirs(os.path.join(self.root, "processed"))
         pq.write_table(pa.Table.from_pylist(rows), os.path.join(self.root, "processed", "cash_eq_adjusted.parquet"))
+        # GONE leaves EQ for BE (exit-only days), including days inside the holdout, which development must never see
+        be = [{"date": d, "symbol": "GONE", "series": "BE", "open": 90.0, "high": 91.0, "low": 89.0, "close": 90.0,
+               "volume": 1000, "suspect_jump": False} for d in cal if dt.date(2023, 3, 1) < d <= dt.date(2023, 4, 28)
+              or dt.date(2026, 1, 1) <= d <= dt.date(2026, 1, 9)]
+        pq.write_table(pa.Table.from_pylist(be), os.path.join(self.root, "processed", "cash_exit_series_adjusted.parquet"))
         st = RawStore(self.root)
         ts = [int(dt.datetime(d.year, d.month, d.day, 4, tzinfo=dt.timezone.utc).timestamp()) for d in cal]
         st.put("yahoo", "index", "NSEI_test.json", json.dumps({"chart": {"result": [

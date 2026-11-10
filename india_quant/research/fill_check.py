@@ -12,7 +12,7 @@ import bisect
 MAX_PARTICIPATION_PCT = 1.0
 TOL = 0.011                      # trades round prices to the paisa
 MAX_SHOWN = 20
-OPEN_RULES = ("stop (gap)", "target (gap)", "exit signal", "rebalance")
+OPEN_RULES = ("stop (gap)", "target (gap)", "exit signal", "rebalance", "time (first trade after a halt)")
 CLOSE_RULES = ("time", "data ended")
 
 

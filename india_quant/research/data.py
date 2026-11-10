@@ -13,6 +13,7 @@ session, the 200 stocks with the highest median traded value over the previous 6
 sessions. A bar carries u=True when its stock is a member that day and rank its rank.
 """
 
+import bisect
 import datetime as _dt
 import hashlib
 import json
@@ -238,6 +239,12 @@ def load(root, protocol, period, _cache={}):
             if sj[a + k]:
                 suspect.setdefault(s_, set()).add(d)
         bars[s_] = bl
+    exit_sha = _merge_exit_series(root, protocol, bars, first, bars_to, suspect)
+    sessions = sorted({b["d"] for bl in bars.values() for b in bl})   # NSE's own sessions: any stock traded that day
+    pos = {d: n for n, d in enumerate(sessions)}
+    for bl in bars.values():                   # session position, so a timed exit counts sessions, not bars
+        for b in bl:
+            b["k"] = pos[b["d"]]
     last_session = calendar[-1]
     force_end = {s for s, bl in bars.items() if bl[-1]["d"] < last_session}
     up = F.sma([b["c"] for b in index], 200)
@@ -247,9 +254,42 @@ def load(root, protocol, period, _cache={}):
     manifest = {"cash_eq_adjusted_sha256": _sha(path), "index": index_key, "industry": industry_key,
                 "bars_to": bars_to.isoformat(), "symbols": len(bars), "sessions": len(calendar),
                 "universe_months": len(months), "force_end_symbols": len(force_end)}
+    if exit_sha:
+        manifest["cash_exit_series_sha256"] = exit_sha
     ds = Dataset(period, bars, index, ctx, calendar, suspect, force_end, manifest, set(spans), instrument_master(root))
     _cache[ck] = ds
     return ds
+
+
+def _merge_exit_series(root, protocol, bars, first, bars_to, suspect):
+    """Protocol cash_exit_series: a member's BE / BZ days join its bars as exit-only bars (u False, so no signal and no
+    entry; the engine opens positions on EQ bars only). They are real trades, so a held position's stop, target and exits
+    are judged on them. -> the file's sha256, or None when the protocol does not ask for them."""
+    spec = protocol.get("cash_exit_series")
+    if not spec:
+        return None
+    path = Path(root) / "processed" / spec["file"]
+    if not path.exists():
+        raise DataError("no %s: build it with python -m india_quant.data process" % path)
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+    t = pq.read_table(path, columns=["date", "symbol", "series", "open", "high", "low", "close", "volume", "suspect_jump"])
+    t = t.filter(pc.and_(pc.and_(pc.greater_equal(t["date"], first), pc.less_equal(t["date"], bars_to)),
+                         pc.is_in(t["series"], value_set=__import__("pyarrow").array(spec["series"]))))
+    t = t.filter(pc.is_in(t["symbol"], value_set=__import__("pyarrow").array(sorted(bars))))
+    extra = {}
+    for r in t.to_pylist():
+        extra.setdefault(r["symbol"], []).append(r)
+    for sym, rows in extra.items():
+        have = {b["d"] for b in bars[sym]}
+        add = [{"d": r["date"], "o": r["open"], "h": r["high"], "l": r["low"], "c": r["close"], "v": int(r["volume"] or 0),
+                "u": False, "rank": None, "series": r["series"]} for r in rows if r["date"] not in have]
+        for r in rows:
+            if r["suspect_jump"] and r["date"] not in have:
+                suspect.setdefault(sym, set()).add(r["date"])
+        if add:
+            bars[sym] = sorted(bars[sym] + add, key=lambda b: b["d"])
+    return _sha(path)
 
 
 def instrument_master(root):

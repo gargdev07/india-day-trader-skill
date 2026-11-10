@@ -22,7 +22,7 @@ GENESIS = "0" * 64
 OWN_FILES = ("research/experiments.jsonl", "research/strategy_status.json", "research/LEADERBOARD.md",
              "research/reports/", "research/tester_validation/results.json", "research/tester_validation/experiments.jsonl",
              "research/tester_validation/lookahead_", "research/tester_validation/engine_repair_results.json",
-             "research/tester_validation/survivorship_", "research/tester_validation/eq_gap_results.json",
+             "research/tester_validation/survivorship_", "research/tester_validation/eq_gap_results.json", "research/tester_validation/eq_series_revision.json",
              "research/tester_validation/cost_",
              "research/tester_validation/fill_")
 

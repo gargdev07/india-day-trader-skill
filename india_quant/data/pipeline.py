@@ -282,6 +282,54 @@ def process_cash(root, series=("EQ",), log=print, store=None, fetcher=None):
             "instruments": len(master)}
 
 
+EXIT_SERIES = ("BE", "BZ")
+EXIT_SERIES_FILE = "cash_exit_series_adjusted.parquet"
+
+
+def process_exit_series(root, store=None, series=EXIT_SERIES):
+    """Valid BE / BZ rows -> processed/cash_exit_series_adjusted.parquet, adjusted exactly as the EQ series.
+
+    A stock that leaves EQ for the trade-for-trade series (BE, BZ) can still be sold there, and its stop can be hit
+    there. These rows let the engine see those real prices; they never make a stock eligible for a new entry. Symbols
+    are stitched across renames like the EQ series, and prices are back-adjusted with the corporate actions already
+    confirmed in processed/corporate_actions.parquet (no network); an unconfirmed split candidate marks the row suspect."""
+    pa, pq = _pa()
+    out = Path(root) / "processed"
+    events_path, unconf_path = out / "corporate_actions.parquet", out / "split_candidates_unconfirmed.parquet"
+    if not events_path.exists():
+        raise SystemExit("run process first: %s is missing" % events_path)
+    ev_by = {}
+    for e in pq.read_table(events_path).to_pylist():
+        ev_by.setdefault(e["symbol"], []).append(e)
+    suspect = set()
+    if unconf_path.exists() and pq.read_metadata(unconf_path).num_rows:
+        suspect = {(u["symbol"], u["date"]) for u in pq.read_table(unconf_path, columns=["symbol", "date"]).to_pylist()}
+    changes = symbol_changes(store) if store is not None else {}
+    by_sym = {}
+    for p in _validated(root, "cm"):
+        t = pq.read_table(p, columns=["date", "symbol", "series", "open", "high", "low", "close", "volume", "valid"]).to_pylist()
+        for r in t:
+            if r["series"] not in series or not r["valid"]:
+                continue
+            r["symbol_as_traded"] = r["symbol"]
+            if changes:
+                r["symbol"] = current_symbol(r["symbol"], r["date"], changes)
+            by_sym.setdefault(r["symbol"], {}).setdefault(r["date"], r)     # one row a day (BE before BZ is never both)
+    rows = []
+    for s, days in by_sym.items():
+        f = quality.adjustment_factors([(d,) for d in days], ev_by.get(s, []))
+        for d in sorted(days):
+            r, k = days[d], f[d]
+            rows.append({"date": d, "symbol": s, "symbol_as_traded": r["symbol_as_traded"], "series": r["series"],
+                         "open": r["open"] * k, "high": r["high"] * k, "low": r["low"] * k, "close": r["close"] * k,
+                         "close_raw": r["close"], "volume": int(round((r["volume"] or 0) / k)) if k else r["volume"],
+                         "adj_factor": k, "suspect_jump": (s, d) in suspect})
+    meta = {"process": PROCESS_VERSION, "parser": nse.PARSER_VERSION, "built_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+            "series": ",".join(series), "events_from": "processed/corporate_actions.parquet"}
+    _write(pa, pq, out / EXIT_SERIES_FILE, rows, meta)
+    return {"exit_series_rows": len(rows), "exit_series_symbols": len(by_sym)}
+
+
 def process_fo_master(root, log=print):
     """Futures and index options contracts seen in the validated F&O files (stock options in Phase 5).
     Filtered and grouped in Arrow: 5 years of F&O are tens of millions of rows."""
@@ -416,6 +464,7 @@ def main(argv=None):
         print("build:", json.dumps(bs))
     if a.cmd in ("process", "all"):
         ps = process_cash(a.root, store=store, fetcher=nse.Fetcher(pause=a.pause))
+        ps.update(process_exit_series(a.root, store=store))
         if "fo" in segs:
             ps.update(process_fo_master(a.root))
         print("process:", json.dumps(ps, default=str))

@@ -20,7 +20,10 @@ from .. import costs
 # 2: monthly picks no longer depend on a bar existing on the next rebalance date; the last rebalance trades;
 # a position the data cannot finish keeps its instrument busy (research/tester_validation/PREREGISTRATION_3_engine_repair.md)
 # 3: an option leg outside the stored strike band is priced at intrinsic value at the planned exit, so the position closes
-ENGINE_VERSION = 3
+# 4: cash bars may include exit-only bars (BE / BZ days, "series" set): no position opens on one; a timed exit counts
+#    sessions when bars carry "k", and one that fell due while nothing traded fills at the next real open
+ENGINE_VERSION = 4
+OVERDUE = "time (first trade after a halt)"
 TICK_BANDS = [(250, "0.01"), (1000, "0.05"), (5000, "0.10"), (10000, "0.50"), (20000, "1.00")]
 DEFAULT_SIZING = {"budget": 100000.0, "max_loss_per_trade_inr": 1000.0, "max_position_pct": 75.0}
 
@@ -41,11 +44,23 @@ def _date(b):
     return v.date() if isinstance(v, _dt.datetime) else v
 
 
+def _entry_bar(b):
+    """A position opens only on a normal-series bar: BE / BZ are trade-for-trade (delivery only, no same-day exit)."""
+    return b.get("series", "EQ") == "EQ"
+
+
+def _held(bars, e, j):
+    """Sessions from entry bar e to bar j inclusive: by session position when bars carry it, else by bars."""
+    if "k" in bars[e] and "k" in bars[j]:
+        return bars[j]["k"] - bars[e]["k"] + 1
+    return j - e + 1
+
+
 def opens(bars, i, plan, slip_bps=3.0):
     """True when a position from signal bar i can be opened at all. When this is true and run_daily gives None,
     the position opened and the data ended before it finished: it is still open."""
     e = i + 1
-    if e >= len(bars) or plan.stop_distance is None or plan.stop_distance <= 0:
+    if e >= len(bars) or plan.stop_distance is None or plan.stop_distance <= 0 or not _entry_bar(bars[e]):
         return False
     o0 = bars[e]["o"]
     return o0 * (1 + slip_bps / 1e4) - to_tick(o0 - plan.stop_distance, tick_size(o0), ROUND_FLOOR) > 0
@@ -55,7 +70,7 @@ def run_daily(bars, i, plan, slip_bps=3.0, force_close=False):
     """Simulate a position from signal bar i. -> trade dict, or None. With force_close a position the data
     cannot finish is closed at the last close (for a stock whose data stops: suspended or delisted)."""
     e = i + 1
-    if e >= len(bars) or plan.stop_distance is None or plan.stop_distance <= 0:
+    if e >= len(bars) or plan.stop_distance is None or plan.stop_distance <= 0 or not _entry_bar(bars[e]):
         return None
     slip = slip_bps / 1e4
     o0 = bars[e]["o"]
@@ -75,6 +90,8 @@ def run_daily(bars, i, plan, slip_bps=3.0, force_close=False):
             exit_px, why, xi = b["o"], "rebalance", j
         elif o <= stop:
             exit_px, why, xi = b["o"], "stop (gap)", j
+        elif plan.max_bars is not None and j > e and _held(bars, e, j - 1) < plan.max_bars < _held(bars, e, j):
+            exit_px, why, xi = b["o"], OVERDUE, j      # it fell due while nothing traded: the first real price is this open
         elif b["l"] <= stop:
             exit_px, why, xi = stop, "stop", j
         elif target is not None and o >= target:
@@ -88,7 +105,7 @@ def run_daily(bars, i, plan, slip_bps=3.0, force_close=False):
                 exit_px, why, xi = b["c"], "data ended", j
                 break
             exit_px, why, xi = bars[j + 1]["o"], "exit signal", j + 1
-        elif plan.max_bars is not None and j - e + 1 >= plan.max_bars:
+        elif plan.max_bars is not None and _held(bars, e, j) >= plan.max_bars:
             exit_px, why, xi = b["c"], "time", j
         if why:
             break

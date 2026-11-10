@@ -92,7 +92,7 @@ class Bridge:
                 self._arm(ds, d, sym, p, now, "")
         entries = []
         for e in P["entries"]:
-            if e["symbol"] in bars and e["symbol"] not in pos:
+            if e["symbol"] in bars and e["symbol"] not in pos and bars[e["symbol"]].get("series", "EQ") == "EQ":   # BE/BZ: trade-for-trade
                 eq = self.b.equity(now) or self.b.state.capital
                 est_stop = bars[e["symbol"]]["o"] - e["stop_distance"]
                 qty = RE.size_by_risk(eq, RISK_PCT, bars[e["symbol"]]["o"], est_stop, max_notional=eq * MAX_POSITION_PCT / 100)
