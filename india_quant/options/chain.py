@@ -74,7 +74,8 @@ def extract(root, symbols=SYMBOLS, log=print):
     meta = {"source": "validated/fo OPTIDX, within %d days and %.0f %% of the near future" %
                       (MAX_DAYS, MAX_MONEYNESS * 100),
             "built_at": _dt.datetime.now(_dt.timezone.utc).isoformat()}
-    pq.write_table(t.replace_schema_metadata(meta), out)
+    from ..data.atomic import publish_parquet
+    publish_parquet(t.replace_schema_metadata(meta), out)
     log("optidx: %d rows from %d days" % (t.num_rows, len(files)))
     return t.num_rows
 

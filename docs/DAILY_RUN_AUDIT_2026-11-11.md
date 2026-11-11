@@ -1,6 +1,8 @@
 # Daily forward run: readiness audit (2026-11-11)
 
-Read-only audit. Nothing was scheduled, no Windows setting was changed, no broker was touched. **Verdict: NOT READY TO SCHEDULE.**
+Read-only audit, then a reliability repair (section 6). Nothing was scheduled, no Windows setting was changed, no broker was touched.
+
+**Original verdict (audit): NOT READY TO SCHEDULE. Verdict after the repair (2026-11-12): READY TO SCHEDULE**, under the conditions in section 6.
 
 ## 1. The command and its path
 
@@ -107,3 +109,77 @@ Schedule only after:
 5. **F4:** decide between T+1 and same-evening runs, and set the time to match.
 
 Running it **by hand** today is safe: it cannot trade, and it does not touch research records. It is unreliable to leave unattended.
+
+## 6. Repair (2026-11-11 and 12): every finding resolved and verified
+
+| # | finding | resolution | verified by |
+| --- | --- | --- | --- |
+| F1 | futures not refreshed | The daily run rebuilds `futidx.parquet` (step `futures`, required). Options are not rebuilt: no tracked strategy consumes them, and their date is reported | real run: futures moved from 10-30 to **11-11**; both futures strategies processed through 11-11 |
+| F2 | Yahoo calendar | The **forward** period's calendar is NSE's own sessions (every date with published cash data), so Muhurat and other special sessions are included and nothing is invented. Development and holdout keep theirs, so no research result moves. Yahoo is reference data only (market filter, futures basis), and a lag is reported | test: Muhurat session kept, no invented day; real run: calendar to 11-11 while Yahoo ended 11-09 |
+| F3 | report dates | Every report shows generation time (UTC and IST), run id, the NSE watermark, and the last date of cash, exit series, futures, options, Nifty 50 and Nifty Bank, each read from its own file. Each strategy shows the last session it processed; one behind its data is marked **STALE** | tests; real report |
+| F4 | T+1 | The daily ingest includes today. An unpublished day is recorded "not published" and asked again, never assumed. The watermark (`processed/manifest.json`, `complete_through`) advances only when every day up to it has both segments stored or both answered "not published", and processing and futures succeeded. It never moves backwards | tests; real run 1 fetched 11-11 the same evening; real run 2 asked for 11-12 (not yet published) and kept 11-11 |
+| F5 | silent failure | Exit codes: **0** OK, **1** FAILED (a required dataset failed, is incomplete or is behind the watermark), **2** DEGRADED (optional reference failed or lags, or a tracker is stale), **3** LOCKED. Any failure writes `reports/<date>-FAILED-<run>.md`, `latest.md` and `latest_status.json`, with the errors, the dataset dates and the last good watermark. NSE and futures are required; Yahoo and NSE reference lists are optional | tests: NSE outage, missing futures, incomplete day, Yahoo outage, an unforeseen crash |
+| F6 | no log | `live/runs/<run id>.json` and `runs.jsonl` hold the run id, command, start, finish, duration, status, exit code, sources, every dataset date, records fetched, warnings and errors. `live/logs/<run id>.log` holds everything printed | tests; real runs (1,117 s and 413 s) |
+| F7 | no lock | `live/daily.lock` is created exclusively and holds the pid and the process's creation time. A live holder means exit 3 with nothing touched; a dead holder's lock is moved aside and reported. Liveness uses the Win32 API: `os.kill(pid, 0)` would kill the process on Windows | tests; **real**: a second run during run 2 printed LOCKED, exited 3 and wrote nothing |
+| F8 | non-atomic writes | `india_quant.data.atomic`: stage, validate (row count read back), then one `os.replace`, for raw data, raw meta, validated and processed parquet, the futures and options extracts, reports and the manifest. Staging debris is cleaned at the start of each run | test: a crash before the replace leaves the last good file and no debris |
+| F9 | blocked retry | Downloads are validated (zip, one CSV, parsed rows) before storing, so a truncated or invalid file is never stored and is retried. An orphaned raw file (crash between data and meta) is adopted when its bytes match, otherwise quarantined, so no manual deletion is needed | tests: interrupted write, different orphan, truncated zip, HTML error page |
+
+**Files changed:**
+- **New:** `india_quant/data/atomic.py`, `india_quant/live/runtime.py`, `tests/test_daily_reliability.py` (22 tests).
+- **Modified:**
+  - `india_quant/data/store.py`, `nse.py` and `pipeline.py` (`settled_through`, `ingest(include_today=)`, atomic writes);
+  - `india_quant/futures/series.py` and `india_quant/options/chain.py` (atomic writes);
+  - `india_quant/research/data.py` (forward NSE calendar, Yahoo window through the as-of day, refresh; an empty-merge bug fixed);
+  - `india_quant/live/daily.py` (the orchestrator) and `forward.py` (per-strategy isolation);
+  - `tests/test_data.py`: two fetch tests use real NSE fixture files, since downloads are now validated.
+
+**Tests:** 529 pass. The failure-injection tests cover:
+- an interrupted download;
+- an invalid or truncated file;
+- a missing futures file;
+- a delayed or failed Yahoo source;
+- a missing special session;
+- a crash between staging and publication;
+- two simultaneous runs, and a stale lock;
+- retry after a failed run;
+- repeated runs;
+- missed sessions and catch-up;
+- stale dataset and stale tracker detection;
+- independently reported dates;
+- no broker path.
+
+**Real runs on `../qdata`:**
+
+| | run 1 (2026-11-11, 23:46 IST) | run 2 (00:05 IST) |
+| --- | --- | --- |
+| exit | 2 DEGRADED (Yahoo index ends 11-09) | 2 DEGRADED (same) |
+| NSE watermark / cash / futures | 11-11 / 11-11 / 11-11 | unchanged (11-12 not yet published, not assumed) |
+| options | 10-30 (not consumed) | 10-30 |
+| forward results | | **identical to run 1** |
+
+The experiment registry and status file are byte-identical before and after (sha256), with 266 records and the hash chain verified.
+opt_bull_put_spread is still REJECTED, and no holdout was read.
+
+**Known remaining limitations:**
+- The Yahoo index usually lags NSE by a day or two, so most evening runs end **DEGRADED (2)** until it catches up. On those sessions no new
+  entry can be signalled. NSE's official index closes would remove this, but they are a new download source and were not added.
+- `process_cash` rebuilds the whole history each run: 7 to 19 minutes, and Yahoo split-confirmation requests.
+- Processed files are replaced atomically one at a time, not as one versioned set. A crash between two files can leave cash newer than futures.
+  That is detected (FAILED, watermark not advanced) and repaired by the next run from the immutable raw store.
+- The lock is per machine.
+- The run needs the PC awake and online.
+- ETFs (GOLDBETA, LIQUIDBEES and others) are in the stock universe, a research finding not addressed here.
+
+**Command and schedule.**
+
+```
+python -m india_quant.live daily --root ../qdata
+```
+
+- **When:** daily at **21:30 IST**. NSE's files were available by 23:46 IST on 11-11; earlier publication is normal, and a late file is asked
+  again the next run.
+- **Logon:** run only when the user is logged on, so no Windows password is stored.
+- **Exit codes:** treat 0 and 2 as completed; alert on **1** (failed) and **3** (overlapping run).
+
+**Verdict: READY TO SCHEDULE.**
+

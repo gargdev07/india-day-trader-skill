@@ -115,16 +115,23 @@ def track(root, ids, protocol=None):
         if kind in ("intraday", "options"):
             out[s.definition.key()] = {"status": registry.status(sid), "kind": kind, "skipped": "not tracked: %s" % kind}
             continue
-        ds = R.dataset(kind, root, protocol, "forward")
-        trades = R.run(s, ds, protocol)
-        slip = R.section(kind, protocol)[3]
-        integrity = {"fills": FC.audit(trades, ds, kind, slip)["by_problem"], "costs": K.reconcile(trades, ds, kind)["by_problem"]}
-        out[s.definition.key()] = {
-            "status": registry.status(sid), "kind": kind, "summary": _summary(trades), "integrity": integrity,
-            "last_session": str(ds.calendar[-1]) if ds.calendar else None,
-            "next_session_signals": next_session_signals(s, ds, protocol),
-            "open_positions": open_positions(s, ds, protocol) if kind != "futures" else [],
-            "trades": [{k: (str(v) if isinstance(v, _dt.date) else v) for k, v in t.items()
-                        if k in ("symbol", "signal_date", "entry_date", "exit_date", "entry", "exit", "exit_why", "shares", "costs", "r_net", "net")}
-                       for t in trades]}
+        try:
+            out[s.definition.key()] = _track_one(s, kind, root, protocol)
+        except Exception as e:                 # one dataset failing never hides the others; the run reports it
+            out[s.definition.key()] = {"status": registry.status(sid), "kind": kind, "error": "%s: %s" % (type(e).__name__, e)}
     return out
+
+
+def _track_one(s, kind, root, protocol):
+    ds = R.dataset(kind, root, protocol, "forward")
+    trades = R.run(s, ds, protocol)
+    slip = R.section(kind, protocol)[3]
+    integrity = {"fills": FC.audit(trades, ds, kind, slip)["by_problem"], "costs": K.reconcile(trades, ds, kind)["by_problem"]}
+    return {
+        "status": registry.status(s.definition.id), "kind": kind, "summary": _summary(trades), "integrity": integrity,
+        "last_session": str(ds.calendar[-1]) if ds.calendar else None,
+        "next_session_signals": next_session_signals(s, ds, protocol),
+        "open_positions": open_positions(s, ds, protocol) if kind != "futures" else [],
+        "trades": [{k: (str(v) if isinstance(v, _dt.date) else v) for k, v in t.items()
+                    if k in ("symbol", "signal_date", "entry_date", "exit_date", "entry", "exit", "exit_why", "shares", "costs", "r_net", "net")}
+                   for t in trades]}

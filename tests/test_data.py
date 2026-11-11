@@ -155,21 +155,21 @@ class Fetching(unittest.TestCase):
     def test_one_failing_file_does_not_stop_the_run(self):
         with tempfile.TemporaryDirectory() as tmp:
             store = RawStore(tmp)
-            f, calls = self._fetcher([500, 500, 500, 500, b"fo-bytes"])     # cm fails 4 times, fo works
+            f, calls = self._fetcher([500, 500, 500, 500, fx("fo_u_20240705.zip")])     # cm fails 4 times, fo works
             n, failed = pipeline.ingest(store, f, D(2026, 10, 30), D(2026, 10, 30), today=D(2026, 11, 2))
             self.assertEqual((n, list(failed)), (1, ["cm/2026-10-30"]))
             self.assertIsNone(store.meta("nse", "cm", "2026-10-30.csv.zip"))   # nothing stored: retried next run
-            self.assertEqual(store.read("nse", "fo", "2026-10-30.csv.zip"), b"fo-bytes")
+            self.assertEqual(store.read("nse", "fo", "2026-10-30.csv.zip"), fx("fo_u_20240705.zip"))
 
     def test_weekends_are_asked_about_and_nse_decides(self):
         # 2025-02-01 was a Saturday and the Budget session: NSE published it. 2025-02-02 it did not.
         with tempfile.TemporaryDirectory() as tmp:
             store = RawStore(tmp)
-            f, calls = self._fetcher([b"budget-day", 404])
+            f, calls = self._fetcher([fx("cm_u_20240705.zip"), 404])
             n, failed = pipeline.ingest(store, f, D(2025, 2, 1), D(2025, 2, 2), segments=("cm",), today=D(2026, 11, 2))
             self.assertEqual((n, failed), (2, {}))
             self.assertEqual(len(calls), 2)
-            self.assertEqual(store.read("nse", "cm", "2025-02-01.csv.zip"), b"budget-day")
+            self.assertEqual(store.read("nse", "cm", "2025-02-01.csv.zip"), fx("cm_u_20240705.zip"))
             self.assertEqual(store.meta("nse", "cm", "2025-02-02.csv.zip")["status"], "not_published")
 
     def test_never_fetches_today_or_later_and_rechecks_recent_absences(self):

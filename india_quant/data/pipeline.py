@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 
 from . import nse, quality, yahoo
+from .atomic import publish_parquet, publish_text
 from .store import RawStore, STATUS_OK
 
 PROCESS_VERSION = "process-2"   # 2: split/bonus candidates below 0.78 (was 0.6)
@@ -67,12 +68,12 @@ def needs_fetch(meta, d):
     return (asked - d).days < RECHECK_DAYS
 
 
-def ingest(store, fetcher, start, end, segments=("cm", "fo"), log=print, today=None):
+def ingest(store, fetcher, start, end, segments=("cm", "fo"), log=print, today=None, include_today=False):
     """Fetch every day before today (IST) that is not yet settled in the raw store. A file that
     still fails after the fetcher's retries is logged and skipped (nothing is stored, so the next
     run tries it again); the run goes on. -> (files fetched, {segment/date: error})."""
     done, failed, today = 0, {}, today or today_ist()
-    for d in all_days(start, min(end, today - _dt.timedelta(days=1))):
+    for d in all_days(start, min(end, today if include_today else today - _dt.timedelta(days=1))):
         for seg in segments:
             m = store.meta("nse", seg, "%s.csv.zip" % d.isoformat())
             if needs_fetch(m, d):
@@ -86,6 +87,25 @@ def ingest(store, fetcher, start, end, segments=("cm", "fo"), log=print, today=N
                 if done % 50 == 0:
                     log("  fetched %d files (at %s)" % (done, d))
     return done, failed
+
+
+def settled_through(store, start, end, segments=("cm", "fo")):
+    """The processed-data watermark: the last day up to which every day is settled. A day is a session when both segments
+    are stored, a closed day when both were answered "not published"; anything else (one segment only, a failed or
+    never-tried fetch) stops the watermark before it. A missing day is never assumed to be a holiday.
+    -> (last session settled, [problems])."""
+    last, problems = None, []
+    for d in all_days(start, end):
+        ms = [store.meta("nse", seg, "%s.csv.zip" % d.isoformat()) for seg in segments]
+        st = [m["status"] if m else None for m in ms]
+        if all(x == STATUS_OK for x in st):
+            last = d
+        elif all(x is not None and x != STATUS_OK for x in st):
+            continue
+        else:
+            problems.append({"date": str(d), "segments": dict(zip(segments, st))})
+            break
+    return last, problems
 
 
 # ---------------------------------------------------------------- reference: symbol changes
@@ -183,7 +203,7 @@ def build_day(store, root, segment, d, force=False):
                                            "retrieved_at": m["retrieved_at"], "flag_counts": json.dumps(counts),
                                            "rows": str(len(rows))})
     out.parent.mkdir(parents=True, exist_ok=True)
-    pq.write_table(table, out)
+    publish_parquet(table, out)
     return "built", counts
 
 
@@ -351,7 +371,7 @@ def process_fo_master(root, log=print):
     g = g.append_column("lot_changed", pc.fill_null(pc.not_equal(g["lot_min"], g["lot_max"]), False))
     out = Path(root) / "processed"
     out.mkdir(parents=True, exist_ok=True)
-    pq.write_table(g.replace_schema_metadata({"process": PROCESS_VERSION,
+    publish_parquet(g.replace_schema_metadata({"process": PROCESS_VERSION,
                                               "instruments": ",".join(FO_MASTER_INSTRUMENTS)}),
                    out / "fo_contracts.parquet")
     return {"contracts": g.num_rows, "lot_unavailable": g["lot_max"].null_count,
@@ -360,7 +380,7 @@ def process_fo_master(root, log=print):
 
 def _write(pa, pq, path, rows, meta):
     t = pa.Table.from_pylist(rows) if rows else pa.table({})
-    pq.write_table(t.replace_schema_metadata({k: str(v) for k, v in meta.items()}), path)
+    publish_parquet(t.replace_schema_metadata({k: str(v) for k, v in meta.items()}), path)
 
 
 # ---------------------------------------------------------------- reports
@@ -411,9 +431,9 @@ def completeness(store, root, start, end, holidays=None):
 def write_reports(root, comp, build_summary, process_summary=None):
     out = Path(root) / "reports"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "completeness.json").write_text(json.dumps(comp, indent=1, default=str), encoding="utf-8")
-    (out / "quality.json").write_text(json.dumps({"build": build_summary, "process": process_summary},
-                                                 indent=1, default=str), encoding="utf-8")
+    publish_text(out / "completeness.json", json.dumps(comp, indent=1, default=str))
+    publish_text(out / "quality.json", json.dumps({"build": build_summary, "process": process_summary},
+                                                 indent=1, default=str))
     lines = ["# NSE end-of-day data: completeness and quality", "",
              "Range %s to %s: %d days checked, weekends included; weekend sessions: %s." %
              (comp["start"], comp["end"], comp["days_checked"], ", ".join(comp["weekend_sessions"]) or "none"), "",
@@ -432,7 +452,7 @@ def write_reports(root, comp, build_summary, process_summary=None):
             ["| %s | %d |" % kv for kv in sorted(s["flags"].items(), key=lambda kv: -kv[1])] + [""]
     if process_summary:
         lines += ["## Processed", ""] + ["- %s: %s" % kv for kv in process_summary.items()] + [""]
-    (out / "completeness.md").write_text("\n".join(lines), encoding="utf-8")
+    publish_text(out / "completeness.md", "\n".join(lines))
     return out
 
 

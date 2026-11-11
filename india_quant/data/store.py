@@ -13,7 +13,10 @@ differs, it is stored as a new version (<key>.v2, ...) and both are kept.
 import datetime as _dt
 import hashlib
 import json
+import os
 from pathlib import Path
+
+from .atomic import publish_bytes, publish_text
 
 STATUS_OK = "ok"
 STATUS_NOT_PUBLISHED = "not_published"
@@ -72,9 +75,16 @@ class RawStore:
         if status == STATUS_OK:
             target = d / fname
             if target.exists():
-                raise StoreError("refusing to overwrite raw file %s" % target)
-            target.write_bytes(data)
-        (d / (fname + ".meta.json")).write_text(json.dumps(meta, indent=1), encoding="utf-8")
+                # no meta for it: a run died after writing the data and before its meta (the meta is always written
+                # second). Same bytes: adopt the file. Different bytes: quarantine it and store the new download.
+                if hashlib.sha256(target.read_bytes()).hexdigest() != sha:
+                    q = d / "quarantine"
+                    q.mkdir(exist_ok=True)
+                    os.replace(target, q / ("%s.%s" % (fname, _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%dT%H%M%S%f"))))
+                    publish_bytes(target, data)
+            else:
+                publish_bytes(target, data)
+        publish_text(d / (fname + ".meta.json"), json.dumps(meta, indent=1))
         return meta
 
     def keys(self, provider, dataset):

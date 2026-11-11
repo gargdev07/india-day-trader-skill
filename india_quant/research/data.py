@@ -61,8 +61,9 @@ def _sha(path):
 
 # ---------------------------------------------------------------- reference data in the raw store
 
-def fetch_reference(root, asof, fetcher=None):
-    """Nifty 500 list (industry labels) and Nifty 50 history, stored once per `asof` date."""
+def fetch_reference(root, asof, fetcher=None, refresh=False):
+    """Nifty 500 list (industry labels) and Nifty 50 / Nifty Bank histories through `asof` (inclusive), stored once per `asof`
+    date; with refresh the index histories are fetched again (a new version is kept only when the content changed)."""
     store = RawStore(root)
     fetcher = fetcher or nse.Fetcher(pause=0.6)
     out = {}
@@ -74,9 +75,9 @@ def fetch_reference(root, asof, fetcher=None):
         store.put("nse", "reference", key, data, NIFTY500_URL)
     out["industry"] = key
     key = "NSEI_2015-01-01_%s.json" % asof.isoformat()
-    if store.meta("yahoo", "index", key) is None:
+    if refresh or store.meta("yahoo", "index", key) is None:
         p1 = int(_dt.datetime(2015, 1, 1, tzinfo=IST).timestamp())
-        p2 = int(_dt.datetime.combine(asof, _dt.time(), IST).timestamp())
+        p2 = int(_dt.datetime.combine(asof + _dt.timedelta(days=1), _dt.time(), IST).timestamp())     # through asof itself
         url = INDEX_URL.format(p1=p1, p2=p2)
         status, data = fetcher.get(url)
         if status != 200:
@@ -84,9 +85,9 @@ def fetch_reference(root, asof, fetcher=None):
         store.put("yahoo", "index", key, data, url)
     out["index"] = key
     key = "NSEBANK_2015-01-01_%s.json" % asof.isoformat()
-    if store.meta("yahoo", "index", key) is None:
+    if refresh or store.meta("yahoo", "index", key) is None:
         p1 = int(_dt.datetime(2015, 1, 1, tzinfo=IST).timestamp())
-        p2 = int(_dt.datetime.combine(asof, _dt.time(), IST).timestamp())
+        p2 = int(_dt.datetime.combine(asof + _dt.timedelta(days=1), _dt.time(), IST).timestamp())     # through asof itself
         url = BANK_INDEX_URL.format(p1=p1, p2=p2)
         status, data = fetcher.get(url)
         if status != 200:
@@ -203,6 +204,8 @@ def load(root, protocol, period, _cache={}):
     index = [b for b in index if first <= b["d"] <= bars_to]
     industry, industry_key = read_industry(store)
     calendar = [b["d"] for b in index]
+    if period == "forward":                     # NSE's own sessions (Muhurat and other special sessions included), never Yahoo's
+        calendar = sorted(set(t["date"].to_pylist()))
     sym = t["symbol"].to_numpy(zero_copy_only=False)
     cuts = [0] + (np.flatnonzero(sym[1:] != sym[:-1]) + 1).tolist() + [len(sym)]
     dates = t["date"].to_pylist()
@@ -271,6 +274,8 @@ def _merge_exit_series(root, protocol, bars, first, bars_to, suspect):
     path = Path(root) / "processed" / spec["file"]
     if not path.exists():
         raise DataError("no %s: build it with python -m india_quant.data process" % path)
+    if not bars:                              # no member yet: nothing to merge (an empty, untyped filter would fail)
+        return _sha(path)
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
     t = pq.read_table(path, columns=["date", "symbol", "series", "open", "high", "low", "close", "volume", "suspect_jump"])

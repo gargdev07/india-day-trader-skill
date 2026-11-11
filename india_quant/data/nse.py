@@ -109,7 +109,22 @@ def fetch(store, fetcher, segment, d, refetch=False):
         fmt2, url2 = url_for(segment, d, "udiff")
         status, data = fetcher.get(url2)
         url = url2 if status == 200 else url
+    if status == 200:
+        validate(segment, data)              # a truncated or invalid file is never stored: the next run retries it
     return store.put("nse", segment, key, data, url, STATUS_OK if status == 200 else STATUS_NOT_PUBLISHED)
+
+
+def validate(segment, data):
+    """A downloaded bhavcopy must open, hold one CSV and parse into at least one row. -> (format, rows)."""
+    try:
+        fmt, rows = (parse_cm if segment == "cm" else parse_fo)(data)
+    except NSEDataError:
+        raise
+    except Exception as e:                   # zipfile.BadZipFile, a truncated stream, an unexpected layout
+        raise NSEDataError("invalid %s file: %s" % (segment, e)) from e
+    if not rows:
+        raise NSEDataError("invalid %s file: no rows" % segment)
+    return fmt, rows
 
 
 # ---------------------------------------------------------------- parsing
