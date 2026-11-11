@@ -162,6 +162,18 @@ def liquidity_policy(spec):
     return pol
 
 
+def pbo_rule(strategy, protocol):
+    """"single" (10 blocks) for every strategy registered on or before protocol pbo.distribution_from; "distribution" (the median
+    over the pre-registered evaluation set) for later ones. Synthetic, unregistered strategies keep "single", as recorded."""
+    since = protocol["pbo"].get("distribution_from")
+    if not since:
+        return "single"
+    h = registry.history(strategy.definition.id)
+    if not h:
+        return "single"
+    return "distribution" if h[0]["date"] > since else "single"
+
+
 def section(kind, protocol):
     """The protocol parts a strategy kind is judged by: (gates, grids, stress, slippage_bps)."""
     if kind in ("futures", "options"):
@@ -431,6 +443,9 @@ def judge_validation(s, ds, protocol, grid):
     sens = {name: S.summary(tr).get("avg_r_net") for name, tr in vs.items()}
     share = sum(1 for v in sens.values() if v is not None and v > 0) / len(sens)
     pbo = S.pbo_cscv(vs, lo, hi, protocol["pbo"]["blocks"])
+    if pbo_rule(s, protocol) == "distribution":            # protocol v18: only strategies registered after its date
+        dist = S.pbo_distribution(vs, lo, hi)
+        pbo = dict(pbo, single=pbo["pbo"], pbo=dist["median"], distribution=dist, rule="median over the evaluation set")
     derivative = kind in ("futures", "options")
     groups = ("NIFTY", "BANKNIFTY") if derivative else ("top100", "next100")
     halves = {h: S.summary([t for t in base if t["half"] == h]).get("avg_r_net") for h in groups}
@@ -461,7 +476,7 @@ def judge_validation(s, ds, protocol, grid):
                pos_folds, pos_folds >= g["walk_forward_positive_folds_ge"]),
         _check("parameter neighbours positive", ">= %.0f %%" % (g["sensitivity_positive_share_ge"] * 100),
                "%.0f %%" % (share * 100), share >= g["sensitivity_positive_share_ge"]),
-        _check("PBO (CSCV)", "<= %s" % g["pbo_le"], pbo["pbo"],
+        _check("PBO (CSCV)", ("<= %s" if pbo.get("rule") is None else "median of the evaluation set <= %s") % g["pbo_le"], pbo["pbo"],
                pbo["pbo"] is not None and pbo["pbo"] <= g["pbo_le"]),
         _check("NIFTY and BANKNIFTY" if derivative else "both universe halves", "avg net R > 0", halves,
                all((v or 0) > 0 for v in halves.values())),

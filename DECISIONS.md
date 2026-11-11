@@ -2,6 +2,13 @@
 
 Newest first. Each records what was chosen, why, and what would reverse it.
 
+## 2026-11-11: PBO is judged as a distribution, for new strategies only
+
+**Decision.** Protocol v18 judges PBO by the median over a fixed 117-value evaluation set, for strategies registered after 2026-11-11.
+**Why.** Pre-registration 9's four criteria were all met on the synthetic suite: fewer false passes, edges kept, and the recorded PBO reproduced
+exactly. **Not retroactive.** Applying it to rejected strategies after seeing their results would be re-scoring. **Limit.** The gain is
+modest (no-edge false passes 31 % to 28 %).
+
 ## 2026-11-11: opt_bull_put_spread's PBO pass is not relied on
 
 **Decision.** No new version is pre-registered on the strength of the revised validation pass. **Why.** Pre-registered measurement 8 reads

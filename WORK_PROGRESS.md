@@ -220,9 +220,14 @@ Only the new check caught those two.
 - Gate finding: PBO from one block configuration varies widely (no-edge control 0.09 to 0.58, 0.246 at protocol settings).
 - Files: `research/tester_validation/PREREGISTRATION_8_pbo_stability.md`, `run_pbo_stability.py`, `pbo_stability.json`; docs.
 
+## 2026-11-11: PBO as a distribution adopted (pre-registration 9, protocol v18)
+
+- On the 300 synthetic runs, all four pre-registered criteria were met. The rule applies to strategies registered after 2026-11-11 only.
+- Files: `india_quant/research/stats.py` (`pbo_distribution`), `india_quant/research/runner.py` (`pbo_rule`), `config/research/protocol.json`,
+  `research/protocol_lock.json`, `research/tester_validation/PREREGISTRATION_9_pbo_distribution.md`, `run_pbo_rule.py`,
+  `pbo_rule_results.json`, `tests/test_pbo_rule.py` (6 tests).
+
 ## Next task
 
-**PBO as a distribution (methodology, synthetic first).** Pre-register a version of the validation gate that judges PBO over a fixed set of
-evaluation perturbations (for example, the median of the 117 used here must be at most 0.30). Run it on the full synthetic tester suite
-(validation 1's 300 runs) to show it still passes planted edges and rejects noise better than the single-configuration PBO. Apply it only
-to future strategy versions.
+**Forward evidence, not more backtests.** Schedule the daily run so forward data accumulates on the near-miss strategies. Any new
+strategy idea is registered after 2026-11-11, so it is judged with the distribution PBO and the execution-liquidity policy from the start.

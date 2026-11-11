@@ -547,3 +547,24 @@ reject that control, so PBO alone was never the barrier. But a pass or fail deci
 strategy, is close to a coin toss near the limit.
 
 **Effect.** None on any status: opt_bull_put_spread stays REJECTED, and the result does not support writing a new version for a holdout look.
+
+## PBO as a distribution (pre-registration 9, protocol v18)
+
+Pre-registered before running (`PREREGISTRATION_9_pbo_distribution.md`, commit c311833); results in `pbo_rule_results.json`.
+- **S (current):** PBO at 10 blocks, at most 0.30.
+- **D (candidate):** the median of the 117-value evaluation set of pre-registration 8, at most 0.30.
+- **Test bed:** tester validation 1's 300 synthetic runs, rebuilt. S reproduced the recorded PBO on **300 of 300**.
+
+| id | criterion | result |
+| --- | --- | --- |
+| A1 | full gate under D meets validation 1 | strong **28/30** (S: 26); zero, zero_thin, random_on_zero, random_on_edge **0/30**; loser 0 |
+| A2 | no-edge runs pass PBO no more often under D | **28.3 %** against 31.1 % |
+| A3 | edge runs pass PBO within 5 points | **59.2 %** against 60.8 % |
+| A4 | S equals the recorded PBO | 300 of 300 |
+
+**Adopted.** The improvement is modest: it reduces variance rather than changing what PBO can see.
+- Excluding loser (which "passes" PBO in every run under both rules, because all its variants lose alike), no-edge false passes fall from 26 to 21 of 150.
+- On planted edges, strong gains two full passes, while medium and strong_thin each lose one.
+
+**Applied only to strategies registered after 2026-11-11** (`protocol.pbo.distribution_from`). All 38 existing strategies keep S, so no recorded
+verdict can move. `india_quant.research.stats.pbo_distribution` reproduces the study's evaluation set exactly (`tests/test_pbo_rule.py`).

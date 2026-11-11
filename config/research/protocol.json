@@ -1,5 +1,5 @@
 {
- "version": "17",
+ "version": "18",
  "written": "2026-11-02",
  "changes": {
   "2": "2026-11-02, before any run: a stock must have traded in the 5 sessions before the month start to be eligible (version 1 let a delisted stock keep its place on stale volume; found by tests/test_research.py)",
@@ -17,7 +17,8 @@
   "14": "2026-11-10, before any run of them: research batch 2 adds four cross-sectional strategies from published factor research (lowvol_momentum, residual_momentum, low_volatility, frog_in_pan) and their validation grids. No gate, period, cost or engine rule changes.",
   "15": "2026-11-10, data revision for the EQ-series gap finding: a cash stock's BE and BZ trading days join its bars as exit-only bars (processed/cash_exit_series_adjusted.parquet, adjusted with the confirmed corporate actions), so stops and exits are judged on prices that really traded; entries stay on EQ bars only; a timed exit due while no series traded fills at the next real open (engine 4). No gate, threshold, strategy rule or period changes.",
   "16": "2026-11-11: options trades keep a record per leg; the development gate's fills realistic and costs reconcile checks are extended to options leg by leg (india_quant/research/options_check.py). Added checks only; options liquidity is measured and reported, not judged. No threshold, strategy rule, period or engine behaviour changes.",
-  "17": "2026-11-11, frozen before its effect was measured (research/tester_validation/PREREGISTRATION_7_liquidity.md): engine 5 applies the execution-liquidity policy config/execution/liquidity.json v1: stock entries capped at 1 % of the trailing 20-session median volume and traded value, exits filled up to the same capacity with the rest carried to later opens, thin option exit legs filled late with hedges kept. No gate threshold, strategy rule or period changes."
+  "17": "2026-11-11, frozen before its effect was measured (research/tester_validation/PREREGISTRATION_7_liquidity.md): engine 5 applies the execution-liquidity policy config/execution/liquidity.json v1: stock entries capped at 1 % of the trailing 20-session median volume and traded value, exits filled up to the same capacity with the rest carried to later opens, thin option exit legs filled late with hedges kept. No gate threshold, strategy rule or period changes.",
+  "18": "2026-11-11: PBO is judged as the median over the pre-registered evaluation set (117 values) for strategies registered after 2026-11-11, adopted under research/tester_validation/PREREGISTRATION_9_pbo_distribution.md (all four criteria met). Every strategy registered on or before that date keeps the single 10-block PBO: no recorded verdict can move."
  },
  "note": "Frozen before any Phase 3 run. The sha256 of this file is locked in research/protocol_lock.json; the research engine refuses to run validation or a holdout under a different protocol. Changing a rule means a new version, a new lock and a written reason in docs/VALIDATION_PROTOCOL.md.",
  "data": {
@@ -84,7 +85,9 @@
  "pbo": {
   "method": "CSCV (Bailey, Borwein, Lopez de Prado, Zhu 2014)",
   "blocks": 10,
-  "metric": "average net R per trade"
+  "metric": "average net R per trade",
+  "distribution_from": "2026-11-11",
+  "distribution": "median of: block counts 6, 8, 10, 12, 14; start moved 0-5 months; each year left out; 100 seeded subsamples dropping 10 % of signal dates (seeds 0-99); limit unchanged (validation pbo_le)"
  },
  "stress": {
   "cost_multiplier": 2.0,

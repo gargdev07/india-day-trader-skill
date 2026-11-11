@@ -4,6 +4,7 @@ Standard library only. Every function takes the engine's trade dicts (r, r_net, 
 signal_date, exit_date, symbol, ...) and is deterministic for a given seed.
 """
 
+import datetime as _dt
 import itertools
 import math
 import random
@@ -241,3 +242,31 @@ def pbo_cscv(variant_trades, start, end, blocks=10):
     logits.sort()
     return {"pbo": round(sum(1 for x in logits if x <= 0) / len(logits), 4), "splits": len(logits),
             "median_logit": round(logits[len(logits) // 2], 4)}
+
+
+def _month_shift(d, months):
+    m = d.month - 1 + months
+    return _dt.date(d.year + m // 12, m % 12 + 1, 1)
+
+
+def pbo_distribution(variant_trades, start, end, blocks=(6, 8, 10, 12, 14), offsets=range(6), seeds=range(100), drop=0.10):
+    """PBO over a fixed evaluation set (research/tester_validation/PREREGISTRATION_9_pbo_distribution.md): every block count,
+    the period start moved 0 to 5 months, each year left out, and seeded subsamples each dropping `drop` of signal dates from
+    every variant alike. -> {median, share_le_030, min, max, n}."""
+    import random
+    vals = [pbo_cscv(variant_trades, start, end, b)["pbo"] for b in blocks]
+    for k in offsets:
+        st = start if k == 0 else _month_shift(start, k)
+        vals.append(pbo_cscv({v: [t for t in tr if _d(t["signal_date"]) >= st] for v, tr in variant_trades.items()}, st, end, 10)["pbo"])
+    years = sorted({_d(t["signal_date"]).year for tr in variant_trades.values() for t in tr})
+    for y in years:
+        vals.append(pbo_cscv({v: [t for t in tr if _d(t["signal_date"]).year != y] for v, tr in variant_trades.items()}, start, end, 10)["pbo"])
+    dates = sorted({_d(t["signal_date"]) for tr in variant_trades.values() for t in tr})
+    for seed in seeds:
+        gone = set(random.Random(seed).sample(dates, max(1, len(dates) // 10))) if dates else set()
+        vals.append(pbo_cscv({v: [t for t in tr if _d(t["signal_date"]) not in gone] for v, tr in variant_trades.items()}, start, end, 10)["pbo"])
+    vals = sorted(v for v in vals if v is not None)
+    if not vals:
+        return {"median": None, "share_le_030": None, "min": None, "max": None, "n": 0}
+    return {"median": vals[len(vals) // 2], "share_le_030": round(sum(v <= 0.30 for v in vals) / len(vals), 3), "min": vals[0],
+            "max": vals[-1], "n": len(vals)}
