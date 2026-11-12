@@ -45,9 +45,21 @@ class RawStore:
                 best = m
         return best
 
-    def read(self, provider, dataset, key):
-        """The bytes of the latest stored version, verified against its sha256."""
-        m = self.meta(provider, dataset, key)
+    def latest_metas(self, provider, dataset):
+        """{key: the latest meta record} for a whole dataset in one pass (meta() looks one key up by globbing, which is
+        slow in a folder of thousands of files). Same choice as meta(): the highest version."""
+        d = self.root / provider / dataset
+        out = {}
+        for p in sorted(d.glob("*.meta.json")) if d.exists() else []:
+            m = json.loads(p.read_text(encoding="utf-8"))
+            k = m.get("key")
+            if k is not None and (k not in out or m.get("version", 1) > out[k].get("version", 1)):
+                out[k] = m
+        return out
+
+    def read(self, provider, dataset, key, meta=None):
+        """The bytes of the latest stored version, verified against its sha256. meta: that key's record, if already known."""
+        m = meta if meta is not None else self.meta(provider, dataset, key)
         if m is None or m["status"] != STATUS_OK:
             return None
         data = (self.root / provider / dataset / m["file"]).read_bytes()

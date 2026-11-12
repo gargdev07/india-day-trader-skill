@@ -225,74 +225,192 @@ def _validated(root, segment):
     return sorted((Path(root) / "validated" / segment).glob("*.parquet"))
 
 
+CM_COLUMNS = ["date", "symbol", "series", "isin", "open", "high", "low", "close", "prev_close", "volume", "valid"]
+
+
+def _cm_table(root):
+    """Every validated cash row (the columns processing needs), in file order, via the incremental column cache."""
+    from . import colcache
+    t, _ = colcache.table(root, "cm", CM_COLUMNS, "validated_cm")
+    return t
+
+
+def _col(t, name, typ):
+    return t[name].combine_chunks() if t.num_rows else __import__("pyarrow").array([], typ)
+
+
+def _split_candidates_columnar(rows, code, names, dates, close, isin):
+    """quality.split_candidates on arrays: rows = row numbers in (symbol, date) order, one per symbol and day. Same
+    rule, same order, same numbers; only the candidate rows are turned into Python values."""
+    import numpy as np
+    import pyarrow as pa
+    import pyarrow.compute as pc
+    if not len(rows):
+        return []
+    take = pa.array(rows)
+    c = close.take(take)
+    cv = pc.fill_null(c, 0.0).to_numpy(zero_copy_only=False).astype(float)
+    good = np.asarray(pc.is_valid(c).to_numpy(zero_copy_only=False), dtype=bool) & (cv != 0)   # a "truthy" close
+    m = len(rows)
+    at = np.arange(m)
+    sym = code[rows]
+    start = np.zeros(m, np.int64)                          # first position of each row's symbol
+    brk = np.flatnonzero(sym[1:] != sym[:-1]) + 1
+    start[brk] = brk
+    start = np.maximum.accumulate(start)
+    last_good = np.maximum.accumulate(np.where(good, at, -1))
+    prev = np.concatenate([[-1], last_good[:-1]])          # the last row with a close before this one
+    has = good & (prev >= start)
+    pidx = np.where(has, prev, 0)
+    ratio = cv / np.where(has, cv[pidx], 1.0)
+    iv = isin.take(take)
+    ok = pc.and_(pc.is_valid(iv), pc.not_equal(pc.fill_null(iv, ""), ""))
+    okv = np.asarray(pc.fill_null(ok, False).to_numpy(zero_copy_only=False), dtype=bool)
+    pi = iv.take(pa.array(pidx))
+    differ = np.asarray(pc.fill_null(pc.not_equal(iv, pi), False).to_numpy(zero_copy_only=False), dtype=bool)
+    changed = okv & okv[pidx] & differ
+    hit = np.flatnonzero(has & (changed | (ratio < quality.CANDIDATE_LOW) | (ratio > quality.CANDIDATE_HIGH)))
+    dl = dates.take(pa.array(rows[hit])).to_pylist()
+    cl = c.take(pa.array(hit)).to_pylist()
+    pl = c.take(pa.array(pidx[hit])).to_pylist()
+    return [{"symbol": names[sym[h]], "date": d, "ratio": a / b, "last_close": b, "close": a, "isin_changed": bool(changed[h])}
+            for h, d, a, b in zip(hit.tolist(), dl, cl, pl)]
+
+
 def process_cash(root, series=("EQ",), log=print, store=None, fetcher=None):
     """Valid EQ rows -> split/bonus-adjusted series, corporate actions and the cash instrument master.
     Candidates come from NSE's prices and ISINs; with a fetcher they are confirmed against Yahoo's split
     events, and only confirmed ones are adjusted. Without one, nothing is adjusted and every candidate
-    is reported as unconfirmed."""
+    is reported as unconfirmed.
+
+    Columnar: the rows are processed as arrays, in the same order and with the same arithmetic as a row-by-row pass over
+    every validated file in date order (tests/test_process_columnar.py keeps that row-by-row pass as the reference)."""
     pa, pq = _pa()
-    by_sym, master, any_series = {}, {}, {}
+    import numpy as np
+    import pyarrow.compute as pc
+    t = _cm_table(root)
+    n = t.num_rows
     changes = symbol_changes(store) if store is not None else {}
+    traded = _col(t, "symbol", pa.string())
+    dates = _col(t, "date", pa.date32())
+    ser = _col(t, "series", pa.string())
+    isin = _col(t, "isin", pa.string())
+    close = _col(t, "close", pa.float64())
+    symbol = traded
     renamed = set()
-    for p in _validated(root, "cm"):
-        t = pq.read_table(p, columns=["date", "symbol", "series", "isin", "open", "high", "low", "close",
-                                      "prev_close", "volume", "valid"]).to_pylist()
-        for r in t:
-            r["symbol_as_traded"] = r["symbol"]
-            if changes:
-                cur = current_symbol(r["symbol"], r["date"], changes)
-                if cur != r["symbol"]:
-                    renamed.add((r["symbol"], cur))
-                    r["symbol"] = cur
-            m = master.setdefault((r["symbol"], r["series"]), {"symbol": r["symbol"], "series": r["series"],
-                                                               "isins": set(), "first": r["date"], "last": r["date"],
-                                                               "days": 0})
-            m["isins"].add(r["isin"] or "")
-            m["first"], m["last"] = min(m["first"], r["date"]), max(m["last"], r["date"])
-            m["days"] += 1
-            if r["valid"]:
-                if r["series"] in series:
-                    by_sym.setdefault(r["symbol"], []).append(r)
-                # a stock can leave EQ for BE/BZ and come back: follow its close in whatever series it
-                # traded, or the move between series looks like a corporate action
-                day = any_series.setdefault(r["symbol"], {})
-                if r["date"] not in day or r["series"] in series:
-                    day[r["date"]] = (r["close"], r["isin"])
-    for rows in by_sym.values():
-        rows.sort(key=lambda r: r["date"])
-    cands = quality.split_candidates(
-        {s: [(d, c, i) for d, (c, i) in sorted(days.items())] for s, days in any_series.items() if s in by_sym})
+    if changes and n:
+        hit = np.flatnonzero(pc.fill_null(pc.is_in(traded, value_set=pa.array(sorted(changes))), False).to_numpy(zero_copy_only=False))
+        if len(hit):
+            memo, new = {}, []
+            for s_, d in zip(traded.take(pa.array(hit)).to_pylist(), dates.take(pa.array(hit)).to_pylist()):
+                cur = memo.get((s_, d))
+                if cur is None:
+                    cur = memo[(s_, d)] = current_symbol(s_, d, changes)
+                if cur != s_:
+                    renamed.add((s_, cur))
+                new.append(cur)
+            mask = np.zeros(n, bool)
+            mask[hit] = True
+            symbol = pc.replace_with_mask(traded, pa.array(mask), pa.array(new, pa.string()))
+
+    # the instrument master: every row, valid or not, by (symbol, series) in order of first appearance
+    master = []
+    if n:
+        g = pa.table({"symbol": symbol, "series": ser, "date": dates, "_i": pa.array(np.arange(n))}).group_by(
+            ["symbol", "series"], use_threads=False).aggregate(
+            [("date", "min"), ("date", "max"), ("date", "count", pc.CountOptions(mode="all")), ("_i", "min")])
+        g = g.take(pc.sort_indices(g["_i_min"]))            # order of first appearance
+        isins = {}
+        u = pa.table({"symbol": symbol, "series": ser, "isin": pc.fill_null(isin, "")}).group_by(
+            ["symbol", "series", "isin"], use_threads=False).aggregate([])
+        for r in u.to_pylist():
+            isins.setdefault((r["symbol"], r["series"]), set()).add(r["isin"])
+        for r in g.to_pylist():
+            master.append({"symbol": r["symbol"], "series": r["series"],
+                           "isins": "|".join(sorted(i for i in isins[(r["symbol"], r["series"])] if i)),
+                           "first": r["date_min"], "last": r["date_max"], "days": r["date_count"]})
+
+    valid = np.asarray(pc.fill_null(_col(t, "valid", pa.bool_()), False).to_numpy(zero_copy_only=False), dtype=bool)
+    is_eq = np.asarray(pc.fill_null(pc.is_in(ser, value_set=pa.array(list(series), pa.string())), False)
+                       .to_numpy(zero_copy_only=False), dtype=bool)
+    enc = symbol.dictionary_encode()
+    code = enc.indices.to_numpy(zero_copy_only=False).astype(np.int64)
+    names = enc.dictionary.to_pylist()
+    d32 = dates.cast(pa.int32()).to_numpy(zero_copy_only=False).astype(np.int64)
+    pos = np.arange(n, dtype=np.int64)
+
+    def first_rank(idx):
+        """-> (symbol codes in order of first appearance among rows idx, each code's rank there or -1)."""
+        uq, first = np.unique(code[idx], return_index=True)
+        order = uq[np.argsort(first, kind="stable")]
+        rank = np.full(len(names), -1, np.int64)
+        rank[order] = np.arange(len(order))
+        return order, rank
+
+    # EQ rows: by symbol (first appearance), then date, ties in file order
+    ib = np.flatnonzero(valid & is_eq)
+    b_order, b_rank = first_rank(ib)
+    ib = ib[np.lexsort((d32[ib], b_rank[code[ib]]))]
+    # a stock can leave EQ for BE/BZ and come back: follow its close in whatever series it traded, or the move between
+    # series looks like a corporate action. One close a day: the last EQ row that day, else the first row of another series.
+    _, a_rank = first_rank(np.flatnonzero(valid))
+    ia = np.flatnonzero(valid & (b_rank[code] >= 0)) if n else np.zeros(0, np.int64)
+    ia = ia[np.lexsort((np.where(is_eq[ia], -pos[ia], n + pos[ia]), d32[ia], a_rank[code[ia]]))]
+    if len(ia):
+        keep = np.ones(len(ia), bool)
+        keep[1:] = (code[ia][1:] != code[ia][:-1]) | (d32[ia][1:] != d32[ia][:-1])
+        ia = ia[keep]
+    cands = _split_candidates_columnar(ia, code, names, dates, close, isin)
     confirmed_by = {}
     if fetcher is not None and store is not None and cands:
-        dates = [r["date"] for rows in by_sym.values() for r in rows]
-        lo, hi = min(dates), max(dates)
-        for sym in sorted({c["symbol"] for c in cands}):
-            confirmed_by[sym] = yahoo.splits(store, fetcher, sym, lo, hi)
+        span = pc.min_max(dates.take(pa.array(ib))).as_py()
+        lo, hi = span["min"], span["max"]
+        index = yahoo.stored_index(store)
+        need = {}
+        for c in cands:                      # a match may sit one day after the candidate
+            need[c["symbol"]] = max(need.get(c["symbol"], lo), min(c["date"] + _dt.timedelta(days=1), hi))
+        for s in sorted(need):
+            confirmed_by[s] = yahoo.splits(store, fetcher, s, lo, hi, need_through=need[s], index=index)
     events, unconfirmed = quality.confirm(cands, confirmed_by)
-    ev_by = {}
+    ev_by, suspect = {}, {}
     for e in events:
         ev_by.setdefault(e["symbol"], []).append(e)
-    adj = []
-    suspect = {(u["symbol"], u["date"]) for u in unconfirmed}
-    for s, rows in by_sym.items():
-        f = quality.adjustment_factors([(r["date"],) for r in rows], ev_by.get(s, []))
-        for r in rows:
-            k = f[r["date"]]
-            adj.append({"date": r["date"], "symbol": s, "symbol_as_traded": r["symbol_as_traded"],
-                        "open": r["open"] * k, "high": r["high"] * k,
-                        "low": r["low"] * k, "close": r["close"] * k, "close_raw": r["close"],
-                        "volume": int(round((r["volume"] or 0) / k)) if k else r["volume"], "adj_factor": k,
-                        "suspect_jump": (s, r["date"]) in suspect})   # unconfirmed split/bonus: exclude trades over it
+    for u in unconfirmed:
+        suspect.setdefault(u["symbol"], set()).add(u["date"])
+
+    # back-adjust: the factor is 1.0 unless the symbol has a confirmed event
+    k = np.ones(len(ib))
+    sj = np.zeros(len(ib), bool)
+    cb = code[ib]
+    cuts = (np.flatnonzero(cb[1:] != cb[:-1]) + 1).tolist() if len(ib) else []
+    for a, b in (zip([0] + cuts, cuts + [len(ib)]) if len(ib) else []):
+        s = names[cb[a]]
+        if s in ev_by or s in suspect:
+            dl = dates.take(pa.array(ib[a:b])).to_pylist()
+            if s in ev_by:
+                f = quality.adjustment_factors([(d,) for d in dl], ev_by[s])
+                k[a:b] = [f[d] for d in dl]
+            if s in suspect:
+                sj[a:b] = [d in suspect[s] for d in dl]   # unconfirmed split/bonus: exclude trades over it
     out = Path(root) / "processed"
     out.mkdir(parents=True, exist_ok=True)
     meta = {"process": PROCESS_VERSION, "parser": nse.PARSER_VERSION,
             "built_at": _dt.datetime.now(_dt.timezone.utc).isoformat(), "series": ",".join(series)}
-    _write(pa, pq, out / "cash_eq_adjusted.parquet", adj, meta)
+    if len(ib):
+        take = pa.array(ib)
+        px = {c: _col(t, c, pa.float64()).take(take).to_numpy(zero_copy_only=False).astype(float) for c in ("open", "high", "low", "close")}
+        vol = pc.fill_null(_col(t, "volume", pa.int64()).take(take), 0).to_numpy(zero_copy_only=False).astype(float)
+        adj = pa.table({"date": dates.take(take), "symbol": symbol.take(take), "symbol_as_traded": traded.take(take),
+                        "open": px["open"] * k, "high": px["high"] * k, "low": px["low"] * k, "close": px["close"] * k,
+                        "close_raw": px["close"], "volume": np.rint(vol / k).astype(np.int64), "adj_factor": k,
+                        "suspect_jump": sj})
+        publish_parquet(adj.replace_schema_metadata({a: str(b) for a, b in meta.items()}), out / "cash_eq_adjusted.parquet")
+    else:
+        _write(pa, pq, out / "cash_eq_adjusted.parquet", [], meta)
     _write(pa, pq, out / "corporate_actions.parquet", events, meta)
     _write(pa, pq, out / "split_candidates_unconfirmed.parquet", unconfirmed, meta)
-    _write(pa, pq, out / "instruments_cash.parquet",
-           [dict(m, isins="|".join(sorted(i for i in m["isins"] if i))) for m in master.values()], meta)
-    return {"symbols": len(by_sym), "rows": len(adj), "split_candidates": len(cands),
+    _write(pa, pq, out / "instruments_cash.parquet", master, meta)
+    return {"symbols": len(b_order), "rows": len(ib), "split_candidates": len(cands),
             "splits_confirmed": sum(1 for e in events if e["kind"] == "split_bonus"),
             "isin_follow_ons": sum(1 for e in events if e["kind"] == "isin_change_after_event"),
             "isin_changes_no_price_effect": sum(1 for e in events if e["kind"] == "isin_change_no_price_effect"),
@@ -325,16 +443,17 @@ def process_exit_series(root, store=None, series=EXIT_SERIES):
     if unconf_path.exists() and pq.read_metadata(unconf_path).num_rows:
         suspect = {(u["symbol"], u["date"]) for u in pq.read_table(unconf_path, columns=["symbol", "date"]).to_pylist()}
     changes = symbol_changes(store) if store is not None else {}
+    import pyarrow.compute as pc
     by_sym = {}
-    for p in _validated(root, "cm"):
-        t = pq.read_table(p, columns=["date", "symbol", "series", "open", "high", "low", "close", "volume", "valid"]).to_pylist()
-        for r in t:
-            if r["series"] not in series or not r["valid"]:
-                continue
-            r["symbol_as_traded"] = r["symbol"]
-            if changes:
-                r["symbol"] = current_symbol(r["symbol"], r["date"], changes)
-            by_sym.setdefault(r["symbol"], {}).setdefault(r["date"], r)     # one row a day (BE before BZ is never both)
+    t = _cm_table(root)
+    if t.num_rows:
+        t = t.filter(pc.and_(pc.fill_null(pc.is_in(t["series"], value_set=pa.array(list(series), pa.string())), False),
+                             pc.fill_null(t["valid"], False)))
+    for r in t.select(["date", "symbol", "series", "open", "high", "low", "close", "volume", "valid"]).to_pylist() if t.num_rows else []:
+        r["symbol_as_traded"] = r["symbol"]
+        if changes:
+            r["symbol"] = current_symbol(r["symbol"], r["date"], changes)
+        by_sym.setdefault(r["symbol"], {}).setdefault(r["date"], r)     # one row a day (BE before BZ is never both)
     rows = []
     for s, days in by_sym.items():
         f = quality.adjustment_factors([(d,) for d in days], ev_by.get(s, []))
@@ -356,18 +475,51 @@ def process_fo_master(root, log=print):
     pa, pq = _pa()
     import pyarrow.compute as pc
     keys = ["instrument", "symbol", "expiry", "strike", "option_type"]
-    parts = []
-    for p in _validated(root, "fo"):
-        t = pq.read_table(p, columns=keys + ["date", "lot", "lot_source", "contracts"])
-        t = t.filter(pc.is_in(t["instrument"], value_set=pa.array(FO_MASTER_INSTRUMENTS)))
-        t = t.append_column("traded", pc.cast(pc.greater(pc.fill_null(t["contracts"], 0), 0), pa.int64()))
-        parts.append(t.drop_columns(["contracts"]))
-    if not parts:
+    from . import colcache
+    files = _validated(root, "fo")
+    if not files:
         return {"contracts": 0, "lot_unavailable": 0}
-    g = pa.concat_tables(parts).group_by(keys, use_threads=False).aggregate(
-        [("date", "min"), ("date", "max"), ("traded", "sum"), ("lot", "min"), ("lot", "max"),
-         ("lot_source", "max")])
-    g = g.rename_columns(keys + ["first", "last", "traded_days", "lot_min", "lot_max", "lot_source"])
+    names = keys + ["first", "last", "traded_days", "lot_min", "lot_max", "lot_source", "_o"]
+
+    def fold(t, merging):
+        if not merging:
+            t = t.filter(pc.is_in(t["instrument"], value_set=pa.array(FO_MASTER_INSTRUMENTS)))
+            t = t.append_column("traded", pc.cast(pc.greater(pc.fill_null(t["contracts"], 0), 0), pa.int64())).drop_columns(["contracts"])
+            # a contract's first appearance: (day, row in that day's file), so groups can be put in that order
+            day = pc.cast(pc.cast(t["date"], pa.int32()), pa.int64())
+            t = t.append_column("_o", pc.add(pc.multiply(day, 1 << 24), pa.array(__import__("numpy").arange(t.num_rows))))
+            spec = [("date", "min"), ("date", "max"), ("traded", "sum"), ("lot", "min"), ("lot", "max"), ("lot_source", "max"),
+                    ("_o", "min")]
+        else:                                      # partial aggregates merge: min of mins, max of maxes, sum of sums
+            spec = [("first", "min"), ("last", "max"), ("traded_days", "sum"), ("lot_min", "min"), ("lot_max", "max"),
+                    ("lot_source", "max"), ("_o", "min")]
+        return t.group_by(keys, use_threads=False).aggregate(spec).rename_columns(names)
+
+    # incremental: the aggregate of the files already folded in, plus one aggregate per new file, merged. Groups keep
+    # their order of first appearance, so the result equals one pass over every file. A changed or removed file -> full pass.
+    cache = Path(root) / "processed" / "cache" / "fo_contracts_partial.parquet"
+    sig = colcache.signatures(files)
+    g, done = None, {}
+    if cache.exists():
+        try:
+            md = pq.read_metadata(cache).metadata or {}
+            if md.get(b"version", b"").decode() == PROCESS_VERSION + "/o1/" + ",".join(FO_MASTER_INSTRUMENTS):
+                done = json.loads(md[b"signatures"].decode())
+                g = pq.read_table(cache).replace_schema_metadata(None)
+        except Exception:
+            g, done = None, {}
+    if any(sig.get(s) != v for s, v in done.items()) or (done and max(done) > min((s for s in sig if s not in done), default="~")):
+        g, done = None, {}
+    parts = [g] if g is not None else []
+    for p in files:
+        if p.stem not in done:
+            parts.append(fold(pq.read_table(p, columns=keys + ["date", "lot", "lot_source", "contracts"]), False))
+    g = parts[0] if len(parts) == 1 else fold(pa.concat_tables(parts, promote_options="default"), True)
+    if len(done) != len(sig):
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        publish_parquet(g.replace_schema_metadata({"version": PROCESS_VERSION + "/o1/" + ",".join(FO_MASTER_INSTRUMENTS),
+                                                   "signatures": json.dumps(sig)}), cache)
+    g = g.take(pc.sort_indices(g["_o"])).drop_columns(["_o"])         # contracts in order of first appearance
     g = g.append_column("lot_changed", pc.fill_null(pc.not_equal(g["lot_min"], g["lot_max"]), False))
     out = Path(root) / "processed"
     out.mkdir(parents=True, exist_ok=True)

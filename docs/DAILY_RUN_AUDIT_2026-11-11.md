@@ -163,7 +163,7 @@ opt_bull_put_spread is still REJECTED, and no holdout was read.
 **Known remaining limitations:**
 - The Yahoo index usually lags NSE by a day or two, so most evening runs end **DEGRADED (2)** until it catches up. On those sessions no new
   entry can be signalled. NSE's official index closes would remove this, but they are a new download source and were not added.
-- `process_cash` rebuilds the whole history each run: 7 to 19 minutes, and Yahoo split-confirmation requests.
+- ~~`process_cash` rebuilds the whole history each run: 7 to 19 minutes, and Yahoo split-confirmation requests.~~ Fixed in section 7.
 - Processed files are replaced atomically one at a time, not as one versioned set. A crash between two files can leave cash newer than futures.
   That is detected (FAILED, watermark not advanced) and repaired by the next run from the immutable raw store.
 - The lock is per machine.
@@ -183,3 +183,49 @@ python -m india_quant.live daily --root ../qdata
 
 **Verdict: READY TO SCHEDULE.**
 
+## 7. Run time (2026-11-13): 51 minutes to under 5, same output
+
+The scheduled run on 11-12 took **51 minutes** (the run before it 39). Timing each step separately showed where the time went:
+
+| step | before | cause |
+| --- | --- | --- |
+| Yahoo split confirmation | 25 to 40 min | Each stored answer's key ended on the latest data date, so every night missed the cache and re-downloaded about 1,650 split histories, one request at a time. |
+| cash processing | 344 s | Every validated day (2,692 files, 6.2 million rows) was re-read and turned into Python rows. |
+| exit series | 127 s | The same full re-read. |
+| F&O contract master | 82 s | 83 million F&O rows re-read. |
+| futures series | 64 s | The same F&O re-read. |
+
+**Fixes:**
+- **Yahoo answers reused.** A stored answer is reused when it already runs through every split candidate of that stock (plus a day, the match window). A new download happens only for a stock with a candidate after its stored answer.
+- **Stored answers found in one pass.** `RawStore.latest_metas` lists the stored answers once instead of searching a 16,000-file folder for each stock.
+- **Incremental column cache** (`india_quant/data/colcache.py`, files in `processed/cache/`).
+  - It keeps each validated day's rows, tagged with that day's file name, size and modification time.
+  - A run reads only new or changed days. A rebuilt or deleted day is replaced or dropped.
+  - The result equals one pass over every file. The cache is derived data, so deleting it costs only one full read.
+- **Cash processing on arrays.** It keeps the same order, the same arithmetic and the same split-candidate rule (`_split_candidates_columnar`). Only candidate rows are turned into Python values.
+- **F&O master incremental.** Each new day's partial aggregate is merged with the stored one: min of mins, max of maxes, sum of sums.
+  - Contracts are now written in order of first appearance. Before, the order was whatever Arrow's hash grouping produced; the rows are the same.
+  - Nothing reads that file in row order.
+- **Per-step timings** are recorded in each run record (`timings_s`) and printed in the log.
+
+**Verification:**
+- **Real data.** The new code was run on the real data after the 11-12 scheduled run, which used the old code. Six processed files are identical in schema, rows and order:
+  - `cash_eq_adjusted` (4,664,452 rows);
+  - `corporate_actions` (2,335);
+  - `split_candidates_unconfirmed` (1,830);
+  - `instruments_cash` (11,808);
+  - `cash_exit_series_adjusted` (515,262);
+  - `futidx` (22,272).
+- `fo_contracts` (273,900 rows) has identical rows; only their order changed, as described above.
+- **Tests.** `tests/test_process_columnar.py` keeps the replaced row-by-row cash pass as the reference and checks identical files on synthetic data covering:
+  - renames, EQ to BE to EQ moves, duplicate rows, a confirmed split, an unconfirmed jump, ISIN changes, null volumes and invalid rows;
+  - random series for the candidate rule;
+  - cache adds, changes, removals and an older day arriving late;
+  - incremental against full F&O and futures builds.
+- The suite passes: **537 tests**.
+- **Real daily run** with fetch, 2026-11-13 IST:
+  - **4 min 34 s**, exit 2 (DEGRADED: Yahoo index ends 11-11);
+  - no new Yahoo split downloads;
+  - NSE step 89 s, futures 1 s, reference 2 s, tracking 176 s (tracking ran alongside the test suite; about 70 s alone).
+
+Nothing about the research changed: same engine, same protocol, same statuses, no holdout read.

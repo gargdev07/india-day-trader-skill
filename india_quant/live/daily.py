@@ -10,7 +10,9 @@ dataset or tracker is stale); 3 another run holds the lock (nothing was touched)
 Steps, each recorded in <root>/live/runs/<run id>.json, runs.jsonl and logs/<run id>.log:
   1. nse (required): NSE CM and F&O bhavcopies through today when published (a file is never assumed to exist), validated
      before storing; build; process cash, exit series and the F&O master. The watermark (processed/manifest.json,
-     complete_through) advances only when every day up to it is settled and processing succeeded.
+     complete_through) advances only when every day up to it is settled and processing succeeded. Processing reads only
+     the new or changed validated days (processed/cache/, derived data) and reuses stored Yahoo split answers that
+     already cover every split candidate, so a normal night downloads one day, not the history.
   2. futures (required for the futures strategies tracked): processed/futidx.parquet rebuilt from the validated F&O days.
   3. reference (optional): Nifty 50 / Nifty Bank histories (Yahoo) and the Nifty 500 list (NSE): the market filter and the
      futures basis use them; the trading calendar does NOT (it is NSE's own sessions).
@@ -240,7 +242,7 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
     started = _dt.datetime.now(_dt.timezone.utc)
     run_id = RT.new_run_id(started)
     today = today or _today_ist()
-    warnings, errors, steps_out = [], [], {}
+    warnings, errors, steps_out, timings = [], [], {}, {}
     if stale_lock:
         warnings.append("a stale lock from a dead run was moved aside: %s" % stale_lock)
     doc = None
@@ -258,9 +260,11 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
                 for name, required in (("nse", True), ("futures", True), ("reference", False)):
                     if name == "futures" and not nse_ok:
                         continue
+                    ts = time.time()
                     try:
                         steps_out[name] = S[name](root, today, warnings)
-                        print("step %s ok" % name)
+                        timings[name] = round(time.time() - ts, 1)
+                        print("step %s ok (%.0f s)" % (name, timings[name]))
                     except Exception as e:
                         msg = "%s: %s: %s" % ("required" if required else "optional", name, "%s: %s" % (type(e).__name__, e))
                         (errors if required else warnings).append(msg)
@@ -278,7 +282,10 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
             dates = dataset_dates(root)
             forward = None
             if not any(e.startswith("required: nse") for e in errors):
+                ts = time.time()
                 forward = S["track"](root, cfg["track"], protocol)
+                timings["track"] = round(time.time() - ts, 1)
+                print("step track ok (%.0f s)" % timings["track"])
             stale = staleness(dates, forward, warnings, errors)
             paper = S["paper"](root, cfg, protocol) if forward is not None else None
             code = FAILED if errors else (DEGRADED if warnings else OK)
@@ -286,7 +293,7 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
             doc = {"status": STATUS[code], "exit_code": code, "run_id": run_id, "generated_at": now.isoformat(),
                    "generated_ist": cal.to_ist(now).strftime("%Y-%m-%d %H:%M"), "dates": dates, "errors": errors,
                    "warnings": warnings, "steps": steps_out, "forward": forward, "stale": stale, "paper": paper,
-                   "forward_from": str(R.D.periods(protocol)["forward"][0])}
+                   "forward_from": str(R.D.periods(protocol)["forward"][0]), "timings_s": timings}
             _write_reports(root, doc)
             print("run %s %s" % (run_id, STATUS[code]))
     except Exception as e:                      # anything unforeseen still ends in a report and a record
@@ -306,7 +313,8 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
     finally:
         finished = _dt.datetime.now(_dt.timezone.utc)
         RT.record_run(live, {"run_id": run_id, "command": argv or sys.argv, "started_at": started.isoformat(),
-                             "finished_at": finished.isoformat(), "duration_s": round(time.time() - t0, 1), "status": STATUS[code],
+                             "finished_at": finished.isoformat(), "duration_s": round(time.time() - t0, 1), "timings_s": timings,
+                             "status": STATUS[code],
                              "exit_code": code, "dates": (doc or {}).get("dates"), "warnings": warnings, "errors": errors,
                              "records": {k: ({x: y for x, y in v.items() if x in ("files_fetched", "futidx_rows", "settled_through")}
                                              if isinstance(v, dict) else None) for k, v in steps_out.items()},

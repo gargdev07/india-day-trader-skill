@@ -55,13 +55,14 @@ def extract(root, symbols=INDEX_FUTURES, log=print):
     files = sorted((Path(root) / "validated" / "fo").glob("*.parquet"))
     if not files:
         raise SeriesError("no validated fo days under %s" % root)
-    parts = []
-    for p in files:
-        t = pq.read_table(p, columns=COLUMNS + ["instrument", "valid"])
+    from ..data import colcache
+
+    def keep(t):
         t = t.filter(pc.and_(pc.equal(t["instrument"], "FUTIDX"), t["valid"]))
-        t = t.filter(pc.is_in(t["symbol"], pa.array(list(symbols))))
-        parts.append(t.select(COLUMNS))
-    t = pa.concat_tables(parts)
+        return t.filter(pc.is_in(t["symbol"], pa.array(list(symbols)))).select(COLUMNS)
+
+    # only new or changed days are read (processed/cache/futidx_rows.parquet); the rows equal one pass over every file
+    t, _ = colcache.table(root, "fo", COLUMNS + ["instrument", "valid"], "futidx_rows", keep, "FUTIDX valid " + ",".join(symbols))
     out = Path(root) / "processed" / "futidx.parquet"
     out.parent.mkdir(parents=True, exist_ok=True)
     meta = {"source": "validated/fo FUTIDX, all listed rows", "days": str(len(files)),
