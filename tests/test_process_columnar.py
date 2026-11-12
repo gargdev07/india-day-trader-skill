@@ -123,7 +123,8 @@ class _Yahoo:
         sym = url.split("/chart/")[1].split(".NS")[0]
         ev = {str(i): {"date": int(_dt.datetime.combine(d, _dt.time(9), _dt.timezone(_dt.timedelta(hours=5, minutes=30))).timestamp()),
                        "numerator": num, "denominator": den} for i, (d, num, den) in enumerate(self.splits.get(sym, []))}
-        return 200, json.dumps({"chart": {"result": [{"events": {"splits": ev}}]}}).encode()
+        return 200, json.dumps({"chart": {"result": [{"meta": {"symbol": sym + ".NS"}, "timestamp": [1, 2, 3],
+                                                       "events": {"splits": ev}}], "error": None}}).encode()
 
 
 def _row(d, sym, series, close, isin="INE1", volume=1000, valid=True, opn=None):

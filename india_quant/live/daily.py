@@ -269,6 +269,8 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
                         msg = "%s: %s: %s" % ("required" if required else "optional", name, "%s: %s" % (type(e).__name__, e))
                         (errors if required else warnings).append(msg)
                         steps_out[name] = {"error": msg}
+                        if getattr(e, "details", None):          # e.g. the symbols whose split check is unresolved
+                            steps_out[name]["details"] = e.details
                         print("step %s FAILED: %s" % (name, msg))
                         if name == "nse":
                             nse_ok = False
@@ -316,7 +318,7 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
                              "finished_at": finished.isoformat(), "duration_s": round(time.time() - t0, 1), "timings_s": timings,
                              "status": STATUS[code],
                              "exit_code": code, "dates": (doc or {}).get("dates"), "warnings": warnings, "errors": errors,
-                             "records": {k: ({x: y for x, y in v.items() if x in ("files_fetched", "futidx_rows", "settled_through")}
+                             "records": {k: ({x: y for x, y in v.items() if x in ("files_fetched", "futidx_rows", "settled_through", "details")}
                                              if isinstance(v, dict) else None) for k, v in steps_out.items()},
                              "sources": {"nse": "nsearchives.nseindia.com bhavcopies", "reference": "Yahoo ^NSEI / ^NSEBANK; NSE Nifty 500 list"}})
         lock.release()

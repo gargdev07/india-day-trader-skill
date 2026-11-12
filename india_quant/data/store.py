@@ -68,8 +68,9 @@ class RawStore:
                              "modified" % (provider, dataset, m["file"]))
         return data
 
-    def put(self, provider, dataset, key, data, url, status=STATUS_OK, retrieved_at=None):
-        """Store bytes (or a not-published marker). Returns the meta record. Never overwrites."""
+    def put(self, provider, dataset, key, data, url, status=STATUS_OK, retrieved_at=None, extra=None):
+        """Store bytes (or a not-published marker). Returns the meta record. Never overwrites. extra: more fields for the
+        meta record (for example the HTTP status that made a key "not published")."""
         if status not in (STATUS_OK, STATUS_NOT_PUBLISHED):
             raise StoreError("unknown status %r" % status)
         d = self._dir(provider, dataset)
@@ -84,6 +85,7 @@ class RawStore:
                 "url": url, "retrieved_at": (retrieved_at or _dt.datetime.now(_dt.timezone.utc)).isoformat(),
                 "status": status, "sha256": sha, "bytes": len(data) if status == STATUS_OK else 0,
                 "version": version}
+        meta.update(extra or {})
         if status == STATUS_OK:
             target = d / fname
             if target.exists():

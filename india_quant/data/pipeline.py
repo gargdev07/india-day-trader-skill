@@ -277,6 +277,58 @@ def _split_candidates_columnar(rows, code, names, dates, close, isin):
             for h, d, a, b in zip(hit.tolist(), dl, cl, pl)]
 
 
+class SplitSourceUnresolved(RuntimeError):
+    """Some split candidates could not be checked against the second source. Nothing was published."""
+
+    def __init__(self, message, details):
+        super().__init__(message)
+        self.details = details
+
+
+def _published_cash_date(root):
+    p = Path(root) / "processed" / "cash_eq_adjusted.parquet"
+    if not p.exists():
+        return None
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+    return str(pc.max(pq.read_table(p, columns=["date"])["date"]).as_py())
+
+
+def resolve_splits(store, fetcher, need, lo, hi, index, root, max_consecutive_failures=3):
+    """{symbol: [(date, factor)]} for every symbol in need, from stored answers or Yahoo. Raises SplitSourceUnresolved
+    when any symbol got no answer, so no dataset is published on an assumed "no splits".
+
+    After a rate limit or a refusal, or after max_consecutive_failures failures in a row, no further request is made in
+    this run: the remaining symbols are answered from the store or reported as not requested."""
+    out, failed, stop, streak = {}, [], None, 0
+    for s in sorted(need):
+        try:
+            a = yahoo.answer(store, None if stop else fetcher, s, lo, hi, need_through=need[s], index=index)
+            out[s] = a["splits"]
+            if a["from"] == "yahoo":
+                streak = 0
+        except yahoo.YahooUnresolved as e:
+            failed.append({"symbol": s, "kind": e.kind, "http_status": e.http_status, "detail": str(e.detail)[:200]})
+            if e.kind != "not_requested":
+                streak += 1
+                if e.kind in yahoo.STOP_KINDS:
+                    stop = "%s (HTTP %s) for %s" % (e.kind, e.http_status, s)
+                elif streak >= max_consecutive_failures:
+                    stop = "%d failures in a row, last %s for %s" % (streak, e.kind, s)
+    if failed:
+        kinds = {}
+        for f in failed:
+            kinds[f["kind"]] = kinds.get(f["kind"], 0) + 1
+        details = {"unresolved_symbols": [f["symbol"] for f in failed], "errors": failed, "by_kind": kinds,
+                   "requests_stopped": stop, "last_published_cash_date": _published_cash_date(root),
+                   "diagnostics": "diagnostics/yahoo_splits_failures.jsonl"}
+        raise SplitSourceUnresolved(
+            "split check unresolved for %d symbol(s) %s (%s)%s; nothing published, the last published cash data (through %s) "
+            "is unchanged" % (len(failed), kinds, ", ".join(details["unresolved_symbols"][:8]) + (" ..." if len(failed) > 8 else ""),
+                              "; requests stopped: %s" % stop if stop else "", details["last_published_cash_date"]), details)
+    return out
+
+
 def process_cash(root, series=("EQ",), log=print, store=None, fetcher=None):
     """Valid EQ rows -> split/bonus-adjusted series, corporate actions and the cash instrument master.
     Candidates come from NSE's prices and ISINs; with a fetcher they are confirmed against Yahoo's split
@@ -369,8 +421,7 @@ def process_cash(root, series=("EQ",), log=print, store=None, fetcher=None):
         need = {}
         for c in cands:                      # a match may sit one day after the candidate
             need[c["symbol"]] = max(need.get(c["symbol"], lo), min(c["date"] + _dt.timedelta(days=1), hi))
-        for s in sorted(need):
-            confirmed_by[s] = yahoo.splits(store, fetcher, s, lo, hi, need_through=need[s], index=index)
+        confirmed_by = resolve_splits(store, fetcher, need, lo, hi, index, root)
     events, unconfirmed = quality.confirm(cands, confirmed_by)
     ev_by, suspect = {}, {}
     for e in events:

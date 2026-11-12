@@ -65,35 +65,65 @@ def url_for(segment, d, fmt=None):
 
 
 class Fetcher:
-    """Polite HTTP: a pause between requests, retries with back-off on 429 / 5xx / network errors."""
+    """Polite HTTP: a pause between requests, bounded retries with back-off on 429 / 5xx / network errors.
 
-    def __init__(self, pause=0.6, retries=3, backoff=5.0, opener=None, sleep=time.sleep):
-        self.pause, self.retries, self.backoff = pause, retries, backoff
+    A 429 waits what its Retry-After header asks (seconds or an HTTP date), never more than max_wait, else the usual
+    back-off. Any other 4xx (403 included) is not retried. The error raised after the retries carries http_status."""
+
+    def __init__(self, pause=0.6, retries=3, backoff=5.0, opener=None, sleep=time.sleep, max_wait=120.0):
+        self.pause, self.retries, self.backoff, self.max_wait = pause, retries, backoff, max_wait
         self.opener = opener or (lambda req: urllib.request.urlopen(req, timeout=60))
         self.sleep = sleep
         self._last = 0.0
 
+    @staticmethod
+    def retry_after(e):
+        """Seconds a 429's Retry-After header asks for, or None."""
+        v = (getattr(e, "headers", None) or {}).get("Retry-After")
+        if not v:
+            return None
+        try:
+            return max(0.0, float(v))
+        except ValueError:
+            pass
+        try:
+            from email.utils import parsedate_to_datetime
+            when = parsedate_to_datetime(v)
+            return max(0.0, (when - _dt.datetime.now(when.tzinfo or _dt.timezone.utc)).total_seconds())
+        except (TypeError, ValueError, IndexError):
+            return None
+
     def get(self, url):
         """-> (status, bytes): (200, data) or (404, b""). Raises NSEDataError after the retries."""
-        last = None
+        last, code, body = None, None, b""
         for attempt in range(self.retries + 1):
             gap = time.time() - self._last
             if gap < self.pause:
                 self.sleep(self.pause - gap)
             self._last = time.time()
+            wait = self.backoff * (attempt + 1)
             try:
                 with self.opener(urllib.request.Request(url, headers={"User-Agent": UA})) as r:
                     return 200, r.read()
             except urllib.error.HTTPError as e:
                 if e.code == 404:
                     return 404, b""
-                last = "HTTP %d" % e.code
+                last, code = "HTTP %d" % e.code, e.code
                 if e.code != 429 and e.code < 500:
+                    try:                                  # kept for diagnostics, never interpreted here
+                        body = e.read(2000) if e.fp is not None else b""
+                    except Exception:
+                        body = b""
                     break
+                if e.code == 429 and self.retry_after(e) is not None:
+                    wait = self.retry_after(e)
             except (urllib.error.URLError, OSError) as e:
-                last = str(getattr(e, "reason", e))
-            self.sleep(self.backoff * (attempt + 1))
-        raise NSEDataError("%s for %s" % (last, url))
+                last, code = str(getattr(e, "reason", e)), None
+            if attempt < self.retries:
+                self.sleep(min(wait, self.max_wait))
+        err = NSEDataError("%s for %s" % (last, url))
+        err.http_status, err.body = code, body
+        raise err
 
 
 def fetch(store, fetcher, segment, d, refetch=False):
