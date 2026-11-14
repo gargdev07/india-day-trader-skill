@@ -14,11 +14,13 @@ Steps, each recorded in <root>/live/runs/<run id>.json, runs.jsonl and logs/<run
      the new or changed validated days (processed/cache/, derived data) and reuses stored Yahoo split answers that
      already cover every split candidate, so a normal night downloads one day, not the history.
   2. futures (required for the futures strategies tracked): processed/futidx.parquet rebuilt from the validated F&O days.
-  3. reference (optional): Nifty 50 / Nifty Bank histories (Yahoo) and the Nifty 500 list (NSE): the market filter and the
-     futures basis use them; the trading calendar does NOT (it is NSE's own sessions).
-  4. track: config/live/forward.json's strategies on the forward period (simulated trades on observed bars: evidence only).
-  5. paper: approved strategies only (none is approved: nothing trades).
-  6. report: <root>/live/reports/<watermark date>.md / .json and latest.md, with every dataset's own last date.
+  3. index (required): processed/index_eod.parquet, the Nifty 50 and Nifty Bank closes from NSE's own F&O bhavcopy
+     (protocol v19; india_quant.data.index_eod), validated before it is published. The market filter, relative strength
+     and the futures basis use them in the forward period. Yahoo is used neither for them nor for their freshness.
+  4. reference (optional): the Nifty 500 list (NSE, industry labels). The trading calendar is NSE's own sessions.
+  5. track: config/live/forward.json's strategies on the forward period (simulated trades on observed bars: evidence only).
+  6. paper: approved strategies only (none is approved: nothing trades).
+  7. report: <root>/live/reports/<watermark date>.md / .json and latest.md, with every dataset's own last date.
 """
 
 import argparse
@@ -65,15 +67,35 @@ def dataset_dates(root):
     out = {"nse_watermark": _manifest(root).get("complete_through"),
            "cash": _max_date(pr / "cash_eq_adjusted.parquet"), "cash_exit_series": _max_date(pr / "cash_exit_series_adjusted.parquet"),
            "futures": _max_date(pr / "futidx.parquet"), "options": _max_date(pr / "optidx.parquet")}
-    from ..data.store import RawStore
-    store = RawStore(root)
-    for name, prefix in (("index_nifty50", "NSEI_"), ("index_niftybank", "NSEBANK_")):
-        try:
-            idx, _ = R.D.read_index(store, prefix)
-            out[name] = idx[-1]["d"] if idx else None
-        except Exception:
-            out[name] = None
+    cov = index_coverage(root)
+    for name, index in INDEX_DATASETS:
+        out[name] = (cov.get(index) or {}).get("last")
     return {k: (str(v) if v is not None else None) for k, v in out.items()}
+
+
+INDEX_DATASETS = (("index_nifty50", "NIFTY 50"), ("index_niftybank", "NIFTY BANK"))
+
+
+def index_coverage(root):
+    """{index name: {first, last, sessions, missing}} of processed/index_eod.parquet (NSE), {} when it is missing."""
+    from ..data import index_eod
+    try:
+        return index_eod.coverage(root)
+    except Exception:
+        return {}
+
+
+def index_status(root, dates):
+    """Per index: its coverage and "current", "stale" (behind the NSE watermark) or "missing"."""
+    wm = dates.get("nse_watermark") or dates.get("cash")
+    cov = index_coverage(root)
+    out = {}
+    for name, index in INDEX_DATASETS:
+        c = dict(cov.get(index) or {})
+        last = c.get("last")
+        c["status"] = "missing" if not last else ("stale" if wm and last < wm else "current")
+        out[index] = c
+    return out
 
 
 # ---------------------------------------------------------------- default steps
@@ -108,8 +130,13 @@ def step_futures(root, today, warnings):
     return {"futidx_rows": rows}
 
 
+def step_index(root, today, warnings):
+    from ..data import index_eod
+    return index_eod.build(root)
+
+
 def step_reference(root, today, warnings):
-    return R.D.fetch_reference(root, today, refresh=True)
+    return R.D.fetch_reference(root, today, refresh=True, indices=False)      # the Nifty 500 list only, no Yahoo index
 
 
 def step_track(root, ids, protocol):
@@ -148,7 +175,8 @@ def step_paper(root, cfg, protocol):
     return out
 
 
-DEFAULT_STEPS = {"nse": step_nse, "futures": step_futures, "reference": step_reference, "track": step_track, "paper": step_paper}
+DEFAULT_STEPS = {"nse": step_nse, "futures": step_futures, "index": step_index, "reference": step_reference, "track": step_track,
+                 "paper": step_paper}
 
 
 # ---------------------------------------------------------------- staleness
@@ -164,10 +192,13 @@ def staleness(dates, forward, warnings, errors):
             errors.append("required: %s data missing" % name)
         elif dates[name] < wm:
             errors.append("required: %s data ends %s, before the NSE watermark %s" % (name, dates[name], wm))
-    for name in ("index_nifty50", "index_niftybank"):
-        if dates.get(name) is None or dates[name] < wm:
-            warnings.append("optional: %s ends %s, before %s: the market filter (and the futures basis) has no value after it, "
-                            "so no new entry can be signalled on those sessions" % (name, dates.get(name), wm))
+    for name in ("index_nifty50", "index_niftybank"):                # NSE-derived (protocol v19), each judged on its own
+        if dates.get(name) is None:
+            errors.append("required: %s (NSE F&O underlying price) missing: no forward entry needing it can be signalled" % name)
+        elif dates[name] < wm:
+            warnings.append("degraded: %s ends %s, before the NSE watermark %s: the market filter, relative strength and the "
+                            "futures basis have no value after it, so no new entry needing it is signalled on those sessions"
+                            % (name, dates[name], wm))
     stale = {}
     for key, v in (forward or {}).items():
         if "skipped" in v:
@@ -194,6 +225,12 @@ def _md(doc):
              "## Data dates (each dataset's own last session)", "", "| dataset | last date |", "| --- | --- |"]
     for k, v in doc["dates"].items():
         lines.append("| %s | %s |" % (k, v or "**missing**"))
+    if doc.get("index_status"):
+        lines += ["", "Index closes: NSE F&O bhavcopy underlying price (protocol v19), not Yahoo.", "",
+                  "| index | first | last | sessions | missing sessions | status |", "| --- | --- | --- | --- | --- | --- |"]
+        for name, v in doc["index_status"].items():
+            lines.append("| %s | %s | %s | %s | %s | %s |" % (name, v.get("first"), v.get("last"), v.get("sessions"),
+                                                            ", ".join(v.get("missing") or []) or "none", v["status"]))
     if doc["errors"]:
         lines += ["", "## Errors", ""] + ["- %s" % e for e in doc["errors"]]
     if doc["warnings"]:
@@ -257,8 +294,8 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
             cfg = config.load("live/forward.json")
             nse_ok = True
             if do_fetch:
-                for name, required in (("nse", True), ("futures", True), ("reference", False)):
-                    if name == "futures" and not nse_ok:
+                for name, required in (("nse", True), ("futures", True), ("index", True), ("reference", False)):
+                    if name in ("futures", "index") and not nse_ok:
                         continue
                     ts = time.time()
                     try:
@@ -279,7 +316,7 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
                     errors.append("required: NSE files failed to download for past days: %s (retried next run)" % sorted(n["fetch_failed_past_days"]))
                 if n.get("settle_problems"):
                     errors.append("required: NSE data incomplete from %s: %s" % (n["settle_problems"][0]["date"], n["settle_problems"][0]["segments"]))
-                if nse_ok and "error" not in (steps_out.get("futures") or {}) and n.get("settled_through"):
+                if nse_ok and n.get("settled_through") and all("error" not in (steps_out.get(k) or {}) for k in ("futures", "index")):
                     _publish_manifest(root, run_id, n["settled_through"])   # the watermark advances only here
             dates = dataset_dates(root)
             forward = None
@@ -295,7 +332,8 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
             doc = {"status": STATUS[code], "exit_code": code, "run_id": run_id, "generated_at": now.isoformat(),
                    "generated_ist": cal.to_ist(now).strftime("%Y-%m-%d %H:%M"), "dates": dates, "errors": errors,
                    "warnings": warnings, "steps": steps_out, "forward": forward, "stale": stale, "paper": paper,
-                   "forward_from": str(R.D.periods(protocol)["forward"][0]), "timings_s": timings}
+                   "forward_from": str(R.D.periods(protocol)["forward"][0]), "timings_s": timings,
+                   "index_status": index_status(root, dates)}
             _write_reports(root, doc)
             print("run %s %s" % (run_id, STATUS[code]))
     except Exception as e:                      # anything unforeseen still ends in a report and a record
@@ -320,7 +358,8 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
                              "exit_code": code, "dates": (doc or {}).get("dates"), "warnings": warnings, "errors": errors,
                              "records": {k: ({x: y for x, y in v.items() if x in ("files_fetched", "futidx_rows", "settled_through", "details")}
                                              if isinstance(v, dict) else None) for k, v in steps_out.items()},
-                             "sources": {"nse": "nsearchives.nseindia.com bhavcopies", "reference": "Yahoo ^NSEI / ^NSEBANK; NSE Nifty 500 list"}})
+                             "sources": {"nse": "nsearchives.nseindia.com bhavcopies",
+                                         "index": "NSE F&O bhavcopy underlying price (protocol v19)", "reference": "NSE Nifty 500 list"}})
         lock.release()
     return code, doc
 
@@ -334,6 +373,9 @@ def _publish_manifest(root, run_id, settled):
            "datasets": {n: str(_max_date(pr / f)) if (pr / f).exists() else None
                         for n, f in (("cash", "cash_eq_adjusted.parquet"), ("cash_exit_series", "cash_exit_series_adjusted.parquet"),
                                      ("futures", "futidx.parquet"), ("options", "optidx.parquet"))}}
+    cov = index_coverage(root)
+    for name, index in INDEX_DATASETS:
+        man["datasets"][name] = (cov.get(index) or {}).get("last")
     publish_text(pr / "manifest.json", json.dumps(man, indent=1))
 
 

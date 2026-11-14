@@ -8,6 +8,7 @@ repository can reach a broker.
 | Paper broker: orders, partial fills, stops, costs, hash-chained ledger, restart by replay | built (Phase 6) | `docs/PAPER_BROKER.md`, `research/paper_e2e_phase6.py` |
 | Bridge: approved strategies to the broker, one EOD session at a time | built | `india_quant/live/bridge.py`; reproduces the backtest engine's exit dates on 32 of 32 synthetic round trips (`tests/test_live.py`) |
 | Daily run: fetch NSE data, forward tracker, paper sessions, report | built | `python -m india_quant.live daily --root ../qdata`; report in `<data>/live/reports/latest.md` |
+| Paper engine: events -> strategies -> signals -> two risk layers -> orders (state machine) -> paper fills -> positions, P&L, one ledger; background process, lock, control, recovery | built (phase 1, 2026-11-13) | `docs/PAPER_ENGINE.md`; `python -m india_quant.engine demo`; `tests/test_engine.py` |
 | Dashboard | built | `streamlit run dashboard/app.py -- --root ../qdata` (127.0.0.1 only) |
 | Scheduled daily run | **not set up** | run it once each evening after about 19:00 IST, by hand or with Task Scheduler / cron |
 | Strategies trading on paper | **none** | no strategy is PAPER_APPROVED: none passed its gates |

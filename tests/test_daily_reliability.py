@@ -45,17 +45,29 @@ def put_index(root, prefix, dates):
         {"timestamp": ts, "indicators": {"quote": [{"close": [100.0] * len(ts)}]}}]}}).encode(), "test")
 
 
+def put_nse_index(root, dates, bank_dates=None):
+    """processed/index_eod.parquet (protocol v19) as india_quant.data.index_eod publishes it, for the given sessions."""
+    rows, cov = [], {}
+    for sym, name, ds, level in (("NIFTY", "NIFTY 50", dates, 25000.0), ("BANKNIFTY", "NIFTY BANK", bank_dates or dates, 55000.0)):
+        rows += [{"date": d, "index": name, "symbol": sym, "close": level, "contracts": 3, "source_file": "validated/fo/%s.parquet" % d,
+                  "raw_sha256": "x"} for d in ds]
+        cov[name] = {"first": str(min(ds)), "last": str(max(ds)), "sessions": len(ds), "missing": []}
+    path = Path(root) / "processed" / "index_eod.parquet"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pq.write_table(pa.Table.from_pylist(rows).replace_schema_metadata({"coverage": json.dumps(cov), "source": "test"}), path)
+
+
 SESSIONS = [D(2026, 11, 2), D(2026, 11, 3), D(2026, 11, 4), D(2026, 11, 5), D(2026, 11, 6), D(2026, 11, 8), D(2026, 11, 9)]
 
 
-def make_root(cash=SESSIONS, futures=SESSIONS, index=SESSIONS):
+def make_root(cash=SESSIONS, futures=SESSIONS, index=SESSIONS, bank=None):
     root = tempfile.mkdtemp()
     write_dates(os.path.join(root, "processed", "cash_eq_adjusted.parquet"), cash)
     write_dates(os.path.join(root, "processed", "cash_exit_series_adjusted.parquet"), cash)
     if futures is not None:
         write_dates(os.path.join(root, "processed", "futidx.parquet"), futures)
-    put_index(root, "NSEI_", index)
-    put_index(root, "NSEBANK_", index)
+    if index is not None:
+        put_nse_index(root, index, bank)
     return root
 
 
@@ -74,7 +86,8 @@ def ok_nse(settled="2026-11-09"):
 
 
 def steps(**over):
-    s = {"nse": ok_nse(), "futures": lambda root, today, w: {"futidx_rows": 7}, "reference": lambda root, today, w: {"index": "ok"},
+    s = {"nse": ok_nse(), "futures": lambda root, today, w: {"futidx_rows": 7}, "index": lambda root, today, w: {"rows": 14},
+         "reference": lambda root, today, w: {"industry": "ok"},
          "track": fake_track(), "paper": lambda root, cfg, protocol: {"strategies": [], "status": {"capital": 100000.0}}}
     s.update(over)
     return s
@@ -198,14 +211,36 @@ class Watermark(unittest.TestCase):
         self.assertIsNotNone(s.meta("nse", "cm", "%s.csv.zip" % TODAY))
 
     def test_unpublished_today_is_not_assumed(self):
+        # The raw store stamps each answer with the clock (retrieved_at) and needs_fetch judges a "not published" answer
+        # by that stamp against the session date, so the store's clock is frozen at TODAY's evening (IST): the test no
+        # longer depends on the machine's date.
+        import types
+
+        class Clock(dt.datetime):
+            at = dt.datetime(TODAY.year, TODAY.month, TODAY.day, 21, 30, tzinfo=dt.timezone(dt.timedelta(hours=5, minutes=30)))
+
+            @classmethod
+            def now(cls, tz=None):
+                return cls.at.astimezone(tz) if tz else cls.at.replace(tzinfo=None)
+        frozen = types.SimpleNamespace(datetime=Clock, timezone=dt.timezone, timedelta=dt.timedelta, date=dt.date)
         s = RawStore(tempfile.mkdtemp())
+        calls = []
 
         def opener(req):
+            calls.append(req.full_url)
             raise urllib.error.HTTPError(req.full_url, 404, "x", {}, None)
         f = nse.Fetcher(pause=0, backoff=0, opener=opener, sleep=lambda x: None)
-        pipeline.ingest(s, f, TODAY, TODAY, segments=("cm", "fo"), today=TODAY, include_today=True)
-        self.assertEqual(pipeline.settled_through(s, TODAY, TODAY), (None, []))
-        self.assertTrue(pipeline.needs_fetch(s.meta("nse", "cm", "%s.csv.zip" % TODAY), TODAY))     # asked again next run
+        with mock.patch("india_quant.data.store._dt", frozen):
+            pipeline.ingest(s, f, TODAY, TODAY, segments=("cm", "fo"), today=TODAY, include_today=True)
+            self.assertEqual(pipeline.settled_through(s, TODAY, TODAY), (None, []))                  # nothing assumed
+            for seg in ("cm", "fo"):
+                m = s.meta("nse", seg, "%s.csv.zip" % TODAY)
+                self.assertEqual((m["status"], m["retrieved_at"][:10]), ("not_published", "2026-11-10"))
+                self.assertTrue(pipeline.needs_fetch(m, TODAY))                                     # asked again next run
+            asked = len(calls)
+            pipeline.ingest(s, f, TODAY, TODAY, segments=("cm", "fo"), today=TODAY + dt.timedelta(days=1))   # the next run
+            self.assertEqual(len(calls), asked + 2)
+            self.assertEqual(pipeline.settled_through(s, TODAY, TODAY), (None, []))
 
 
 class Runs(unittest.TestCase):
@@ -257,13 +292,42 @@ class Runs(unittest.TestCase):
         self.assertTrue(any("futures" in e for e in doc["errors"]))
         self.assertIsNone(manifest(root))
 
-    def test_missing_or_late_yahoo_reference_degrades_but_does_not_fail(self):
-        root = make_root(index=SESSIONS[:-2])
-        code, doc = self.run_daily(root, reference=boom("Yahoo HTTP 429"))
+    def test_a_failed_reference_list_degrades_but_does_not_fail(self):
+        root = make_root()
+        code, doc = self.run_daily(root, reference=boom("nifty500 list HTTP 503"))
         self.assertEqual(code, DL.DEGRADED)
         self.assertTrue(any(w.startswith("optional: reference") for w in doc["warnings"]))
-        self.assertTrue(any("index_nifty50 ends 2026-11-06" in w for w in doc["warnings"]))
         self.assertEqual(manifest(root)["complete_through"], "2026-11-09")    # required data was fine
+
+    def test_a_late_nse_index_degrades_and_each_index_is_judged_on_its_own(self):
+        root = make_root(index=SESSIONS, bank=SESSIONS[:-2])
+        code, doc = self.run_daily(root)
+        self.assertEqual(code, DL.DEGRADED)
+        self.assertTrue(any(w.startswith("degraded: index_niftybank ends 2026-11-06") for w in doc["warnings"]))
+        self.assertFalse(any("index_nifty50" in w for w in doc["warnings"]))
+        self.assertEqual((doc["index_status"]["NIFTY 50"]["status"], doc["index_status"]["NIFTY BANK"]["status"]), ("current", "stale"))
+        self.assertEqual(manifest(root)["datasets"]["index_niftybank"], "2026-11-06")
+
+    def test_a_missing_nse_index_fails(self):
+        root = make_root(index=None)
+        code, doc = self.run_daily(root)
+        self.assertEqual(code, DL.FAILED)
+        self.assertTrue(any(e.startswith("required: index_nifty50") for e in doc["errors"]))
+
+    def test_a_failed_index_step_fails_and_keeps_the_watermark(self):
+        root = make_root()
+        code, doc = self.run_daily(root, index=boom("contracts disagree"))
+        self.assertEqual(code, DL.FAILED)
+        self.assertTrue(any(e.startswith("required: index") for e in doc["errors"]))
+        self.assertIsNone(manifest(root))                                     # the watermark did not advance
+
+    def test_the_daily_run_never_reads_yahoo_index_history(self):
+        root = make_root()
+        with mock.patch.object(R.D, "read_index", side_effect=AssertionError("Yahoo index read")):
+            code, doc = self.run_daily(root)
+        self.assertEqual(code, DL.OK)
+        self.assertEqual(doc["dates"]["index_nifty50"], "2026-11-09")
+        self.assertFalse(list((Path(root) / "raw" / "yahoo").glob("index/*")) if (Path(root) / "raw" / "yahoo").exists() else [])
 
     def test_stale_tracker_is_never_labelled_current(self):
         root = make_root()
@@ -332,7 +396,8 @@ class Calendar(unittest.TestCase):
         pq.write_table(pa.Table.from_pylist([{"date": D(2026, 11, 9), "symbol": "ZZZ", "series": "BE", "open": 1.0, "high": 1.0, "low": 1.0,
                                               "close": 1.0, "volume": 1, "suspect_jump": False}]),
                        os.path.join(root, "processed", "cash_exit_series_adjusted.parquet"))
-        put_index(root, "NSEI_", [D(2026, 11, 5), D(2026, 11, 6), D(2026, 11, 9)])          # Yahoo lacks the Muhurat session
+        put_nse_index(root, days)                                                       # NSE has the Muhurat session
+        put_index(root, "NSEI_", [D(2026, 11, 5), D(2026, 11, 6), D(2026, 11, 9)])          # Yahoo lacks it (never read here)
         RawStore(root).put("nse", "reference", "ind_nifty500list_test.csv", b"Company Name,Industry,Symbol\nA,Banks,AAA\n", "test")
         protocol, _ = R.load_protocol()
         ds = R.D.load(root, protocol, "forward")

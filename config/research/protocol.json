@@ -1,5 +1,5 @@
 {
- "version": "18",
+ "version": "19",
  "written": "2026-11-02",
  "changes": {
   "2": "2026-11-02, before any run: a stock must have traded in the 5 sessions before the month start to be eligible (version 1 let a delisted stock keep its place on stale volume; found by tests/test_research.py)",
@@ -18,12 +18,14 @@
   "15": "2026-11-10, data revision for the EQ-series gap finding: a cash stock's BE and BZ trading days join its bars as exit-only bars (processed/cash_exit_series_adjusted.parquet, adjusted with the confirmed corporate actions), so stops and exits are judged on prices that really traded; entries stay on EQ bars only; a timed exit due while no series traded fills at the next real open (engine 4). No gate, threshold, strategy rule or period changes.",
   "16": "2026-11-11: options trades keep a record per leg; the development gate's fills realistic and costs reconcile checks are extended to options leg by leg (india_quant/research/options_check.py). Added checks only; options liquidity is measured and reported, not judged. No threshold, strategy rule, period or engine behaviour changes.",
   "17": "2026-11-11, frozen before its effect was measured (research/tester_validation/PREREGISTRATION_7_liquidity.md): engine 5 applies the execution-liquidity policy config/execution/liquidity.json v1: stock entries capped at 1 % of the trailing 20-session median volume and traded value, exits filled up to the same capacity with the rest carried to later opens, thin option exit legs filled late with hedges kept. No gate threshold, strategy rule or period changes.",
-  "18": "2026-11-11: PBO is judged as the median over the pre-registered evaluation set (117 values) for strategies registered after 2026-11-11, adopted under research/tester_validation/PREREGISTRATION_9_pbo_distribution.md (all four criteria met). Every strategy registered on or before that date keeps the single 10-block PBO: no recorded verdict can move."
+  "18": "2026-11-11: PBO is judged as the median over the pre-registered evaluation set (117 values) for strategies registered after 2026-11-11, adopted under research/tester_validation/PREREGISTRATION_9_pbo_distribution.md (all four criteria met). Every strategy registered on or before that date keeps the single 10-block PBO: no recorded verdict can move.",
+  "19": "2026-11-13, data revision for the forward period only, before any forward run used it: the Nifty 50 and Nifty Bank closes (market filter, relative strength, futures basis) come from NSE's own F&O bhavcopy (UDiFF, the underlying price every NIFTY / BANKNIFTY contract reports, processed/index_eod.parquet) instead of Yahoo ^NSEI / ^NSEBANK. Reason: Yahoo's history lags NSE by a day or more and leaves out special sessions. On the 581 / 580 sessions both sources have (2024-07-08 to 2026-11-11) the values are identical to the paisa. Development and holdout keep the Yahoo history: no recorded result, verdict, gate, grid, period, cost or strategy rule changes."
  },
  "note": "Frozen before any Phase 3 run. The sha256 of this file is locked in research/protocol_lock.json; the research engine refuses to run validation or a holdout under a different protocol. Changing a rule means a new version, a new lock and a written reason in docs/VALIDATION_PROTOCOL.md.",
  "data": {
   "source": "NSE CM bhavcopies (EQ series), split/bonus-adjusted by india_quant.data (processed/cash_eq_adjusted.parquet)",
-  "index": "Nifty 50 daily closes (Yahoo ^NSEI, stored in the raw store), used only for the market filter and relative strength",
+  "index": "Nifty 50 daily closes, used only for the market filter and relative strength: development and holdout from Yahoo ^NSEI (stored in the raw store); forward from forward_index",
+  "forward_index": "from v19, the forward period's Nifty 50 and Nifty Bank closes: NSE's F&O bhavcopy (UDiFF, from 2024-07-08), the underlying price of the NIFTY / BANKNIFTY contracts, one value a session that every contract of the index must agree on (processed/index_eod.parquet, india_quant.data.index_eod). A session without a validated value has no close: nothing is carried forward, so no signal needing the index is made on it",
   "first_bar": "2016-01-01",
   "last_bar": "2026-10-30",
   "warm_up_only": "bars before 2020-07-01 feed indicators and the universe only: india_quant.costs has sourced rules from 2020-07-01, and pre-July-2020 stamp duty (state-wise), SEBI and NSE fees could not be confirmed from primary sources"
@@ -389,7 +391,7 @@
    }
   },
   "liquidity_rule": "median near-month contracts a day of at least 10,000 and no no-trade day in the development period, measured before any strategy run",
-  "spot": "Yahoo ^NSEI and ^NSEBANK daily closes, used only for the basis (annualised future / cash index - 1 on the real contract price); checked against NSE's underlying column where the file has one (from 2024-07-05)"
+  "spot": "the cash index close, used only for the basis (annualised future / cash index - 1 on the real contract price): development and holdout from Yahoo ^NSEI and ^NSEBANK, checked against NSE's underlying column where the file has one (from 2024-07-05); forward from data.forward_index (v19)"
  },
  "options": {
   "instruments": [

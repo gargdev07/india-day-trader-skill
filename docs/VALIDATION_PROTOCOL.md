@@ -130,6 +130,8 @@ retried. Pass → PAPER_APPROVED (paper trading only), fail → REJECTED.
 | 5 | 2026-11-05, before any options run | adds the index-options section (`docs/OPTIONS.md`); cash and futures sections unchanged |
 | 6 | 2026-11-05, before any re-run | adds the data revision rule: NSE's weekend sessions were missing because the ingest asked for weekdays only. No gate, grid, period or strategy changes |
 | 7 | 2026-11-05, before any of these runs | adds nine strategies from the directive's research list that end-of-day data can test (`docs/OPTIONS.md`, `docs/FUTURES.md`) and the cash index closes for the basis. Existing gates, grids, periods and strategies unchanged |
+| 8 to 18 | 2026-11-05 to 11-11 | see `config/research/protocol.json` `changes` |
+| 19 | 2026-11-13, before any forward run used it | forward period only: Nifty 50 and Nifty Bank closes (market filter, relative strength, futures basis) from NSE's F&O bhavcopy underlying price (`processed/index_eod.parquet`) instead of Yahoo, which lags NSE and leaves out special sessions. Identical to the paisa on the 581 / 580 shared sessions. Development and holdout keep the Yahoo history; no result, gate, grid, period, cost or strategy rule changes |
 
 ## Records
 

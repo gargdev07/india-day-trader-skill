@@ -63,22 +63,46 @@ def is_trading_day(d):
     return holiday_name(d) is None
 
 
+def special_session(d):
+    """A special session NSE held on `d` (a weekend or holiday it opened for: Muhurat trading, a Budget day), or None.
+    -> {"note", "open", "close"}: open/close ("HH:MM") only when the config lists hours from a verified source, else None.
+    Only sessions listed in the config, each found in NSE's own published files. Raises for an unknown year."""
+    v = (_year(d).get("special_sessions") or {}).get(d.isoformat())
+    if v is None:
+        return None
+    if isinstance(v, str):
+        return {"note": v, "open": None, "close": None}
+    return {"note": v.get("note", ""), "open": v.get("open"), "close": v.get("close")}
+
+
 @dataclass(frozen=True)
 class Session:
     date: _dt.date
-    open: _dt.datetime
+    open: _dt.datetime             # None: a special session whose hours are not verified (never assumed to be regular)
     close: _dt.datetime
+    special: str = None            # a special session's note
 
 
 def session(d, segment="cash"):
-    """The regular session of `d` in IST, or None when NSE is closed."""
+    """The session of `d` in IST, or None when NSE is closed. A listed special session is a session; its open and close
+    are given only when the config lists verified hours, and are None otherwise: callers must not assume the regular
+    window (the paper broker then accepts only orders that reduce a held position). is_trading_day and trading_days keep
+    meaning regular sessions only."""
+    special = None
     if not is_trading_day(d):
-        return None
+        special = special_session(d)
+        if special is None:
+            return None
     s = _cal()["sessions"].get(segment)
     if s is None:
         raise CalendarError("no session for segment %r" % segment)
     tz = ist()
     hm = lambda x: _dt.time(*map(int, x.split(":")))
+    if special is not None:
+        if not (special["open"] and special["close"]):
+            return Session(d, None, None, special["note"])
+        return Session(d, _dt.datetime.combine(d, hm(special["open"]), tz), _dt.datetime.combine(d, hm(special["close"]), tz),
+                       special["note"])
     return Session(d, _dt.datetime.combine(d, hm(s["open"]), tz), _dt.datetime.combine(d, hm(s["close"]), tz))
 
 

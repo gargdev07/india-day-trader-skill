@@ -28,11 +28,11 @@ def signatures(files):
     return out
 
 
-def table(root, segment, columns, name, row_filter=None, filter_id=""):
+def table(root, segment, columns, name, row_filter=None, filter_id="", with_source=False):
     """-> (Arrow table of `columns` from every validated `segment` file in file order, files read this time).
 
     row_filter(table) -> table is applied to each file before it is cached; filter_id names it, so a different filter
-    never reuses rows cached under another one."""
+    never reuses rows cached under another one. with_source keeps the "_src" column: the file each row came from."""
     import pyarrow as pa
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
@@ -72,4 +72,5 @@ def table(root, segment, columns, name, row_filter=None, filter_id=""):
     if todo or len(keep) != len(old_sig) or cached is None:
         path.parent.mkdir(parents=True, exist_ok=True)
         publish_parquet(t.replace_schema_metadata({"head": json.dumps(head), "signatures": json.dumps(sig)}), path)
-    return t.drop_columns(["_src"]).replace_schema_metadata(None), len(todo)
+    t = t.replace_schema_metadata(None)
+    return (t if with_source else t.drop_columns(["_src"])), len(todo)

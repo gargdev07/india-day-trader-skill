@@ -61,9 +61,12 @@ def _sha(path):
 
 # ---------------------------------------------------------------- reference data in the raw store
 
-def fetch_reference(root, asof, fetcher=None, refresh=False):
+def fetch_reference(root, asof, fetcher=None, refresh=False, indices=True):
     """Nifty 500 list (industry labels) and Nifty 50 / Nifty Bank histories through `asof` (inclusive), stored once per `asof`
-    date; with refresh the index histories are fetched again (a new version is kept only when the content changed)."""
+    date; with refresh the index histories are fetched again (a new version is kept only when the content changed).
+
+    The Yahoo index histories serve the development and holdout periods only; the forward period's index closes come from
+    NSE (protocol v19, india_quant.data.index_eod). indices=False (the daily run) fetches the Nifty 500 list alone."""
     store = RawStore(root)
     fetcher = fetcher or nse.Fetcher(pause=0.6)
     out = {}
@@ -74,6 +77,8 @@ def fetch_reference(root, asof, fetcher=None, refresh=False):
             raise DataError("the Nifty 500 list answered %d" % status)
         store.put("nse", "reference", key, data, NIFTY500_URL)
     out["industry"] = key
+    if not indices:
+        return out
     key = "NSEI_2015-01-01_%s.json" % asof.isoformat()
     if refresh or store.meta("yahoo", "index", key) is None:
         p1 = int(_dt.datetime(2015, 1, 1, tzinfo=IST).timestamp())
@@ -114,7 +119,17 @@ def read_industry(store):
             if r.get("Symbol") and r.get("Industry")}, key
 
 
+def read_forward_index(root, symbol="NIFTY"):
+    """The forward period's index closes (protocol v19): NSE's F&O underlying price, never Yahoo. -> ([{d, c}], key)."""
+    from ..data import index_eod
+    try:
+        return index_eod.read(root, symbol)
+    except index_eod.IndexDataError as e:
+        raise DataError(str(e))
+
+
 def read_index(store, prefix="NSEI_"):
+    """Yahoo history (development and holdout; the forward period uses read_forward_index)."""
     key = _latest(store, "yahoo", "index", prefix)
     res = json.loads(store.read("yahoo", "index", key).decode("utf-8"))["chart"]["result"][0]
     q = res["indicators"]["quote"][0]
@@ -200,7 +215,7 @@ def load(root, protocol, period, _cache={}):
     t = t.filter(pc.and_(pc.greater_equal(t["date"], first), pc.less_equal(t["date"], bars_to)))
     t = t.sort_by([("symbol", "ascending"), ("date", "ascending")])
     store = RawStore(root)
-    index, index_key = read_index(store)
+    index, index_key = read_forward_index(root, "NIFTY") if period == "forward" else read_index(store)
     index = [b for b in index if first <= b["d"] <= bars_to]
     industry, industry_key = read_industry(store)
     calendar = [b["d"] for b in index]
@@ -323,7 +338,7 @@ def load_futures(root, protocol, period, _cache={}):
     calendar = sorted({b["d"] for bl in bars.values() for b in bl})
     store, spot_keys = RawStore(root), {}
     for sym, bl in bars.items():                # the cash index close, for the basis; bars end at bars_to
-        idx, spot_keys[sym] = read_index(store, SPOT_PREFIX[sym])
+        idx, spot_keys[sym] = read_forward_index(root, sym) if period == "forward" else read_index(store, SPOT_PREFIX[sym])
         closes = {x["d"]: x["c"] for x in idx}
         for b in bl:
             b["spot"] = closes.get(b["d"])

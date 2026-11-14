@@ -165,6 +165,8 @@ class State:
         o["costs"] += p["costs"]
         o["status"] = "FILLED" if o["filled"] >= o["qty"] else "PARTIAL"
         signed = p["qty"] if o["side"] == "BUY" else -p["qty"]
+        if p.get("stop_loss") is not None:              # the protective level decided at the fill (daily-bar entries)
+            o["stop_loss"] = p["stop_loss"]
         self._book(o["instrument"], signed, p["price"], o["strategy"], o.get("stop_loss"), p["costs"], at[:10])
         self.positions[o["instrument"].id]["product"] = o["product"]
 
@@ -196,6 +198,9 @@ class State:
         if p.get("equity") is not None:
             self.peak = max(self.peak or p["equity"], p["equity"])
 
+    def _on_equity_peak(self, p, at):
+        self.peak = max(self.peak or p["equity"], p["equity"])
+
     def open_positions(self):
         return {k: v for k, v in self.positions.items() if v["qty"]}
 
@@ -216,6 +221,7 @@ class PaperBroker:
         self.quotes = {}
         self.last_quote_at = None
         self.halted = None
+        self._replacing = ()           # exit_problems only: working orders counted as already cancelled
         self.ignored_quotes = {"duplicate": 0, "out_of_order": 0, "invalid": 0, "future": 0, "too_old": 0}
 
     @staticmethod
@@ -235,6 +241,13 @@ class PaperBroker:
             raise LedgerUnavailable(self.halted) from err
         self.state.apply(e)
         return e
+
+    def record(self, now, kind, **payload):
+        """An engine record (india_quant.engine) on this ledger, so engine and broker state replay from one chain. Only
+        kinds starting with "engine_" are accepted, and the broker's state ignores them. -> the event; raises LedgerUnavailable."""
+        if not kind.startswith("engine_"):
+            raise ValueError("only engine_ records can be written through record(): %r" % (kind,))
+        return self._emit(now, kind, **payload)
 
     def set_capital(self, amount, now):
         if self.state.capital is not None:
@@ -362,15 +375,19 @@ class PaperBroker:
         g = G.greeks(inst.option_type, q.underlying, inst.strike, t, vol)
         return qty * g["delta"] * q.underlying, qty * g["vega"]
 
+    def _pending(self, instrument_id, side, exclude=None):
+        """Unfilled units of working orders on one side of an instrument."""
+        return sum(o["qty"] - o["filled"] for c, o in self.state.orders.items()
+                   if o["status"] in WORKING and o["instrument"].id == instrument_id and o["side"] == side
+                   and c != exclude and c not in self._replacing)
+
     def _reducing(self, req):
         pos = self.state.positions.get(req.instrument.id)
         if not pos or not pos["qty"]:
             return False
         if (pos["qty"] > 0) == (req.side == "BUY"):
             return False
-        pending = sum(o["qty"] - o["filled"] for o in self.state.orders.values()
-                      if o["status"] in WORKING and o["instrument"].id == req.instrument.id and o["side"] == req.side)
-        return req.qty + pending <= abs(pos["qty"])
+        return req.qty + self._pending(req.instrument.id, req.side) <= abs(pos["qty"])
 
     def _strands_a_short(self, req):
         """Selling a long option that is the only cover of a short one: the shorts it covers would become naked.
@@ -540,14 +557,24 @@ class PaperBroker:
             out.append("closing this long would leave the short %s naked: close the short first" % stranded)
         if req.product == "CNC" and req.side == "SELL":
             pos = self.state.positions.get(inst.id)
+            working = self._pending(inst.id, "SELL")
             if not pos or pos["qty"] < req.qty:
                 out.append("CNC cannot sell what is not held")
+            elif pos["qty"] < req.qty + working:        # with the sells already working this would sell more than is held
+                out.append("CNC: %d already working to sell, %d more would exceed the %d held" % (working, req.qty, pos["qty"]))
         try:
             sess = cal.session(d, "cash" if inst.kind == "cash" else "fo")
         except cal.CalendarError as err:
-            return out + [str(err)]
+            # No holiday list for this date. It is never assumed to be a session, so new risk is refused; an order that
+            # only gets out of a held position is not made impossible by an incomplete static calendar.
+            if not self._reducing(req):
+                return out + [str(err)]
+            return out
         if sess is None:
             out.append("NSE is closed on %s" % d)
+        elif sess.open is None:                         # a special session whose hours are not verified
+            if not self._reducing(req):
+                out.append("special session on %s (%s): its hours are not verified, so no new risk" % (d, sess.special))
         elif not sess.open <= cal.to_ist(now) < sess.close:
             out.append("outside the session")
         elif req.product == "MIS" and not self._reducing(req):
@@ -594,6 +621,44 @@ class PaperBroker:
         except LedgerUnavailable as err:
             return Result("REJECTED", coid, [str(err)])
 
+    def exit_problems(self, req, now, replacing=()):
+        """Would this order, which must only reduce a held position, be accepted once the working orders in `replacing`
+        (the protective stop it takes the place of) are cancelled? -> reasons, empty when it would. Writes nothing: the
+        exit manager asks BEFORE it touches the stop, so a refused exit leaves the stop resting."""
+        if self.halted:
+            return [self.halted]
+        if req.client_order_id in self.state.orders or req.client_order_id in self.state.rejected:
+            return ["this client_order_id was already used"]
+        self._replacing = tuple(replacing)
+        try:
+            out = self._static_problems(req, now)
+            if not out and not self._reducing(req):
+                out.append("not a reducing order: %d with %d already working against %d held" % (
+                    req.qty, self._pending(req.instrument.id, req.side),
+                    abs(self.state.positions.get(req.instrument.id, {}).get("qty", 0))))
+            return out
+        finally:
+            self._replacing = ()
+
+    def entry_fill_problems(self, coid, qty, price, stop_loss, now):
+        """The portfolio limits for filling `qty` of a working entry at `price` with its protective stop at `stop_loss`:
+        what submit checked at the signal's price, asked again at the price it really fills at. -> reasons. Writes nothing."""
+        o = self.state.orders.get(coid)
+        if o is None or o["status"] not in WORKING:
+            return ["no working order %s" % coid]
+        req = OrderRequest(coid, o["instrument"], o["side"], qty, "LIMIT", o["product"], price, None, stop_loss, o["strategy"])
+        # size against liquidity was judged when the order was accepted; at the fill it is the bar's own budget (bars.py)
+        return [r for r in RE.check(self._view(req, now, exclude=coid), self.limits) if not r.startswith("order size against liquidity")]
+
+    def mark_peak(self, now):
+        """Record a new equity peak (the high-water mark drawdown is measured from) when every open position has a fresh
+        mark and equity is above the last one. -> the event or None."""
+        s = self.state
+        eq = self.equity(now)
+        if s.capital is None or eq is None or eq <= (s.peak or s.capital):
+            return None
+        return self._emit(now, "equity_peak", equity=round(eq, 2), previous=s.peak)
+
     def cancel(self, coid, now, reason="by request"):
         o = self.state.orders.get(coid)
         if not o or o["status"] not in WORKING:
@@ -614,6 +679,11 @@ class PaperBroker:
         for px in (new_price, new_trigger):
             if px and not M.on_tick(px, M.tick_of(inst, px, self.exec)):
                 return ["%s is not on the tick" % px]
+        if o["product"] == "CNC" and o["side"] == "SELL":
+            held = self.state.positions.get(inst.id, {}).get("qty", 0)
+            other = self._pending(inst.id, "SELL", exclude=coid)
+            if new_qty - o["filled"] + other > held:
+                return ["CNC: %d to sell with %d already working would exceed the %d held" % (new_qty - o["filled"], other, held)]
         notional, risk, needed = o.get("notional", 0.0), o.get("order_risk", 0.0), o.get("cash_needed", 0.0)
         if not o.get("reducing"):
             req = OrderRequest(coid, inst, o["side"], new_qty - o["filled"], o["order_type"], o["product"], new_price,
@@ -642,8 +712,40 @@ class PaperBroker:
 
     # ---------------------------------------------------------------- market data
 
-    def on_quote(self, q: Quote, now=None):
-        """One quote: validate it, mark to it, fill what it allows, run the automatic stops. -> fill events."""
+    def fill_at(self, coid, qty, price, now, note="", model="daily_bar", stop_loss=None, bar_event=None):
+        """A fill decided by an execution model outside this broker's quote matching (india_quant.engine.ohlc, daily bars).
+        Same bookkeeping as a matched fill: one fill event, the cost engine's charges, positions and cash from State.apply.
+        -> the fill event. Raises ValueError for a fill the order cannot take."""
+        o = self.state.orders.get(coid)
+        if o is None or o["status"] not in WORKING:
+            raise ValueError("no working order %s" % coid)
+        left = o["qty"] - o["filled"]
+        if not isinstance(qty, int) or qty <= 0 or qty > left or qty % o["instrument"].lot:
+            raise ValueError("fill of %r for %s: %d left, lot %d" % (qty, coid, left, o["instrument"].lot))
+        if not price or price <= 0:
+            raise ValueError("fill price %r" % (price,))
+        if o["product"] == "CNC" and o["side"] == "SELL" and qty > self.state.positions.get(o["instrument"].id, {}).get("qty", 0):
+            raise ValueError("fill of %d for %s would sell more than the %d held" % (
+                qty, coid, self.state.positions.get(o["instrument"].id, {}).get("qty", 0)))
+        if o["order_type"] == "STOP" and not o.get("triggered"):
+            self._emit(now, "order_triggered", client_order_id=coid, last=price)
+        seg = _segment(o["instrument"], o["product"])
+        value_after = o["value"] + qty * price
+        cost = costs.order_costs(seg, cal.to_ist(now).date(), o["side"].lower(), value_after).total - o["costs"]
+        extra = {}
+        if stop_loss is not None:
+            extra["stop_loss"] = stop_loss
+        if bar_event is not None:
+            extra["bar_event"] = bar_event              # the market event this fill belongs to (one liquidity budget per bar)
+        e = self._emit(now, "fill", client_order_id=coid, qty=qty, price=price, costs=round(cost, 4), modelled_spread=True,
+                       quote_ts=cal.to_ist(now).isoformat(), instrument=o["instrument"].id, side=o["side"], model=model, note=note,
+                       **extra)
+        self._after_fill(o, now)
+        return e
+
+    def on_quote(self, q: Quote, now=None, match=True):
+        """One quote: validate it, mark to it, fill what it allows (match=False: mark only, for daily-bar execution, where
+        the engine's model decides fills), run the automatic stops. -> fill events."""
         now = now or q.ts
         if self.halted:
             return []
@@ -676,7 +778,7 @@ class PaperBroker:
         fills = []
         try:
             self._squareoff_if_due(now)
-            fills = self._match(q, now, traded)
+            fills = self._match(q, now, traded) if match else []
             self._auto_stops(now)
         except LedgerUnavailable:
             return fills
@@ -700,7 +802,7 @@ class PaperBroker:
             sess = cal.session(cal.to_ist(now).date(), "cash" if inst.kind == "cash" else "fo")
         except cal.CalendarError:
             return False
-        return bool(sess) and sess.open <= cal.to_ist(now) < sess.close
+        return bool(sess) and sess.open is not None and sess.open <= cal.to_ist(now) < sess.close
 
     def _match(self, q, now, traded=None):
         fills = []
@@ -747,7 +849,9 @@ class PaperBroker:
         if day is not None and 100 * day / s.capital >= lim["daily_loss_pct"]:
             self.kill("today's loss %.2f reached the limit %s%%" % (day, lim["daily_loss_pct"]), now)
         elif 100 * dd / s.capital >= lim["max_drawdown_pct"]:
-            self.kill("drawdown %.2f reached the limit %s%%" % (dd, lim["max_drawdown_pct"]), now)
+            peak = s.peak or s.capital
+            self.kill("drawdown %.2f from the equity peak %.2f (%.2f%% of the peak, %.2f%% of capital) reached the limit %s%% of capital"
+                      % (dd, peak, 100 * dd / peak, 100 * dd / s.capital, lim["max_drawdown_pct"]), now)
         elif s.streak >= lim["max_consecutive_losses"]:
             self.kill("%d losses in a row reached the limit" % s.streak, now)
 

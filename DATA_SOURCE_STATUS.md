@@ -1,6 +1,6 @@
 # Data source status
 
-As of 2026-11-10. Nothing here is paid for. No paid source is used or planned without the owner's decision.
+As of 2026-11-13. Nothing here is paid for. No paid source is used or planned without the owner's decision.
 
 | need | source | grade | state |
 | --- | --- | --- | --- |
@@ -8,7 +8,8 @@ As of 2026-11-10. Nothing here is paid for. No paid source is used or planned wi
 | Corporate actions | derived from bhavcopy price breaks + ISIN follow-ons | derived | 735 splits/bonuses confirmed; unconfirmed candidates flagged, never guessed |
 | Instrument master | NSE bhavcopies (`instruments_cash.parquet`) | official | used by the survivorship check; built from the same files as the prices |
 | Index futures and options EOD | NSE F&O bhavcopy | official | ingested to 2026-11-09 |
-| Nifty 50 / Bank Nifty history | Yahoo Finance (`^NSEI`, `^NSEBANK`) | unofficial | **the research calendar and the market filter come from it**; refreshed by the daily run |
+| Nifty 50 / Bank Nifty closes, forward period | NSE F&O bhavcopy (UDiFF): the underlying price every NIFTY / BANKNIFTY contract reports (`processed/index_eod.parquet`, `india_quant.data.index_eod`) | official | protocol v19: market filter, relative strength and futures basis in forward runs; 2024-07-08 to 2026-11-12, no missing session; validated (contracts agree, plausible level and move, indices not swapped) and rebuilt by the daily run's required `index` step |
+| Nifty 50 / Bank Nifty history, development and holdout | Yahoo Finance (`^NSEI`, `^NSEBANK`) | unofficial | the development and holdout calendar and market filter; kept as recorded (no NSE close exists before 2024-07-08); no longer downloaded by the daily run |
 | Industry labels | NSE Nifty 500 list | official, current only | not point in time |
 | Intraday bars | Yahoo 5-minute, about 60 sessions | unofficial | intraday strategies are NOT TESTABLE in development |
 | Bid/ask history | none free | - | spreads are modelled, never assumed zero |
@@ -23,5 +24,5 @@ options, and at what price, was not established: it needs a direct quote. Nothin
 **Open items**
 - Fixed (protocol v15): BE / BZ days are in `processed/cash_exit_series_adjusted.parquet` and join each stock's bars as exit-only bars.
   The 82 gap trades' contribution fell from +92.6 R to +25.1 R (`BACKTEST_VALIDATION.md`).
-- The Yahoo index lags NSE by a day at times (11-09 missing on 11-10). An official index source (NSE index bhavcopy) would remove the dependency.
+- Fixed for the forward period (protocol v19, 2026-11-13): the Yahoo index lagged NSE by a day or more and left out special sessions (2025-02-01, 2026-02-01, 2026-11-08). The forward index now comes from NSE's F&O bhavcopy; it equals Yahoo to the paisa on all 581 (Nifty 50) and 580 (Nifty Bank) shared sessions. The meaning of NSE's `UndrlygPric` field rests on that agreement and on every contract reporting one value a day; NSE's field specification was not fetched.
 - Automated downloads from NSE archives are rate-limited (0.6 s between requests). NSE's terms on automated access were not reviewed by a lawyer.

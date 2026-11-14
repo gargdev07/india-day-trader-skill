@@ -1,0 +1,52 @@
+{
+ "version": "1",
+ "note": "The paper engine (india_quant.engine, docs/PAPER_ENGINE.md). Paper only. The engine risk gate runs before the paper broker's portfolio limits (config/risk/limits.json), and both apply to every order. The test strategy is for exercising the engine: it has no research record and is never approved; it may trade only TEST* instruments.",
+ "risk": {
+  "max_order_qty": 1000,
+  "max_order_value": 50000.0,
+  "max_position_pct": 20.0,
+  "max_strategy_exposure_pct": 40.0,
+  "max_total_exposure_pct": 80.0,
+  "max_strategy_risk_pct": 2.0,
+  "max_total_risk_pct": 3.0,
+  "max_concurrent_positions": 5,
+  "max_event_age_seconds": 5,
+  "eligible_kinds": ["cash"],
+  "blocked_instruments": [],
+  "allow_test_strategy": true,
+  "test_instrument_prefix": "TEST"
+ },
+ "execution": {
+  "sizing_risk_pct": 0.5,
+  "max_order_age_seconds": 172800
+ },
+ "registry_statuses": ["PAPER_APPROVED", "PAPER_ACTIVE"],
+ "paper_enabled": [],
+ "paper_enabled_note": "Research strategies explicitly allowed to place actual paper orders, IF their registry status is approved (activation.py). Empty: none.",
+ "strategies": [
+  {
+   "id": "engine_test_threshold",
+   "type": "test_threshold",
+   "enabled": true,
+   "instruments": ["TESTCO", "TESTTHIN"],
+   "sector": "TEST",
+   "max_exposure_pct": 30.0,
+   "params": {"buy_at_or_above": 101.0, "sell_at_or_below": 99.0, "qty": 50, "stop_pct": 2.0, "order_type": "MARKET",
+              "product": "CNC"},
+   "exits": {"stop_pct": 2.0, "trail_pct": null, "target_pct": null, "partials": [], "max_hold_seconds": null,
+             "max_hold_sessions": null}
+  }
+ ],
+ "exits": {
+  "default": {"stop_pct": 5.0, "max_hold_sessions": 20},
+  "max_exit_attempts": 3,
+  "retry": {"max_attempts": 3, "base_seconds": 60, "max_backoff_seconds": 3600, "max_age_seconds": 259200, "max_age_sessions": 3,
+            "note": "Prints (QUOTE/OPEN/CLOSE): backoff and age in seconds. Daily bars (BAR): one attempt per session, and the age is counted in sessions of the instrument (max_age_sessions, the session equivalent of max_age_seconds = 3 days), so a weekend or holiday never spends the budget."},
+  "note": "Every open position is managed: the entry signal's exit_spec, else the strategy's exits, else this default (also for positions the engine did not open)."
+ },
+ "forward": {"min_traded_value": 50000000.0, "poll_seconds": 600.0, "max_session_failures": 3,
+             "note": "Research strategies (none approved) are evaluated on forward-period symbols trading at least this value (Rs) in the session: not the research universe, which needs pre-forward history."},
+ "shadow": {"enabled": true, "universe_size": 200, "capital": 1000000.0, "risk_pct": 0.5, "max_notional": 200000.0,
+            "note": "Shadow evaluation (shadow.py): hypothetical, isolated in <home>/shadow/, never orders. Size: capital x risk_pct / stop distance, capped at max_notional."},
+ "service": {"poll_seconds": 1.0, "heartbeat_seconds": 5.0}
+}
