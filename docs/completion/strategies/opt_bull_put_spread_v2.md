@@ -1,10 +1,10 @@
-# opt_bull_put_spread v2: RESEARCH_CANDIDATE
+# opt_bull_put_spread v2: REJECTED
 
 *Monthly bull put spread in an uptrend.* options strategy, daily timeframe. Universe: NSE index options on NIFTY and BANKNIFTY, real listed contracts, strikes traded on the signal day.
 
 | field | value |
 | --- | --- |
-| protocol status | VALIDATION (validation stage PASS (E00273)) |
+| protocol status | REJECTED (holdout FAIL (E00327)) |
 | data required | NSE F&O bhavcopy OPTIDX daily OHLC and contracts, NSE F&O bhavcopy FUTIDX daily OHLC |
 | data source | NSE F&O bhavcopy, index options (qdata processed/optidx.parquet), real contracts, strikes and expiries |
 | dataset | {"bars_to": "2025-10-31", "futidx_sha256": "0567be55e3a7a3f430ed8b28e7f159fc017a569d5a9f595af68eab226e542043", "optidx_sha256": "31f5a2d2b29a4231a82f4c69004d48c488a599b551b65728cf64b9ad61845560", "redated_expiries": {"BANKNIFTY": 7, "NIFTY": 1}} |

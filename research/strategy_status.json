@@ -406,6 +406,13 @@
    "reason": "validation stage PASS (E00273)",
    "status": "VALIDATION",
    "version": "2"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/reports/opt_bull_put_spread_v2_holdout.md",
+   "reason": "holdout FAIL (E00327)",
+   "status": "REJECTED",
+   "version": "2"
   }
  ],
  "opt_expiry_day_condor": [

@@ -4,8 +4,6 @@ Built from research/experiments.jsonl (every run, hash-chained) and research/str
 
 | strategy | status | stage reached | trades | avg net R | profit factor | max DD (R) | validation | holdout | runs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| opt_bull_put_spread@1 | VALIDATION | validation | 103 | 0.0504 | 2.463 | 1.06 | PASS | - | 12 |
-| opt_bull_put_spread@2 | VALIDATION | validation | 103 | 0.0504 | 2.463 | 1.06 | PASS | - | 2 |
 | gap_and_go@1 | RESEARCH | not testable | - | - | - | - | - | - | 2 |
 | intraday_mean_reversion@1 | RESEARCH | not testable | - | - | - | - | - | - | 2 |
 | vwap_reclaim@1 | RESEARCH | not testable | - | - | - | - | - | - | 2 |
@@ -23,6 +21,8 @@ Built from research/experiments.jsonl (every run, hash-chained) and research/str
 | oversold@2 | REJECTED | development | 2714 | 0.0645 | 1.177 | 82.43 | FAIL | - | 3 |
 | oversold@1 | REJECTED | development | 2655 | 0.0626 | 1.172 | 78.8 | - | - | 10 |
 | low_volatility@1 | REJECTED | development | 512 | 0.0624 | 1.168 | 44.62 | FAIL | - | 4 |
+| opt_bull_put_spread@1 | REJECTED | validation | 103 | 0.0504 | 2.463 | 1.06 | PASS | - | 12 |
+| opt_bull_put_spread@2 | REJECTED | holdout | 103 | 0.0504 | 2.463 | 1.06 | PASS | FAIL | 4 |
 | oversold_bounce@2 | REJECTED | development | 2422 | 0.0448 | 1.138 | 76.19 | FAIL | - | 3 |
 | oversold_bounce@1 | REJECTED | development | 2375 | 0.0412 | 1.126 | 77.48 | - | - | 10 |
 | rsi2_trend@1 | REJECTED | development | 7761 | 0.008 | 1.043 | 156.0 | - | - | 10 |
