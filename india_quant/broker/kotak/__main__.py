@@ -1,0 +1,300 @@
+"""python -m india_quant.broker.kotak COMMAND     (step 1: record Kotak Neo market data; no orders; docs/MARKET_FEED.md)
+
+  record [--symbols A,B | --symbols-file F | --top N --data-root ../qdata] [--tokens nse_cm|2885,...]
+         [--index "Nifty 50,Nifty Bank"] [--mode scrips|lite|depth] [--until 15:40] [--home DIR] [--force]
+                       log in (you type the credentials), resolve symbols with today's scrip master, record until --until
+  report [--date YYYY-MM-DD] [--home DIR]
+                       decode a recorded day from its raw frames: ticks, gaps, duplicates, reconnects, timestamp unit
+  resolve --scrip-file F --symbols A,B
+                       offline: which tokens a saved scrip master gives these symbols
+  preflight [--symbols A,B] [--index "Nifty 50"] [--hold SECONDS] [--home DIR]
+                       closed-market check (preflight.py): login, scrip master, classified universe, socket auth,
+                       subscriptions and acknowledgements, a deliberate disconnect and resubscription, and a scan of
+                       everything written for the session's secrets; 12 checks, PASS / FAIL / NOT OBSERVED
+
+Credentials (access token, mobile number, UCC, TOTP, MPIN) are typed at hidden prompts for each run: nothing is echoed,
+nothing comes from the command line or the environment (so nothing reaches shell history or a process listing), and
+nothing is saved. On a terminal that cannot hide input, Python's getpass warns before reading. --home defaults to
+$INDIA_QUANT_FEED_HOME, else <repository>/../market_feed/kotak: outside the repository, qdata and every engine home.
+"""
+
+import argparse
+import datetime as _dt
+import getpass
+import json
+import logging
+import os
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+
+
+def default_home():
+    return Path(os.environ.get("INDIA_QUANT_FEED_HOME") or REPO.parent / "market_feed" / "kotak")
+
+
+def _today():
+    from ... import calendar as cal
+    return _dt.datetime.now(cal.ist()).date()
+
+
+def top_symbols(data_root, n, ref=None):
+    """The n EQ-series symbols with the largest traded value in the last processed NSE session (read-only). With a
+    broker.universe Reference, only classified EQUITY counts (the EQ series also carries ETFs such as LIQUIDBEES):
+    -> (symbols, last date, {dropped symbol: why})."""
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+    from .. import universe as U
+    p = Path(data_root) / "processed" / "cash_eq_adjusted.parquet"
+    last = pc.max(pq.read_table(p, columns=["date"])["date"]).as_py()
+    t = pq.read_table(p, columns=["date", "symbol", "close_raw", "volume"], filters=[("date", "=", last)])
+    tv = pc.multiply(t["close_raw"], pc.cast(t["volume"], "double")).to_pylist()
+    ranked = [s for _, s in sorted(zip(tv, t["symbol"].to_pylist()), reverse=True)]
+    if ref is None:
+        return ranked[:n], last, {}
+    kept, dropped = U.eligible_symbols(ranked, ref, n)
+    return kept, last, dropped
+
+
+def default_data_root():
+    p = REPO.parent / "qdata"
+    return p if (p / "processed" / "instruments_cash.parquet").exists() else None
+
+
+# the TOTP is asked LAST: the login is sent the moment it is typed, inside its 30-second window
+CREDENTIALS = (("access_token", "access token"), ("mobile", "registered mobile (10 digits; +91 optional)"),
+               ("ucc", "UCC (client code)"), ("mpin", "MPIN"),
+               ("totp", "TOTP (the 6 digits in the authenticator NOW; the login is sent as soon as you press Enter)"))
+
+
+def _ask(label):
+    """One credential, read without echo. Never from the environment or the command line."""
+    return getpass.getpass("%s (hidden): " % label)
+
+
+def _parser():
+    ap = argparse.ArgumentParser(prog="python -m india_quant.broker.kotak")
+    ap.add_argument("cmd", choices=["record", "report", "resolve", "preflight"])
+    ap.add_argument("--hold", type=float, default=20.0, help="preflight: seconds to keep receiving after the reconnect")
+    ap.add_argument("--symbols")
+    ap.add_argument("--symbols-file")
+    ap.add_argument("--top", type=int)
+    ap.add_argument("--data-root")
+    ap.add_argument("--tokens")
+    ap.add_argument("--index", default="Nifty 50,Nifty Bank")
+    ap.add_argument("--mode", default="scrips", choices=["scrips", "lite", "depth"])
+    ap.add_argument("--until", default="15:40")
+    ap.add_argument("--home")
+    ap.add_argument("--date")
+    ap.add_argument("--scrip-file")
+    ap.add_argument("--force", action="store_true", help="record on a day the NSE calendar does not list as a session")
+    return ap
+
+
+def main(argv=None):
+    ap = _parser()
+    a = ap.parse_args(argv)
+    home = Path(a.home) if a.home else default_home()
+    from . import instruments as I
+
+    if a.cmd == "resolve":
+        if not (a.scrip_file and a.symbols):
+            ap.error("resolve needs --scrip-file and --symbols")
+        refs, problems = I.resolve(a.scrip_file, a.symbols.split(","))
+        print(json.dumps({"resolved": [r.__dict__ for r in refs], "problems": problems}, indent=1))
+        return 0 if not problems else 1
+
+    if a.cmd == "report":
+        from ...data.atomic import publish_text
+        from . import report as R
+        day = _dt.date.fromisoformat(a.date) if a.date else _today()
+        r = R.report(home, day)
+        if not r["files"]:
+            print("no recording for %s in %s" % (day, home))
+            return 1
+        publish_text(home / day.isoformat() / "report.json", json.dumps(r, indent=1, default=str))
+        print(R.summary_text(r))
+        print("full report: %s" % (home / day.isoformat() / "report.json"))
+        return 0
+
+    if a.cmd == "preflight":
+        return _preflight(a, ap, home)
+
+    # record
+    from .recorder import Recorder
+    prepared = _prepare(a, ap, home)
+    if isinstance(prepared, int):
+        return prepared
+    s, refs, indices, until, today, universe = prepared
+    print("recording %d instruments (%s) and %d indices into %s until %s; Ctrl+C stops" % (
+        len(refs), a.mode, len(indices), home / today.isoformat(), a.until))
+    reason = Recorder(home, s, refs, mode=a.mode, indices=indices, until=until, universe=universe).run()
+    print("recorder stopped: %s" % reason)
+    print("report: python -m india_quant.broker.kotak report --date %s" % today)
+    return 0 if not reason.startswith("auth") else 1
+
+
+def _preflight(a, ap, home):
+    """The closed-market preflight (preflight.py): 12 checks, a deliberate disconnect, a secret scan of what it wrote."""
+    from ...data.atomic import publish_text
+    from ...live.runtime import LockHeld, RunLock
+    from . import preflight as PF
+    a.force = True                        # a preflight is for a day without a session (it never claims market data)
+    if a.until == "15:40":
+        a.until = "23:59"
+    keep = {}
+    prepared = _prepare(a, ap, home, keep=keep)
+    if isinstance(prepared, int):
+        keep.clear()
+        return prepared
+    s, refs, indices, until, today, universe = prepared
+    secrets = dict(keep.pop("secrets", {}), session_token=s._token, sid=s._sid, access_token=s._access_token)
+    lock = RunLock(home / "recorder.lock")
+    try:
+        lock.acquire()
+    except LockHeld as e:
+        print("a recorder is running (%s): the preflight needs the feed home to itself" % e)
+        return 1
+    try:
+        print("preflight: connecting, subscribing %d instruments and %d indices, then a deliberate disconnect" % (
+            len(refs), len(indices)))
+        rep = PF.run(s, refs, indices, home, scrip=keep.get("scrip"), universe=universe, hold_seconds=a.hold)
+    finally:
+        lock.release()
+    day = home / today.isoformat()
+    jpath = Path(rep.pop("journal_path"))
+    out = jpath.parent / ("preflight-%s.json" % _dt.datetime.now().strftime("%H%M%S"))
+    body = json.dumps(rep, indent=1, default=str)
+    files = [jpath, jpath.with_suffix(".meta.json")] + sorted(day.glob("universe-*.json"))
+    found, short = PF.scan_for_secrets(files, secrets, texts=[body, PF.text(rep)])
+    rep["checks"]["12 secrets redacted"] = {
+        "result": PF.PASS if not found else PF.FAIL,
+        "detail": ("no secret in the journal, meta, universe or report" if not found else "; ".join(found)) +
+                  ("; not scannable (too short to tell from data): %s" % ", ".join(short) if short else "")}
+    secrets.clear()
+    publish_text(out, json.dumps(rep, indent=1, default=str))
+    print(PF.text(rep))
+    print("report: %s" % out)
+    return 0 if all(r["result"] == PF.PASS for r in rep["checks"].values()) else 1
+
+
+def record_arguments(argv):
+    """For another command that records (python -m india_quant.intraday live): the record options, the calendar check,
+    the hidden-prompt login and the instrument resolution. -> (session, refs, indices, until, today, universe), or None."""
+    ap = _parser()
+    a = ap.parse_args(["record"] + list(argv))
+    home = Path(a.home) if a.home else default_home()
+    prepared = _prepare(a, ap, home)
+    return None if isinstance(prepared, int) else prepared
+
+
+def _prepare(a, ap, home, keep=None):
+    """The calendar check, the symbols, the login, the instrument resolution and the classified universe (written to
+    <home>/<date>/universe-<HHMMSS>.json; broker.universe). -> (session, refs, indices, until, today, universe), or an
+    exit code."""
+    from ... import calendar as cal
+    from .. import universe as U
+    from ...data.atomic import publish_text
+    from ..feed import InstrumentRef
+    from . import instruments as I
+    from .session import KotakLoginError, KotakSession
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    today = _today()
+    if cal.session(today) is None and not a.force:
+        print("NSE has no session on %s (india_quant.calendar). Nothing recorded; --force records anyway." % today)
+        return 1
+    hh, mm = map(int, a.until.split(":"))
+    until = _dt.datetime.combine(today, _dt.time(hh, mm), cal.ist())
+    if _dt.datetime.now(cal.ist()) >= until:
+        print("it is already past the stop time %s" % a.until)
+        return 1
+    symbols = []
+    if a.symbols:
+        symbols += [s.strip().upper() for s in a.symbols.split(",") if s.strip()]
+    if a.symbols_file:
+        symbols += [s.strip().upper() for s in Path(a.symbols_file).read_text(encoding="utf-8").split() if s.strip()]
+    data_root = Path(a.data_root) if a.data_root else default_data_root()
+    ref = None
+    if data_root is not None:
+        try:
+            ref = U.Reference.from_qdata(data_root)
+        except Exception as e:
+            print("NSE reference table not readable (%s): every instrument is UNKNOWN and none is tradable" % e)
+    else:
+        print("no NSE reference table (--data-root): every instrument is UNKNOWN and none is tradable")
+    if a.top:
+        if ref is None:
+            ap.error("--top needs a readable --data-root (the ranking and the ETF check come from it)")
+        top, last, dropped = top_symbols(data_root, a.top, ref)
+        print("top %d classified equities by traded value on %s: %s" % (a.top, last, ", ".join(top)))
+        for sym, why in dropped.items():
+            print("  skipped %s: %s" % (sym, why))
+        symbols += top
+    tokens = I.parse_tokens(a.tokens) if a.tokens else []
+    if not symbols and not tokens:
+        ap.error("record needs --symbols, --symbols-file, --top or --tokens")
+
+    print("Kotak Neo login (market data only). Nothing you type is saved or shown.")
+    creds = {name: _ask(label) for name, label in CREDENTIALS}
+    try:
+        s = KotakSession().login(**creds)
+    except KotakLoginError as e:
+        print("login refused: %s" % e)
+        return 1
+    if keep is not None:                  # the preflight's secret scan compares against them in memory, then drops them
+        keep["secrets"] = dict(creds)
+    del creds
+    print("logged in: %r" % s)
+    if not s.feed_url_from_login:
+        print("NOTE: the login response gave no feedUrl; assuming the documented default %s" % s.feed_url)
+    refs = list(tokens)
+    resolved, problems, details = [], {}, {}
+    if symbols:
+        try:
+            path = I.download(s.base_url, s.access_token(), "nse_cm", home / today.isoformat() / "instruments")
+        except Exception as e:
+            print("scrip master not available (%s): pass --tokens instead" % e)
+            return 1
+        if keep is not None:
+            info = keep["scrip"] = {"path": str(path.name)}
+            try:
+                n, cols = 0, None
+                for r in I.rows(path):
+                    n += 1
+                    cols = cols or sorted(r)
+                info.update(rows=n, columns=cols)
+            except I.ScripMasterError as e:
+                info["error"] = str(e)
+        try:
+            resolved, problems = I.resolve(path, sorted(set(symbols)), details=details)
+        except I.ScripMasterError as e:
+            # the file's columns are not documented: when they are not what this code expects, say so and keep the file
+            print("scrip master %s cannot be read: %s" % (path, e))
+            print("the file is kept for inspection; record with --tokens nse_cm|<token>,... until the columns are mapped")
+            if not tokens:
+                return 1
+            resolved, problems = [], {}
+        for sym, why in sorted(problems.items()):
+            print("not recorded: %s: %s" % (sym, why))
+        refs += resolved
+        print("scrip master %s: %d of %d symbols resolved" % (path.name, len(resolved), len(set(symbols))))
+    if not refs:
+        print("no instrument to record")
+        return 1
+    indices = [InstrumentRef("nse_cm", n.strip(), n.strip().upper()) for n in (a.index or "").split(",") if n.strip()]
+    # raw --tokens carry no NSE symbol: recorded, never classified, never tradable
+    universe = U.build(symbols, resolved, problems, ref, indices,
+                       broker_isins={k: v.get("pISIN") for k, v in details.items() if v.get("pISIN")})
+    for r in tokens:
+        universe["instruments"][r.key] = {"symbol": None, "key": r.key, "token": r.token, "segment": r.segment,
+                                          "class": U.UNKNOWN, "reason": "given as a raw token: no NSE symbol to classify",
+                                          "orderable": False, "eligible": False}
+    print(U.text(universe))
+    stamp = _dt.datetime.now(cal.ist()).strftime("%H%M%S")
+    publish_text(home / today.isoformat() / ("universe-%s.json" % stamp), json.dumps(universe, indent=1, default=str))
+    return s, refs, indices, until, today, universe
+
+
+if __name__ == "__main__":
+    sys.exit(main())

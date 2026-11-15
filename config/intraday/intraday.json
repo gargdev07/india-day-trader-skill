@@ -1,0 +1,126 @@
+{
+ "version": "1",
+ "note": "The intraday paper runtime (india_quant.intraday, docs/INTRADAY.md). Paper only: live market data, simulated orders and fills. Its risk limits are NOT here: they are config/engine/engine.json's risk section and config/risk/limits.json, read unchanged, so this runtime can never be looser than the daily engine. Its own engine home (default <repository>/../paper_intraday) never touches the daily engine's.",
+ "timeframes": [
+  "1m",
+  "5m",
+  "15m"
+ ],
+ "exchange_time": {
+  "unit": "seconds",
+  "offset_seconds": 0,
+  "status": "assumed: Kotak does not document the unit; the recorder's report measures it. Set the measured unit and offset here after the first recorded session."
+ },
+ "ticks": {
+  "max_lag_seconds": 10.0,
+  "future_tolerance_seconds": 2.0,
+  "note": "A tick older than max_lag_seconds when received (by its last-update time, else its last-trade time) is stale: never a quote for execution. A trade's price still joins its candle if the candle is open (late arrivals are handled by the candle engine)."
+ },
+ "candles": {
+  "grace_seconds": 2.0,
+  "note": "A candle closes when market time (the latest exchange time seen on any instrument) passes its end by grace_seconds; a trade for an already-closed candle is a late tick: counted and logged, never applied. An interval without a trade has no candle: no price is invented."
+ },
+ "quotes": {
+  "heartbeat_seconds": 5.0,
+  "note": "Every fresh tick of an instrument held or with a working order is a QUOTE for the paper broker; any other instrument gets at most one QUOTE per heartbeat_seconds (the broker's quote-age and feed-silence checks then see a live feed)."
+ },
+ "capital": 100000.0,
+ "strategies": [
+  {
+   "id": "intraday_test_breakout",
+   "type": "intraday_test_breakout",
+   "enabled": true,
+   "timeframe": "1m",
+   "instruments": [
+    "TESTCO",
+    "TESTTHIN"
+   ],
+   "sector": "TEST",
+   "max_exposure_pct": 30.0,
+   "params": {
+    "lookback": 3,
+    "qty": 20,
+    "product": "MIS",
+    "order_type": "MARKET",
+    "max_quote_age_seconds": 10.0
+   },
+   "exits": {
+    "stop_pct": null,
+    "target_pct": 1.0,
+    "trail_pct": 0.5,
+    "partials": [],
+    "max_hold_seconds": 3600,
+    "max_hold_sessions": null
+   },
+   "note": "TEST ONLY: buys when a completed 1-minute candle closes above the highs of the previous `lookback` candles; stop at that candle's low.",
+   "news": {
+    "mode": "ignore"
+   }
+  },
+  {
+   "id": "intraday_orb",
+   "type": "intraday_orb",
+   "enabled": true,
+   "timeframe": "5m",
+   "instruments": null,
+   "params": {
+    "range_minutes": 15,
+    "max_quote_age_seconds": 10.0
+   },
+   "note": "A research-style opening-range breakout. NOT registered or approved: it is evaluated and its signals recorded, and the activation gate rejects every order it asks for.",
+   "news": {
+    "mode": "filter"
+   }
+  },
+  {
+   "id": "intraday_orb_volume",
+   "type": "intraday_orb_volume",
+   "enabled": true,
+   "timeframe": "5m",
+   "instruments": null,
+   "instrument_classes": [
+    "EQUITY"
+   ],
+   "params": {
+    "range_minutes": 15,
+    "vol_mult": 1.5,
+    "min_range_pct": 0.3,
+    "max_range_pct": 2.5,
+    "last_entry": "13:30",
+    "stop": "range_low",
+    "target_r": 2.0,
+    "square_off": "15:10",
+    "max_quote_age_seconds": 10.0
+   },
+   "note": "RESEARCH CANDIDATE, NOT APPROVED: opening-range breakout with volume confirmation (strategies.orb_volume_rule). The activation gate rejects every order it asks for; its signals are recorded for forward paper evaluation.",
+   "news": {
+    "mode": "filter"
+   }
+  },
+  {
+   "id": "intraday_vwap_reclaim",
+   "type": "intraday_vwap_reclaim",
+   "enabled": true,
+   "timeframe": "5m",
+   "instruments": null,
+   "instrument_classes": [
+    "EQUITY"
+   ],
+   "params": {
+    "not_before": "09:45",
+    "last_entry": "14:00",
+    "lookback": 6,
+    "dev_pct": 0.4,
+    "min_risk_pct": 0.2,
+    "max_risk_pct": 2.0,
+    "target_r": 1.5,
+    "square_off": "15:10",
+    "max_quote_age_seconds": 10.0
+   },
+   "note": "RESEARCH CANDIDATE, NOT APPROVED: session-VWAP reclaim after a stretch below it (strategies.vwap_reclaim_rule). The activation gate rejects every order it asks for; its signals are recorded for forward paper evaluation.",
+   "news": {
+    "mode": "filter"
+   }
+  }
+ ]
+}

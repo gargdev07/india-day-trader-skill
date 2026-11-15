@@ -338,7 +338,7 @@ class ExitManager:
                 continue
             if held != m["qty"]:
                 self.e.record(now, "engine_exit_update", position_id=m["position_id"], qty=held)
-            if m["instrument_id"] != ev.instrument_id:
+            if m["instrument_id"] != ev.instrument_id or ev.kind == "CANDLE":   # a candle is a summary, not a price now
                 continue
             self._record_gaps(m, now)
             out["actions"] += self._manage(m, held, ev, now)

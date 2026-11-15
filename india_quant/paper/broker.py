@@ -784,6 +784,21 @@ class PaperBroker:
             return fills
         return fills
 
+    def restore_quote(self, q: Quote, now=None):
+        """A quote this broker already saw before a restart (its event is on the ledger, so it is not processed again):
+        it only becomes the current quote again, as the restarted process's view. Nothing is matched, stopped, squared off
+        or written. Quotes are not ledger records, so without this a restarted broker would know no price at all."""
+        if q.problem():
+            return False
+        prev = self.quotes.get(q.instrument_id)
+        if prev is not None and q.ts <= prev.ts:
+            return False
+        self.quotes[q.instrument_id] = q
+        t = now or q.ts
+        if self.last_quote_at is None or t > self.last_quote_at:
+            self.last_quote_at = t
+        return True
+
     def _safe_emit(self, now, kind, **payload):
         try:
             self._emit(now, kind, **payload)

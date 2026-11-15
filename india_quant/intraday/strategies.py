@@ -1,0 +1,347 @@
+"""Intraday strategies, and which strategies the intraday runtime may run at all.
+
+Timeframe compatibility is explicit. Every strategy the intraday runtime loads declares what it evaluates:
+  "1m" / "5m" / "15m"   completed candles of that timeframe only (the candle engine must build it)
+  "tick"                every validated QUOTE print (the engine's TEST threshold strategy)
+A daily research strategy (registry, timeframe "1d") is never loaded here: it decides on completed daily bars in the
+daily engine, with its research and holdout boundaries, and nowhere else. Every exclusion is listed with its reason.
+
+A candle strategy sees a CANDLE event only after the candle closed (the candle engine never emits an open candle), and
+only its own history of completed candles: it cannot see a later price. It refuses to signal on a candle whose quality
+it does not accept (by default: feed_outage, stale_ticks), or when the instrument has no fresh quote to execute on; every
+refusal is a note on the ledger. Its signals carry the price it saw and the data-quality status.
+
+Loading a strategy is not permission to trade: the engine's activation gate still decides every order. A TEST strategy
+trades only TEST* instruments; a research intraday strategy with no approved registry status has every order rejected.
+"""
+
+import datetime as _dt
+import logging
+
+from ..engine.models import Signal
+
+log = logging.getLogger("india_quant.intraday")
+
+BLOCKING_QUALITY = ("feed_outage", "stale_ticks")
+
+
+def candle_start(ev):
+    """A CANDLE event's id is C|<tf>|<instrument>|<start iso>."""
+    return _dt.datetime.fromisoformat(ev.event_id.split("|", 3)[3])
+
+
+class IntradayCandleStrategy:
+    test = False
+    kind = "intraday"
+
+    def __init__(self, cfg):
+        self.id = cfg["id"]
+        self.cfg = cfg
+        self.timeframe = cfg["timeframe"]
+        self.instruments = set(cfg.get("instruments") or []) or None
+        self.p = dict(cfg.get("params") or {})
+        self.history = {}                     # instrument -> [completed candle dicts], in order
+        self.last_quote = {}                  # instrument -> ts of its last fresh QUOTE (the runtime keeps it current)
+        self.block = tuple(self.p.get("blocking_quality", BLOCKING_QUALITY))
+        # the instrument classes it trades (broker.universe); an equity-stock strategy by default. The runtime supplies
+        # classes_of(symbol) from the day's classified universe; with none, every instrument is UNKNOWN: never traded
+        self.classes = tuple(cfg.get("instrument_classes") or ("EQUITY",))
+        self.classes_of = lambda symbol: "UNKNOWN"
+
+    def eligible(self, instrument):
+        return self.classes_of(instrument) in self.classes
+
+    def _mine(self, ev):
+        return (ev.kind == "CANDLE" and ev.timeframe == self.timeframe and self.eligible(ev.instrument_id)
+                and (self.instruments is None or ev.instrument_id in self.instruments))
+
+    def observe(self, ev):
+        """The candle joins this strategy's history, once. -> (candle, history before it), or None (not mine, or seen).
+        The runtime also calls it for a candle the engine already processed before a restart: the history is rebuilt
+        exactly, and nothing is decided again."""
+        if not self._mine(ev):
+            return None
+        c = {"start": candle_start(ev), "o": ev.open, "h": ev.high, "l": ev.low, "c": ev.price, "v": ev.volume,
+             "quality": [q for q in (ev.quality or "").split(",") if q]}
+        hist = self.history.setdefault(ev.instrument_id, [])
+        if hist and hist[-1]["start"] >= c["start"]:
+            return None                                            # seen (a replay): never evaluated twice
+        prior = list(hist)
+        hist.append(c)
+        return c, prior
+
+    def evaluate(self, ev, ctx):
+        seen = self.observe(ev)
+        if seen is None:
+            return [], []
+        c, prior = seen
+        bad = [q for q in c["quality"] if q in self.block]
+        if bad:
+            return [], ["%s %s candle %s: not evaluated, data quality %s" % (ev.instrument_id, self.timeframe,
+                                                                             c["start"].strftime("%H:%M"), ",".join(bad))]
+        q = self.last_quote.get(ev.instrument_id)
+        limit = self.p.get("max_quote_age_seconds", 10.0)
+        if q is None or (ev.ts - q).total_seconds() > limit:
+            return [], ["%s: no fresh quote (last %s): no new risk" % (ev.instrument_id, q.isoformat() if q else "never")]
+        return self.decide(ev, c, prior, ctx)
+
+    def decide(self, ev, c, prior, ctx):
+        raise NotImplementedError
+
+    def quality(self, c):
+        return ",".join(c["quality"]) or "ok"
+
+
+class IntradayTestBreakout(IntradayCandleStrategy):
+    """TEST ONLY: flat, no working entry, and the candle closed above the highs of the previous `lookback` candles: buy
+    `qty`, stop at the candle's low. Its exits (target, trail, holding time) come from its configuration."""
+
+    test = True
+
+    def decide(self, ev, c, prior, ctx):
+        n = int(self.p.get("lookback", 3))
+        if ctx.held(self.id, ev.instrument_id) > 0:
+            return [], []
+        working = ctx.working(self.id, ev.instrument_id)
+        if working:
+            return [], ["%s: entry %s still %s" % (ev.instrument_id, working[0].order_id, working[0].state)]
+        if len(prior) < n:
+            return [], ["%s: %d of %d candles for the breakout level" % (ev.instrument_id, len(prior), n)]
+        level = max(x["h"] for x in prior[-n:])
+        if c["c"] <= level:
+            return [], []
+        stop = round(c["l"], 2)
+        if stop >= c["c"]:
+            return [], ["%s: candle low %.2f leaves no room below the close %.2f" % (ev.instrument_id, c["l"], c["c"])]
+        otype = self.p.get("order_type", "MARKET")
+        return [Signal(self.id, ev.instrument_id, "BUY", ev.event_id, ev.ts,
+                       "%s candle %s closed %.2f above the %d-candle high %.2f; stop at its low %.2f" % (
+                           self.timeframe, c["start"].strftime("%H:%M"), c["c"], n, level, stop),
+                       stop_loss=stop, qty=self.p.get("qty"), order_type=otype,
+                       limit_price=round(c["c"], 2) if otype == "LIMIT" else None, product=self.p.get("product", "MIS"),
+                       test=True, sector=self.cfg.get("sector"), exit_spec=self.cfg.get("exits"), price=c["c"],
+                       data_quality=self.quality(c))], []
+
+
+class IntradayOpeningRange(IntradayCandleStrategy):
+    """Research-style: the high of the first `range_minutes` is the opening range; the first candle after it that
+    closes above it is a BUY, stop at the range low. Not approved: every order it asks for is rejected by the gate."""
+
+    def decide(self, ev, c, prior, ctx):
+        rm = int(self.p.get("range_minutes", 15))
+        day = [x for x in prior if x["start"].date() == c["start"].date()]
+        if not day:
+            return [], []
+        first = day[0]["start"]
+        rng = [x for x in day if x["start"] < first + _dt.timedelta(minutes=rm)]
+        if c["start"] < first + _dt.timedelta(minutes=rm) or len(rng) * {"1m": 1, "5m": 5, "15m": 15}[self.timeframe] < rm:
+            return [], []
+        if any(x["start"] >= first + _dt.timedelta(minutes=rm) and x["c"] > max(r["h"] for r in rng) for x in day):
+            return [], []                                          # already broke out today
+        hi, lo = max(r["h"] for r in rng), min(r["l"] for r in rng)
+        if c["c"] <= hi or ctx.held(self.id, ev.instrument_id) > 0:
+            return [], []
+        return [Signal(self.id, ev.instrument_id, "BUY", ev.event_id, ev.ts,
+                       "closed %.2f above the %d-minute opening range high %.2f" % (c["c"], rm, hi), stop_loss=round(lo, 2),
+                       product="MIS", sector=self.cfg.get("sector"), price=c["c"], data_quality=self.quality(c))], []
+
+
+# ---------------------------------------------------------------- research candidates (UNAPPROVED)
+#
+# Each candidate's decision is a pure function rule(candle, prior, params) of the completed candle and the instrument's
+# completed history before it: nothing later can reach it. The same function drives the live paper runtime (decide())
+# and the research harness (india_quant.intraday.research), so what is tested is what would trade. None is registered
+# or approved: the activation gate rejects every order they ask for until independent evidence supports them
+# (docs/INTRADAY.md, "Strategy approval criteria").
+
+TF_MIN = {"1m": 1, "5m": 5, "15m": 15}
+
+
+def _hm(t):
+    return t.hour * 60 + t.minute
+
+
+def _today(c, prior):
+    return [x for x in prior if x["start"].date() == c["start"].date()]
+
+
+def _exit_spec(entry, stop, target, start, tf, square_off="15:10"):
+    """Target as a % above the entry reference; the time exit at square_off (before the 15:15 MIS square-off)."""
+    hh, mm = map(int, square_off.split(":"))
+    end = start.replace(hour=hh, minute=mm, second=0, microsecond=0)
+    hold = max(60, int((end - (start + _dt.timedelta(minutes=TF_MIN[tf]))).total_seconds()))
+    return {"stop_pct": None, "target_pct": round((target / entry - 1) * 100, 4), "trail_pct": None, "partials": [],
+            "max_hold_seconds": hold, "max_hold_sessions": None}
+
+
+def orb_volume_rule(c, prior, p):
+    """Opening-range breakout with volume confirmation.
+
+    Hypothesis: when the first `range_minutes` set a range of normal width and a later candle closes above it on volume
+    well above the range's own, buyers have taken control for the session; the range low is where that is wrong.
+    Entry: the FIRST completed candle after the range whose close is above the range high, with volume at least
+    vol_mult x the range candles' mean volume, before last_entry. Stop: the range low (or its midpoint). Target:
+    target_r x the risk. Time exit: square_off. One entry per instrument per day.
+    No trade: a range narrower than min_range_pct or wider than max_range_pct of the price; any range candle with a
+    data-quality flag; missing volume; an earlier close above the range today (the first breakout only)."""
+    tfm = TF_MIN[p.get("timeframe", "5m")]
+    rm = int(p.get("range_minutes", 15))
+    day = _today(c, prior)
+    if not day:
+        return None
+    first = day[0]["start"]
+    if _hm(first) != 9 * 60 + 15:
+        return None                                   # the range must start at the open (a late first candle: no range)
+    end = first + _dt.timedelta(minutes=rm)
+    rng = [x for x in day if x["start"] < end]
+    if c["start"] < end or len(rng) * tfm < rm:
+        return None
+    missing = sum(1 for x in rng if x["v"] is None)
+    if any(x["quality"] for x in rng) or missing > p.get("allow_missing_volume", 0) or c["v"] is None:
+        return None
+    hi, lo = max(x["h"] for x in rng), min(x["l"] for x in rng)
+    width = (hi - lo) / hi * 100
+    if not (p.get("min_range_pct", 0.3) <= width <= p.get("max_range_pct", 2.5)):
+        return None
+    if any(x["start"] >= end and x["c"] > hi for x in day):
+        return None                                   # not the first close above the range today
+    hh, mm = map(int, p.get("last_entry", "13:30").split(":"))
+    if _hm(c["start"]) + tfm > hh * 60 + mm or c["c"] <= hi:
+        return None
+    known = [x["v"] for x in rng if x["v"] is not None]
+    mean_v = sum(known) / len(known)
+    if mean_v <= 0 or c["v"] < p.get("vol_mult", 1.5) * mean_v:
+        return None
+    stop = (hi + lo) / 2 if p.get("stop", "range_low") == "range_mid" else lo
+    risk = c["c"] - stop
+    if risk <= 0:
+        return None
+    return {"entry_ref": c["c"], "stop": round(stop, 2), "target": round(c["c"] + p.get("target_r", 2.0) * risk, 2),
+            "reason": "closed %.2f above the %d-minute range %.2f-%.2f (%.2f%% wide) on %.1fx its volume" % (
+                c["c"], rm, lo, hi, width, c["v"] / mean_v)}
+
+
+def vwap_reclaim_rule(c, prior, p):
+    """Session-VWAP reclaim after a stretch below it.
+
+    Hypothesis: a liquid stock that trades well below its session VWAP and then closes back above it, on a rising
+    candle, has seen the selling absorbed; it tends to drift on toward where most of the day's volume traded and above.
+    Entry: a completed candle after not_before that closes above the session VWAP (from completed candles only:
+    typical price x volume), closes above its open, where one of the previous `lookback` candles closed at least
+    dev_pct below the VWAP of its time. Stop: the lowest low of those candles. Target: target_r x the risk. Time exit:
+    square_off. One entry per instrument per day.
+    No trade: before not_before or after last_entry; missing volume anywhere today; a risk under min_risk_pct of the
+    price (noise) or over max_risk_pct (too wide for intraday); any flagged candle among those used."""
+    tfm = TF_MIN[p.get("timeframe", "5m")]
+    day = _today(c, prior)
+    seq = day + [c]
+    if not day or _hm(day[0]["start"]) != 9 * 60 + 15:
+        return None
+    if sum(1 for x in seq if x["v"] is None) > p.get("allow_missing_volume", 0) or c["v"] is None:
+        return None
+    hh, mm = map(int, p.get("not_before", "09:45").split(":"))
+    lh, lm = map(int, p.get("last_entry", "14:00").split(":"))
+    if _hm(c["start"]) < hh * 60 + mm or _hm(c["start"]) + tfm > lh * 60 + lm:
+        return None
+    pv = vol = 0.0
+    vwaps = []
+    for x in seq:
+        if x["v"] is not None:                        # an allowed missing volume (research data) adds no weight
+            pv += (x["h"] + x["l"] + x["c"]) / 3 * x["v"]
+            vol += x["v"]
+        vwaps.append(pv / vol if vol > 0 else None)
+    if vwaps[-1] is None or c["c"] <= vwaps[-1] or c["c"] <= c["o"]:
+        return None
+    n = int(p.get("lookback", 6))
+    window = list(zip(seq[-n - 1:-1], vwaps[-n - 1:-1]))
+    if not window or any(x["quality"] for x, _ in window) or c["quality"]:
+        return None
+    if vwaps[-2] is not None and seq[-2]["c"] > vwaps[-2]:
+        return None                                   # the previous candle was already above: not a reclaim
+    if not any(w is not None and x["c"] <= w * (1 - p.get("dev_pct", 0.4) / 100) for x, w in window):
+        return None
+    stop = min(x["l"] for x, _ in window)
+    risk = c["c"] - stop
+    if risk <= 0 or not (p.get("min_risk_pct", 0.2) <= risk / c["c"] * 100 <= p.get("max_risk_pct", 2.0)):
+        return None
+    return {"entry_ref": c["c"], "stop": round(stop, 2), "target": round(c["c"] + p.get("target_r", 1.5) * risk, 2),
+            "reason": "closed %.2f back above the session VWAP %.2f after a close %.2f%%+ below it; stop at the low %.2f" % (
+                c["c"], vwaps[-1], p.get("dev_pct", 0.4), stop)}
+
+
+class RuleCandidate(IntradayCandleStrategy):
+    """A research candidate: its rule decides; this wrapper adds the position checks and the signal. Unapproved."""
+
+    rule = None
+
+    def decide(self, ev, c, prior, ctx):
+        if ctx.held(self.id, ev.instrument_id) > 0 or ctx.working(self.id, ev.instrument_id):
+            return [], []
+        if self.entered.get(ev.instrument_id) == c["start"].date():
+            return [], []
+        p = dict(self.p, timeframe=self.timeframe)
+        d = type(self).rule(c, prior, p)
+        if d is None:
+            return [], []
+        self.entered[ev.instrument_id] = c["start"].date()
+        return [Signal(self.id, ev.instrument_id, "BUY", ev.event_id, ev.ts, d["reason"], stop_loss=d["stop"],
+                       product="MIS", sector=self.cfg.get("sector"), price=c["c"], data_quality=self.quality(c),
+                       exit_spec=_exit_spec(d["entry_ref"], d["stop"], d["target"], c["start"], self.timeframe,
+                                            self.p.get("square_off", "15:10")))], []
+
+    def __init__(self, cfg):
+        super().__init__(cfg)
+        self.entered = {}                    # instrument -> the day it last signalled (one entry per day)
+
+
+class IntradayORBVolume(RuleCandidate):
+    rule = staticmethod(orb_volume_rule)
+
+
+class IntradayVWAPReclaim(RuleCandidate):
+    rule = staticmethod(vwap_reclaim_rule)
+
+
+TYPES = {"intraday_test_breakout": IntradayTestBreakout, "intraday_orb": IntradayOpeningRange,
+         "intraday_orb_volume": IntradayORBVolume, "intraday_vwap_reclaim": IntradayVWAPReclaim}
+CANDIDATE_RULES = {"intraday_orb_volume": orb_volume_rule, "intraday_vwap_reclaim": vwap_reclaim_rule}
+
+
+def loader(intraday_cfg, built_timeframes):
+    """-> (load(cfg, status_fn) for Engine(strategy_loader=...), excluded: {strategy: reason}). The engine config's own
+    strategies (the TEST threshold, tick-level) are kept; registry daily strategies never load here."""
+    excluded = {}
+
+    def load(cfg, status_fn=None):
+        out = {}
+        for s in cfg.get("strategies", []):                       # the daily engine's own list stays the daily engine's
+            excluded[s["id"]] = "a daily-engine strategy (config/engine/engine.json); the intraday runtime runs only " \
+                                "config/intraday/intraday.json's"
+        for s in intraday_cfg.get("strategies", []):
+            if not s.get("enabled", True):
+                excluded[s["id"]] = "disabled in config/intraday/intraday.json"
+                continue
+            cls = TYPES.get(s["type"])
+            if cls is None:
+                excluded[s["id"]] = "unknown intraday type %s" % s["type"]
+                continue
+            tf = s.get("timeframe")
+            if tf not in built_timeframes:
+                excluded[s["id"]] = "timeframe %r is not one the candle engine builds (%s)" % (tf, ", ".join(built_timeframes))
+                continue
+            if cls.test and not cfg["risk"]["allow_test_strategy"]:
+                excluded[s["id"]] = "a TEST strategy, and allow_test_strategy is false"
+                continue
+            out[s["id"]] = cls(s)
+        from ..strategy import registry
+        for key in registry.keys():
+            d = registry.REGISTRY[key]().definition
+            if d.kind == "intraday":
+                excluded.setdefault(d.id, "registry intraday research strategy (%s bars): its research has no usable "
+                                          "intraday history (docs/VALIDATION_PROTOCOL.md) and it is not approved; the "
+                                          "runtime's own candidates are in config/intraday/intraday.json" % d.timeframe)
+            else:
+                excluded.setdefault(d.id, "daily research strategy (%s): evaluated only on completed daily bars by the "
+                                          "daily engine, never on intraday candles" % d.kind)
+        return out
+    return load, excluded

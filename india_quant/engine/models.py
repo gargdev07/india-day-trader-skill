@@ -5,8 +5,10 @@ import hashlib
 from dataclasses import asdict, dataclass, field
 from typing import Optional
 
-EVENT_KINDS = ("QUOTE", "OPEN", "CLOSE", "BAR")   # a print; the opening print; the completed bar as a print; the completed
-                                                 # daily bar executed with the daily-bar model (ohlc.py, bars.py)
+EVENT_KINDS = ("QUOTE", "OPEN", "CLOSE", "BAR", "CANDLE")
+# QUOTE a print; OPEN the opening print; CLOSE the completed bar as a print; BAR the completed daily bar executed with the
+# daily-bar model (ohlc.py, bars.py); CANDLE a completed intraday candle (india_quant.intraday): strategies evaluate it,
+# nothing executes on it (fills come only from the QUOTE prints that follow)
 SOURCES = ("controlled", "replay", "spool", "live")
 
 
@@ -25,6 +27,16 @@ class MarketEvent:
     high: Optional[float] = None
     low: Optional[float] = None
     sector: Optional[str] = None
+    # intraday additions: the touch line of a QUOTE, and a CANDLE's timeframe and data-quality notes. Left out of
+    # to_dict() when unset, so every record of the daily engine is exactly what it was.
+    bid: Optional[float] = None
+    ask: Optional[float] = None
+    bid_size: Optional[int] = None
+    ask_size: Optional[int] = None
+    timeframe: Optional[str] = None
+    quality: Optional[str] = None
+
+    OPTIONAL = ("bid", "ask", "bid_size", "ask_size", "timeframe", "quality")
 
     def problem(self):
         """Why this event cannot be used, or None."""
@@ -48,14 +60,27 @@ class MarketEvent:
                 return "%s %r" % (name, v)
         if self.high is not None and self.low is not None and not (self.low <= self.price <= self.high):
             return "price outside the bar's range"
-        if self.kind == "BAR":
+        if self.kind in ("BAR", "CANDLE"):
             from .ohlc import bar_problem
-            return bar_problem(self.open, self.high, self.low, self.price)
+            bad = bar_problem(self.open, self.high, self.low, self.price)
+            if bad or self.kind == "BAR":
+                return bad
+            if not self.timeframe:
+                return "a candle without a timeframe"
+        for name in ("bid", "ask"):
+            v = getattr(self, name)
+            if v is not None and not v > 0:
+                return "%s %r" % (name, v)
+        if self.bid is not None and self.ask is not None and self.bid > self.ask:
+            return "crossed book: bid %s above ask %s" % (self.bid, self.ask)
         return None
 
     def to_dict(self):
         d = asdict(self)
         d["ts"] = self.ts.isoformat()
+        for k in self.OPTIONAL:
+            if d.get(k) is None:
+                d.pop(k, None)
         return d
 
     @staticmethod
@@ -84,6 +109,8 @@ class Signal:
     trigger: Optional[float] = None       # STOP orders: the protective level
     role: str = "entry"                   # entry, or exit (from the exit manager: never counted as new risk)
     exit_spec: Optional[dict] = None      # how the position this entry opens is managed (exits.py)
+    price: Optional[float] = None         # intraday: the price the decision saw (left out of records when unset)
+    data_quality: Optional[str] = None    # intraday: the data-quality status of what it decided on
 
     @property
     def signal_id(self):
@@ -95,6 +122,9 @@ class Signal:
         d = asdict(self)
         d["ts"] = self.ts.isoformat()
         d["signal_id"] = self.signal_id
+        for k in ("price", "data_quality"):
+            if d.get(k) is None:
+                d.pop(k, None)
         return d
 
 
