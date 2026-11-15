@@ -243,7 +243,7 @@ class Strategies(unittest.TestCase):
     def test_registered(self):
         for cls in OL.OPTIONS:
             self.assertEqual(cls.DEFINITION.kind, "options")
-            self.assertIs(type(registry.get(cls.DEFINITION.id)), cls)
+            self.assertIs(type(registry.get(cls.DEFINITION.id, cls.DEFINITION.version)), cls)
 
     def test_condors_have_four_defined_risk_legs(self):
         tr, _ = OS.run_options(OL.OptMonthlyCondor(), {"NIFTY": self.bars}, self.chain)

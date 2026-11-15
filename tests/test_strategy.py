@@ -89,8 +89,15 @@ class Features(unittest.TestCase):
 class Definitions(unittest.TestCase):
     def test_every_definition_is_complete_and_locked(self):
         self.assertEqual(R.check(), [])
-        ids = [k.split("@")[0] for k in R.keys()]
-        self.assertEqual(len(ids), len(set(ids)))
+        keys = R.keys()
+        self.assertEqual(len(keys), len(set(keys)))
+        versions = {}
+        for k in keys:                                   # a new version only beside its predecessors: 1, 2, ...
+            sid, v = k.split("@")
+            versions.setdefault(sid, []).append(int(v))
+        for sid, vs in versions.items():
+            self.assertEqual(sorted(vs), list(range(1, len(vs) + 1)), sid)
+        self.assertEqual(len(versions), 38)
         for k in R.keys():
             d = R.REGISTRY[k].DEFINITION
             self.assertTrue(d.hypothesis and d.source and d.entry and d.exit and d.stop, k)

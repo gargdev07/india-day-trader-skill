@@ -1,0 +1,52 @@
+{
+ "momentum_12_1": {
+  "violations": [],
+  "compared": 5542,
+  "seconds": 105
+ },
+ "rs_momentum": {
+  "violations": [],
+  "compared": 5586,
+  "seconds": 24
+ },
+ "sector_momentum": {
+  "violations": [],
+  "compared": 2960,
+  "seconds": 20
+ },
+ "high52_trend": {
+  "violations": [],
+  "compared": 32186,
+  "seconds": 64
+ },
+ "rvol_breakout": {
+  "violations": [],
+  "compared": 37456,
+  "seconds": 36
+ },
+ "volatility_expansion": {
+  "violations": [],
+  "compared": 108818,
+  "seconds": 30
+ },
+ "breakout_20d": {
+  "violations": [],
+  "compared": 145438,
+  "seconds": 222
+ },
+ "fut_donchian": {
+  "violations": [],
+  "compared": 692,
+  "seconds": 2
+ },
+ "opt_bull_put_spread": {
+  "violations": [],
+  "compared": 1088,
+  "seconds": 284
+ },
+ "opt_monthly_condor": {
+  "violations": [],
+  "compared": 1310,
+  "seconds": 24
+ }
+}

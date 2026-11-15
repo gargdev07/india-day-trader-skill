@@ -20,6 +20,20 @@
    "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
    "status": "REJECTED",
    "version": "1"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/PREREGISTRATION_BATCH3.md",
+   "reason": "version 2 pre-registered (sha256 d076fb7c6fbb33fa) before any v2 run",
+   "status": "RESEARCH",
+   "version": "2"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/reports/breakout_20d_v2_development.md",
+   "reason": "development stage FAIL (E00267)",
+   "status": "REJECTED",
+   "version": "2"
   }
  ],
  "bull_flag": [
@@ -43,6 +57,20 @@
    "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
    "status": "REJECTED",
    "version": "1"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/PREREGISTRATION_BATCH3.md",
+   "reason": "version 2 pre-registered (sha256 d076fb7c6fbb33fa) before any v2 run",
+   "status": "RESEARCH",
+   "version": "2"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/reports/bull_flag_v2_development.md",
+   "reason": "development stage FAIL (E00268)",
+   "status": "REJECTED",
+   "version": "2"
   }
  ],
  "frog_in_pan": [
@@ -357,6 +385,27 @@
    "reason": "validation stage FAIL (E00027)",
    "status": "REJECTED",
    "version": "1"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/PREREGISTRATION_BATCH3.md",
+   "reason": "version 2 pre-registered (sha256 d076fb7c6fbb33fa) before any v2 run",
+   "status": "RESEARCH",
+   "version": "2"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/reports/opt_bull_put_spread_v2_development.md",
+   "reason": "development stage PASS (E00272)",
+   "status": "BACKTESTED",
+   "version": "2"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/reports/opt_bull_put_spread_v2_validation.md",
+   "reason": "validation stage PASS (E00273)",
+   "status": "VALIDATION",
+   "version": "2"
   }
  ],
  "opt_expiry_day_condor": [
@@ -515,6 +564,20 @@
    "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
    "status": "REJECTED",
    "version": "1"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/PREREGISTRATION_BATCH3.md",
+   "reason": "version 2 pre-registered (sha256 d076fb7c6fbb33fa) before any v2 run",
+   "status": "RESEARCH",
+   "version": "2"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/reports/oversold_v2_development.md",
+   "reason": "development stage FAIL (E00270)",
+   "status": "REJECTED",
+   "version": "2"
   }
  ],
  "oversold_bounce": [
@@ -538,6 +601,20 @@
    "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
    "status": "REJECTED",
    "version": "1"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/PREREGISTRATION_BATCH3.md",
+   "reason": "version 2 pre-registered (sha256 d076fb7c6fbb33fa) before any v2 run",
+   "status": "RESEARCH",
+   "version": "2"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/reports/oversold_bounce_v2_development.md",
+   "reason": "development stage FAIL (E00271)",
+   "status": "REJECTED",
+   "version": "2"
   }
  ],
  "reclaim_ma20": [
@@ -561,6 +638,20 @@
    "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
    "status": "REJECTED",
    "version": "1"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/PREREGISTRATION_BATCH3.md",
+   "reason": "version 2 pre-registered (sha256 d076fb7c6fbb33fa) before any v2 run",
+   "status": "RESEARCH",
+   "version": "2"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/reports/reclaim_ma20_v2_development.md",
+   "reason": "development stage FAIL (E00269)",
+   "status": "REJECTED",
+   "version": "2"
   }
  ],
  "residual_momentum": [

@@ -83,15 +83,19 @@ class WallClock:
 
 
 class Engine:
-    def __init__(self, home, cfg=None, clock=None, status_fn=None, histories=None):
+    def __init__(self, home, cfg=None, clock=None, status_fn=None, histories=None, strategy_loader=None, entry_gates=None):
         safety.assert_paper(True)
         from pathlib import Path
+        # entry_gates: extra refusals for NEW entries only (the intraday runtime's news gate); none by default, so the
+        # daily engine's behaviour and records are unchanged
+        self.entry_gates = list(entry_gates or [])
         self.home = Path(home)
         self.home.mkdir(parents=True, exist_ok=True)
         self.cfg = cfg or load_config()
         self.clock = clock or SimClock()
         self.status_fn = status_fn
-        self.strategies = ST.load(self.cfg, status_fn, histories)
+        # strategy_loader(cfg, status_fn): another runtime's own strategies (india_quant.intraday); the default is unchanged
+        self.strategies = (strategy_loader or (lambda c, f: ST.load(c, f, histories)))(self.cfg, status_fn)
         limits = dict(RE.load_limits())
         if self.cfg["risk"]["allow_test_strategy"]:          # this engine's broker only: research limits are not touched
             limits["allowed_strategy_statuses"] = list(limits["allowed_strategy_statuses"]) + ["ENGINE_TEST"]
@@ -267,15 +271,26 @@ class Engine:
             else:
                 self.bars.mark(ev, "close")
             self.bar_volume[ev.instrument_id] = ev.volume
+        elif ev.kind == "CANDLE":
+            # a completed intraday candle: a summary of prints already seen, never a print itself. Nothing is marked or
+            # filled on it; strategies and the exit manager's bookkeeping see it (step 2), fills come from the next QUOTE.
+            if "executed" not in st:
+                self.record(now, "engine_event_stage", event_id=ev.event_id, stage="executed")
         elif "executed" not in st:
             # 1. the broker marks and fills on this print (an interrupted print only marks: it never matches twice)
-            fills = self.broker.on_quote(Quote(ev.instrument_id, ev.ts, ev.price, volume=ev.volume), now, match=not resume)
+            fills = self.broker.on_quote(self._quote(ev), now, match=not resume)
             self.stats["fills"] += len(fills)
             out["fills"] = [f["payload"] for f in fills]
             self.record(now, "engine_event_stage", event_id=ev.event_id, stage="executed")
         else:
-            self.broker.on_quote(Quote(ev.instrument_id, ev.ts, ev.price, volume=ev.volume), now, match=False)
+            self.broker.on_quote(self._quote(ev), now, match=False)
         return self._after_execution(ev, now, out, resume)
+
+    @staticmethod
+    def _quote(ev):
+        """The broker's view of a print: with the touch line when the event carries one (intraday), else the price alone."""
+        return Quote(ev.instrument_id, ev.ts, ev.price, bid=ev.bid, ask=ev.ask, bid_size=ev.bid_size, ask_size=ev.ask_size,
+                     volume=ev.volume)
 
     def phase(self, ev, which, now=None):
         """The forward runtime's session order: phase(ev, "open") for every bar, then phase(ev, "intra") for every bar, then
@@ -538,6 +553,11 @@ class Engine:
                                 reasons=why, strategy=order.strategy, test=order.test)
                     self.oms.reject(now, order, ["strategy is not active for paper trading: " + "; ".join(why)], "activation gate")
                     return
+                if self.entry_gates and order.role == "entry" and not self._reducing(order):
+                    blocked = self._entry_gates(order, now)
+                    if blocked is not None:
+                        self.oms.reject(now, order, blocked, "entry gate")
+                        return
                 last = self.last_event_at.get(order.instrument_id)
                 age = (now - last).total_seconds() if last else None
                 d = RG.check(order, ev.price, age, self, self.cfg["risk"], self._strategy_cfg(order.strategy), self._reducing(order))
@@ -556,6 +576,23 @@ class Engine:
         except Exception as err:
             self._error(now, "routing %s" % order.order_id, err)
             self.oms.fail(now, order, "%s: %s" % (type(err).__name__, err))
+
+    def _entry_gates(self, order, now):
+        """The optional entry gates (e.g. india_quant.news.NewsGate), asked for a NEW entry only, after the activation
+        gate and before the engine's own limits; they can only refuse, never loosen anything. Exits and position-
+        reducing orders are never asked. A gate that fails refuses the entry (fail closed for new risk). Every answer is
+        on the ledger. -> None (allowed) or the refusal reasons."""
+        for gate in self.entry_gates:
+            name = getattr(gate, "name", type(gate).__name__)
+            try:
+                ok, reasons, detail = gate.check(order, now)
+            except Exception as err:
+                ok, reasons, detail = False, ["%s failed (%s: %s): new entries refused" % (name, type(err).__name__, err)], {}
+            self.record(now, "engine_risk_decision", order_id=order.order_id, layer=name, approved=bool(ok),
+                        reasons=list(reasons), detail=detail, strategy=order.strategy, test=order.test)
+            if not ok:
+                return ["%s: %s" % (name, "; ".join(reasons))]
+        return None
 
     def _strategy_cfg(self, sid):
         s = self.strategies.get(sid)

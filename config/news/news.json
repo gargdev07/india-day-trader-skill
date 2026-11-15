@@ -1,0 +1,20 @@
+{
+ "version": "1",
+ "note": "News intelligence (india_quant.news; docs/NEWS_INTELLIGENCE_ARCHITECTURE.md). Only openly published RSS feeds. The news gate can only refuse NEW entries; it never exits, sizes or loosens anything.",
+ "sources": [
+  {"name": "nse_announcements", "type": "nse_announcements", "enabled": true, "min_interval": 60, "stale_after": 1800},
+  {"name": "nse_board_meetings", "type": "nse_board_meetings", "enabled": true, "min_interval": 900, "stale_after": 86400},
+  {"name": "rbi_press", "type": "rbi_press", "enabled": true, "min_interval": 600, "stale_after": 21600},
+  {"name": "sebi", "type": "sebi", "enabled": true, "min_interval": 600, "stale_after": 21600}
+ ],
+ "mandatory": true,
+ "mandatory_sources": ["nse_announcements"],
+ "health_max_age_seconds": 900,
+ "default_mode": "filter",
+ "block_severity": 4,
+ "market_block_severity": 5,
+ "min_relevance": 0.5,
+ "scheduled_before_hours": 18,
+ "scheduled_after_hours": 30,
+ "publisher_feeds_note": "Publisher headline feeds (type publisher_rss, with name and url) can be added here once their terms are confirmed for this use; none is enabled (docs/NEWS_SOURCE_AUDIT.md)."
+}

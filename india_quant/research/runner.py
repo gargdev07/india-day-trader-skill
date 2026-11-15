@@ -491,11 +491,12 @@ def judge_validation(s, ds, protocol, grid):
     return base, numbers, checks, verdict, len(vs)
 
 
-def development(strategy_id, root, reference=False, exp_path=X.PATH, status_path=registry.STATUS, revision=False):
+def development(strategy_id, root, reference=False, exp_path=X.PATH, status_path=registry.STATUS, revision=False,
+                version=None):
     """revision: the same rules re-run on corrected data (protocol "data_revision"). Recorded under its own
     kind beside the original, and it never moves a status."""
     protocol, psha = load_protocol()
-    s = registry.get(strategy_id)
+    s = registry.get(strategy_id, version)          # version: a revision re-runs THAT version's rules (batch 3)
     key = s.definition.key()
     cur = registry.status(strategy_id, status_path)
     if not reference and not revision and cur != "RESEARCH":
@@ -524,9 +525,9 @@ def development(strategy_id, root, reference=False, exp_path=X.PATH, status_path
     return rec, rep
 
 
-def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, revision=False):
+def validation(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, revision=False, version=None):
     protocol, psha = load_protocol()
-    s = registry.get(strategy_id)
+    s = registry.get(strategy_id, version)
     key = s.definition.key()
     if not revision and registry.status(strategy_id, status_path) != "BACKTESTED":
         raise ResearchError("%s must be BACKTESTED to enter validation (it is %s)" %
@@ -610,14 +611,16 @@ def revise(root, log=print, exp_path=X.PATH, status_path=registry.STATUS):
         first = kinds.get("revision_development") or kinds.get("development") or kinds.get("reference")
         reference = "development" not in kinds
         protocol, _ = load_protocol()
-        ds = dataset(registry.get(sid).definition.kind, root, protocol, "development")
+        ver = key.split("@")[1]
+        ds = dataset(registry.get(sid, ver).definition.kind, root, protocol, "development")
         sha = {k: v for k, v in ds.manifest.items() if k.endswith("sha256")}
-        done = [r for r in recs if r["strategy"] == key and r["kind"] == "revision_development" and
-                {k: r["data"].get(k) for k in sha} == sha and r.get("engine_version", 1) == sim.ENGINE_VERSION]
+        done = [r for r in recs if r["strategy"] == key and r["kind"] in ("revision_development", "development", "reference") and
+                {k: (r.get("data") or {}).get(k) for k in sha} == sha and r.get("engine_version", 1) == sim.ENGINE_VERSION]
         if done:
             log("%s already revised on this data and engine" % key)
             continue
-        rec, _ = development(sid, root, reference=reference, exp_path=exp_path, status_path=status_path, revision=True)
+        rec, _ = development(sid, root, reference=reference, exp_path=exp_path, status_path=status_path, revision=True,
+                             version=ver)
         performance = all(c["pass"] for c in rec["checks"] if c["name"] not in ("no look-ahead", "no survivorship gap", "costs reconcile", "fills realistic"))
         row = {"strategy": key, "was": first["verdict"], "now": rec["verdict"], "performance_now": "PASS" if performance else "FAIL",
                "look_ahead": rec["metrics"]["look_ahead_audit"]["by_test"], "trades_was": first["metrics"].get("trades"),
@@ -626,7 +629,7 @@ def revise(root, log=print, exp_path=X.PATH, status_path=registry.STATUS):
                "validation_was": (kinds.get("revision_validation") or kinds.get("validation") or {}).get("verdict"),
                "validation_now": None}
         if performance and not reference:
-            vrec, _ = validation(sid, root, exp_path=exp_path, status_path=status_path, revision=True)
+            vrec, _ = validation(sid, root, exp_path=exp_path, status_path=status_path, revision=True, version=ver)
             row["validation_now"] = vrec["verdict"]
             row["failed_now"] = [c["name"] for c in vrec["checks"] if not c["pass"]]
         out.append(row)

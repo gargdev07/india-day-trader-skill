@@ -1,6 +1,6 @@
 {
- "version": "19",
- "written": "2026-11-02",
+ "version": "20",
+ "written": "2026-11-16",
  "changes": {
   "2": "2026-11-02, before any run: a stock must have traded in the 5 sessions before the month start to be eligible (version 1 let a delisted stock keep its place on stale volume; found by tests/test_research.py)",
   "3": "2026-11-03: adds the index-futures section (Phase 4), written before any futures run. The cash-equity sections are unchanged.",
@@ -19,7 +19,8 @@
   "16": "2026-11-11: options trades keep a record per leg; the development gate's fills realistic and costs reconcile checks are extended to options leg by leg (india_quant/research/options_check.py). Added checks only; options liquidity is measured and reported, not judged. No threshold, strategy rule, period or engine behaviour changes.",
   "17": "2026-11-11, frozen before its effect was measured (research/tester_validation/PREREGISTRATION_7_liquidity.md): engine 5 applies the execution-liquidity policy config/execution/liquidity.json v1: stock entries capped at 1 % of the trailing 20-session median volume and traded value, exits filled up to the same capacity with the rest carried to later opens, thin option exit legs filled late with hedges kept. No gate threshold, strategy rule or period changes.",
   "18": "2026-11-11: PBO is judged as the median over the pre-registered evaluation set (117 values) for strategies registered after 2026-11-11, adopted under research/tester_validation/PREREGISTRATION_9_pbo_distribution.md (all four criteria met). Every strategy registered on or before that date keeps the single 10-block PBO: no recorded verdict can move.",
-  "19": "2026-11-13, data revision for the forward period only, before any forward run used it: the Nifty 50 and Nifty Bank closes (market filter, relative strength, futures basis) come from NSE's own F&O bhavcopy (UDiFF, the underlying price every NIFTY / BANKNIFTY contract reports, processed/index_eod.parquet) instead of Yahoo ^NSEI / ^NSEBANK. Reason: Yahoo's history lags NSE by a day or more and leaves out special sessions. On the 581 / 580 sessions both sources have (2024-07-08 to 2026-11-11) the values are identical to the paisa. Development and holdout keep the Yahoo history: no recorded result, verdict, gate, grid, period, cost or strategy rule changes."
+  "19": "2026-11-13, data revision for the forward period only, before any forward run used it: the Nifty 50 and Nifty Bank closes (market filter, relative strength, futures basis) come from NSE's own F&O bhavcopy (UDiFF, the underlying price every NIFTY / BANKNIFTY contract reports, processed/index_eod.parquet) instead of Yahoo ^NSEI / ^NSEBANK. Reason: Yahoo's history lags NSE by a day or more and leaves out special sessions. On the 581 / 580 sessions both sources have (2024-07-08 to 2026-11-11) the values are identical to the paisa. Development and holdout keep the Yahoo history: no recorded result, verdict, gate, grid, period, cost or strategy rule changes.",
+  "20": "2026-11-16, before any run on it: data revision for the cash universe. Fund units (ISIN prefix INF) are excluded from liquid200, as its written rule ('stocks') always required; recorded through the revision path. No gate, threshold, grid, cost, engine, period or strategy rule changes."
  },
  "note": "Frozen before any Phase 3 run. The sha256 of this file is locked in research/protocol_lock.json; the research engine refuses to run validation or a holdout under a different protocol. Changing a rule means a new version, a new lock and a written reason in docs/VALIDATION_PROTOCOL.md.",
  "data": {
@@ -49,7 +50,8 @@
   "size": 200,
   "lookback": 63,
   "min_price": 50.0,
-  "halves": "rank 1-100 and 101-200 on the signal date"
+  "halves": "rank 1-100 and 101-200 on the signal date",
+  "exclude_fund_units": "Fund units are not stocks: any instrument whose ISIN in processed/instruments_cash.parquet begins INF (ETFs, gold and liquid funds) is excluded before the ranking. The rule always said '200 EQ stocks'; the implementation let fund units in (found 2026-11-16: 8 of them traded, up to 17 % of a strategy's trades)."
  },
  "execution": {
   "engine": "india_quant.strategy.sim (Phase 2), unchanged",
@@ -617,5 +619,11 @@
   "fills": "each leg: entry at the contract's open plus slippage; exit priced by its rule (traded close in range, traded open, worse of close and settlement, intrinsic outside the band)",
   "reconcile": "every expected leg, quantities ordered/filled/exited, nothing left open, leg values, gross, costs (independent reference) and net sum to the trade, risk = largest loss at expiry",
   "liquidity": "reported only: decision-session contracts (the session before each order), strategy min_contracts, 1 % participation proposed; spreads and depth not measurable"
+ },
+ "universe_revision": {
+  "reason": "fund units (ETFs) entered the liquid200 universe although the rule names stocks",
+  "rule": "every cash strategy with a recorded development or reference run is re-run once on the corrected universe, same rules, gates, engine and period, as a revision (kinds revision_development / revision_validation)",
+  "status": "a revision never moves a lifecycle status; a changed verdict is reported to the user",
+  "holdout": "not read"
  }
 }

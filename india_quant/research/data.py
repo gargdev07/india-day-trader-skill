@@ -233,6 +233,14 @@ def load(root, protocol, period, _cache={}):
             spans[sym[a]] = (a, b)
             raw[sym[a]] = (dates[a:b], cr[a:b].tolist(), tv[a:b].tolist())
     u = protocol["universe"]
+    funds = set()
+    if u.get("exclude_fund_units"):              # protocol v20: fund units (ISIN INF...) are not stocks
+        funds = fund_units(root)
+        if funds is None:                        # visible in the manifest, never silent
+            funds, no_master = set(), True
+        else:
+            no_master = False
+        raw = {s: v for s, v in raw.items() if s not in funds}
     uni = liquid_universe(raw, calendar, u["size"], u["lookback"], u["min_price"])
     del raw
     members = set()
@@ -240,6 +248,8 @@ def load(root, protocol, period, _cache={}):
         members.update(m)
     months = sorted(uni)
     cols = {c: t[c].to_numpy(zero_copy_only=False) for c in ("open", "high", "low", "close")}
+    # "cr": the as-traded (unadjusted) close, known on its own date. An adjusted price depends on LATER corporate
+    # actions, so a rule on an absolute price level must read cr, never c (v2 scanner setups; causality audit)
     sj = pc.fill_null(t["suspect_jump"], False).to_numpy(zero_copy_only=False)
     bars, suspect = {}, {}
     for s_ in sorted(members):
@@ -253,7 +263,7 @@ def load(root, protocol, period, _cache={}):
                 mi += 1
             r = uni[months[mi]].get(s_) if mi >= 0 else None
             bl.append({"d": d, "o": o[k], "h": h[k], "l": l[k], "c": c[k], "v": int(v[k]), "u": r is not None,
-                       "rank": r})
+                       "rank": r, "cr": float(cr[a + k])})
             if sj[a + k]:
                 suspect.setdefault(s_, set()).add(d)
         bars[s_] = bl
@@ -274,6 +284,11 @@ def load(root, protocol, period, _cache={}):
                 "universe_months": len(months), "force_end_symbols": len(force_end)}
     if exit_sha:
         manifest["cash_exit_series_sha256"] = exit_sha
+    if u.get("exclude_fund_units"):
+        manifest["universe_exclusion_sha256"] = hashlib.sha256(json.dumps(sorted(funds)).encode()).hexdigest()
+        manifest["fund_units_excluded"] = len(funds)
+        if no_master:
+            manifest["fund_unit_master"] = "missing: no fund units could be excluded"
     ds = Dataset(period, bars, index, ctx, calendar, suspect, force_end, manifest, set(spans), instrument_master(root))
     _cache[ck] = ds
     return ds
@@ -310,6 +325,17 @@ def _merge_exit_series(root, protocol, bars, first, bars_to, suspect):
         if add:
             bars[sym] = sorted(bars[sym] + add, key=lambda b: b["d"])
     return _sha(path)
+
+
+def fund_units(root):
+    """Symbols whose ISIN (any of them, processed/instruments_cash.parquet) begins INF: mutual-fund units such as
+    ETFs, gold and liquid funds. Static facts about the instrument, so using them on any date is not look-ahead."""
+    path = Path(root) / "processed" / "instruments_cash.parquet"
+    if not path.exists():
+        return None                          # no master (a test fixture): load() records that nothing was excluded
+    import pyarrow.parquet as pq
+    return {r["symbol"] for r in pq.read_table(path, columns=["symbol", "isins"]).to_pylist()
+            if any(i.startswith("INF") for i in str(r["isins"] or "").split("|"))}
 
 
 def instrument_master(root):

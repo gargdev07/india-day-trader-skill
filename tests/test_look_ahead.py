@@ -214,8 +214,14 @@ class RecordedStudy(unittest.TestCase):
         with the audit inside their development gate."""
         audits = {r["strategy"]: r for r in R.X.read() if r["kind"] == "causality_audit"}
         later = {"lowvol_momentum@1", "residual_momentum@1", "low_volatility@1", "frog_in_pan@1"}
+        later |= {k for k in registry.keys() if k.endswith("@2")}      # batch 3: audited inside their development gate
         self.assertEqual(set(audits), set(registry.keys()) - later)
-        self.assertFalse([k for k in audits if registry.status(k.split("@")[0]) in ("VALIDATION", "PAPER_APPROVED", "PAPER_ACTIVE")])
+
+        def version_status(key):                       # a status entry names its version (absent = version 1)
+            sid, v = key.split("@")
+            mine = [e for e in registry.history(sid) if (e.get("version") or "1") == v]
+            return mine[-1]["status"] if mine else None
+        self.assertFalse([k for k in audits if version_status(k) in ("VALIDATION", "PAPER_APPROVED", "PAPER_ACTIVE")])
 
     def test_no_audit_record_holds_pnl(self):
         for r in R.X.read():

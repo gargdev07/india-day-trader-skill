@@ -359,5 +359,18 @@ class OptExpiryStraddle(OptionStrategy):
         return Structure("long_straddle", e, legs, fwd, p["exit_left"], "straddle %.1f on forward %.1f" % (s, fwd))
 
 
-OPTIONS = [OptMonthlyCondor, OptWeeklyCondor, OptBullPutSpread, OptLongStraddleLowIV, OptTsmomLongOption,
+
+class OptBullPutSpreadV2(OptBullPutSpread):
+    """Version 2 (research/PREREGISTRATION_BATCH3.md): the SAME rules as v1, pre-registered as a new version so that it
+    can go through development and validation from RESEARCH. v1 failed validation on PBO (E00027); its data revision
+    (E00261, corrected expiry dates) passed every check, but a revision never moves a status. Disclosure: the
+    development period has been seen by v1 and its revision, so only the sealed holdout can give an independent test."""
+    import dataclasses as _dc
+    DEFINITION = _dc.replace(
+        OptBullPutSpread.DEFINITION, version="2",
+        risks="v2 = v1 rules re-registered after v1's revision passed; development data already seen (selection risk); "
+              "pre-registered in research/PREREGISTRATION_BATCH3.md before any v2 run.")
+    del _dc
+
+OPTIONS = [OptMonthlyCondor, OptWeeklyCondor, OptBullPutSpread, OptBullPutSpreadV2, OptLongStraddleLowIV, OptTsmomLongOption,
            OptTsmomDebitSpread, OptBreakoutLongWeekly, OptExpiryDayCondor, OptExpiryStraddle]

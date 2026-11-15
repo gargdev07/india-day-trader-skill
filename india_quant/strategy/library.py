@@ -109,6 +109,39 @@ def _setup_class(key):
 SETUPS = {k: _setup_class(k) for k in SETUP_TEXT}
 
 
+class ScannerSetupV2(ScannerSetup):
+    """Version 2 (research/PREREGISTRATION_BATCH3.md): identical to v1 except the Rs 50 minimum price, which reads the
+    AS-TRADED close of the signal day (bar "cr"). v1 read the split-adjusted close, which depends on corporate actions
+    made after the signal (the causality audit's price-scale test flagged it). A bar without "cr" gives no signal."""
+
+    def signal_at(self, i, bars, f, ctx):
+        cr = bars[i].get("cr", bars[i].get("raw_c"))          # research bars: "cr"; the engine's warm-up bars: "raw_c"
+        if cr is None or cr < self.definition.p["min_price"]:
+            return None
+        p = self.definition.p
+        if i < max(self.WINDOW, 15) or f["atr"][i] is None:
+            return None
+        if self.SETUP not in find_setups(f["c"][i - self.WINDOW + 1:i + 1]):
+            return None
+        return self._signal(None, bars, i, p["atr_stop"] * f["atr"][i], p["target_r"], SETUP_TEXT[self.SETUP],
+                            {"atr14": f["atr"][i], "close_as_traded": cr}, _regime(ctx, bars[i]["d"]))
+
+
+def _setup_definition_v2(key):
+    import dataclasses
+    d = _setup_definition(key)
+    return dataclasses.replace(
+        d, version="2", universe="NSE EQ stocks (point-in-time liquid universe), AS-TRADED close >= Rs 50 on the signal day",
+        entry="When the setup fires at a close whose as-traded (unadjusted) price is at least Rs 50, buy the next "
+              "session's open.",
+        risks="v2 of a rejected v1: only the minimum-price rule changes (look-ahead through split adjustment removed). "
+              "Pre-registered in research/PREREGISTRATION_BATCH3.md before any v2 run.")
+
+
+SETUPS_V2 = {k: type("SetupV2_" + k, (ScannerSetupV2,), {"SETUP": k, "DEFINITION": _setup_definition_v2(k)})
+             for k in SETUP_TEXT}
+
+
 # ---------------------------------------------------------------- pre-registered swing strategies (ported)
 
 class RSI2Trend(Strategy):
@@ -758,7 +791,7 @@ class FrogInPan(_MonthlyFactor):
         return out
 
 
-ALL = [*SETUPS.values(), RSI2Trend, High52Trend, Momentum12_1, ORB15,
+ALL = [*SETUPS.values(), *SETUPS_V2.values(), RSI2Trend, High52Trend, Momentum12_1, ORB15,
        TrendPullback, RVolBreakout, VolatilityExpansion, RSMomentum, SectorMomentum,
        VWAPReclaim, IntradayMeanReversion, GapAndGo,
        LowVolMomentum, ResidualMomentum, LowVolatility, FrogInPan]
