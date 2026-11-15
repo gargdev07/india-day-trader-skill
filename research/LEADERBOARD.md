@@ -8,10 +8,12 @@ Built from research/experiments.jsonl (every run, hash-chained) and research/str
 | intraday_mean_reversion@1 | RESEARCH | not testable | - | - | - | - | - | - | 2 |
 | vwap_reclaim@1 | RESEARCH | not testable | - | - | - | - | - | - | 2 |
 | momentum_12_1@1 | REJECTED | development | 508 | 0.1811 | 1.499 | 20.99 | - | - | 10 |
+| momentum_12_1@2 | REJECTED | validation | 508 | 0.1811 | 1.499 | 20.99 | FAIL | - | 2 |
 | lowvol_momentum@1 | REJECTED | validation | 503 | 0.1619 | 1.482 | 24.63 | FAIL | - | 6 |
 | fut_turn_of_month@1 | REJECTED | validation | 114 | 0.1565 | 1.539 | 8.46 | FAIL | - | 13 |
 | trend_pullback@1 | REJECTED | validation | 311 | 0.1439 | 1.472 | 15.39 | FAIL | - | 16 |
 | high52_trend@1 | REJECTED | development | 2849 | 0.1265 | 1.361 | 88.89 | - | - | 10 |
+| high52_trend@2 | REJECTED | validation | 2849 | 0.1265 | 1.361 | 88.89 | FAIL | - | 2 |
 | residual_momentum@1 | REJECTED | validation | 507 | 0.1223 | 1.398 | 20.03 | FAIL | - | 6 |
 | frog_in_pan@1 | REJECTED | validation | 504 | 0.1187 | 1.316 | 30.78 | FAIL | - | 6 |
 | sector_momentum@1 | REJECTED | validation | 268 | 0.1002 | 1.257 | 16.72 | FAIL | - | 16 |

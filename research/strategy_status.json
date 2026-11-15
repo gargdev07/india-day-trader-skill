@@ -282,6 +282,20 @@
    "reason": "version 2 (v1 rules) pre-registered (sha256 e7deade8a9352a0f) before any v2 run",
    "status": "RESEARCH",
    "version": "2"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/reports/high52_trend_v2_development.md",
+   "reason": "development stage PASS (E00328)",
+   "status": "BACKTESTED",
+   "version": "2"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/reports/high52_trend_v2_validation.md",
+   "reason": "validation stage FAIL (E00329)",
+   "status": "REJECTED",
+   "version": "2"
   }
  ],
  "intraday_mean_reversion": [
@@ -360,6 +374,27 @@
    "reason": "version 2 (v1 rules) pre-registered (sha256 e7deade8a9352a0f) before any v2 run",
    "status": "RESEARCH",
    "version": "2"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/reports/momentum_12_1_v2_development.md",
+   "reason": "development stage PASS (E00330)",
+   "status": "BACKTESTED",
+   "version": "2"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/reports/momentum_12_1_v2_validation.md",
+   "reason": "validation stage FAIL (E00331)",
+   "status": "REJECTED",
+   "version": "2"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/PREREGISTRATION_BATCH5.md",
+   "reason": "version 3 (v1 rules, grid registered in protocol v21) pre-registered (sha256 1710e5c4ee94631a) before any v3 run",
+   "status": "RESEARCH",
+   "version": "3"
   }
  ],
  "opt_breakout_long_weekly": [

@@ -808,7 +808,21 @@ def _same_rules_v2(cls):
 High52TrendV2 = _same_rules_v2(High52Trend)
 Momentum12_1V2 = _same_rules_v2(Momentum12_1)
 
-ALL = [*SETUPS.values(), *SETUPS_V2.values(), High52TrendV2, Momentum12_1V2, RSI2Trend, High52Trend, Momentum12_1, ORB15,
+
+def _same_rules_v3(cls):
+    """momentum_12_1 version 3 (research/PREREGISTRATION_BATCH5.md): v1 rules again. v2 failed validation only because no
+    PBO grid had ever been registered for it (PBO could not be computed); protocol v21 registers one first."""
+    import dataclasses
+    d = dataclasses.replace(cls.DEFINITION, version="3",
+                            risks="v3 = v1 rules, with a validation grid registered first (protocol v21, "
+                                  "research/PREREGISTRATION_BATCH5.md); third look at the development period: only the "
+                                  "holdout is independent.")
+    return type(cls.__name__ + "V3", (cls,), {"DEFINITION": d})
+
+
+Momentum12_1V3 = _same_rules_v3(Momentum12_1)
+
+ALL = [*SETUPS.values(), *SETUPS_V2.values(), High52TrendV2, Momentum12_1V2, Momentum12_1V3, RSI2Trend, High52Trend, Momentum12_1, ORB15,
        TrendPullback, RVolBreakout, VolatilityExpansion, RSMomentum, SectorMomentum,
        VWAPReclaim, IntradayMeanReversion, GapAndGo,
        LowVolMomentum, ResidualMomentum, LowVolatility, FrogInPan]
