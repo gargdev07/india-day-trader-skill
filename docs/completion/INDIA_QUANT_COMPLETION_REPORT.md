@@ -1,4 +1,17 @@
-# INDIA QUANT completion report (research batch 3)
+# INDIA QUANT completion report (research batches 3 to 5)
+
+**Update after the git commit was authorised (batches 4 and 5).**
+
+* **opt_bull_put_spread v2 holdout (E00327).** Profitable on unseen data: +0.052 R, 7 of 8 winners. But it had 8 trades against the pre-registered minimum of 15, so it is REJECTED.
+* **high52_trend v2 (E00329).** Fails validation: positive in only 2 of 5 years.
+* **momentum_12_1.**
+  * v2 (E00331) failed because no PBO grid existed.
+  * Protocol v21 registered the grid first.
+  * v3 (E00333) then measured **PBO 0.92**, so it is REJECTED.
+* **Final count:** 35 REJECTED, 3 NOT TESTABLE, 0 candidates, 0 approved.
+* **Where the work is.** Committed and pushed to `origin/main`. Why each strategy failed: `WHY_STRATEGIES_FAILED.md`.
+
+The sections below are batch 3 as written then; where they disagree, the update above is current.
 
 Status at 16 Nov 2026, early morning IST. Everything is local and uncommitted.
 
@@ -53,8 +66,8 @@ python -m india_quant.research revise --root ../qdata
 | verdict | count | strategies |
 | --- | --- | --- |
 | APPROVED_FOR_FURTHER_PAPER_VALIDATION | 0 | |
-| RESEARCH_CANDIDATE | 1 | opt_bull_put_spread v2: passed development and validation; the holdout is not run (section 3C) |
-| REJECTED | 34 | each with its decisive experiment and failed checks in its individual report |
+| RESEARCH_CANDIDATE | 0 | |
+| REJECTED | 35 | each with its decisive experiment and failed checks in its individual report; causes in `WHY_STRATEGIES_FAILED.md` |
 | NOT_TESTABLE_INSUFFICIENT_DATA | 3 | gap_and_go, intraday_mean_reversion, vwap_reclaim |
 
 **Independent verification.**

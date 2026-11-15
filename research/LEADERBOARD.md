@@ -9,6 +9,7 @@ Built from research/experiments.jsonl (every run, hash-chained) and research/str
 | vwap_reclaim@1 | RESEARCH | not testable | - | - | - | - | - | - | 2 |
 | momentum_12_1@1 | REJECTED | development | 508 | 0.1811 | 1.499 | 20.99 | - | - | 10 |
 | momentum_12_1@2 | REJECTED | validation | 508 | 0.1811 | 1.499 | 20.99 | FAIL | - | 2 |
+| momentum_12_1@3 | REJECTED | validation | 508 | 0.1811 | 1.499 | 20.99 | FAIL | - | 2 |
 | lowvol_momentum@1 | REJECTED | validation | 503 | 0.1619 | 1.482 | 24.63 | FAIL | - | 6 |
 | fut_turn_of_month@1 | REJECTED | validation | 114 | 0.1565 | 1.539 | 8.46 | FAIL | - | 13 |
 | trend_pullback@1 | REJECTED | validation | 311 | 0.1439 | 1.472 | 15.39 | FAIL | - | 16 |

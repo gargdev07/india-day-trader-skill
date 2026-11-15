@@ -214,7 +214,7 @@ class RecordedStudy(unittest.TestCase):
         with the audit inside their development gate."""
         audits = {r["strategy"]: r for r in R.X.read() if r["kind"] == "causality_audit"}
         later = {"lowvol_momentum@1", "residual_momentum@1", "low_volatility@1", "frog_in_pan@1"}
-        later |= {k for k in registry.keys() if k.endswith("@2")}      # batch 3: audited inside their development gate
+        later |= {k for k in registry.keys() if not k.endswith("@1")}  # batches 3-5: audited inside their development gate
         self.assertEqual(set(audits), set(registry.keys()) - later)
 
         def version_status(key):                       # a status entry names its version (absent = version 1)

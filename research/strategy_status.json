@@ -395,6 +395,20 @@
    "reason": "version 3 (v1 rules, grid registered in protocol v21) pre-registered (sha256 1710e5c4ee94631a) before any v3 run",
    "status": "RESEARCH",
    "version": "3"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/reports/momentum_12_1_v3_development.md",
+   "reason": "development stage PASS (E00332)",
+   "status": "BACKTESTED",
+   "version": "3"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/reports/momentum_12_1_v3_validation.md",
+   "reason": "validation stage FAIL (E00333)",
+   "status": "REJECTED",
+   "version": "3"
   }
  ],
  "opt_breakout_long_weekly": [
