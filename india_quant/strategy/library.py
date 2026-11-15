@@ -791,7 +791,24 @@ class FrogInPan(_MonthlyFactor):
         return out
 
 
-ALL = [*SETUPS.values(), *SETUPS_V2.values(), RSI2Trend, High52Trend, Momentum12_1, ORB15,
+
+# ---------------------------------------------------------------- batch 4: the same rules, through validation for the first time
+
+def _same_rules_v2(cls):
+    """Version 2 with v1's exact rules (research/PREREGISTRATION_BATCH4.md). v1 was ported already rejected and only ever
+    had reference runs, so it never reached validation or the holdout. Disclosure: chosen because its development
+    revision passed; only the sealed holdout is an independent test."""
+    import dataclasses
+    d = dataclasses.replace(cls.DEFINITION, version="2",
+                            risks="v2 = v1 rules, registered to go through validation and the holdout for the first time "
+                                  "(research/PREREGISTRATION_BATCH4.md); selected after its development revision passed.")
+    return type(cls.__name__ + "V2", (cls,), {"DEFINITION": d})
+
+
+High52TrendV2 = _same_rules_v2(High52Trend)
+Momentum12_1V2 = _same_rules_v2(Momentum12_1)
+
+ALL = [*SETUPS.values(), *SETUPS_V2.values(), High52TrendV2, Momentum12_1V2, RSI2Trend, High52Trend, Momentum12_1, ORB15,
        TrendPullback, RVolBreakout, VolatilityExpansion, RSMomentum, SectorMomentum,
        VWAPReclaim, IntradayMeanReversion, GapAndGo,
        LowVolMomentum, ResidualMomentum, LowVolatility, FrogInPan]

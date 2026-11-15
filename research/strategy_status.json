@@ -275,6 +275,13 @@
    "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
    "status": "REJECTED",
    "version": "1"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/PREREGISTRATION_BATCH4.md",
+   "reason": "version 2 (v1 rules) pre-registered (sha256 e7deade8a9352a0f) before any v2 run",
+   "status": "RESEARCH",
+   "version": "2"
   }
  ],
  "intraday_mean_reversion": [
@@ -346,6 +353,13 @@
    "reason": "failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c",
    "status": "REJECTED",
    "version": "1"
+  },
+  {
+   "date": "2026-11-16",
+   "evidence": "research/PREREGISTRATION_BATCH4.md",
+   "reason": "version 2 (v1 rules) pre-registered (sha256 e7deade8a9352a0f) before any v2 run",
+   "status": "RESEARCH",
+   "version": "2"
   }
  ],
  "opt_breakout_long_weekly": [
