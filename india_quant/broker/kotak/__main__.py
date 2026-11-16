@@ -94,6 +94,7 @@ def _parser():
     ap.add_argument("--to", dest="date_to", help="history: last date (default: yesterday)")
     ap.add_argument("--years", type=float, default=2.0, help="history: how far back when --from is not given")
     ap.add_argument("--history-home", help="history: the store (default ../market_history/kotak)")
+    ap.add_argument("--refetch", action="store_true", help="history: fetch even symbols already stored (fills gaps)")
     return ap
 
 
@@ -206,7 +207,7 @@ def _history(a, ap, home):
     print("fetching %d instruments, %s, %s .. %s, into %s" % (len(targets), a.interval, start, end, store / a.interval))
     total, failed, skipped = 0, {}, 0
     for sym, neo in targets:
-        r = H.fetch(client, store, sym, neo, a.interval, start, end)
+        r = H.fetch(client, store, sym, neo, a.interval, start, end, resume=not a.refetch)
         total += r["candles"]
         skipped += 1 if r.get("skipped") else 0
         if r["errors"]:
