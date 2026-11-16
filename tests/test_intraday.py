@@ -557,3 +557,18 @@ class DryRun(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IndexSubscriptionStatus(unittest.TestCase):
+    """16 Nov 2026 live: the index subscriptions read 'acknowledged, no tick' while their ticks arrived, because the
+    status looked them up by the scrip master's trading symbol ('NIFTY 50-IN') instead of the index name ('NIFTY 50')
+    the ticks are filed under."""
+
+    def test_an_index_subscription_finds_its_ticks(self):
+        from types import SimpleNamespace
+        from india_quant.intraday.runtime import InstrumentMaster, IntradayRuntime
+        m = InstrumentMaster(symbols={"nse_cm|Nifty 50": "NIFTY 50-IN", "nse_cm|2885": "RELIANCE"})
+        m.add_meta({"indices": [{"key": "nse_cm|Nifty 50", "symbol": "NIFTY 50"}]})
+        fake = SimpleNamespace(master=m)
+        self.assertEqual(IntradayRuntime._sub_symbol(fake, "nse_cm|Nifty 50"), "NIFTY 50")
+        self.assertEqual(IntradayRuntime._sub_symbol(fake, "nse_cm|2885"), "RELIANCE")

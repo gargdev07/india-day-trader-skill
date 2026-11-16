@@ -489,7 +489,9 @@ class IntradayRuntime:
 
     def _sub_symbol(self, key):
         seg, _, tok = key.partition("|")
-        return self.master.symbols.get(key) or self.master.index_names.get(tok.upper())
+        # an index first, by name, exactly as its ticks are filed (_symbol_of): the scrip master's trading symbol for an
+        # index ("NIFTY 50-IN") is not the name its ticks carry ("NIFTY 50"), so it would read as "no tick" (16 Nov live)
+        return self.master.index_names.get(tok.upper()) or self.master.symbols.get(key)
 
     def _subscriptions(self):
         """Every subscribed instrument's explicit status, and the feed-integrity reasons that make health not ok. A
