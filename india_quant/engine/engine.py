@@ -99,8 +99,15 @@ class Engine:
         limits = dict(RE.load_limits())
         if self.cfg["risk"]["allow_test_strategy"]:          # this engine's broker only: research limits are not touched
             limits["allowed_strategy_statuses"] = list(limits["allowed_strategy_statuses"]) + ["ENGINE_TEST"]
-        self.broker = PaperBroker(str(self.home / "ledger.sqlite"), limits=limits,
-                                  strategy_status=ST.status_of(self.strategies, status_fn))
+        # cfg "shadow_unapproved" (set ONLY by the intraday shadow book, at the user's explicit request on 2026-11-16):
+        # these unapproved strategies may place SIMULATED orders in THIS engine's own ledger, under the status
+        # SHADOW_UNAPPROVED. No status, verdict or threshold changes; absent from every shipped configuration.
+        shadow = set(self.cfg.get("shadow_unapproved") or [])
+        sfn = ST.status_of(self.strategies, status_fn)
+        if shadow:
+            limits["allowed_strategy_statuses"] = list(limits["allowed_strategy_statuses"]) + ["SHADOW_UNAPPROVED"]
+            sfn = (lambda base: (lambda sid: "SHADOW_UNAPPROVED" if sid in shadow else base(sid)))(sfn)
+        self.broker = PaperBroker(str(self.home / "ledger.sqlite"), limits=limits, strategy_status=sfn)
         self.state = EngineState()
         for e in self.broker.ledger.events():
             self.state.apply(e)

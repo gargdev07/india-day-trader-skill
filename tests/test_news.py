@@ -513,3 +513,24 @@ class Mutations(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TelemetryReadsFreshHealth(unittest.TestCase):
+    """16 Nov live: with no entries asked, the runtime's telemetry read the news store as of its start and reported
+    the mandatory source stale while the news service was polling every minute."""
+
+    def test_telemetry_refreshes_the_store(self):
+        from india_quant.intraday import fixtures as FX
+        out = tmp()
+        files = FX.write_recording(out / "feed")
+        news_home = out / "news"
+        st = NewsStore(news_home)
+        D.health(st, at(8, 0))                                     # stale by the session's first ticks
+        rt = D._runtime(out / "rt", out / "feed", NewsGate(NewsStore(news_home), CFG))
+        rt.replay(files[:1])
+        self.assertTrue(rt.telemetry()["news"]["mandatory_source_problems"])
+        writer = NewsStore(news_home)                              # the news service, another process, reports later
+        D.health(writer, rt.now)
+        t = rt.telemetry()
+        rt.close()
+        self.assertEqual(t["news"]["mandatory_source_problems"], [])

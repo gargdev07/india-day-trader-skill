@@ -19,6 +19,22 @@ import datetime as _dt
 import logging
 
 from ..engine.models import Signal
+from ..risk import engine as RE
+
+
+def capped_qty(ctx, price, stop):
+    """The engine's risk-based size (sizing_risk_pct of capital lost at the stop), capped so the order fits the engine's
+    own per-order value and per-position limits. A tight stop otherwise asks for more than the limits allow and every
+    such order is refused (seen live 16 Nov: ITC sized at Rs 53,187 against a Rs 50,000 limit). Only ever smaller than
+    the uncapped size; None (engine sizing) when the engine is not reachable."""
+    e = getattr(ctx, "e", None)
+    if e is None or stop is None or not price:
+        return None
+    cap = e.broker.state.capital or 0.0
+    risk = e.cfg["risk"]
+    room = min(risk["max_order_value"], cap * risk["max_position_pct"] / 100.0)
+    units = RE.size_by_risk(cap, e.cfg["execution"]["sizing_risk_pct"], price, stop, max_notional=room)
+    return min(units, risk["max_order_qty"]) or None
 
 log = logging.getLogger("india_quant.intraday")
 
@@ -133,6 +149,8 @@ class IntradayOpeningRange(IntradayCandleStrategy):
         if not day:
             return [], []
         first = day[0]["start"]
+        if first.hour * 60 + first.minute != 9 * 60 + 15:
+            return [], []          # no candle at 09:15 (a late start): there is no opening range today (seen live 16 Nov)
         rng = [x for x in day if x["start"] < first + _dt.timedelta(minutes=rm)]
         if c["start"] < first + _dt.timedelta(minutes=rm) or len(rng) * {"1m": 1, "5m": 5, "15m": 15}[self.timeframe] < rm:
             return [], []
@@ -143,7 +161,7 @@ class IntradayOpeningRange(IntradayCandleStrategy):
             return [], []
         return [Signal(self.id, ev.instrument_id, "BUY", ev.event_id, ev.ts,
                        "closed %.2f above the %d-minute opening range high %.2f" % (c["c"], rm, hi), stop_loss=round(lo, 2),
-                       product="MIS", sector=self.cfg.get("sector"), price=c["c"], data_quality=self.quality(c))], []
+                       qty=capped_qty(ctx, c["c"], round(lo, 2)), product="MIS", sector=self.cfg.get("sector"), price=c["c"], data_quality=self.quality(c))], []
 
 
 # ---------------------------------------------------------------- research candidates (UNAPPROVED)
@@ -285,7 +303,7 @@ class RuleCandidate(IntradayCandleStrategy):
             return [], []
         self.entered[ev.instrument_id] = c["start"].date()
         return [Signal(self.id, ev.instrument_id, "BUY", ev.event_id, ev.ts, d["reason"], stop_loss=d["stop"],
-                       product="MIS", sector=self.cfg.get("sector"), price=c["c"], data_quality=self.quality(c),
+                       qty=capped_qty(ctx, c["c"], d["stop"]), product="MIS", sector=self.cfg.get("sector"), price=c["c"], data_quality=self.quality(c),
                        exit_spec=_exit_spec(d["entry_ref"], d["stop"], d["target"], c["start"], self.timeframe,
                                             self.p.get("square_off", "15:10")))], []
 

@@ -70,6 +70,11 @@ def allows(engine, order):
     if s is not None and s.test:
         return (engine.cfg["risk"]["allow_test_strategy"], [] if engine.cfg["risk"]["allow_test_strategy"]
                 else ["test strategies are not allowed"])
+    if order.strategy in (engine.cfg.get("shadow_unapproved") or []):
+        # the intraday SHADOW book only (india_quant.intraday.shadow_book, requested by the user on 2026-11-16): an
+        # UNAPPROVED strategy trades simulated orders in its own separate ledger, labelled. Never set for the daily
+        # engine or the main paper book; nothing here approves anything.
+        return True, ["SHADOW: unapproved research strategy, simulated only"]
     v = evaluate(engine.cfg, engine.state.disabled, engine.status_fn).get(order.strategy)
     if v is None:
         return False, ["strategy %s is not registered" % order.strategy]

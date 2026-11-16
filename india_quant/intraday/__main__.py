@@ -12,6 +12,10 @@
   session-report [--date D] [--home H] [--feed-home F]
                             the end-of-day verdict for a live session: COMPLETE only when the feed, exchange-time unit,
                             universe, ledger, live-vs-replay determinism, candles, reconciliation and health all hold
+  shadow [--until 15:40] [--home H] [--feed-home F] [--date D]
+                            the SHADOW book: the unapproved candidate strategies place SIMULATED orders on the live feed
+                            in their own ledger (default ../paper_intraday_shadow), labelled SHADOW_UNAPPROVED; follows
+                            the journals `live` writes (run it beside `live`; no second login). Nothing is approved.
   telemetry [--home H]      the runtime's structured state (feed, ticks, candles, strategies, orders, fills, positions,
                             P&L, risk use, reconciliation, errors)
   live [record options of python -m india_quant.broker.kotak]
@@ -57,10 +61,46 @@ def _refuse_daily_home(home):
         raise SystemExit("refused: %s is the daily engine's home; the intraday runtime keeps its own ledger" % home)
 
 
+def _shadow(a):
+    from .. import calendar as cal
+    from ..broker.kotak.__main__ import default_home as feed_default
+    from . import shadow_book as SB
+    home = Path(a.home) if a.home else REPO.parent / "paper_intraday_shadow"
+    _refuse_daily_home(home)
+    if Path(home).resolve() == default_home().resolve():
+        raise SystemExit("refused: %s is the main paper book; the shadow book keeps its own ledger" % home)
+    feed_home = Path(a.feed_home) if a.feed_home else feed_default()
+    day = _dt.date.fromisoformat(a.date) if a.date else _dt.datetime.now(cal.ist()).date()
+    until = None
+    if a.until:
+        hh, mm = map(int, a.until.split(":"))
+        until = _dt.datetime.combine(day, _dt.time(hh, mm), cal.ist())
+    gate = None
+    if os.environ.get("INDIA_QUANT_NO_NEWS") != "1":
+        from ..news.__main__ import default_home as news_home
+        from ..news.risk import NewsGate
+        from ..news.service import load_config as news_config
+        from ..news.store import NewsStore
+        gate = NewsGate(NewsStore(news_home()), news_config())
+    logging.basicConfig(level=logging.WARNING)
+    print("SHADOW book: unapproved strategies %s trade SIMULATED orders in %s (status SHADOW_UNAPPROVED; nothing is "
+          "approved). Following %s for %s%s." % (", ".join(SB.SHADOW_STRATEGIES), home, feed_home, day,
+                                                 " until %s" % a.until if a.until else ""))
+    t = SB.run(home, feed_home, day, until=until, news_gate=gate)
+    if t is None:
+        print("no journal for %s in %s: start `python -m india_quant.intraday live` first" % (day, feed_home))
+        return 1
+    p = t["paper"]
+    print("shadow book done: orders %s, fills %s, P&L %s; telemetry %s" % (p["orders_total"], p["fills"],
+                                                                         json.dumps(p["pnl"]), Path(home) / "telemetry.json"))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m india_quant.intraday")
     ap.add_argument("cmd", choices=["demo", "replay", "telemetry", "live", "crashtest", "perf", "oracle", "session-report",
-                                    "research"])
+                                    "research", "shadow"])
+    ap.add_argument("--until")
     ap.add_argument("--instruments", type=int, default=50)
     ap.add_argument("--minutes", type=int, default=10)
     ap.add_argument("--out")
@@ -69,6 +109,8 @@ def main(argv=None):
     ap.add_argument("--date")
     ap.add_argument("--finish", action="store_true", help="replay: close the session's books at the end of the data")
     a, rest = ap.parse_known_args(argv)
+    if a.cmd == "shadow":
+        return _shadow(a)
     home = Path(a.home) if a.home else default_home()
     _refuse_daily_home(home)
 

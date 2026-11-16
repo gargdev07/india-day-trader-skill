@@ -472,7 +472,10 @@ class IntradayRuntime:
         if doc["feed"]["state"] in ("disconnected", "auth_failed", "runtime_failed"):
             reasons.append("feed %s" % doc["feed"]["state"])
         if self.news_gate is not None and self.now is not None:
-            probs = self.news_gate.source_problems(self.now) if self.news_gate.cfg.get("mandatory") else []
+            # read what the news service appended since: the gate refreshes only when an entry asks, so a quiet book's
+            # health read 10:06 data at 10:35 (seen live 16 Nov) and showed degraded while the service was fine
+            self.news_gate.store.refresh()
+            probs =self.news_gate.source_problems(self.now) if self.news_gate.cfg.get("mandatory") else []
             refusals = [ev for ev in e.broker.ledger.events("engine_risk_decision")
                         if ev["payload"].get("layer") == "news" and not ev["payload"].get("approved")][-20:]
             doc["news"] = {"mandatory_source_problems": probs, "events_known": len(self.news_gate.store.events),
