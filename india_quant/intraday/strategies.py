@@ -320,8 +320,63 @@ class IntradayVWAPReclaim(RuleCandidate):
     rule = staticmethod(vwap_reclaim_rule)
 
 
+
+class RegistryIntraday(IntradayCandleStrategy):
+    """A REGISTERED intraday research strategy (india_quant.strategy.library: orb_15m, vwap_reclaim,
+    intraday_mean_reversion, gap_and_go) run on live completed 5-minute candles. Its own session_signal(day, ctx) decides,
+    exactly as written in the library: the day so far is laid out in 5-minute slots from 09:15 (None where no candle
+    closed), and it trades only when the rule's FIRST signal of the day is the candle that just closed. Unapproved: only
+    the intraday SHADOW book lets its orders through (shadow_book.py); the main book's gate rejects them."""
+
+    def __init__(self, cfg):
+        super().__init__(cfg)
+        from ..strategy import registry
+        self.rule = registry.get(cfg["registry_id"], cfg.get("registry_version"))
+        self.prev_close = dict(cfg.get("prev_close") or {})
+        self.entered = {}
+
+    @staticmethod
+    def slot(start):
+        return (_hm(start) - (9 * 60 + 15)) // 5
+
+    def decide(self, ev, c, prior, ctx):
+        if self.timeframe != "5m":
+            return [], []
+        today = _today(c, prior) + [c]
+        if _hm(today[0]["start"]) != 9 * 60 + 15:
+            return [], []              # no 09:15 candle (a late start): no opening range, no session VWAP from the open
+        if self.entered.get(ev.instrument_id) == c["start"].date():
+            return [], []
+        if ctx.held(self.id, ev.instrument_id) > 0 or ctx.working(self.id, ev.instrument_id):
+            return [], []
+        k_now = self.slot(c["start"])
+        day = [None] * (k_now + 1)
+        for x in today:
+            k = self.slot(x["start"])
+            if 0 <= k <= k_now:
+                day[k] = {"t": x["start"], "o": x["o"], "h": x["h"], "l": x["l"], "c": x["c"], "v": x["v"] or 0}
+        res = self.rule.session_signal(day, {"prev_close": self.prev_close.get(ev.instrument_id)})
+        if res is None:
+            return [], []
+        k, stop, target_r, why = res[0], res[1], res[2], res[3]
+        self.entered[ev.instrument_id] = c["start"].date()          # the rule's first signal today: one decision a day
+        if k != k_now:
+            return [], ["%s: %s first signalled at an earlier candle (slot %d), not now: no entry" % (ev.instrument_id, self.id, k)]
+        stop = int(stop / 0.05) * 0.05                               # down onto the NSE tick grid
+        price = c["c"]
+        if stop >= price or (price - stop) / price < 0.0005:
+            return [], ["%s: %s stop %.2f too close to %.2f: refused" % (ev.instrument_id, self.id, stop, price)]
+        target = price + target_r * (price - stop)
+        flat = min(self.rule.definition.p.get("flat_by", "15:15"), self.p.get("square_off", "15:10"))
+        return [Signal(self.id, ev.instrument_id, "BUY", ev.event_id, ev.ts, "%s: %s" % (self.id, why),
+                       stop_loss=round(stop, 2), qty=capped_qty(ctx, price, round(stop, 2)), product="MIS",
+                       sector=self.cfg.get("sector"), price=price, data_quality=self.quality(c),
+                       exit_spec=_exit_spec(price, round(stop, 2), round(target, 2), c["start"], self.timeframe, flat))], []
+
+
 TYPES = {"intraday_test_breakout": IntradayTestBreakout, "intraday_orb": IntradayOpeningRange,
-         "intraday_orb_volume": IntradayORBVolume, "intraday_vwap_reclaim": IntradayVWAPReclaim}
+         "intraday_orb_volume": IntradayORBVolume, "intraday_vwap_reclaim": IntradayVWAPReclaim,
+         "registry_intraday": RegistryIntraday}
 CANDIDATE_RULES = {"intraday_orb_volume": orb_volume_rule, "intraday_vwap_reclaim": vwap_reclaim_rule}
 
 
@@ -354,6 +409,8 @@ def loader(intraday_cfg, built_timeframes):
         from ..strategy import registry
         for key in registry.keys():
             d = registry.REGISTRY[key]().definition
+            if d.id in out:
+                continue                                           # loaded (the intraday shadow book only)
             if d.kind == "intraday":
                 excluded.setdefault(d.id, "registry intraday research strategy (%s bars): its research has no usable "
                                           "intraday history (docs/VALIDATION_PROTOCOL.md) and it is not approved; the "

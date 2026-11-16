@@ -14,6 +14,7 @@ Steps, each recorded in <root>/live/runs/<run id>.json, runs.jsonl and logs/<run
      the new or changed validated days (processed/cache/, derived data) and reuses stored Yahoo split answers that
      already cover every split candidate, so a normal night downloads one day, not the history.
   2. futures (required for the futures strategies tracked): processed/futidx.parquet rebuilt from the validated F&O days.
+  2b. options (optional): processed/optidx.parquet rebuilt from the validated F&O days (index option chains).
   3. index (required): processed/index_eod.parquet, the Nifty 50 and Nifty Bank closes from NSE's own F&O bhavcopy
      (protocol v19; india_quant.data.index_eod), validated before it is published. The market filter, relative strength
      and the futures basis use them in the forward period. Yahoo is used neither for them nor for their freshness.
@@ -130,6 +131,13 @@ def step_futures(root, today, warnings):
     return {"futidx_rows": rows}
 
 
+def step_options(root, today, warnings):
+    """processed/optidx.parquet rebuilt from the validated F&O days (the NIFTY / BANKNIFTY chains the options strategies
+    are tracked on). Optional: a failure leaves the previous chain and is a warning."""
+    from ..options import chain
+    return {"optidx_rows": chain.extract(root, log=lambda *a: None)}
+
+
 def step_index(root, today, warnings):
     from ..data import index_eod
     return index_eod.build(root)
@@ -175,7 +183,7 @@ def step_paper(root, cfg, protocol):
     return out
 
 
-DEFAULT_STEPS = {"nse": step_nse, "futures": step_futures, "index": step_index, "reference": step_reference, "track": step_track,
+DEFAULT_STEPS = {"nse": step_nse, "futures": step_futures, "options": step_options, "index": step_index, "reference": step_reference, "track": step_track,
                  "paper": step_paper}
 
 
@@ -294,8 +302,8 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
             cfg = config.load("live/forward.json")
             nse_ok = True
             if do_fetch:
-                for name, required in (("nse", True), ("futures", True), ("index", True), ("reference", False)):
-                    if name in ("futures", "index") and not nse_ok:
+                for name, required in (("nse", True), ("futures", True), ("options", False), ("index", True), ("reference", False)):
+                    if name in ("futures", "options", "index") and not nse_ok:
                         continue
                     ts = time.time()
                     try:
@@ -356,7 +364,7 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
                              "finished_at": finished.isoformat(), "duration_s": round(time.time() - t0, 1), "timings_s": timings,
                              "status": STATUS[code],
                              "exit_code": code, "dates": (doc or {}).get("dates"), "warnings": warnings, "errors": errors,
-                             "records": {k: ({x: y for x, y in v.items() if x in ("files_fetched", "futidx_rows", "settled_through", "details")}
+                             "records": {k: ({x: y for x, y in v.items() if x in ("files_fetched", "futidx_rows", "optidx_rows", "settled_through", "details")}
                                              if isinstance(v, dict) else None) for k, v in steps_out.items()},
                              "sources": {"nse": "nsearchives.nseindia.com bhavcopies",
                                          "index": "NSE F&O bhavcopy underlying price (protocol v19)", "reference": "NSE Nifty 500 list"}})

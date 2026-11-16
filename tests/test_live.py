@@ -94,7 +94,7 @@ class ForwardConfig(unittest.TestCase):
     def test_tracked_strategies_exist_and_none_is_promoted(self):
         cfg = config.load("live/forward.json")
         for sid in cfg["track"]:
-            registry.get(sid)
+            registry.get(*sid.split("@", 1))                       # an id, or id@version
         self.assertEqual(cfg["paper"]["strategies_from_status"], ["PAPER_APPROVED", "PAPER_ACTIVE"])
 
     def test_live_module_imports_no_network_or_broker_api(self):

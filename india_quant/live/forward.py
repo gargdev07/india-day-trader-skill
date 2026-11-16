@@ -110,9 +110,9 @@ def track(root, ids, protocol=None):
     protocol = protocol or R.load_protocol()[0]
     out = {}
     for sid in ids:
-        s = registry.get(sid)
+        s = registry.get(*sid.split("@", 1)) if "@" in sid else registry.get(sid)   # id or id@version
         kind = s.definition.kind
-        if kind in ("intraday", "options"):
+        if kind == "intraday":
             out[s.definition.key()] = {"status": registry.status(sid), "kind": kind, "skipped": "not tracked: %s" % kind}
             continue
         try:
@@ -126,12 +126,16 @@ def _track_one(s, kind, root, protocol):
     ds = R.dataset(kind, root, protocol, "forward")
     trades = R.run(s, ds, protocol)
     slip = R.section(kind, protocol)[3]
-    integrity = {"fills": FC.audit(trades, ds, kind, slip)["by_problem"], "costs": K.reconcile(trades, ds, kind)["by_problem"]}
+    if kind == "options":                      # the fill audit and cost reconciliation cover cash and futures only
+        integrity = {"fills": "not audited (options: fills are india_quant.options.sim's, at the day's option prices)",
+                     "costs": "not reconciled (options)"}
+    else:
+        integrity = {"fills": FC.audit(trades, ds, kind, slip)["by_problem"], "costs": K.reconcile(trades, ds, kind)["by_problem"]}
     return {
         "status": registry.status(s.definition.id), "kind": kind, "summary": _summary(trades), "integrity": integrity,
         "last_session": str(ds.calendar[-1]) if ds.calendar else None,
-        "next_session_signals": next_session_signals(s, ds, protocol),
-        "open_positions": open_positions(s, ds, protocol) if kind != "futures" else [],
+        "next_session_signals": next_session_signals(s, ds, protocol) if kind != "options" else [],
+        "open_positions": open_positions(s, ds, protocol) if kind not in ("futures", "options") else [],
         "trades": [{k: (str(v) if isinstance(v, _dt.date) else v) for k, v in t.items()
                     if k in ("symbol", "signal_date", "entry_date", "exit_date", "entry", "exit", "exit_why", "shares", "costs", "r_net", "net")}
                    for t in trades]}

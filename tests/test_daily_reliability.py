@@ -86,7 +86,8 @@ def ok_nse(settled="2026-11-09"):
 
 
 def steps(**over):
-    s = {"nse": ok_nse(), "futures": lambda root, today, w: {"futidx_rows": 7}, "index": lambda root, today, w: {"rows": 14},
+    s = {"nse": ok_nse(), "futures": lambda root, today, w: {"futidx_rows": 7},
+         "options": lambda root, today, w: {"optidx_rows": 9}, "index": lambda root, today, w: {"rows": 14},
          "reference": lambda root, today, w: {"industry": "ok"},
          "track": fake_track(), "paper": lambda root, cfg, protocol: {"strategies": [], "status": {"capital": 100000.0}}}
     s.update(over)

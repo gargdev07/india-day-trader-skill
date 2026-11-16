@@ -29,7 +29,38 @@ from . import strategies as S
 from .runtime import InstrumentMaster, IntradayRuntime, load_intraday_config
 
 log = logging.getLogger("india_quant.intraday.shadow")
-SHADOW_STRATEGIES = ("intraday_orb", "intraday_orb_volume", "intraday_vwap_reclaim")
+REGISTRY_INTRADAY = ("orb_15m", "vwap_reclaim", "intraday_mean_reversion", "gap_and_go")
+SHADOW_STRATEGIES = ("intraday_orb", "intraday_orb_volume", "intraday_vwap_reclaim") + REGISTRY_INTRADAY
+DATA_ROOT = Path(__file__).resolve().parents[3] / "qdata"
+
+
+def previous_closes(day, data_root=DATA_ROOT):
+    """{symbol: as-traded close of the last session before `day`} from qdata's processed cash table (read only), for
+    gap_and_go's gap. {} when the table is missing: gap_and_go then never signals."""
+    p = Path(data_root) / "processed" / "cash_eq_adjusted.parquet"
+    if not p.exists():
+        return {}
+    import pyarrow.parquet as pq
+    t = pq.read_table(p, columns=["date", "symbol", "close_raw"], filters=[("date", "<", day)]).to_pydict()
+    if not t["date"]:
+        return {}
+    last = max(t["date"])
+    return {s: c for d, s, c in zip(t["date"], t["symbol"], t["close_raw"]) if d == last and c}
+
+
+def shadow_intraday_config(day, data_root=DATA_ROOT):
+    """The intraday configuration plus the four REGISTERED intraday research strategies, on 5-minute candles, for this
+    book only (config/intraday/intraday.json is unchanged)."""
+    icfg = copy.deepcopy(load_intraday_config())
+    prev = previous_closes(day, data_root)
+    for sid in REGISTRY_INTRADAY:
+        icfg["strategies"].append({"id": sid, "type": "registry_intraday", "registry_id": sid, "enabled": True,
+                                   "timeframe": "5m", "instruments": None, "instrument_classes": ["EQUITY"],
+                                   "params": {"square_off": "15:10", "max_quote_age_seconds": 10.0},
+                                   "prev_close": prev if sid == "gap_and_go" else {},
+                                   "note": "REGISTERED research strategy, NOT APPROVED: shadow book only",
+                                   "news": {"mode": "filter"}})
+    return icfg
 
 
 def shadow_config():
@@ -72,10 +103,12 @@ class Follower:
         return out
 
 
-def run(home, feed_home, day, until=None, news_gate=None, poll_seconds=2.0, sleep=time.sleep, clock=None, once=False):
+def run(home, feed_home, day, until=None, news_gate=None, poll_seconds=2.0, sleep=time.sleep, clock=None, once=False,
+        data_root=DATA_ROOT):
     """Follow the day's journals into the shadow runtime until `until` (IST datetime). -> the final telemetry."""
     master = InstrumentMaster.from_journal_home(feed_home, day)
-    rt = IntradayRuntime(home, master, engine_cfg=shadow_config(), source="live", news_gate=news_gate)  # the live feed; the ledger is the shadow book's own
+    rt = IntradayRuntime(home, master, intraday_cfg=shadow_intraday_config(day, data_root), engine_cfg=shadow_config(),
+                         source="live", news_gate=news_gate)  # the live feed; the ledger is the shadow book's own
     from .. import calendar as cal
     clock = clock or (lambda: _dt.datetime.now(cal.ist()))
     follower, seen_meta, started, last_tel = Follower(), set(), False, 0.0

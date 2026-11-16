@@ -104,3 +104,62 @@ class SeenLive16Nov(unittest.TestCase):
         self.assertGreater(q, 0)
         self.assertLessEqual(q * 293.85, min(cfg["risk"]["max_order_value"], 100000.0 * cfg["risk"]["max_position_pct"] / 100))
         self.assertIsNone(capped_qty(SimpleNamespace(), 100.0, 99.0))                    # no engine: engine sizing
+
+
+class RegistryIntradayInShadow(unittest.TestCase):
+    """The four registered intraday strategies run in the shadow book through their own library rule."""
+
+    def _c(self, h, m, o, hi, lo, c, v=1000):
+        import datetime as dt
+        ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+        return {"start": dt.datetime(2026, 11, 16, h, m, tzinfo=ist), "o": o, "h": hi, "l": lo, "c": c, "v": v,
+                "quality": []}
+
+    def _strat(self, sid, prev=None):
+        from india_quant.intraday.strategies import RegistryIntraday
+        return RegistryIntraday({"id": sid, "type": "registry_intraday", "registry_id": sid, "timeframe": "5m",
+                                 "params": {"square_off": "15:10"}, "prev_close": prev or {}})
+
+    def _ctx(self):
+        return SimpleNamespace(held=lambda *a: 0, working=lambda *a: [])
+
+    def test_shadow_config_lists_and_allows_them(self):
+        import datetime as dt
+        icfg = SB.shadow_intraday_config(dt.date(2026, 11, 16), data_root=Path(tempfile.mkdtemp()))
+        ids = [s["id"] for s in icfg["strategies"]]
+        for sid in SB.REGISTRY_INTRADAY:
+            self.assertIn(sid, ids)
+            ok, why = A.allows(_engine(SB.shadow_config()), SimpleNamespace(role="entry", strategy=sid))
+            self.assertTrue(ok)
+            ok, _ = A.allows(_engine(load_config()), SimpleNamespace(role="entry", strategy=sid))
+            self.assertFalse(ok)                                   # the main book still refuses them
+
+    def test_orb_15m_signals_on_the_breakout_candle_only(self):
+        s = self._strat("orb_15m")
+        rng = [self._c(9, 15, 100, 101, 99, 100), self._c(9, 20, 100, 101, 99.5, 100.5), self._c(9, 25, 100.5, 101, 99.8, 100.2)]
+        quiet = self._c(9, 30, 100.2, 100.8, 100, 100.6)
+        sigs, _ = s.decide(SimpleNamespace(instrument_id="X", event_id="e1", ts=quiet["start"]), quiet, rng, self._ctx())
+        self.assertEqual(sigs, [])
+        br = self._c(9, 35, 100.6, 101.6, 100.5, 101.5)
+        sigs, _ = s.decide(SimpleNamespace(instrument_id="X", event_id="e2", ts=br["start"]), br, rng + [quiet], self._ctx())
+        self.assertEqual(len(sigs), 1)
+        self.assertAlmostEqual(sigs[0].stop_loss, 100.0)           # the opening-range midpoint
+        again = self._c(9, 40, 101.5, 102, 101, 101.8)
+        sigs, _ = s.decide(SimpleNamespace(instrument_id="X", event_id="e3", ts=again["start"]), again, rng + [quiet, br], self._ctx())
+        self.assertEqual(sigs, [])                                 # one entry a day
+
+    def test_no_0915_candle_no_signal(self):
+        s = self._strat("orb_15m")
+        late = [self._c(10, 5 + 5 * k, 100, 101, 99, 100) for k in range(3)]
+        c = self._c(10, 20, 100, 102, 100, 101.9)
+        sigs, _ = s.decide(SimpleNamespace(instrument_id="X", event_id="e", ts=c["start"]), c, late, self._ctx())
+        self.assertEqual(sigs, [])
+
+    def test_gap_and_go_needs_the_previous_close(self):
+        rng = [self._c(9, 15, 103, 104, 102.5, 103.5), self._c(9, 20, 103.5, 104, 103, 103.8), self._c(9, 25, 103.8, 104, 103.2, 103.9)]
+        br = self._c(9, 30, 103.9, 104.6, 103.8, 104.5)
+        ev = SimpleNamespace(instrument_id="X", event_id="e", ts=br["start"])
+        self.assertEqual(self._strat("gap_and_go").decide(ev, br, rng, self._ctx())[0], [])
+        sigs, _ = self._strat("gap_and_go", {"X": 100.0}).decide(ev, br, rng, self._ctx())
+        self.assertEqual(len(sigs), 1)
+        self.assertAlmostEqual(sigs[0].stop_loss, 102.5)           # the 9:15-9:30 low
