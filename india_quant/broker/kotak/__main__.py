@@ -204,16 +204,18 @@ def _history(a, ap, home):
     end = _dt.date.fromisoformat(a.date_to) if a.date_to else _today() - _dt.timedelta(days=1)
     start = _dt.date.fromisoformat(a.date_from) if a.date_from else end - _dt.timedelta(days=int(a.years * 365))
     print("fetching %d instruments, %s, %s .. %s, into %s" % (len(targets), a.interval, start, end, store / a.interval))
-    total, failed = 0, {}
+    total, failed, skipped = 0, {}, 0
     for sym, neo in targets:
         r = H.fetch(client, store, sym, neo, a.interval, start, end)
         total += r["candles"]
+        skipped += 1 if r.get("skipped") else 0
         if r["errors"]:
             failed[sym] = r["errors"][:3]
-    print("done: %d candles, %d requests; %d instruments with errors" % (total, client.requests, len(failed)))
+    print("done: %d candles, %d requests, %d already stored; %d instruments with errors" % (
+        total, client.requests, skipped, len(failed)))
     for sym, errs in failed.items():
         print("  %s: %s" % (sym, errs[0]))
-    return 0 if total else 1
+    return 0 if total or skipped else 1
 
 
 def _preflight(a, ap, home):

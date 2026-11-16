@@ -21,6 +21,7 @@ candle, merged on re-fetch (a later fetch of the same candle replaces it), with 
 """
 
 import datetime as _dt
+import http.client
 import json
 import time
 import urllib.error
@@ -126,12 +127,13 @@ class Client:
                         raise HistoryError("HTTP 400 for %s %s %s..%s: %s" % (neosymbol, interval, start, end,
                                                                               self._scrub(inner))) from None
                 raise HistoryError("HTTP %s for %s %s %s..%s: %s" % (e.code, neosymbol, interval, start, end, text)) from None
-            except urllib.error.URLError as e:
+            except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError) as e:
+                # a dropped connection (seen live 16 Nov: RemoteDisconnected after ~450 requests) is retried with backoff
                 if attempt < self.retries:
                     self.sleep(wait)
                     wait *= 2
                     continue
-                raise HistoryError("network error: %s" % self._scrub(e.reason)) from None
+                raise HistoryError("network error: %s" % self._scrub(getattr(e, "reason", e))) from None
         raise HistoryError("no response")
 
 
@@ -175,8 +177,21 @@ def _log(home, doc):
         fh.write(json.dumps(doc, default=str) + "\n")
 
 
-def fetch(client, home, symbol, neosymbol, interval, start, end, log=print):
-    """Every chunk of start..end for one instrument into the store. -> {"candles", "days", "chunks", "errors"}."""
+def stored_range(home, interval, symbol):
+    """(first date, last date) stored for the symbol, or None."""
+    rows = read(home, interval, symbol)
+    return (rows[0]["t"].date(), rows[-1]["t"].date()) if rows else None
+
+
+def fetch(client, home, symbol, neosymbol, interval, start, end, log=print, resume=True):
+    """Every chunk of start..end for one instrument into the store. -> {"candles", "days", "chunks", "errors"}.
+    resume: a symbol whose stored candles already reach `end` (within 4 days) from at most 10 days after `start` is
+    skipped, so a rerun after an interruption continues where it stopped."""
+    if resume:
+        r = stored_range(home, interval, symbol)
+        if r and r[0] <= start + _dt.timedelta(days=10) and r[1] >= end - _dt.timedelta(days=4):
+            log("%-12s %s already stored %s..%s: skipped" % (symbol, interval, r[0], r[1]))
+            return {"candles": 0, "days": 0, "chunks": 0, "errors": [], "skipped": True}
     got, errors = [], []
     for a, b in chunks(start, end, interval):
         try:

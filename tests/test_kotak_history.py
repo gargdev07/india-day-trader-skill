@@ -95,6 +95,20 @@ class Request(unittest.TestCase):
         self.assertNotIn(TOKEN, str(cm.exception))
         self.assertNotIn(TOKEN, repr(H.Client(TOKEN)))
 
+    def test_a_dropped_connection_is_retried(self):
+        import http.client
+        fake = FakeKotak([dt.date(2026, 11, 13)])
+        state = {"n": 0}
+
+        def opener(req):
+            state["n"] += 1
+            if state["n"] == 1:
+                raise http.client.RemoteDisconnected("Remote end closed connection without response")
+            return fake(req)
+        rows = H.Client(TOKEN, opener=opener, sleep=lambda s: None).candles("nse_cm|1", "5min", dt.date(2026, 11, 13),
+                                                                            dt.date(2026, 11, 13))
+        self.assertEqual(len(rows), 75)
+
     def test_parse_keeps_order_and_offsets(self):
         rows = H.parse({"status": "SUCCESS", "data": {"candles": [["2026-08-20T09:20:00+0530", 2, 3, 1, 2.5, 10, 0],
                                                                   ["2026-08-20T09:15:00+0530", 1, 2, 0.5, 1.5, 5, 0]]}})
@@ -113,8 +127,11 @@ class StoreAndResearch(unittest.TestCase):
         r = H.fetch(self.client, self.home, "TESTCO", "nse_cm|1", "5min", self.days[0], self.days[-1], log=lambda *a: None)
         self.assertEqual(r["days"], len(self.days))
         n = len(H.read(self.home, "5min", "TESTCO"))
-        H.fetch(self.client, self.home, "TESTCO", "nse_cm|1", "5min", self.days[0], self.days[-1], log=lambda *a: None)
+        H.fetch(self.client, self.home, "TESTCO", "nse_cm|1", "5min", self.days[0], self.days[-1], log=lambda *a: None,
+                resume=False)
         self.assertEqual(len(H.read(self.home, "5min", "TESTCO")), n)                 # a re-fetch replaces, never duplicates
+        self.assertTrue(H.fetch(self.client, self.home, "TESTCO", "nse_cm|1", "5min", self.days[0], self.days[-1],
+                                log=lambda *a: None, resume=True).get("skipped"))     # a rerun skips what is stored
         for p in self.home.rglob("*"):
             if p.is_file():
                 self.assertNotIn(TOKEN.encode(), p.read_bytes(), p)
