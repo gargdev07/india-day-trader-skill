@@ -75,7 +75,7 @@ def _ask(label):
 
 def _parser():
     ap = argparse.ArgumentParser(prog="python -m india_quant.broker.kotak")
-    ap.add_argument("cmd", choices=["record", "report", "resolve", "preflight"])
+    ap.add_argument("cmd", choices=["record", "report", "resolve", "preflight", "history", "history-probe"])
     ap.add_argument("--hold", type=float, default=20.0, help="preflight: seconds to keep receiving after the reconnect")
     ap.add_argument("--symbols")
     ap.add_argument("--symbols-file")
@@ -89,6 +89,11 @@ def _parser():
     ap.add_argument("--date")
     ap.add_argument("--scrip-file")
     ap.add_argument("--force", action="store_true", help="record on a day the NSE calendar does not list as a session")
+    ap.add_argument("--interval", default="5min", help="history: 1min 3min 5min 10min 15min 30min 60min D W")
+    ap.add_argument("--from", dest="date_from", help="history: first date (default: as far back as --years)")
+    ap.add_argument("--to", dest="date_to", help="history: last date (default: yesterday)")
+    ap.add_argument("--years", type=float, default=2.0, help="history: how far back when --from is not given")
+    ap.add_argument("--history-home", help="history: the store (default ../market_history/kotak)")
     return ap
 
 
@@ -121,6 +126,9 @@ def main(argv=None):
     if a.cmd == "preflight":
         return _preflight(a, ap, home)
 
+    if a.cmd in ("history", "history-probe"):
+        return _history(a, ap, home)
+
     # record
     from .recorder import Recorder
     prepared = _prepare(a, ap, home)
@@ -133,6 +141,79 @@ def main(argv=None):
     print("recorder stopped: %s" % reason)
     print("report: python -m india_quant.broker.kotak report --date %s" % today)
     return 0 if not reason.startswith("auth") else 1
+
+
+def _latest_scrip_file(home):
+    files = sorted(Path(home).glob("*/instruments/nse_cm*.csv"))
+    return files[-1] if files else None
+
+
+def _history(a, ap, home):
+    """Kotak's historical candles into ../market_history/kotak (history.py). Only the access token is asked, hidden."""
+    from . import history as H
+    from . import instruments as I
+    symbols = [x.strip().upper() for x in (a.symbols or "").split(",") if x.strip()]
+    if a.symbols_file:
+        symbols += [x.strip().upper() for x in Path(a.symbols_file).read_text(encoding="utf-8").split() if x.strip()]
+    if a.top:
+        data_root = Path(a.data_root) if a.data_root else default_data_root()
+        if data_root is None:
+            ap.error("--top needs a readable --data-root")
+        from .. import universe as U
+        top, last, _ = top_symbols(data_root, a.top, U.Reference.from_qdata(data_root))
+        symbols += [x for x in top if x not in symbols]
+    indices = [x.strip() for x in (a.index or "").split(",") if x.strip()]
+    if a.cmd == "history-probe" and not symbols:
+        symbols = ["RELIANCE"]
+    if not symbols and not indices:
+        ap.error("history needs --symbols, --symbols-file, --top or --index")
+    store = Path(a.history_home) if a.history_home else H.DEFAULT_HOME
+    print("Kotak Neo historical data (market data only). Only the ACCESS TOKEN is needed (the one from the Neo app's "
+          "Trade API page); nothing you type is saved or shown.")
+    token = _ask("access token")
+    try:
+        client = H.Client(token)
+    except H.HistoryError as e:
+        print("refused: %s" % e)
+        return 1
+    del token
+    scrip = Path(a.scrip_file) if a.scrip_file else _latest_scrip_file(home)
+    if scrip is None:
+        try:
+            scrip = I.download(H.BASE_URL, client._token, "nse_cm", store / "instruments")
+        except Exception as e:
+            print("scrip master not available (%s): pass --scrip-file" % client._scrub(e))
+            return 1
+    refs, problems = I.resolve(scrip, symbols) if symbols else ([], {})
+    for sym, why in sorted(problems.items()):
+        print("  skipped %s: %s" % (sym, why))
+    targets = [(r.symbol, r.key) for r in refs] + [(x, "nse_cm|%s" % x) for x in indices]
+    if a.cmd == "history-probe":
+        out = []
+        for sym, neo in targets[:3]:
+            r = H.probe(client, neo, a.interval)
+            out.append(dict(r, symbol=sym))
+            print("%s %s: earliest window with data %s" % (sym, a.interval, r["earliest_window_with_data"]))
+            for w in r["windows"]:
+                print("   %s .. %s: %s" % w)
+        p = store / ("probe-%s-%s.json" % (a.interval, _today()))
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
+        print("written: %s (%d requests)" % (p, client.requests))
+        return 0
+    end = _dt.date.fromisoformat(a.date_to) if a.date_to else _today() - _dt.timedelta(days=1)
+    start = _dt.date.fromisoformat(a.date_from) if a.date_from else end - _dt.timedelta(days=int(a.years * 365))
+    print("fetching %d instruments, %s, %s .. %s, into %s" % (len(targets), a.interval, start, end, store / a.interval))
+    total, failed = 0, {}
+    for sym, neo in targets:
+        r = H.fetch(client, store, sym, neo, a.interval, start, end)
+        total += r["candles"]
+        if r["errors"]:
+            failed[sym] = r["errors"][:3]
+    print("done: %d candles, %d requests; %d instruments with errors" % (total, client.requests, len(failed)))
+    for sym, errs in failed.items():
+        print("  %s: %s" % (sym, errs[0]))
+    return 0 if total else 1
 
 
 def _preflight(a, ap, home):

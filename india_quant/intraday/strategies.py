@@ -321,6 +321,69 @@ class IntradayVWAPReclaim(RuleCandidate):
 
 
 
+def registry_decision(rule_obj, c, prior, prev_close=None):
+    """A registered intraday strategy's library rule on the day so far. -> (decision dict or None, note or None).
+    The day is laid out in 5-minute slots from 09:15 (None where no candle closed); a decision is returned only when the
+    rule's FIRST signal of the day is the candle that just closed. No 09:15 candle: no decision (no opening range and no
+    session VWAP from the open). Shared by the live shadow book (RegistryIntraday) and the research harness."""
+    today = _today(c, prior) + [c]
+    if _hm(today[0]["start"]) != 9 * 60 + 15:
+        return None, None
+    k_now = (_hm(c["start"]) - (9 * 60 + 15)) // 5
+    day = [None] * (k_now + 1)
+    for x in today:
+        k = (_hm(x["start"]) - (9 * 60 + 15)) // 5
+        if 0 <= k <= k_now:
+            day[k] = {"t": x["start"], "o": x["o"], "h": x["h"], "l": x["l"], "c": x["c"], "v": x["v"] or 0}
+    res = rule_obj.session_signal(day, {"prev_close": prev_close})
+    if res is None:
+        return None, None
+    k, stop, target_r, why = res[0], res[1], res[2], res[3]
+    if k != k_now:
+        return None, "first signalled at an earlier candle (slot %d), not now" % k
+    stop = int(stop / 0.05) * 0.05                                   # down onto the NSE tick grid
+    price = c["c"]
+    if stop >= price or (price - stop) / price < 0.0005:
+        return None, "stop %.2f too close to %.2f" % (stop, price)
+    return {"entry_ref": price, "stop": round(stop, 2), "target": round(price + target_r * (price - stop), 2),
+            "reason": why}, None
+
+
+def registry_rule(strategy_id):
+    """rule(candle, prior, params) for the research harness; params may carry prev_close_by_date {date: close}."""
+    from ..strategy import registry
+    obj = registry.get(strategy_id)
+
+    def rule(c, prior, p):
+        prev = (p.get("prev_close_by_date") or {}).get(c["start"].date())
+        return registry_decision(obj, c, prior, prev)[0]
+    rule.__name__ = "registry_%s" % strategy_id
+    return rule
+
+
+def opening_range_rule(c, prior, p):
+    """intraday_orb as a research rule: the first candle after the first `range_minutes` closing above their high; stop
+    at their low; target `target_r` (default 2) times the risk (the runtime's intraday_orb has no fixed target: its
+    exits come from the engine's defaults, so this is the closest testable form)."""
+    rm = int(p.get("range_minutes", 15))
+    day = _today(c, prior)
+    if not day or _hm(day[0]["start"]) != 9 * 60 + 15:
+        return None
+    first = day[0]["start"]
+    end = first + _dt.timedelta(minutes=rm)
+    rng = [x for x in day if x["start"] < end]
+    if c["start"] < end or len(rng) * TF_MIN[p.get("timeframe", "5m")] < rm:
+        return None
+    hi, lo = max(r["h"] for r in rng), min(r["l"] for r in rng)
+    if any(x["start"] >= end and x["c"] > hi for x in day) or c["c"] <= hi:
+        return None
+    risk = c["c"] - lo
+    if risk <= 0:
+        return None
+    return {"entry_ref": c["c"], "stop": round(lo, 2), "target": round(c["c"] + p.get("target_r", 2.0) * risk, 2),
+            "reason": "closed above the %d-minute range high %.2f" % (rm, hi)}
+
+
 class RegistryIntraday(IntradayCandleStrategy):
     """A REGISTERED intraday research strategy (india_quant.strategy.library: orb_15m, vwap_reclaim,
     intraday_mean_reversion, gap_and_go) run on live completed 5-minute candles. Its own session_signal(day, ctx) decides,
@@ -335,43 +398,22 @@ class RegistryIntraday(IntradayCandleStrategy):
         self.prev_close = dict(cfg.get("prev_close") or {})
         self.entered = {}
 
-    @staticmethod
-    def slot(start):
-        return (_hm(start) - (9 * 60 + 15)) // 5
-
     def decide(self, ev, c, prior, ctx):
-        if self.timeframe != "5m":
-            return [], []
-        today = _today(c, prior) + [c]
-        if _hm(today[0]["start"]) != 9 * 60 + 15:
-            return [], []              # no 09:15 candle (a late start): no opening range, no session VWAP from the open
-        if self.entered.get(ev.instrument_id) == c["start"].date():
+        if self.timeframe != "5m" or self.entered.get(ev.instrument_id) == c["start"].date():
             return [], []
         if ctx.held(self.id, ev.instrument_id) > 0 or ctx.working(self.id, ev.instrument_id):
             return [], []
-        k_now = self.slot(c["start"])
-        day = [None] * (k_now + 1)
-        for x in today:
-            k = self.slot(x["start"])
-            if 0 <= k <= k_now:
-                day[k] = {"t": x["start"], "o": x["o"], "h": x["h"], "l": x["l"], "c": x["c"], "v": x["v"] or 0}
-        res = self.rule.session_signal(day, {"prev_close": self.prev_close.get(ev.instrument_id)})
-        if res is None:
-            return [], []
-        k, stop, target_r, why = res[0], res[1], res[2], res[3]
-        self.entered[ev.instrument_id] = c["start"].date()          # the rule's first signal today: one decision a day
-        if k != k_now:
-            return [], ["%s: %s first signalled at an earlier candle (slot %d), not now: no entry" % (ev.instrument_id, self.id, k)]
-        stop = int(stop / 0.05) * 0.05                               # down onto the NSE tick grid
-        price = c["c"]
-        if stop >= price or (price - stop) / price < 0.0005:
-            return [], ["%s: %s stop %.2f too close to %.2f: refused" % (ev.instrument_id, self.id, stop, price)]
-        target = price + target_r * (price - stop)
+        d, note = registry_decision(self.rule, c, prior, self.prev_close.get(ev.instrument_id))
+        if note and "earlier candle" in note:
+            self.entered[ev.instrument_id] = c["start"].date()       # the rule's first signal today: one decision a day
+        if d is None:
+            return [], (["%s: %s %s" % (ev.instrument_id, self.id, note)] if note else [])
+        self.entered[ev.instrument_id] = c["start"].date()
         flat = min(self.rule.definition.p.get("flat_by", "15:15"), self.p.get("square_off", "15:10"))
-        return [Signal(self.id, ev.instrument_id, "BUY", ev.event_id, ev.ts, "%s: %s" % (self.id, why),
-                       stop_loss=round(stop, 2), qty=capped_qty(ctx, price, round(stop, 2)), product="MIS",
-                       sector=self.cfg.get("sector"), price=price, data_quality=self.quality(c),
-                       exit_spec=_exit_spec(price, round(stop, 2), round(target, 2), c["start"], self.timeframe, flat))], []
+        return [Signal(self.id, ev.instrument_id, "BUY", ev.event_id, ev.ts, "%s: %s" % (self.id, d["reason"]),
+                       stop_loss=d["stop"], qty=capped_qty(ctx, d["entry_ref"], d["stop"]), product="MIS",
+                       sector=self.cfg.get("sector"), price=d["entry_ref"], data_quality=self.quality(c),
+                       exit_spec=_exit_spec(d["entry_ref"], d["stop"], d["target"], c["start"], self.timeframe, flat))], []
 
 
 TYPES = {"intraday_test_breakout": IntradayTestBreakout, "intraday_orb": IntradayOpeningRange,

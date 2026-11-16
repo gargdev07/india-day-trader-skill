@@ -13,7 +13,7 @@ They need NSE cash-equity 5-minute OHLCV for the liquid universe over the develo
 | **Dhan** Data API | last 5 years of 1, 5, 15, 25 and 60 minute candles, so currently from about Nov 2021 | **Rs 499 + GST per month** | a Dhan account | personal use | no: starts about Nov 2021 |
 | **Upstox** Historical Candle V3 | minute candles **from January 2022**; 1 month per request for 1 to 15 minute intervals | free API with any Upstox plan (an Upstox account; an access token is required on every request) | an Upstox account; a login on your own machine | personal use | no: starts Jan 2022 |
 | Angel One SmartAPI | 5-minute history about 90 to 100 days per request; reported caps near 500 candles; reported rate-limit errors | free with an Angel account | an Angel account | personal use | unclear; not recommended for bulk history |
-| Kotak Neo (your broker) | No historical candle endpoint found in public documentation. A GitHub issue asking for one has no published answer. | free with the account | your Kotak login | per Kotak's terms | unknown. Ask `neo.api@kotak.com`. |
+| Kotak Neo (your broker) | **Corrected 16 Nov 2026:** the current SDK (kotakneoapi 3.0.13) documents `GET market-data/1.0/historical/details`, with 1-minute to weekly candles, 30 days per 5-minute request, and only the access token needed. Implemented in `india_quant/broker/kotak/history.py`; see docs/KOTAK_API_CAPABILITIES.md. | free with the account | your access token (hidden prompt) | per Kotak's terms | measured by `history-probe` |
 | NSE Data and Analytics (exchange tick and snapshot data) | full exchange history | exchange tariff, Rs lakhs per year | a data licence agreement | licensed | yes, but cost is out of proportion for three rejected-family strategies |
 
 Sources:

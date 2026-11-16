@@ -176,6 +176,57 @@ def summary(trades, skipped, sessions, symbols):
             "verdict": verdict}
 
 
+REGISTRY_INTRADAY = ("orb_15m", "vwap_reclaim", "intraday_mean_reversion", "gap_and_go")
+ALL_INTRADAY = ("intraday_orb", "intraday_orb_volume", "intraday_vwap_reclaim") + REGISTRY_INTRADAY
+
+
+def strategy_params(strategy_id, intraday_cfg=None):
+    """(rule, params) for any of the seven intraday strategies: the runtime's candidates, intraday_orb, and the four
+    registered library strategies (their own session_signal, through strategies.registry_rule)."""
+    if strategy_id in REGISTRY_INTRADAY:
+        return S.registry_rule(strategy_id), {"timeframe": "5m"}
+    if strategy_id == "intraday_orb":
+        from .runtime import load_intraday_config
+        cfg = intraday_cfg or load_intraday_config()
+        s = [x for x in cfg["strategies"] if x["id"] == strategy_id][0]
+        return S.opening_range_rule, dict(s.get("params") or {}, timeframe=s["timeframe"], target_r=2.0)
+    return candidate_params(strategy_id, intraday_cfg)
+
+
+def previous_closes_by_date(symbols, data_root):
+    """{symbol: {date: the previous session's NSE close}} from qdata (read only), for gap_and_go. {} when unreadable."""
+    p = Path(data_root) / "processed" / "cash_eq_adjusted.parquet" if data_root else None
+    if p is None or not p.exists() or not symbols:
+        return {}
+    import pyarrow as pa
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+    t = pq.read_table(p, columns=["date", "symbol", "close_raw"])
+    t = t.filter(pc.is_in(t["symbol"], value_set=pa.array(sorted(symbols)))).to_pydict()
+    rows = {}
+    for d, s, c in zip(t["date"], t["symbol"], t["close_raw"]):
+        rows.setdefault(s, []).append((d, c))
+    out = {}
+    for s, xs in rows.items():
+        xs.sort()
+        out[s] = {xs[i][0]: xs[i - 1][1] for i in range(1, len(xs))}
+    return out
+
+
+def backtest_by_symbol(rule, params, data, prev_closes=None, **kw):
+    """backtest(), with each symbol's previous closes in params (gap_and_go needs them)."""
+    trades, skipped = [], []
+    for sym, days in sorted(data.items()):
+        p = dict(params, prev_close_by_date=(prev_closes or {}).get(sym, {}))
+        for d, bars in sorted(days.items()):
+            t = simulate_day(rule, p, bars, **kw)
+            if t is None:
+                continue
+            t["symbol"] = sym
+            (skipped if "skipped" in t else trades).append(t)
+    return trades, skipped
+
+
 def candidate_params(strategy_id, intraday_cfg=None):
     from .runtime import load_intraday_config
     cfg = intraday_cfg or load_intraday_config()

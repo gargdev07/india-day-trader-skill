@@ -154,8 +154,10 @@ def main(argv=None):
 
     if a.cmd == "research":
         rp = argparse.ArgumentParser(prog="python -m india_quant.intraday research")
-        for opt in ("--symbols", "--data-root", "--strategy", "--offline"):
+        for opt in ("--symbols", "--data-root", "--strategy", "--offline", "--history-home"):
             rp.add_argument(opt)
+        rp.add_argument("--source", choices=["yahoo", "kotak"], default="yahoo",
+                        help="kotak: Kotak Neo's own 5-minute history (python -m india_quant.broker.kotak history)")
         rp.add_argument("--top", type=int)
         r_args = rp.parse_args(rest)
         for k, v in vars(r_args).items():
@@ -172,19 +174,24 @@ def main(argv=None):
             syms, last, dropped = top_symbols(root, a.top or 40, U.Reference.from_qdata(root))
             print("universe: the %d classified equities with the largest traded value on %s (%d skipped: %s)" % (
                 len(syms), last, len(dropped), ", ".join(dropped) or "none"))
-        data, problems = RS.load_days(syms, offline=a.offline)
+        if a.source == "kotak":
+            from ..broker.kotak import history as KH
+            data, problems = KH.load_days(Path(a.history_home) if a.history_home else KH.DEFAULT_HOME, syms)
+        else:
+            data, problems = RS.load_days(syms, offline=a.offline)
         for s, why in problems.items():
             print("no data for %s: %s" % (s, why))
         sessions = len({d for days in data.values() for d in days})
         out = {}
-        ids = [a.strategy] if a.strategy else sorted(S_ids())
+        ids = [a.strategy] if a.strategy else (list(RS.ALL_INTRADAY) if a.source == "kotak" else sorted(S_ids()))
+        prev = RS.previous_closes_by_date(list(data), Path(a.data_root) if a.data_root else default_data_root())
         for sid in ids:
-            rule, params = RS.candidate_params(sid)
-            trades, skipped = RS.backtest(rule, params, data)
+            rule, params = RS.strategy_params(sid)
+            trades, skipped = RS.backtest_by_symbol(rule, params, data, prev)
             out[sid] = RS.summary(trades, skipped, sessions, len(data))
             print("%s: %s" % (sid, json.dumps(out[sid], default=str)))
         from ..data.atomic import publish_text
-        p = home / "research" / ("candidates-%s.json" % _dt.date.today())
+        p = home / "research" / ("candidates-%s%s.json" % ("kotak-" if a.source == "kotak" else "", _dt.date.today()))
         publish_text(p, json.dumps(out, indent=1, default=str))
         print("written: %s (research only: nothing is approved)" % p)
         return 0
