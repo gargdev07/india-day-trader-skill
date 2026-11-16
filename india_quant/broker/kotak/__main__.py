@@ -203,7 +203,14 @@ def _history(a, ap, home):
         print("written: %s (%d requests)" % (p, client.requests))
         return 0
     end = _dt.date.fromisoformat(a.date_to) if a.date_to else _today() - _dt.timedelta(days=1)
-    start = _dt.date.fromisoformat(a.date_from) if a.date_from else end - _dt.timedelta(days=int(a.years * 365))
+    if a.date_from == "auto":             # probe how far back Kotak serves this interval, then fetch from there
+        floor = end - _dt.timedelta(days=int(a.years * 365))
+        r = H.probe(client, targets[0][1], a.interval, today=end)
+        earliest = r["earliest_window_with_data"]
+        print("probe on %s: earliest window with data %s" % (targets[0][0], earliest))
+        start = max(earliest, floor) if earliest else end - _dt.timedelta(days=730)
+    else:
+        start = _dt.date.fromisoformat(a.date_from) if a.date_from else end - _dt.timedelta(days=int(a.years * 365))
     print("fetching %d instruments, %s, %s .. %s, into %s" % (len(targets), a.interval, start, end, store / a.interval))
     total, failed, skipped = 0, {}, 0
     for sym, neo in targets:
