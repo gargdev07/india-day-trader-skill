@@ -1,0 +1,602 @@
+{
+ "by_strategy": [
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "fill_audit": 1,
+    "reference": 1,
+    "revision_development": 5,
+    "survivorship_check": 1
+   },
+   "revision_reruns": 5,
+   "strategy": "breakout_20d@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "development": 1,
+    "revision_development": 1
+   },
+   "revision_reruns": 1,
+   "strategy": "breakout_20d@2",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "fill_audit": 1,
+    "reference": 1,
+    "revision_development": 5,
+    "survivorship_check": 1
+   },
+   "revision_reruns": 5,
+   "strategy": "bull_flag@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "development": 1,
+    "revision_development": 1
+   },
+   "revision_reruns": 1,
+   "strategy": "bull_flag@2",
+   "trials": 1
+  },
+  {
+   "records": {
+    "development": 1,
+    "revision_development": 2,
+    "revision_validation": 2,
+    "validation": 1
+   },
+   "revision_reruns": 4,
+   "strategy": "frog_in_pan@1",
+   "trials": 9
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "development": 1,
+    "fill_audit": 1,
+    "revision_development": 3
+   },
+   "revision_reruns": 3,
+   "strategy": "fut_basis_carry@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "development": 1,
+    "fill_audit": 1,
+    "revision_development": 3,
+    "revision_validation": 3,
+    "validation": 1
+   },
+   "revision_reruns": 6,
+   "strategy": "fut_basis_reversion@1",
+   "trials": 9
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "development": 1,
+    "fill_audit": 1,
+    "revision_development": 4
+   },
+   "revision_reruns": 4,
+   "strategy": "fut_donchian@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "development": 1,
+    "fill_audit": 1,
+    "revision_development": 4
+   },
+   "revision_reruns": 4,
+   "strategy": "fut_rsi2@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "development": 1,
+    "fill_audit": 1,
+    "revision_development": 4
+   },
+   "revision_reruns": 4,
+   "strategy": "fut_tsmom@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "development": 1,
+    "fill_audit": 1,
+    "revision_development": 4,
+    "revision_validation": 4,
+    "validation": 1
+   },
+   "revision_reruns": 8,
+   "strategy": "fut_turn_of_month@1",
+   "trials": 9
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "development": 1,
+    "fill_audit": 1,
+    "revision_development": 3,
+    "revision_validation": 3,
+    "validation": 1
+   },
+   "revision_reruns": 6,
+   "strategy": "fut_vol_breakout@1",
+   "trials": 9
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "development": 1,
+    "fill_audit": 1,
+    "revision_development": 3
+   },
+   "revision_reruns": 3,
+   "strategy": "fut_weekly_momentum@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "exploratory": 1,
+    "preregistration": 1
+   },
+   "revision_reruns": 0,
+   "strategy": "gap_and_go",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "not_testable": 1
+   },
+   "revision_reruns": 0,
+   "strategy": "gap_and_go@1",
+   "trials": 0
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "fill_audit": 1,
+    "reference": 1,
+    "revision_development": 5,
+    "survivorship_check": 1
+   },
+   "revision_reruns": 5,
+   "strategy": "high52_trend@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "development": 1,
+    "validation": 1
+   },
+   "revision_reruns": 0,
+   "strategy": "high52_trend@2",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "not_testable": 1
+   },
+   "revision_reruns": 0,
+   "strategy": "intraday_mean_reversion@1",
+   "trials": 0
+  },
+  {
+   "records": {
+    "development": 1,
+    "revision_development": 2,
+    "revision_validation": 1
+   },
+   "revision_reruns": 3,
+   "strategy": "low_volatility@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "development": 1,
+    "revision_development": 2,
+    "revision_validation": 2,
+    "validation": 1
+   },
+   "revision_reruns": 4,
+   "strategy": "lowvol_momentum@1",
+   "trials": 9
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "fill_audit": 1,
+    "reference": 1,
+    "revision_development": 5,
+    "survivorship_check": 1
+   },
+   "revision_reruns": 5,
+   "strategy": "momentum_12_1@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "development": 1,
+    "validation": 1
+   },
+   "revision_reruns": 0,
+   "strategy": "momentum_12_1@2",
+   "trials": 1
+  },
+  {
+   "records": {
+    "development": 1,
+    "validation": 1
+   },
+   "revision_reruns": 0,
+   "strategy": "momentum_12_1@3",
+   "trials": 9
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "development": 1,
+    "revision_development": 3
+   },
+   "revision_reruns": 3,
+   "strategy": "opt_breakout_long_weekly@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "development": 1,
+    "revision_development": 5,
+    "revision_validation": 4,
+    "validation": 1
+   },
+   "revision_reruns": 9,
+   "strategy": "opt_bull_put_spread@1",
+   "trials": 9
+  },
+  {
+   "records": {
+    "development": 1,
+    "holdout": 1,
+    "holdout_opened": 1,
+    "validation": 1
+   },
+   "revision_reruns": 0,
+   "strategy": "opt_bull_put_spread@2",
+   "trials": 9
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "development": 1,
+    "revision_development": 3
+   },
+   "revision_reruns": 3,
+   "strategy": "opt_expiry_day_condor@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "development": 1,
+    "revision_development": 3
+   },
+   "revision_reruns": 3,
+   "strategy": "opt_expiry_straddle@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "development": 1,
+    "revision_development": 5
+   },
+   "revision_reruns": 5,
+   "strategy": "opt_monthly_condor@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "development": 1,
+    "revision_development": 5
+   },
+   "revision_reruns": 5,
+   "strategy": "opt_straddle_low_iv@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "development": 1,
+    "revision_development": 4
+   },
+   "revision_reruns": 4,
+   "strategy": "opt_tsmom_debit_spread@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "development": 1,
+    "revision_development": 4
+   },
+   "revision_reruns": 4,
+   "strategy": "opt_tsmom_long_option@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "development": 1,
+    "revision_development": 4
+   },
+   "revision_reruns": 4,
+   "strategy": "opt_weekly_condor@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "not_testable": 1
+   },
+   "revision_reruns": 0,
+   "strategy": "orb_15m@1",
+   "trials": 0
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "fill_audit": 1,
+    "reference": 1,
+    "revision_development": 5,
+    "survivorship_check": 1
+   },
+   "revision_reruns": 5,
+   "strategy": "oversold@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "development": 1,
+    "revision_development": 1,
+    "revision_validation": 1
+   },
+   "revision_reruns": 2,
+   "strategy": "oversold@2",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "fill_audit": 1,
+    "reference": 1,
+    "revision_development": 5,
+    "survivorship_check": 1
+   },
+   "revision_reruns": 5,
+   "strategy": "oversold_bounce@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "development": 1,
+    "revision_development": 1,
+    "revision_validation": 1
+   },
+   "revision_reruns": 2,
+   "strategy": "oversold_bounce@2",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "fill_audit": 1,
+    "reference": 1,
+    "revision_development": 5,
+    "survivorship_check": 1
+   },
+   "revision_reruns": 5,
+   "strategy": "reclaim_ma20@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "development": 1,
+    "revision_development": 1
+   },
+   "revision_reruns": 1,
+   "strategy": "reclaim_ma20@2",
+   "trials": 1
+  },
+  {
+   "records": {
+    "development": 1,
+    "revision_development": 2,
+    "revision_validation": 2,
+    "validation": 1
+   },
+   "revision_reruns": 4,
+   "strategy": "residual_momentum@1",
+   "trials": 9
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "development": 1,
+    "fill_audit": 1,
+    "revision_development": 5,
+    "revision_validation": 5,
+    "survivorship_check": 1,
+    "validation": 1
+   },
+   "revision_reruns": 10,
+   "strategy": "rs_momentum@1",
+   "trials": 9
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "fill_audit": 1,
+    "reference": 1,
+    "revision_development": 5,
+    "survivorship_check": 1
+   },
+   "revision_reruns": 5,
+   "strategy": "rsi2_trend@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "development": 1,
+    "fill_audit": 1,
+    "revision_development": 5,
+    "survivorship_check": 1
+   },
+   "revision_reruns": 5,
+   "strategy": "rvol_breakout@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "development": 1,
+    "fill_audit": 1,
+    "revision_development": 5,
+    "revision_validation": 5,
+    "survivorship_check": 1,
+    "validation": 1
+   },
+   "revision_reruns": 10,
+   "strategy": "sector_momentum@1",
+   "trials": 9
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "development": 1,
+    "fill_audit": 1,
+    "revision_development": 5,
+    "revision_validation": 5,
+    "survivorship_check": 1,
+    "validation": 1
+   },
+   "revision_reruns": 10,
+   "strategy": "trend_pullback@1",
+   "trials": 9
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "cost_reconciliation": 1,
+    "development": 1,
+    "fill_audit": 1,
+    "revision_development": 6,
+    "survivorship_check": 1
+   },
+   "revision_reruns": 6,
+   "strategy": "volatility_expansion@1",
+   "trials": 1
+  },
+  {
+   "records": {
+    "causality_audit": 1,
+    "not_testable": 1
+   },
+   "revision_reruns": 0,
+   "strategy": "vwap_reclaim@1",
+   "trials": 0
+  }
+ ],
+ "chain_trials": 140,
+ "families": [
+  "breakout_20d",
+  "bull_flag",
+  "frog_in_pan",
+  "fut_basis_carry",
+  "fut_basis_reversion",
+  "fut_donchian",
+  "fut_rsi2",
+  "fut_tsmom",
+  "fut_turn_of_month",
+  "fut_vol_breakout",
+  "fut_weekly_momentum",
+  "gap_and_go",
+  "high52_trend",
+  "low_volatility",
+  "lowvol_momentum",
+  "momentum_12_1",
+  "opt_breakout_long_weekly",
+  "opt_bull_put_spread",
+  "opt_expiry_day_condor",
+  "opt_expiry_straddle",
+  "opt_monthly_condor",
+  "opt_straddle_low_iv",
+  "opt_tsmom_debit_spread",
+  "opt_tsmom_long_option",
+  "opt_weekly_condor",
+  "oversold",
+  "oversold_bounce",
+  "reclaim_ma20",
+  "residual_momentum",
+  "rs_momentum",
+  "rsi2_trend",
+  "rvol_breakout",
+  "sector_momentum",
+  "trend_pullback",
+  "volatility_expansion"
+ ],
+ "last_record": "E00335",
+ "off_chain": [
+  {
+   "label": "news-aware filter variants (A is the baseline, already counted)",
+   "source": "research/batch3/news_aware_results.json",
+   "trials": 119
+  },
+  {
+   "label": "intraday strategies on Kotak 5-minute bars, 2024-11 to 2026-11 (gap_and_go is E00334)",
+   "source": "docs/completion/INTRADAY_KOTAK_BACKTEST_2026-11-16.md",
+   "trials": 6
+  }
+ ],
+ "off_chain_trials": 125,
+ "records": 335,
+ "strategy_families": 35,
+ "strategy_keys_looked_at": 44,
+ "total_trials": 265
+}

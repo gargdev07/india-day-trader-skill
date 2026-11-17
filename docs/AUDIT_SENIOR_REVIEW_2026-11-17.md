@@ -390,3 +390,36 @@ That is what most professionals would be proud of.
 | 10 | Only after a strategy passes the holdout and 3+ months of parity: a SEBI-compliant live path with tiny real size | Not before |
 
 Steps 1 to 5 are research and can run while the market is open. They touch no live process.
+
+---
+
+## Errata (added 17 Nov 2026, after a re-check)
+
+The text above is kept as written. A re-check against the code, the experiment records, the Kotak data on disk and
+outside sources (`docs/FIX_PLAN_2026-11-17.md`, Part A) found these mistakes and gaps:
+
+1. **"The untouched Nov 2025 – Oct 2026 holdout" is wrong for options.** `research/experiments.jsonl` records E00326
+   (`holdout_opened`) and E00327 (`holdout`) for opt_bull_put_spread@2, which failed (8 trades against a minimum of 15).
+   The options holdout is spent. No recorded run has read the cash or futures holdout.
+2. **"2 years of Kotak 5-minute bars" is out of date.** `market_history/kotak/5min` holds 261 symbols, and 219 of them go
+   back to 22 Nov 2021. gap_and_go's time-unseen Sample A (before 15 Nov 2024) is available.
+3. **"They also lose before costs" is not exact for one strategy.** intraday_orb_volume is +0.004 R gross, which is about
+   zero, not negative. The other five intraday strategies are negative before costs.
+4. **"Most of them were using exactly these rules" is unsupported.** SEBI's studies do not say which rules traders used.
+   The sentence is withdrawn.
+5. **Smaller defect (d) is overstated.** intraday_test_breakout trades only TESTCO and TESTTHIN, and only while
+   `allow_test_strategy` is true (`engine/activation.py`). It cannot trade a real symbol: housekeeping, not a defect.
+6. **Item 1 is slightly overstated.** `stats.performance` already reports drawdown, Sharpe and exposure in R. What is
+   missing is the same in rupees on one shared capital, plus a benchmark.
+7. **"About 90 % infrastructure" and "50 overlapping positions" are estimates, not measurements.**
+8. **Item 9 understated the cost problem.** Kotak Neo's Trade Free plan charges ₹0 brokerage on orders placed through the
+   Trade API. Through the app it charges: intraday ₹10 or 0.05 % (the lower); delivery 0.20 % an order; F&O ₹10 an
+   order. The order channel changes a strategy's costs; the Zerodha schedule fits neither channel.
+9. **Missed: SEBI's retail-algo rules,** in full force since 1 Apr 2026. Algo market orders become limit orders with a
+   protection price, and API access needs a whitelisted static IP. The paper broker still fills true market orders.
+10. **Missed: Kotak Neo's own Backtesting tool.** It tests options structures only, on Nifty and Bank Nifty, on the web
+    platform. It cannot test the equity or intraday strategies; it can cross-check option results.
+11. **Missed: a conflict on bracket and cover orders.** `docs/KOTAK_API_CAPABILITIES.md` says they were discontinued on
+    1 Apr 2026, but Kotak's API page still lists them. To be checked before any live path relies on them.
+12. **Open: the closing-auction timing** may change from 7 Dec 2026 (a Kotak Neo item announces a 10-minute session).
+    To be checked against NSE's circular before then.
