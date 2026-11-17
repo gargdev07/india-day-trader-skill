@@ -22,8 +22,8 @@ How it works (deterministic, no look-ahead):
   * prices are split/bonus-adjusted throughout (the engine's own series), so value = shares x price is consistent.
 
 Limits ("profiles"):
-  live      the live daily engine's limits, read from config/engine/engine.json and config/risk/limits.json (strictest
-            of the two where both set one). What the paper engine would really have allowed.
+  live      the account's limits from config/limits/portfolio.json (the one source the live engine reads), sized and
+            gated exactly as the engine does. What the paper engine would really have allowed.
   protocol  the research protocol's sizing (Rs 1,000 risk, 75 % position cap), but on one shared cash balance.
 
 Benchmarks over the same sessions: the Nifty 50 price index (Yahoo ^NSEI, no dividends) and NIFTYBEES (an investable
@@ -56,21 +56,15 @@ def _json(path):
 
 
 def live_limits(repo=REPO):
-    """The live daily engine's sizing and portfolio limits, strictest of engine.json and limits.json."""
-    eng = _json(repo / "config" / "engine" / "engine.json")
-    lim = _json(repo / "config" / "risk" / "limits.json")
-    r = eng["risk"]
-    return {
-        "profile": "live",
-        "risk_per_trade_pct": eng["execution"]["sizing_risk_pct"],
-        "max_position_pct": min(r["max_position_pct"], 100.0),
-        "max_order_value": r["max_order_value"],
-        "max_positions": min(r["max_concurrent_positions"], lim["max_open_positions"]),
-        "max_open_risk_pct": min(r["max_total_risk_pct"], lim["max_open_risk_pct"]),
-        "max_gross_exposure_pct": min(r["max_total_exposure_pct"], lim["max_gross_exposure_pct"]),
-        "min_cash_buffer_pct": lim["min_cash_buffer_pct"],
-        "sources": ["config/engine/engine.json", "config/risk/limits.json"],
-    }
+    """The live engine's limits, from the ONE shared file (config/limits/portfolio.json, india_quant.limits), sized and
+    gated exactly as the engine does (engine_parity): the engine's sizing rule, percentages of the fixed starting
+    capital, and a gate that is full REJECTS the order instead of shrinking it."""
+    from .. import config as _cfg
+    from .. import limits as L
+    shared = L.load(repo / "config")
+    eng = _cfg.load("engine/engine.json", repo / "config")
+    return dict(shared, profile="live", engine_parity=True, max_order_qty=eng["risk"]["max_order_qty"],
+                risk_per_trade_pct=shared["sizing_risk_pct"], sources=["config/limits/portfolio.json"])
 
 
 def protocol_limits(repo=REPO):
@@ -200,7 +194,9 @@ def simulate(trades, closes, calendar, limits, capital=100000.0, schedule="zerod
                 why = "entry at or below the stop"
             elif limits["max_positions"] is not None and len(open_pos) >= limits["max_positions"]:
                 why = "position count full (%d)" % limits["max_positions"]
-            if why is None:
+            if why is None and limits.get("engine_parity"):
+                shares, binding, why = _engine_size(t, risk_ps, limits, capital, cash, open_risk, gross)
+            elif why is None:
                 eq = equity_prev
                 caps = {"risk": eq * limits["risk_per_trade_pct"] / 100.0 / risk_ps,
                         "position cap": eq * limits["max_position_pct"] / 100.0 / t["entry"],
@@ -249,6 +245,31 @@ def simulate(trades, closes, calendar, limits, capital=100000.0, schedule="zerod
         counts.append(len(open_pos))
     return {"equity": equity_series, "fills": fills, "refused": refused, "positions": counts, "cash_end": cash,
             "costs": round(costs_total, 2), "traded_value": round(traded_value, 2), "open_at_end": len(open_pos)}
+
+
+def _engine_size(t, risk_ps, L_, capital, cash, open_risk, gross):
+    """The live engine's way (engine/engine.py _size, engine/risk.py, risk/engine.py): size by the one sizing rule, then
+    reject when a gate is full. Percentages of the starting capital, as the engine's state.capital. -> (shares, binding,
+    reason or None)."""
+    from .. import limits as L
+    shares = L.position_size(capital, t["entry"], t["stop"], L_, L_.get("max_order_qty"))
+    if shares < 1:
+        return 0, None, "no whole share fits (sizing)"
+    value, risk = shares * t["entry"], shares * risk_ps
+    caps = {"risk": capital * L_["sizing_risk_pct"] / 100.0 / risk_ps,
+            "position cap": capital * L_["max_position_pct"] / 100.0 / t["entry"],
+            "largest order": L_["max_order_value"] / t["entry"]}
+    binding = min(caps, key=caps.get)
+    pct = lambda x: 100.0 * x / capital                       # noqa: E731
+    if pct(gross + value) > min(L_["max_gross_exposure_pct"], L_["max_strategy_exposure_pct"]):
+        return 0, None, "exposure cap full (%s %%)" % min(L_["max_gross_exposure_pct"], L_["max_strategy_exposure_pct"])
+    if pct(open_risk + risk) > min(L_["max_open_risk_pct"], L_["max_strategy_risk_pct"]):
+        return 0, None, "open-risk cap full (%s %%)" % min(L_["max_open_risk_pct"], L_["max_strategy_risk_pct"])
+    if pct(risk) > L_["max_risk_per_trade_pct"]:
+        return 0, None, "risk per trade over the limit"
+    if value * 1.002 > cash - capital * L_["min_cash_buffer_pct"] / 100.0:
+        return 0, None, "cash below the buffer"
+    return shares, binding, None
 
 
 # ---------------------------------------------------------------- metrics
@@ -433,8 +454,9 @@ def render(results, capital=100000.0):
         "under each limits profile; trades that do not fit are refused. Costs: `zerodha_nse`, dated, per order. "
         "**This is a re-scoring of recorded runs, not a protocol stage: no status moves on it.**" % format(int(capital), ","),
         "",
-        "* **live**: the paper engine's own limits (`config/engine/engine.json` + `config/risk/limits.json`): what the "
-        "live engine would really have allowed.",
+        "* **live**: the account's limits from `config/limits/portfolio.json` (the one source the engine, the paper broker "
+        "and the intraday runtime also read), sized and gated exactly as the engine does: what it would really have "
+        "allowed.",
         "* **protocol**: the research sizing (Rs 1,000 risk, 75 % position cap) on one shared cash balance.",
         "* Benchmarks over the same sessions: Nifty 50 price index (no dividends) and NIFTYBEES (investable, split "
         "corrected).",

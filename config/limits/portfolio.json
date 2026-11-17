@@ -1,0 +1,15 @@
+{
+ "version": "1",
+ "decided": "2026-11-18 by the user: 10 names x 10 % (fix plan B2). The other values are the limits in force before, unchanged.",
+ "note": "THE ONLY SOURCE of the account's sizing and portfolio limits, as a percent of capital unless named otherwise. Read by the daily engine (config/engine/engine.json), the paper broker (config/risk/limits.json), the intraday runtime and the research portfolio simulator through india_quant.limits; those files must not repeat these keys. Limits reject new risk; they never block getting out.",
+ "max_positions": 10,
+ "max_position_pct": 10.0,
+ "max_gross_exposure_pct": 100.0,
+ "sizing_risk_pct": 0.5,
+ "max_risk_per_trade_pct": 1.0,
+ "max_open_risk_pct": 3.0,
+ "max_strategy_exposure_pct": 40.0,
+ "max_strategy_risk_pct": 2.0,
+ "max_order_value": 50000.0,
+ "min_cash_buffer_pct": 10.0
+}

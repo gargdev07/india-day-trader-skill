@@ -131,7 +131,7 @@ and the drawdown are under their limits.
   - It is not profitable or approved; it is a fixed rule for exercising the engine.
 - **Research strategies** load only with status `PAPER_APPROVED` or `PAPER_ACTIVE`. **None has that status**, so none trades.
   - When one does, a per-stock daily strategy runs on `CLOSE` events through its own `prepare` / `signal_at`. The stop comes
-    from `exit_plan`, and the engine sizes the order at `execution.sizing_risk_pct` of capital.
+    from `exit_plan`, and the engine sizes the order with `india_quant.limits.position_size` (`sizing_risk_pct` of capital at the stop, capped by the position limit; `config/limits/portfolio.json`).
   - Their entries carry the strategy's own exit plan, and the exit manager applies it and their exit rule (Phase 2 below).
 
 ## Running it

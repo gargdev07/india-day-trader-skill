@@ -19,7 +19,6 @@ import datetime as _dt
 import logging
 
 from ..engine.models import Signal
-from ..risk import engine as RE
 
 
 def capped_qty(ctx, price, stop):
@@ -30,11 +29,11 @@ def capped_qty(ctx, price, stop):
     e = getattr(ctx, "e", None)
     if e is None or stop is None or not price:
         return None
+    from .. import limits as L                                 # the one sizing rule (fix plan B2)
     cap = e.broker.state.capital or 0.0
-    risk = e.cfg["risk"]
-    room = min(risk["max_order_value"], cap * risk["max_position_pct"] / 100.0)
-    units = RE.size_by_risk(cap, e.cfg["execution"]["sizing_risk_pct"], price, stop, max_notional=room)
-    return min(units, risk["max_order_qty"]) or None
+    shared = {k: e.cfg["risk"][n] for k, n in L.ENGINE_RISK.items()}
+    shared.update({k: e.cfg["execution"][n] for k, n in L.ENGINE_EXECUTION.items()})
+    return L.position_size(cap, price, stop, shared, e.cfg["risk"]["max_order_qty"]) or None
 
 log = logging.getLogger("india_quant.intraday")
 

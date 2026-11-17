@@ -46,7 +46,9 @@ CHRONOLOGY = ("out of order", "from the future", "stale")     # refusals that me
 
 
 def load_config():
-    return config.load("engine/engine.json")
+    """config/engine/engine.json, its sizing and portfolio limits filled from config/limits/portfolio.json."""
+    from .. import limits as L
+    return L.engine_config(config.load("engine/engine.json"))
 
 
 class SimClock:
@@ -539,8 +541,10 @@ class Engine:
         cap = self.broker.state.capital or 0.0
         if sig.side == "SELL" or sig.stop_loss is None:
             return 0
-        units = RE.size_by_risk(cap, self.cfg["execution"]["sizing_risk_pct"], ev.price, sig.stop_loss)
-        return min(units, self.cfg["risk"]["max_order_qty"])
+        from .. import limits as L                             # the one sizing rule (fix plan B2)
+        shared = {k: self.cfg["risk"][n] for k, n in L.ENGINE_RISK.items()}
+        shared.update({k: self.cfg["execution"][n] for k, n in L.ENGINE_EXECUTION.items()})
+        return L.position_size(cap, ev.price, sig.stop_loss, shared, self.cfg["risk"]["max_order_qty"])
 
     def _reducing(self, order):
         pos = self.broker.state.positions.get(order.instrument_id)

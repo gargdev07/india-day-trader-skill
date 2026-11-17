@@ -3,13 +3,6 @@
  "note": "The paper engine (india_quant.engine, docs/PAPER_ENGINE.md). Paper only. The engine risk gate runs before the paper broker's portfolio limits (config/risk/limits.json), and both apply to every order. The test strategy is for exercising the engine: it has no research record and is never approved; it may trade only TEST* instruments.",
  "risk": {
   "max_order_qty": 1000,
-  "max_order_value": 50000.0,
-  "max_position_pct": 20.0,
-  "max_strategy_exposure_pct": 40.0,
-  "max_total_exposure_pct": 80.0,
-  "max_strategy_risk_pct": 2.0,
-  "max_total_risk_pct": 3.0,
-  "max_concurrent_positions": 5,
   "max_event_age_seconds": 5,
   "eligible_kinds": ["cash"],
   "blocked_instruments": [],
@@ -17,7 +10,6 @@
   "test_instrument_prefix": "TEST"
  },
  "execution": {
-  "sizing_risk_pct": 0.5,
   "max_order_age_seconds": 172800
  },
  "registry_statuses": ["PAPER_APPROVED", "PAPER_ACTIVE"],

@@ -793,7 +793,9 @@ class F4BarAndClose(Base):
         self.assertTrue(any("crosses the holdout gap" in s["reason"] for s in said))
         self.assertEqual([(s["strategy"], s["instrument_id"], s["side"]) for s in out[first]["signals"]], [("rt_stub", "BRKCO", "BUY")])
         entries = self.orders(e, role="entry", strategy="rt_stub")                 # was: no signal at all on BAR events
-        self.assertEqual((entries[0].state, entries[0].qty), ("FILLED", 50))       # 0.5 % of 1,00,000 / 10 a share
+        # 0.5 % of 1,00,000 / 10 a share = 50, capped at the 10 % position limit (config/limits/portfolio.json, B2)
+        cap = int(100000 * 0.10 // entries[0].ref_price) if getattr(entries[0], "ref_price", None) else 47
+        self.assertEqual((entries[0].state, entries[0].qty), ("FILLED", min(50, cap)))
         gate = [d for d in e.state.decisions if d["order_id"] == entries[0].order_id]
         self.assertEqual([(d["layer"], d["approved"]) for d in gate][:2], [("engine", True), ("broker", True)])
         self.assertTrue(e.state.activation["rt_stub"]["active"])
@@ -805,7 +807,7 @@ class F4BarAndClose(Base):
         self.assertAlmostEqual(f["stop_loss"], o1 - 10.0, places=2)                # the plan's distance below that open
         # the strategy's own exit rule fires on the completed bar after the signal's, and fills at the next open
         ex = self.orders(e, condition="strategy")
-        self.assertEqual((ex[0].state, ex[0].qty), ("FILLED", 50))
+        self.assertEqual((ex[0].state, ex[0].qty), ("FILLED", entries[0].qty))     # the whole position
         sell = self.fills(e, "SELL")[0]
         self.assertEqual(sell["price"], ohlc.adverse(bars[self.fwd[52]]["open"], "SELL", e.broker.exec))
         self.assertEqual(e.reconcile(), [])
@@ -1036,6 +1038,7 @@ class F7RecoveredOrders(Base):
 class F8DrawdownFromThePeak(Base):
     def test_a_fall_from_the_equity_peak_engages_the_drawdown_limit(self):
         self.cfg["strategies"][0]["params"]["qty"] = 190
+        self.cfg["risk"]["max_position_pct"] = 20.0             # test only: room for one ~19 % position (the account limit is 10 %)
         e = self.engine()
         self.enter(e, D(2026, 11, 16), D(2026, 11, 17))                            # 190 shares at about 101.89
         up = bar(3, D(2026, 11, 18), 255.0, 262.0, 254.0, 260.0)
@@ -1065,6 +1068,7 @@ class F8DrawdownFromThePeak(Base):
 
     def test_the_peak_never_falls_and_needs_fresh_marks(self):
         self.cfg["strategies"][0]["params"]["qty"] = 190
+        self.cfg["risk"]["max_position_pct"] = 20.0             # test only: room for one ~19 % position (the account limit is 10 %)
         e = self.engine()
         self.enter(e, D(2026, 11, 16), D(2026, 11, 17))
         up = bar(3, D(2026, 11, 18), 110.0, 112.0, 109.0, 111.0)

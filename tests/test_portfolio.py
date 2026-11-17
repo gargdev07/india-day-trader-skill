@@ -2,7 +2,6 @@
 
 import datetime as dt
 import gzip
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -84,14 +83,20 @@ class Limits(unittest.TestCase):
         sim = P.simulate([trade(0, "AAA", 0, 2, 100, 99, 100)], flat("AAA", 100), D, lim)
         self.assertLessEqual(sim["fills"][0]["shares"] * 100, 90000)
 
-    def test_live_profile_is_the_strictest_of_both_configs(self):
-        repo = Path(P.REPO)
-        eng = json.loads((repo / "config/engine/engine.json").read_text(encoding="utf-8"))
-        lim = json.loads((repo / "config/risk/limits.json").read_text(encoding="utf-8"))
-        live = P.live_limits()
-        self.assertEqual(live["max_positions"], min(eng["risk"]["max_concurrent_positions"], lim["max_open_positions"]))
-        self.assertEqual(live["max_open_risk_pct"], min(eng["risk"]["max_total_risk_pct"], lim["max_open_risk_pct"]))
-        self.assertEqual(live["risk_per_trade_pct"], eng["execution"]["sizing_risk_pct"])
+    def test_live_profile_reads_the_one_shared_file(self):
+        from india_quant import limits as L
+        live, shared = P.live_limits(), L.load()
+        for k in L.KEYS:
+            self.assertEqual(live[k], shared[k], k)
+        self.assertTrue(live["engine_parity"])
+
+    def test_live_profile_rejects_instead_of_shrinking(self):
+        live = dict(P.live_limits(), max_open_risk_pct=0.6, max_strategy_risk_pct=0.6)
+        sim = P.simulate([trade(0, "AAA", 0, 3, 100, 90, 100), trade(1, "BBB", 0, 3, 100, 90, 100)],
+                         dict(flat("AAA", 100), **flat("BBB", 100)), D, live)
+        self.assertEqual(sim["fills"][0]["shares"], 50)        # Rs 500 risk (0.5 %) / Rs 10
+        self.assertEqual(len(sim["fills"]), 1)
+        self.assertIn("open-risk cap full", sim["refused"][0]["reason"])
 
 
 class NoLookAhead(unittest.TestCase):

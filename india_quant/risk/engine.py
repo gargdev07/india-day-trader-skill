@@ -17,7 +17,9 @@ from .. import config
 
 
 def load_limits():
-    return config.load("risk/limits.json")
+    """config/risk/limits.json, its portfolio limits filled from config/limits/portfolio.json (india_quant.limits)."""
+    from .. import limits as L
+    return L.risk_limits(config.load("risk/limits.json"))
 
 
 @dataclass
