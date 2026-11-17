@@ -1,0 +1,12 @@
+Candidate limits for B2, replayed on recorded development trades (2020-08 to 2025-10). Evidence for a decision, not a protocol stage.
+
+strategy               limits                             CAGR%  MaxDD% Sharpe NIFTYBEES    taken
+momentum_12_1@3        live (today)                        6.04    6.68   1.27     18.99   261/508
+momentum_12_1@3        portfolio-10 (10 names x 10 %)     21.99   22.17   1.05     18.99   508/508
+momentum_12_1@3        portfolio-5 (5 names x 19 %)       32.25   34.32   1.23     18.99   261/508
+high52_trend@2         live (today)                        4.58   11.56   0.83     18.82   337/2849
+high52_trend@2         portfolio-10 (10 names x 10 %)     17.03   32.69   1.02     18.82   657/2849
+high52_trend@2         portfolio-5 (5 names x 19 %)       17.87   37.27   0.91     18.82   337/2849
+lowvol_momentum@1      live (today)                        1.96    7.62   0.47     18.28   260/503
+lowvol_momentum@1      portfolio-10 (10 names x 10 %)     10.28   21.66   0.76     18.28   502/503
+lowvol_momentum@1      portfolio-5 (5 names x 19 %)        5.76   24.79   0.43     18.28   260/503

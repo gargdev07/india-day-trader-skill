@@ -1,0 +1,136 @@
+"""india_quant.research.portfolio: one cash balance, real limits, no look-ahead (fix plan B1)."""
+
+import datetime as dt
+import gzip
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from india_quant import costs as C
+from india_quant.research import portfolio as P
+
+D = [dt.date(2024, 1, 1) + dt.timedelta(days=i) for i in range(10)]
+OPEN = {"risk_per_trade_pct": 1.0, "max_position_pct": 75.0, "max_order_value": None, "max_positions": None,
+        "max_open_risk_pct": None, "max_gross_exposure_pct": None, "min_cash_buffer_pct": 0.0, "profile": "test"}
+
+
+def trade(n, sym, e, x, entry, stop, exit_px):
+    return {"n": n, "symbol": sym, "entry_date": D[e], "exit_date": D[x], "entry": entry, "stop": stop, "exit": exit_px,
+            "exit_why": "", "reason": ""}
+
+
+def flat(sym, px):
+    return {sym: (list(D), [px] * len(D))}
+
+
+class Ledger(unittest.TestCase):
+    def test_one_trade_by_hand(self):
+        closes = {"AAA": (D[:4], [101.0, 105.0, 110.0, 110.0])}
+        sim = P.simulate([trade(0, "AAA", 0, 2, 100.0, 90.0, 110.0)], closes, D, OPEN)
+        # Rs 1,000 risk / Rs 10 a share = 100 shares (the 75 % cap and cash allow more)
+        self.assertEqual(sim["fills"][0]["shares"], 100)
+        buy = C.order_costs("cash_delivery", D[0], "buy", 10000.0).total
+        sell = C.order_costs("cash_delivery", D[2], "sell", 11000.0).total
+        eq = {d: v for d, v, _ in sim["equity"]}
+        self.assertAlmostEqual(eq[D[0]], 100000 - 10000 - buy + 100 * 101.0, places=6)
+        self.assertAlmostEqual(eq[D[1]], 100000 - 10000 - buy + 100 * 105.0, places=6)
+        self.assertAlmostEqual(eq[D[2]], 100000 - buy - sell + 1000.0, places=6)
+        self.assertAlmostEqual(sim["fills"][0]["net"], round(1000.0 - buy - sell, 2), places=2)
+
+    def test_intraday_costs_when_entry_and_exit_share_a_date(self):
+        sim = P.simulate([trade(0, "AAA", 1, 1, 100.0, 99.0, 100.5)], flat("AAA", 100.0), D, OPEN)
+        self.assertEqual(sim["fills"][0]["shares"], 750)                 # the 75 % position cap binds
+        self.assertEqual(sim["fills"][0]["binding"], "position cap")
+        exp = (C.order_costs("cash_intraday", D[1], "buy", 75000.0).total
+               + C.order_costs("cash_intraday", D[1], "sell", 75375.0).total)
+        self.assertAlmostEqual(sim["costs"], round(exp, 2), places=2)
+
+
+class Limits(unittest.TestCase):
+    def test_position_count(self):
+        lim = dict(OPEN, max_positions=1)
+        sim = P.simulate([trade(0, "AAA", 0, 3, 100, 90, 100), trade(1, "BBB", 0, 3, 100, 90, 100)],
+                         dict(flat("AAA", 100), **flat("BBB", 100)), D, lim)
+        self.assertEqual(len(sim["fills"]), 1)
+        self.assertEqual(sim["refused"][0]["symbol"], "BBB")
+        self.assertIn("position count full", sim["refused"][0]["reason"])
+
+    def test_open_risk_cap(self):
+        lim = dict(OPEN, max_open_risk_pct=1.5)                 # Rs 1,500 of open risk
+        sim = P.simulate([trade(0, "AAA", 0, 3, 100, 90, 100), trade(1, "BBB", 0, 3, 100, 90, 100)],
+                         dict(flat("AAA", 100), **flat("BBB", 100)), D, lim)
+        shares = {f["symbol"]: f["shares"] for f in sim["fills"]}
+        self.assertEqual(shares["AAA"], 100)                   # Rs 1,000
+        self.assertEqual(shares["BBB"], 50)                    # only Rs 500 of risk left
+        self.assertEqual([f["binding"] for f in sim["fills"] if f["symbol"] == "BBB"], ["open-risk cap"])
+
+    def test_symbol_already_held(self):
+        sim = P.simulate([trade(0, "AAA", 0, 5, 100, 90, 100), trade(1, "AAA", 2, 6, 100, 90, 100)],
+                         flat("AAA", 100), D, OPEN)
+        self.assertEqual(len(sim["fills"]), 1)
+        self.assertEqual(sim["refused"][0]["reason"], "symbol already held")
+
+    def test_cash_never_negative_and_same_day_exit_does_not_fund_an_entry(self):
+        lim = dict(OPEN, risk_per_trade_pct=100.0, max_position_pct=100.0)
+        trades = [trade(0, "AAA", 0, 2, 100, 99, 100), trade(1, "BBB", 2, 4, 100, 99, 100)]
+        sim = P.simulate(trades, dict(flat("AAA", 100), **flat("BBB", 100)), D, lim)
+        for d, v, m in sim["equity"]:
+            self.assertGreaterEqual(v - m, -1e-6, d)           # cash = equity - positions
+        self.assertEqual(sim["refused"][0]["symbol"], "BBB")   # AAA's money comes back only after the entry
+
+    def test_cash_buffer(self):
+        lim = dict(OPEN, risk_per_trade_pct=100.0, max_position_pct=100.0, min_cash_buffer_pct=10.0)
+        sim = P.simulate([trade(0, "AAA", 0, 2, 100, 99, 100)], flat("AAA", 100), D, lim)
+        self.assertLessEqual(sim["fills"][0]["shares"] * 100, 90000)
+
+    def test_live_profile_is_the_strictest_of_both_configs(self):
+        repo = Path(P.REPO)
+        eng = json.loads((repo / "config/engine/engine.json").read_text(encoding="utf-8"))
+        lim = json.loads((repo / "config/risk/limits.json").read_text(encoding="utf-8"))
+        live = P.live_limits()
+        self.assertEqual(live["max_positions"], min(eng["risk"]["max_concurrent_positions"], lim["max_open_positions"]))
+        self.assertEqual(live["max_open_risk_pct"], min(eng["risk"]["max_total_risk_pct"], lim["max_open_risk_pct"]))
+        self.assertEqual(live["risk_per_trade_pct"], eng["execution"]["sizing_risk_pct"])
+
+
+class NoLookAhead(unittest.TestCase):
+    def test_a_size_never_depends_on_later_prices(self):
+        trades = [trade(0, "AAA", 0, 6, 100, 90, 120), trade(1, "BBB", 3, 6, 50, 45, 55)]
+        a = {"AAA": (list(D), [100, 101, 102, 103, 104, 105, 106, 107, 108, 109]), **flat("BBB", 50)}
+        b = {"AAA": (list(D), [100, 101, 102, 103, 900, 1, 50, 7, 8, 9]), **flat("BBB", 50)}
+        sa, sb = P.simulate(trades, a, D, OPEN), P.simulate(trades, b, D, OPEN)
+        self.assertEqual([f["shares"] for f in sa["fills"]], [f["shares"] for f in sb["fills"]])
+        self.assertEqual([v for _, v, _ in sa["equity"][:4]], [v for _, v, _ in sb["equity"][:4]])
+
+
+class Inputs(unittest.TestCase):
+    def test_non_cash_trades_are_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "t.csv.gz"
+            with gzip.open(p, "wt", encoding="utf-8") as fh:
+                fh.write("symbol,entry_date,exit_date,entry,stop,exit,segment\nNIFTY,2024-01-01,2024-01-05,1,0.5,2,futures\n")
+            with self.assertRaises(ValueError):
+                P.read_trades(p)
+
+    def test_undo_splits(self):
+        xs = [(D[0], 1200.0), (D[1], 1210.0), (D[2], 121.5), (D[3], 122.0)]
+        out, splits = P.undo_splits(xs)
+        self.assertEqual(len(splits), 1)
+        self.assertAlmostEqual(out[D[0]], 1200.0 * 121.5 / 1210.0)
+        self.assertEqual(out[D[3]], 122.0)
+
+
+class Metrics(unittest.TestCase):
+    def test_cagr_and_drawdown(self):
+        s = [(dt.date(2020, 1, 1), 100.0), (dt.date(2020, 7, 1), 150.0), (dt.date(2020, 9, 1), 120.0),
+             (dt.date(2021, 1, 1), 200.0)]
+        m = P.metrics(s, 100.0)
+        self.assertAlmostEqual(m["total_return_pct"], 100.0)
+        self.assertAlmostEqual(m["cagr_pct"], round(100 * (2 ** (365.25 / 366) - 1), 2))
+        self.assertAlmostEqual(m["max_drawdown_pct"], 20.0)
+        self.assertEqual(m["max_drawdown_trough"], "2020-09-01")
+
+
+if __name__ == "__main__":
+    unittest.main()
