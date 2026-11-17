@@ -73,10 +73,13 @@ def check(order, price, event_age, engine, limits, strategy_cfg, reducing):
     if reducing:
         ok.append("reduces a held position: exposure, risk and kill-switch limits do not apply")
     elif price and s.capital:
-        cap = s.capital
+        from .. import limits as L
+        # this order's sleeve: its capital and its limits (the default sleeve's are the `limits` handed in)
+        sl, limits, share = L.engine_limits(dict(engine.cfg, risk=limits), order.strategy)
+        cap = s.capital * share
         value = order.qty * price
         risk = order.qty * max(price - order.stop_loss, 0.0) if order.stop_loss is not None else value
-        t, rows = X.totals(engine, exclude_order=order.order_id)          # held + reserved, without this order
+        t, rows = X.totals(engine, exclude_order=order.order_id, sleeve=sl["name"])   # the sleeve's held + reserved
         if value > limits["max_order_value"]:
             r.append("order value Rs %.2f over the limit Rs %s" % (value, limits["max_order_value"]))
         same = sum(x["value"] for x in rows if x["instrument_id"] == order.instrument_id and x["kind"] != "exit_pending")
@@ -89,19 +92,19 @@ def check(order, price, event_age, engine, limits, strategy_cfg, reducing):
             r.append("strategy %s exposure would be %.1f%% of capital (limit %s%%), %.0f of it reserved by working orders" % (
                 order.strategy, 100.0 * (st["value"] + value) / cap, slim, sum(x["value"] for x in rows if x["kind"] == "entry_reserved"
                                                                               and x["strategy"] == order.strategy)))
-        if 100.0 * (st["risk"] + risk) / cap > limits["max_strategy_risk_pct"]:
+        if limits["max_strategy_risk_pct"] is not None and 100.0 * (st["risk"] + risk) / cap > limits["max_strategy_risk_pct"]:
             r.append("strategy %s risk would be %.2f%% of capital (limit %s%%)" % (order.strategy, 100.0 * (st["risk"] + risk) / cap,
                                                                                 limits["max_strategy_risk_pct"]))
         if 100.0 * (t["value"] + value) / cap > limits["max_total_exposure_pct"]:
             r.append("total exposure would be %.1f%% of capital (limit %s%%)" % (100.0 * (t["value"] + value) / cap,
                                                                               limits["max_total_exposure_pct"]))
-        if 100.0 * (t["risk"] + risk) / cap > limits["max_total_risk_pct"]:
+        if limits["max_total_risk_pct"] is not None and 100.0 * (t["risk"] + risk) / cap > limits["max_total_risk_pct"]:
             r.append("total risk would be %.2f%% of capital (limit %s%%)" % (100.0 * (t["risk"] + risk) / cap, limits["max_total_risk_pct"]))
         n = len(t["instruments"] | {order.instrument_id})
         if n > limits["max_concurrent_positions"]:
             r.append("%d concurrent positions and reservations over the limit %d" % (n, limits["max_concurrent_positions"]))
         ok += ["order value", "position exposure", "strategy exposure and risk", "total exposure and risk (held + reserved)",
-               "concurrent positions"]
+               "concurrent positions"] + (["in sleeve %s (%.0f %% of capital)" % (sl["name"], 100 * share)] if sl["name"] else [])
     ok += ["kill switch", "every open position protected", "strategy enabled", "eligibility", "fresh data", "no duplicate entry",
            "quantity"]
     return Decision(not r, r, [] if r else ok)

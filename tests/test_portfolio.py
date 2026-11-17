@@ -85,10 +85,12 @@ class Limits(unittest.TestCase):
 
     def test_live_profile_reads_the_one_shared_file(self):
         from india_quant import limits as L
-        live, shared = P.live_limits(), L.load()
-        for k in L.KEYS:
-            self.assertEqual(live[k], shared[k], k)
-        self.assertTrue(live["engine_parity"])
+        shared = L.load()
+        for sid, name in (("intraday_orb", "trading"), ("momentum_12_1", "portfolio")):
+            live, sl = P.live_limits(strategy=sid), L.sleeve(shared, name)
+            for k in L.SLEEVE + L.ACCOUNT:
+                self.assertEqual(live[k], sl[k], (sid, k))
+            self.assertTrue(live["engine_parity"])
 
     def test_live_profile_rejects_instead_of_shrinking(self):
         live = dict(P.live_limits(), max_open_risk_pct=0.6, max_strategy_risk_pct=0.6)

@@ -50,8 +50,13 @@ def rows(engine, exclude_order=None):
     return out
 
 
-def totals(engine, exclude_order=None):
+def totals(engine, exclude_order=None, sleeve=None):
+    """sleeve: only rows of strategies in that sleeve (india_quant.limits), as each sleeve has its own limits."""
     rs = rows(engine, exclude_order)
+    if sleeve is not None:
+        from .. import limits as L
+        shared = engine.cfg["limits"]
+        rs = [r for r in rs if L.sleeve_of(r["strategy"], shared) == sleeve]
     t = {"value": 0.0, "risk": 0.0, "by_strategy": {}, "instruments": set(), "reserved_value": 0.0, "exits_pending": 0}
     for r in rs:
         t["value"] += r["value"]
@@ -69,7 +74,9 @@ def totals(engine, exclude_order=None):
 
 
 def utilization(engine):
-    """Risk utilization against the engine's limits, for monitoring."""
+    """Risk utilization against the engine's limits, for monitoring: the account, then each sleeve against its own
+    capital and limits (india_quant.limits)."""
+    from .. import limits as L
     cap = engine.broker.state.capital
     if not cap:
         return {}
@@ -80,5 +87,16 @@ def utilization(engine):
            "reserved_entries_value": round(t["reserved_value"], 2), "exits_pending": t["exits_pending"],
            "positions_and_reserved_instruments": len(t["instruments"]), "max_concurrent_positions": lim["max_concurrent_positions"],
            "by_strategy": {k: {"exposure_pct": round(100 * v["value"] / cap, 2), "risk_pct": round(100 * v["risk"] / cap, 3)}
-                           for k, v in t["by_strategy"].items()}}
+                           for k, v in t["by_strategy"].items()}, "sleeves": {}}
+    shared, active = engine.cfg.get("limits"), engine.cfg.get("limits_active")
+    if not shared or not active:
+        return out
+    for name in active:
+        s = L.sleeve(shared, name)
+        scap = cap * L.active_share(shared, name, active)
+        st, _ = totals(engine, sleeve=name)
+        out["sleeves"][name] = {"capital": round(scap, 2), "exposure_pct": round(100 * st["value"] / scap, 2),
+                                "exposure_limit_pct": s["max_gross_exposure_pct"],
+                                "risk_pct": round(100 * st["risk"] / scap, 3), "risk_limit_pct": s["max_open_risk_pct"],
+                                "positions": len(st["instruments"]), "max_positions": s["max_positions"]}
     return out

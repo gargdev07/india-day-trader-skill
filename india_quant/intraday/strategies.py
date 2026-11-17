@@ -29,11 +29,10 @@ def capped_qty(ctx, price, stop):
     e = getattr(ctx, "e", None)
     if e is None or stop is None or not price:
         return None
-    from .. import limits as L                                 # the one sizing rule (fix plan B2)
+    from .. import limits as L                                 # the one sizing rule, in the trading sleeve (fix plan B2)
     cap = e.broker.state.capital or 0.0
-    shared = {k: e.cfg["risk"][n] for k, n in L.ENGINE_RISK.items()}
-    shared.update({k: e.cfg["execution"][n] for k, n in L.ENGINE_EXECUTION.items()})
-    return L.position_size(cap, price, stop, shared, e.cfg["risk"]["max_order_qty"]) or None
+    sl, _, share = L.engine_limits(e.cfg, getattr(ctx, "strategy_id", None))
+    return L.position_size(cap * share, price, stop, sl, e.cfg["risk"]["max_order_qty"]) or None
 
 log = logging.getLogger("india_quant.intraday")
 

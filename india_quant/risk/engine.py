@@ -54,6 +54,9 @@ class View:
     delta_after: Optional[float] = None       # rupee delta, options and futures; None when it cannot be computed
     vega_after: Optional[float] = None        # rupees per volatility point
     consecutive_losses: Optional[int] = None
+    sleeve: Optional[str] = None              # the order's sleeve (india_quant.limits); None: one pool
+    sleeve_capital: Optional[float] = None    # its share of the capital: portfolio limits are percentages of it
+    sleeve_drawdown: Optional[float] = None   # rupees below the sleeve's peak
     extras: Dict[str, str] = field(default_factory=dict)
 
 
@@ -94,19 +97,22 @@ def check(v: View, limits) -> List[str]:
         out.append("a short option needs a covering long option first (unlimited loss otherwise)")
 
     def over(name, value, limit_key, unit="%"):
-        if value is not None and value > limits[limit_key]:
+        if value is not None and limits.get(limit_key) is not None and value > limits[limit_key]:
             out.append("%s %.2f%s over the limit %s%s" % (name, value, unit, limits[limit_key], unit))
+
+    cs = v.sleeve_capital or c                # portfolio limits: of the sleeve's capital; losses and cash: the account's
+    where = " in sleeve %s" % v.sleeve if v.sleeve else ""
 
     if v.quote_age is not None and v.quote_age > limits["max_quote_age_seconds"]:
         out.append("stale quote: %.0f s old (limit %s s)" % (v.quote_age, limits["max_quote_age_seconds"]))
     if v.feed_silence is not None and v.feed_silence > limits["max_feed_silence_seconds"]:
         out.append("market data outage: no quote for %.0f s" % v.feed_silence)
     if v.order_risk is not None:
-        over("risk on this trade", _pct(v.order_risk, c), "max_risk_per_trade_pct")
+        over("risk on this trade" + where, _pct(v.order_risk, cs), "max_risk_per_trade_pct")
     if v.open_risk_after is not None:
-        over("total open risk", _pct(v.open_risk_after, c), "max_open_risk_pct")
+        over("total open risk" + where, _pct(v.open_risk_after, cs), "max_open_risk_pct")
     if v.group_risk_after is not None:
-        over("risk in correlated group %s" % (v.sector or "?"), _pct(v.group_risk_after, c), "max_group_risk_pct")
+        over("risk in correlated group %s%s" % (v.sector or "?", where), _pct(v.group_risk_after, cs), "max_group_risk_pct")
     if v.day_loss is not None:
         over("today's loss", _pct(v.day_loss, c), "daily_loss_pct")
     if v.week_loss is not None:
@@ -114,9 +120,12 @@ def check(v: View, limits) -> List[str]:
     if v.drawdown is not None:
         over("drawdown", _pct(v.drawdown, c), "max_drawdown_pct")
     if v.gross_after is not None:
-        over("gross exposure", _pct(v.gross_after, c), "max_gross_exposure_pct")
+        over("gross exposure" + where, _pct(v.gross_after, cs), "max_gross_exposure_pct")
     if v.sector_after is not None:
-        over("exposure to %s" % (v.sector or "?"), _pct(v.sector_after, c), "max_sector_exposure_pct")
+        over("exposure to %s%s" % (v.sector or "?", where), _pct(v.sector_after, cs), "max_sector_exposure_pct")
+    if v.sleeve_drawdown is not None:
+        over("sleeve %s drawdown (paused: no new entries until it recovers or the limit is changed)" % v.sleeve,
+             _pct(v.sleeve_drawdown, cs), "sleeve_drawdown_pause_pct")
     if v.futures_after is not None:
         over("futures notional", _pct(v.futures_after, c), "max_futures_notional_pct")
     if v.delta_after is not None:
@@ -126,7 +135,7 @@ def check(v: View, limits) -> List[str]:
     if v.participation is not None:
         over("order size against liquidity", v.participation, "max_participation_pct")
     if v.positions_after is not None and v.positions_after > limits["max_open_positions"]:
-        out.append("%d open positions over the limit %s" % (v.positions_after, limits["max_open_positions"]))
+        out.append("%d open positions%s over the limit %s" % (v.positions_after, where, limits["max_open_positions"]))
     if v.consecutive_losses is not None and v.consecutive_losses >= limits["max_consecutive_losses"]:
         out.append("%d losses in a row: limit %s" % (v.consecutive_losses, limits["max_consecutive_losses"]))
     if v.available is not None and v.cash_needed is not None:

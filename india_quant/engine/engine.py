@@ -99,6 +99,10 @@ class Engine:
         # strategy_loader(cfg, status_fn): another runtime's own strategies (india_quant.intraday); the default is unchanged
         self.strategies = (strategy_loader or (lambda c, f: ST.load(c, f, histories)))(self.cfg, status_fn)
         limits = dict(RE.load_limits())
+        if "limits" in self.cfg:                           # the sleeves this book uses: its strategies' (india_quant.limits)
+            from .. import limits as L
+            self.cfg["limits_active"] = L.active_sleeves(self.strategies, self.cfg["limits"])
+            limits["active_sleeves"] = list(self.cfg["limits_active"])
         if self.cfg["risk"]["allow_test_strategy"]:          # this engine's broker only: research limits are not touched
             limits["allowed_strategy_statuses"] = list(limits["allowed_strategy_statuses"]) + ["ENGINE_TEST"]
         # cfg "shadow_unapproved" (set ONLY by the intraday shadow book, at the user's explicit request on 2026-11-16):
@@ -541,10 +545,9 @@ class Engine:
         cap = self.broker.state.capital or 0.0
         if sig.side == "SELL" or sig.stop_loss is None:
             return 0
-        from .. import limits as L                             # the one sizing rule (fix plan B2)
-        shared = {k: self.cfg["risk"][n] for k, n in L.ENGINE_RISK.items()}
-        shared.update({k: self.cfg["execution"][n] for k, n in L.ENGINE_EXECUTION.items()})
-        return L.position_size(cap, ev.price, sig.stop_loss, shared, self.cfg["risk"]["max_order_qty"])
+        from .. import limits as L                             # the one sizing rule, in the signal's sleeve (fix plan B2)
+        sl, _, share = L.engine_limits(self.cfg, sig.strategy)
+        return L.position_size(cap * share, ev.price, sig.stop_loss, sl, self.cfg["risk"]["max_order_qty"])
 
     def _reducing(self, order):
         pos = self.broker.state.positions.get(order.instrument_id)

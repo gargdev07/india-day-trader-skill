@@ -1,57 +1,58 @@
-# B2: one limits file, and what the user's choice does (18 Nov 2026)
+# B2: one limits file, and two sleeves (18 Nov 2026)
 
-## The decision
+## The decisions
 
-On 18 Nov 2026 the user chose **10 names × 10 %** for the account. It is now in `config/limits/portfolio.json`, the
-only place these limits live:
+On 18 Nov 2026 the user chose:
+1. **10 names × 10 %** for portfolio strategies;
+2. **separate sleeves** (option 3 of the four discussed): portfolio strategies and stop-based trades each get their own
+   share of the capital and their own limits.
 
-| limit | before | now | source of the change |
-|---|---|---|---|
-| open positions | 5 | **10** | the user's choice |
-| largest position | 20 % of capital | **10 %** | the user's choice (tighter) |
-| gross exposure | 80 % (engine) / 100 % (broker) | **100 %** | the user's choice (10 × 10 %) |
-| risk per trade (sizing) | 0.5 % | 0.5 % | unchanged |
-| largest risk per trade | 1 % | 1 % | unchanged |
-| total open risk | 3 % | 3 % | unchanged |
-| one strategy's exposure | 40 % | 40 % | unchanged |
-| one strategy's risk | 2 % | 2 % | unchanged |
-| largest order | Rs 50,000 | Rs 50,000 | unchanged |
-| cash buffer | 10 % | 10 % | unchanged |
+Both are in `config/limits/portfolio.json`, the only place these limits live. The daily engine, the paper broker, the
+intraday runtime and the research portfolio simulator read it through `india_quant.limits`. `engine.json` and
+`limits.json` may not repeat its keys: a copy is refused at load time.
 
-The daily engine, the paper broker, the intraday runtime and the research portfolio simulator now read these numbers
-from that one file (`india_quant.limits`). `engine.json` and `limits.json` may not repeat them: a copy is refused at load
-time. Every entry is sized by one rule, `india_quant.limits.position_size`. A parity test shows the engine, the intraday
-runtime and the backtest size 20 different signals identically.
+| | trading sleeve | portfolio sleeve |
+|---|---|---|
+| share of capital (when a book runs both) | 30 % | 70 % |
+| holds | per-stock, intraday, futures, options (stop-based) | cross-sectional monthly portfolios |
+| sizing | 0.5 % of the sleeve at the stop, capped by the position limit | equal weight: 10 % of the sleeve |
+| positions | 5, each ≤ 20 % | 10, each ≤ 10 % |
+| stop-based caps | 1 % a trade, 3 % open, 2 % a strategy, 40 % a strategy's exposure | none |
+| own drawdown | pause new entries at 10 % | pause new entries at 20 % (no forced selling) |
 
-## Only the choice was applied; no other gate was loosened
+Account-wide, above both: largest order Rs 50,000; 10 % cash buffer; daily loss 2 % and weekly 4 % (no new risk);
+6 losses in a row and the **account drawdown kill switch at 17 %**.
 
-The candidate shown before the decision (`research/B2_LIMIT_CANDIDATES.txt`) also had no open-risk cap, no per-strategy
-caps and a 2 % cash buffer. Those were not part of the stated choice, and loosening a risk gate needs its own explicit
-decision, so they are unchanged. Their effect, replayed on the recorded development trades (2020-08 to 2025-10):
+## Three things the decision implied, made explicit
 
-| strategy | limits | CAGR % | max DD % | Sharpe | taken | invested | what refuses trades |
-|---|---|---|---|---|---|---|---|
-| momentum_12_1@3 | 10 × 10 %, other gates as they are | 4.0 | 4.8 | 1.17 | 215 / 508 | 9 % | open-risk cap (275) |
-| momentum_12_1@3 | 10 × 10 %, open-risk and strategy caps lifted | 11.8 | 13.5 | 1.14 | 508 / 508 | 32 % | none |
-| high52_trend@2 | 10 × 10 %, other gates as they are | 4.3 | 6.4 | 1.07 | 276 / 2849 | 15 % | open-risk cap (2,417) |
-| high52_trend@2 | 10 × 10 %, open-risk and strategy caps lifted | 12.7 | 18.7 | 1.26 | 660 / 2849 | 41 % | position count (2,045) |
-| lowvol_momentum@1 | 10 × 10 %, other gates as they are | 1.7 | 5.5 | 0.50 | 222 / 503 | 14 % | open-risk cap (251) |
-| lowvol_momentum@1 | 10 × 10 %, open-risk and strategy caps lifted | 8.3 | 15.3 | 0.84 | 500 / 503 | 46 % | none |
+1. **The account kill switch moves from 10 % to 17 %.** With one pool it was 10 %. A whole-account kill at 10 % would fire
+   when the portfolio sleeve is down about 14 %, before its own 20 % pause, so the sleeve limit would mean nothing. The
+   loader refuses any kill level below the capital-weighted sum of the sleeve pauses (0.3 × 10 + 0.7 × 20 = 17). This is
+   a loosening at the account level that follows from the sleeve choice; lower the portfolio pause to lower it.
+2. **A book splits its capital only across the sleeves it uses.** The engine sets them from the strategies it loads:
+   - the intraday books and today's daily engine run trading strategies only, so they keep the whole capital in the
+     trading sleeve, with exactly the limits they had before B2;
+   - a book that also runs a portfolio strategy splits 30 / 70.
+   - A broker or engine used on its own (tests) is one pool, as before.
+3. **The 20 % pause is measured from the sleeve's realized peak, as % of its starting capital**, the way the account kill
+   is measured. After large realized gains it pauses earlier than a 20 % fall from the equity peak would.
+
+## What it does, on the recorded development trades (2020-08 to 2025-10)
+
+These replays still use the recorded **stop-based** trades (3 × ATR stops), so they understate a true portfolio (fix plan
+B9 tests one). On the sleeve's own capital:
+
+| strategy | sleeve | CAGR % | max DD % | Sharpe | invested | refused |
+|---|---|---|---|---|---|---|
+| momentum_12_1@3 | portfolio (Rs 70,000) | 13.3 | 14.2 | 1.12 | 32 % | 129 while paused at the drawdown limit |
+| lowvol_momentum@1 | portfolio | 7.3 | 16.2 | 0.71 | 48 % | 13 (no whole share) |
+| residual_momentum@1 | portfolio | 7.2 | 14.8 | 0.71 | 41 % | 56 while paused |
+| high52_trend@2 | trading (Rs 30,000) | 2.6 | 10.1 | 0.68 | 13 % | position count, open risk, pause |
 
 NIFTYBEES over the same period: about 18–19 % CAGR, 16 % max drawdown.
 
-**What this shows.** With 0.5 % risk per trade, a 3 % open-risk cap allows about 6 stop-sized positions, and a 40 %
-strategy cap allows 4 positions of 10 %. So the account still cannot hold a 10-name portfolio. Even with those caps
-lifted, risk-based sizing (0.5 % at a 3×ATR stop) buys positions of only 3–5 % each, so the account is 30–45 % invested.
-
-This is why fix plan B9 (momentum v2) is a portfolio without per-name stops, sized at the position cap: these replays still
-use the recorded stop-based trades.
-
-## Still the user's decision
-
-Whether a monthly portfolio strategy should be exempt from the stop-based caps (open risk, strategy exposure and risk),
-and under what other protection (for example the drawdown kill switch alone), is a separate decision. It is not taken
-here.
+Before the sleeves, under the old one-pool live limits, momentum_12_1 made 6.0 % CAGR at 13 % invested; under one pool
+with 10 × 10 % but the stop-based caps unchanged, 4.0 % at 9 % invested.
 
 All figures are replays of recorded development-period trades. They are not adjusted for the 265 trials so far
-(`research/TRIALS.md`), and the holdout is not read.
+(`research/TRIALS.md`), and the holdout is not read. No status moves on them.

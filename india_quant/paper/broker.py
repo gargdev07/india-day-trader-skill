@@ -345,6 +345,43 @@ class PaperBroker:
 
     # ---------------------------------------------------------------- risk view
 
+    def limits_for(self, strategy):
+        """The limits one order is checked against: the account-wide ones plus its strategy's SLEEVE (india_quant.limits).
+        A sleeve without stop-based caps (no open-risk cap) has no correlated-group risk cap either; its sector cap holds."""
+        from .. import limits as L
+        if not self.limits.get("active_sleeves") or "limits" not in self.limits:   # one pool, as before sleeves
+            return self.limits
+        s, lim, _ = L.broker_limits(self.limits, strategy)
+        lim["sleeve_drawdown_pause_pct"] = s["drawdown_pause_pct"]
+        if s["max_open_risk_pct"] is None:
+            lim["max_group_risk_pct"] = None
+        return lim
+
+    def _sleeve_of(self, strategy):
+        from .. import limits as L
+        if not self.limits.get("active_sleeves") or "limits" not in self.limits:
+            return None
+        return L.sleeve_of(strategy, self.limits["limits"])
+
+    def _sleeve_drawdown(self, name, share, now):
+        """A sleeve's fall from the peak of its realized equity (its closed round trips, in order) to its equity now
+        (realized plus the unrealized P&L of its open positions). None when an open position has no mark."""
+        s = self.state
+        base = s.capital * share
+        eq, peak = base, base
+        for c in s.closed:
+            if self._sleeve_of(c["strategy"]) == name:
+                eq += c["net"]
+                peak = max(peak, eq)
+        for iid, pos in s.open_positions().items():
+            if self._sleeve_of(pos["strategy"]) != name:
+                continue
+            m = self.mark(iid)
+            if m is None:
+                return None
+            eq += pos["qty"] * (m - pos["avg"]) + pos.get("rt_net", 0.0)
+        return max(0.0, peak - eq)
+
     def _position_risk(self, pos, price=None):
         inst, q = pos["instrument"], pos["qty"]
         m = price if price is not None else (self.mark(inst.id) or pos["avg"])
@@ -417,6 +454,12 @@ class PaperBroker:
         q = self.quotes.get(inst.id)
         v = RE.View(capital=s.capital, reducing=reducing, kill_engaged=s.kill_reason is not None, kind=inst.kind,
                     sector=inst.sector, consecutive_losses=s.streak)
+        sleeve = self._sleeve_of(req.strategy)
+        if sleeve is not None and s.capital is not None:
+            from .. import limits as L
+            share = L.active_share(self.limits["limits"], sleeve, self.limits["active_sleeves"])
+            v.sleeve, v.sleeve_capital = sleeve, s.capital * share
+            v.sleeve_drawdown = self._sleeve_drawdown(sleeve, share, now)
         status = None if req.strategy == MANUAL else self.status_fn(req.strategy)
         v.strategy_allowed = req.strategy == MANUAL or status in self.limits["allowed_strategy_statuses"]
         v.strategy_suspended = req.strategy in s.suspended
@@ -485,21 +528,29 @@ class PaperBroker:
         v.week_loss = self._loss_since(d - _dt.timedelta(days=d.weekday()), now)
         v.drawdown = None if v.equity is None else max(0.0, (s.peak or s.capital) - v.equity)
         # the portfolio after this order: open positions plus working entries plus this one
+        # each sleeve has its own limits: only this order's sleeve counts here (cash, losses, drawdown: the account's)
+        def mine(strategy):
+            return v.sleeve is None or self._sleeve_of(strategy) == v.sleeve
         rows = []
         for iid, pos in s.open_positions().items():
             m = self.mark(iid)
             if m is None:
                 return v
+            if not mine(pos["strategy"]):
+                continue
             rows.append({"inst": pos["instrument"], "qty": pos["qty"], "value": abs(pos["qty"]) * m,
                          "risk": self._position_risk(pos)})
         for o in self._working_entries(exclude):
+            if not mine(o["strategy"]):
+                continue
             left = o["qty"] - o["filled"]
             rows.append({"inst": o["instrument"], "qty": left if o["side"] == "BUY" else -left,
                          "value": o.get("notional", 0.0) * left / o["qty"],
                          "risk": o.get("order_risk", 0.0) * left / o["qty"]})
         rows.append({"inst": inst, "qty": signed, "value": v.notional, "risk": v.order_risk or 0.0})
-        held = {iid for iid, p in s.open_positions().items()}
-        v.positions_after = len(held | {o["instrument"].id for o in self._working_entries(exclude)} | {inst.id})
+        held = {iid for iid, p in s.open_positions().items() if mine(p["strategy"])}
+        v.positions_after = len(held | {o["instrument"].id for o in self._working_entries(exclude) if mine(o["strategy"])}
+                                | {inst.id})
         v.gross_after = sum(r["value"] for r in rows)
         v.open_risk_after = sum(r["risk"] for r in rows)
         if inst.sector:
@@ -610,7 +661,7 @@ class PaperBroker:
             v = None
             if not reasons:
                 v = self._view(req, now)
-                reasons = RE.check(v, self.limits)
+                reasons = RE.check(v, self.limits_for(req.strategy))
             if reasons:
                 self._emit(now, "order_rejected", client_order_id=coid, reasons=reasons, side=req.side, qty=req.qty,
                            instrument=req.instrument.id if isinstance(req.instrument, Instrument) else str(req.instrument),
@@ -653,7 +704,7 @@ class PaperBroker:
             return ["no working order %s" % coid]
         req = OrderRequest(coid, o["instrument"], o["side"], qty, "LIMIT", o["product"], price, None, stop_loss, o["strategy"])
         # size against liquidity was judged when the order was accepted; at the fill it is the bar's own budget (bars.py)
-        return [r for r in RE.check(self._view(req, now, exclude=coid), self.limits) if not r.startswith("order size against liquidity")]
+        return [r for r in RE.check(self._view(req, now, exclude=coid), self.limits_for(req.strategy)) if not r.startswith("order size against liquidity")]
 
     def mark_peak(self, now):
         """Record a new equity peak (the high-water mark drawdown is measured from) when every open position has a fresh
@@ -695,7 +746,7 @@ class PaperBroker:
                                new_trigger, o.get("stop_loss"), o["strategy"])
             v = self._view(req, now, exclude=coid)
             if new_qty > o["qty"] or new_price != o["price"] or new_trigger != o["trigger"]:
-                reasons = RE.check(v, self.limits)
+                reasons = RE.check(v, self.limits_for(req.strategy))
                 if reasons:
                     return reasons
             scale = new_qty / float(new_qty - o["filled"])      # stored for the whole order, as at acceptance

@@ -4,7 +4,6 @@
  "max_group_risk_pct": 2.0,
  "daily_loss_pct": 2.0,
  "weekly_loss_pct": 4.0,
- "max_drawdown_pct": 10.0,
  "max_sector_exposure_pct": 30.0,
  "max_futures_notional_pct": 100.0,
  "max_net_delta_pct": 100.0,

@@ -55,16 +55,19 @@ def _json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def live_limits(repo=REPO):
-    """The live engine's limits, from the ONE shared file (config/limits/portfolio.json, india_quant.limits), sized and
-    gated exactly as the engine does (engine_parity): the engine's sizing rule, percentages of the fixed starting
-    capital, and a gate that is full REJECTS the order instead of shrinking it."""
+def live_limits(repo=REPO, strategy=None):
+    """The live engine's limits for `strategy`'s SLEEVE, from the ONE shared file (config/limits/portfolio.json,
+    india_quant.limits), sized and gated exactly as the engine does (engine_parity): the sleeve's sizing rule on the
+    sleeve's share of the fixed starting capital, and a gate that is full REJECTS the order instead of shrinking it.
+    The replay runs on the sleeve's capital; the other sleeves' capital sits in cash (it counts for the cash buffer)."""
     from .. import config as _cfg
     from .. import limits as L
     shared = L.load(repo / "config")
+    s = L.sleeve(shared, L.sleeve_of(strategy, shared))
     eng = _cfg.load("engine/engine.json", repo / "config")
-    return dict(shared, profile="live", engine_parity=True, max_order_qty=eng["risk"]["max_order_qty"],
-                risk_per_trade_pct=shared["sizing_risk_pct"], sources=["config/limits/portfolio.json"])
+    return dict(s, profile="live", engine_parity=True, sleeve=s["name"], capital_share=s["capital_pct"] / 100.0,
+                max_order_qty=eng["risk"]["max_order_qty"], risk_per_trade_pct=s["sizing_risk_pct"],
+                sources=["config/limits/portfolio.json"])
 
 
 def protocol_limits(repo=REPO):
@@ -173,6 +176,7 @@ def simulate(trades, closes, calendar, limits, capital=100000.0, schedule="zerod
     equity_prev = float(capital)
     costs_total = 0.0
     traded_value = 0.0
+    realized, realized_peak = 0.0, 0.0           # the sleeve's closed round trips, net (the broker's pause measure)
 
     def mark(sym, d):
         ds, cs = closes.get(sym, ((), ()))
@@ -195,7 +199,10 @@ def simulate(trades, closes, calendar, limits, capital=100000.0, schedule="zerod
             elif limits["max_positions"] is not None and len(open_pos) >= limits["max_positions"]:
                 why = "position count full (%d)" % limits["max_positions"]
             if why is None and limits.get("engine_parity"):
-                shares, binding, why = _engine_size(t, risk_ps, limits, capital, cash, open_risk, gross)
+                unreal = sum(p["shares"] * ((mark(p["symbol"], d) or p["entry"]) - p["entry"]) - p["cost_in"]
+                             for p in open_pos.values())
+                dd = max(0.0, realized_peak - (realized + unreal))
+                shares, binding, why = _engine_size(t, risk_ps, limits, capital, cash, open_risk, gross, dd)
             elif why is None:
                 eq = equity_prev
                 caps = {"risk": eq * limits["risk_per_trade_pct"] / 100.0 / risk_ps,
@@ -234,6 +241,8 @@ def simulate(trades, closes, calendar, limits, capital=100000.0, schedule="zerod
             cash += value - cost
             costs_total += cost
             traded_value += value
+            realized += value - p["shares"] * p["entry"] - p["cost_in"] - cost
+            realized_peak = max(realized_peak, realized)
             fills.append({"symbol": p["symbol"], "entry_date": p["trade"]["entry_date"].isoformat(),
                           "exit_date": d.isoformat(), "shares": p["shares"], "entry": p["entry"],
                           "exit": p["trade"]["exit"], "binding": p["binding"],
@@ -247,27 +256,42 @@ def simulate(trades, closes, calendar, limits, capital=100000.0, schedule="zerod
             "costs": round(costs_total, 2), "traded_value": round(traded_value, 2), "open_at_end": len(open_pos)}
 
 
-def _engine_size(t, risk_ps, L_, capital, cash, open_risk, gross):
-    """The live engine's way (engine/engine.py _size, engine/risk.py, risk/engine.py): size by the one sizing rule, then
-    reject when a gate is full. Percentages of the starting capital, as the engine's state.capital. -> (shares, binding,
-    reason or None)."""
+def _engine_size(t, risk_ps, L_, capital, cash, open_risk, gross, drawdown=0.0):
+    """The live engine's way (engine/engine.py _size, engine/risk.py, risk/engine.py): size by the sleeve's sizing rule,
+    then reject when a gate is full. `capital` is the SLEEVE's capital (its share of the starting capital, as the engine
+    computes it); the cash buffer is the account's, and the other sleeves' capital is idle cash. `drawdown`: the sleeve's
+    fall from its realized peak (the broker's measure), rupees. -> (shares, binding, reason or None)."""
     from .. import limits as L
+    share = L_.get("capital_share", 1.0)
+    if L_.get("drawdown_pause_pct") and 100.0 * drawdown / capital > L_["drawdown_pause_pct"]:
+        return 0, None, "sleeve paused at its drawdown limit (%s %%)" % L_["drawdown_pause_pct"]
     shares = L.position_size(capital, t["entry"], t["stop"], L_, L_.get("max_order_qty"))
     if shares < 1:
         return 0, None, "no whole share fits (sizing)"
     value, risk = shares * t["entry"], shares * risk_ps
-    caps = {"risk": capital * L_["sizing_risk_pct"] / 100.0 / risk_ps,
-            "position cap": capital * L_["max_position_pct"] / 100.0 / t["entry"],
+    caps = {"position cap": capital * L_["max_position_pct"] / 100.0 / t["entry"],
             "largest order": L_["max_order_value"] / t["entry"]}
+    if L_.get("sizing") == "risk":
+        caps["risk"] = capital * L_["sizing_risk_pct"] / 100.0 / risk_ps
     binding = min(caps, key=caps.get)
-    pct = lambda x: 100.0 * x / capital                       # noqa: E731
-    if pct(gross + value) > min(L_["max_gross_exposure_pct"], L_["max_strategy_exposure_pct"]):
-        return 0, None, "exposure cap full (%s %%)" % min(L_["max_gross_exposure_pct"], L_["max_strategy_exposure_pct"])
-    if pct(open_risk + risk) > min(L_["max_open_risk_pct"], L_["max_strategy_risk_pct"]):
-        return 0, None, "open-risk cap full (%s %%)" % min(L_["max_open_risk_pct"], L_["max_strategy_risk_pct"])
-    if pct(risk) > L_["max_risk_per_trade_pct"]:
+
+    def pct(x):
+        return 100.0 * x / capital
+
+    def lowest(*keys):
+        vals = [L_[k] for k in keys if L_.get(k) is not None]
+        return min(vals) if vals else None
+
+    cap_x = lowest("max_gross_exposure_pct", "max_strategy_exposure_pct")
+    if cap_x is not None and pct(gross + value) > cap_x:
+        return 0, None, "exposure cap full (%s %%)" % cap_x
+    cap_r = lowest("max_open_risk_pct", "max_strategy_risk_pct")
+    if cap_r is not None and pct(open_risk + risk) > cap_r:
+        return 0, None, "open-risk cap full (%s %%)" % cap_r
+    if L_.get("max_risk_per_trade_pct") is not None and pct(risk) > L_["max_risk_per_trade_pct"]:
         return 0, None, "risk per trade over the limit"
-    if value * 1.002 > cash - capital * L_["min_cash_buffer_pct"] / 100.0:
+    account = capital / share
+    if value * 1.002 > cash + (account - capital) - account * L_["min_cash_buffer_pct"] / 100.0:
         return 0, None, "cash below the buffer"
     return shares, binding, None
 
@@ -328,7 +352,9 @@ def beta_corr(series, bench):
 
 
 def evaluate(trades, limits, data_root=QDATA, capital=100000.0, schedule="zerodha_nse", benches=None):
-    """Simulate one strategy's trades and score it against the benchmarks. -> report dict."""
+    """Simulate one strategy's trades and score it against the benchmarks. -> report dict. With a sleeve profile the
+    account is the sleeve: `capital` x its share (the rest of the account is the other sleeves')."""
+    capital = capital * limits.get("capital_share", 1.0)
     start, end = min(t["entry_date"] for t in trades), max(t["exit_date"] for t in trades)
     closes, cal = read_closes({t["symbol"] for t in trades}, start, end, data_root)
     sim = simulate(trades, closes, cal, limits, capital, schedule)
@@ -431,7 +457,7 @@ def rescore(profiles=("live", "protocol"), data_root=QDATA, capital=100000.0):
                "period": rec.get("period"), "avg_net_r_recorded": (rec.get("metrics") or {}).get("avg_r_net"),
                "profiles": {}}
         for prof in profiles:
-            lim = PROFILES[prof]()
+            lim = PROFILES[prof](strategy=key) if prof == "live" else PROFILES[prof]()
             row["profiles"][prof] = evaluate(trades, lim, data_root, capital, benches=bench_cache[span])
             print("%-26s %-8s CAGR %7s%%  MaxDD %6s%%  Sharpe %5s  taken %d / %d" % (
                 key, prof, row["profiles"][prof]["account"].get("cagr_pct"),
@@ -454,9 +480,10 @@ def render(results, capital=100000.0):
         "under each limits profile; trades that do not fit are refused. Costs: `zerodha_nse`, dated, per order. "
         "**This is a re-scoring of recorded runs, not a protocol stage: no status moves on it.**" % format(int(capital), ","),
         "",
-        "* **live**: the account's limits from `config/limits/portfolio.json` (the one source the engine, the paper broker "
-        "and the intraday runtime also read), sized and gated exactly as the engine does: what it would really have "
-        "allowed.",
+        "* **live**: the limits of the strategy's SLEEVE from `config/limits/portfolio.json` (the one source the engine, "
+        "the paper broker and the intraday runtime also read), sized and gated exactly as the engine does, on the "
+        "sleeve's own capital (portfolio 70 %, trading 30 % of Rs 1 lakh): what it would really have allowed. CAGR and "
+        "drawdown are of that sleeve's capital.",
         "* **protocol**: the research sizing (Rs 1,000 risk, 75 % position cap) on one shared cash balance.",
         "* Benchmarks over the same sessions: Nifty 50 price index (no dividends) and NIFTYBEES (investable, split "
         "corrected).",
@@ -475,7 +502,8 @@ def render(results, capital=100000.0):
             a = p["account"]
             b = p["benchmarks"].get("NIFTYBEES", {})
             lines.append("| %s | %s | %s | %s | %s | %s | %s | %s | %d / %d | %s | %s | %s | %s |" % (
-                r["strategy"], g(a, "cagr_pct"), g(a, "max_drawdown_pct"), g(a, "sharpe"), g(a, "calmar"),
+                r["strategy"] + (" (%s sleeve, Rs %s)" % (p["limits"]["sleeve"], format(int(p["capital"]), ","))
+                                 if p["limits"].get("sleeve") else ""), g(a, "cagr_pct"), g(a, "max_drawdown_pct"), g(a, "sharpe"), g(a, "calmar"),
                 g(b, "cagr_pct"), g(b, "account_excess_cagr_pct"), g(b, "beta"), p["trades_taken"],
                 p["trades_offered"], p["avg_positions"], p["avg_invested_pct"], format(int(p["costs_inr"]), ","),
                 "-" if r["avg_net_r_recorded"] is None else r["avg_net_r_recorded"]))
