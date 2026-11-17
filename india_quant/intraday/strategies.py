@@ -49,6 +49,8 @@ def candle_start(ev):
 class IntradayCandleStrategy:
     test = False
     kind = "intraday"
+    version = "runtime"                      # a registered strategy reports its registry version (RegistryIntraday)
+    eval_sink = None                         # set by the runtime: callable(record); one record per evaluated candle
 
     def __init__(self, cfg):
         self.id = cfg["id"]
@@ -86,6 +88,17 @@ class IntradayCandleStrategy:
         hist.append(c)
         return c, prior
 
+    def _audit(self, ev, c, result, reason):
+        """The evaluation record: which strategy and version looked at which instrument's candle, and what came of it.
+        Written after the decision is made; it can change nothing."""
+        if self.eval_sink is not None:
+            try:
+                self.eval_sink({"strategy": self.id, "version": str(self.version), "instrument": ev.instrument_id,
+                                "timeframe": self.timeframe, "candle": c["start"].isoformat(), "at": ev.ts.isoformat(),
+                                "result": result, "reason": reason})
+            except Exception:                                      # an audit failure never touches trading
+                log.exception("evaluation record not written")
+
     def evaluate(self, ev, ctx):
         seen = self.observe(ev)
         if seen is None:
@@ -93,13 +106,18 @@ class IntradayCandleStrategy:
         c, prior = seen
         bad = [q for q in c["quality"] if q in self.block]
         if bad:
+            self._audit(ev, c, "skipped", "data quality: %s" % ",".join(bad))
             return [], ["%s %s candle %s: not evaluated, data quality %s" % (ev.instrument_id, self.timeframe,
                                                                              c["start"].strftime("%H:%M"), ",".join(bad))]
         q = self.last_quote.get(ev.instrument_id)
         limit = self.p.get("max_quote_age_seconds", 10.0)
         if q is None or (ev.ts - q).total_seconds() > limit:
+            self._audit(ev, c, "skipped", "no fresh quote")
             return [], ["%s: no fresh quote (last %s): no new risk" % (ev.instrument_id, q.isoformat() if q else "never")]
-        return self.decide(ev, c, prior, ctx)
+        signals, notes = self.decide(ev, c, prior, ctx)
+        self._audit(ev, c, "signal" if signals else "no_signal",
+                    (signals[0].reason if signals else ("; ".join(notes)[:200] or "entry rule not met")))
+        return signals, notes
 
     def decide(self, ev, c, prior, ctx):
         raise NotImplementedError
@@ -161,7 +179,9 @@ class IntradayOpeningRange(IntradayCandleStrategy):
             return [], []
         return [Signal(self.id, ev.instrument_id, "BUY", ev.event_id, ev.ts,
                        "closed %.2f above the %d-minute opening range high %.2f" % (c["c"], rm, hi), stop_loss=round(lo, 2),
-                       qty=capped_qty(ctx, c["c"], round(lo, 2)), product="MIS", sector=self.cfg.get("sector"), price=c["c"], data_quality=self.quality(c))], []
+                       qty=capped_qty(ctx, c["c"], round(lo, 2)), product="MIS", sector=self.cfg.get("sector"), price=c["c"],
+                       data_quality=self.quality(c), exit_spec=_time_exit_spec(c["start"], self.timeframe,
+                                                                               self.p.get("square_off", "15:10")))], []
 
 
 # ---------------------------------------------------------------- research candidates (UNAPPROVED)
@@ -190,6 +210,17 @@ def _exit_spec(entry, stop, target, start, tf, square_off="15:10"):
     hold = max(60, int((end - (start + _dt.timedelta(minutes=TF_MIN[tf]))).total_seconds()))
     return {"stop_pct": None, "target_pct": round((target / entry - 1) * 100, 4), "trail_pct": None, "partials": [],
             "max_hold_seconds": hold, "max_hold_sessions": None}
+
+
+def _time_exit_spec(start, tf, square_off="15:10"):
+    """No target: the stop (the signal's stop_loss) or the time exit at square_off, before NSE's 15:15 closing auction.
+    Without it the engine applied its swing default (a 5% stop, 20 sessions) and only the broker's square-off closed the
+    position (seen 17 Nov 2026)."""
+    hh, mm = map(int, square_off.split(":"))
+    end = start.replace(hour=hh, minute=mm, second=0, microsecond=0)
+    hold = max(60, int((end - (start + _dt.timedelta(minutes=TF_MIN[tf]))).total_seconds()))
+    return {"stop_pct": None, "target_pct": None, "trail_pct": None, "partials": [], "max_hold_seconds": hold,
+            "max_hold_sessions": None}
 
 
 def orb_volume_rule(c, prior, p):
@@ -395,6 +426,7 @@ class RegistryIntraday(IntradayCandleStrategy):
         super().__init__(cfg)
         from ..strategy import registry
         self.rule = registry.get(cfg["registry_id"], cfg.get("registry_version"))
+        self.version = self.rule.definition.version
         self.prev_close = dict(cfg.get("prev_close") or {})
         self.entered = {}
 
@@ -403,6 +435,10 @@ class RegistryIntraday(IntradayCandleStrategy):
             return [], []
         if ctx.held(self.id, ev.instrument_id) > 0 or ctx.working(self.id, ev.instrument_id):
             return [], []
+        if self.cfg.get("registry_id") == "gap_and_go" and self.prev_close.get(ev.instrument_id) is None:
+            # the gap needs the previous session's close; without it the record says so instead of "entry rule not met"
+            return [], ["%s: %s no previous close (the nightly data run has not published the previous session)"
+                        % (ev.instrument_id, self.id)]
         d, note = registry_decision(self.rule, c, prior, self.prev_close.get(ev.instrument_id))
         if note and "earlier candle" in note:
             self.entered[ev.instrument_id] = c["start"].date()       # the rule's first signal today: one decision a day

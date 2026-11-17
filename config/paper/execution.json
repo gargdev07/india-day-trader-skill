@@ -7,6 +7,6 @@
  "slippage_bps": {"cash": 3.0, "futures": 2.0, "options": 100.0},
  "modelled_half_spread_bps": {"cash": 5.0, "futures": 1.0, "options": 100.0},
  "margin_pct": {"cash_short": 100.0, "futures": 15.0, "options_short_naked": 20.0},
- "squareoff": "15:15",
+ "squareoff": "15:12",
  "tick": {"futures": 0.05, "options": 0.05}
 }

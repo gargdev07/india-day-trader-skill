@@ -26,7 +26,7 @@ from pathlib import Path
 
 from ..broker import journal as J
 from . import strategies as S
-from .runtime import InstrumentMaster, IntradayRuntime, load_intraday_config
+from .runtime import InstrumentMaster, IntradayRuntime, load_intraday_config, nse_sectors
 
 log = logging.getLogger("india_quant.intraday.shadow")
 REGISTRY_INTRADAY = ("orb_15m", "vwap_reclaim", "intraday_mean_reversion", "gap_and_go")
@@ -45,7 +45,28 @@ def previous_closes(day, data_root=DATA_ROOT):
     if not t["date"]:
         return {}
     last = max(t["date"])
+    want = _previous_session(day)
+    if want is not None and last != want:
+        # the nightly data run has not published the previous session (failed or late): an older close would make every
+        # gap wrong without a word, so gap_and_go gets nothing and does not signal (seen as "no previous close")
+        log.warning("previous_closes: the cash data ends %s, not the previous session %s: gap_and_go gets no closes",
+                    last, want)
+        return {}
     return {s: c for d, s, c in zip(t["date"], t["symbol"], t["close_raw"]) if d == last and c}
+
+
+def _previous_session(day):
+    """The last NSE session before `day` (special sessions included), or None if the calendar cannot say."""
+    from .. import calendar as cal
+    d = day
+    for _ in range(15):
+        d = d - _dt.timedelta(days=1)
+        try:
+            if cal.session(d) is not None:
+                return d
+        except Exception:
+            return None
+    return None
 
 
 def shadow_intraday_config(day, data_root=DATA_ROOT):
@@ -103,12 +124,43 @@ class Follower:
         return out
 
 
+STOPPED = "PAPER RUNTIME STOPPED"
+
+
+def main_runtime_stopped(feed_home, day):
+    """Did the CURRENT live recorder switch its paper runtime (the main book) off? The recorder keeps recording and
+    writes ALERT.txt; a recorder restarted later replays the day itself, so only an alert written after the running
+    recorder started counts. -> (bool, detail)."""
+    d = Path(feed_home) / day.isoformat()
+    try:
+        alert = (d / "ALERT.txt").read_text(encoding="utf-8")
+        status = json.loads((d / "status.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False, "no alert"
+    lines = [x for x in alert.splitlines() if STOPPED in x]
+    if not lines:
+        return False, "no runtime alert"
+    at = lines[-1].split(" ", 1)[0]
+    started = status.get("started") or ""
+    try:
+        if _dt.datetime.fromisoformat(at) < _dt.datetime.fromisoformat(started):
+            return False, "the alert is older than the running recorder (%s < %s)" % (at, started)
+    except ValueError:
+        return False, "unreadable alert time"
+    return True, lines[-1]
+
+
 def run(home, feed_home, day, until=None, news_gate=None, poll_seconds=2.0, sleep=time.sleep, clock=None, once=False,
-        data_root=DATA_ROOT):
-    """Follow the day's journals into the shadow runtime until `until` (IST datetime). -> the final telemetry."""
-    master = InstrumentMaster.from_journal_home(feed_home, day)
-    rt = IntradayRuntime(home, master, intraday_cfg=shadow_intraday_config(day, data_root), engine_cfg=shadow_config(),
-                         source="live", news_gate=news_gate)  # the live feed; the ledger is the shadow book's own
+        data_root=DATA_ROOT, main=False):
+    """Follow the day's journals into the shadow runtime until `until` (IST datetime). -> the final telemetry.
+    main=True: the MAIN paper book instead (its own configuration and activation gate, nothing shadow), used when the
+    live recorder's own runtime stopped: it catches up from the journal; events the ledger already has are refused."""
+    master = InstrumentMaster.from_journal_home(feed_home, day, sectors=nse_sectors(data_root))
+    if main:
+        rt = IntradayRuntime(home, master, source="live", news_gate=news_gate)
+    else:
+        rt = IntradayRuntime(home, master, intraday_cfg=shadow_intraday_config(day, data_root), engine_cfg=shadow_config(),
+                             source="live", news_gate=news_gate)  # the live feed; the ledger is the shadow book's own
     from .. import calendar as cal
     clock = clock or (lambda: _dt.datetime.now(cal.ist()))
     follower, seen_meta, started, last_tel = Follower(), set(), False, 0.0

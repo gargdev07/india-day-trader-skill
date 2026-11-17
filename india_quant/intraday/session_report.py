@@ -98,7 +98,8 @@ def session_report(home, feed_home, day, now=None):
         level = logging.root.manager.disable
         logging.disable(logging.WARNING)
         try:
-            rt = IntradayRuntime(tmp, InstrumentMaster.from_journal_home(feed_home, day))
+            from .runtime import nse_sectors
+            rt = IntradayRuntime(tmp, InstrumentMaster.from_journal_home(feed_home, day, sectors=nse_sectors()))
             first = J.read(files[0])[0]
             rt.start(_dt.datetime.fromtimestamp(first[0]["t"] / 1e9, cal.ist()) if first else _dt.datetime.now(cal.ist()))
             rt.replay(files)

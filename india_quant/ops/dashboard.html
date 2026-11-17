@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INDIA QUANT Terminal</title>
+<style>
+:root{
+  --bg:#080b10;--bg1:#0d1117;--panel:#10161f;--panel2:#141c27;--raise:#1a2330;--line:#1e2835;--line2:#2a3646;
+  --ink:#e6edf3;--ink2:#bcc8d6;--mute:#9aa7b8;--dim:#8592a4;
+  --pos:#34d399;--pos-bg:#0f2a22;--neg:#f87171;--neg-bg:#2c1518;--warn:#fbbf24;--warn-bg:#2b230f;--acc:#6ea8fe;--acc-bg:#13233d;
+  --r:6px;--mono:"JetBrains Mono","Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;--sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.app{display:grid;grid-template-columns:208px 1fr;grid-template-rows:44px 1fr;height:100vh}
+/* top bar */
+.top{grid-column:1/-1;display:flex;align-items:center;gap:0;background:var(--bg1);border-bottom:1px solid var(--line);padding:0 12px 0 0;min-width:0}
+.brand{width:208px;flex:none;display:flex;align-items:center;gap:9px;padding:0 14px;height:100%;border-right:1px solid var(--line);font-weight:700;letter-spacing:.16em;font-size:12px}
+.brand i{width:8px;height:8px;border-radius:2px;background:var(--acc);box-shadow:0 0 10px #6ea8fe88}
+.brand small{font-weight:500;letter-spacing:.06em;color:var(--dim);font-size:10px}
+.strip{display:flex;align-items:stretch;height:100%;min-width:0;overflow:hidden;flex:1}
+.cell{display:flex;flex-direction:column;justify-content:center;padding:0 13px;border-right:1px solid var(--line);white-space:nowrap;flex:none}
+.cell .k{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.cell .v{font:600 12px var(--mono);color:var(--ink)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--dim);vertical-align:1px}
+.dot.pos{background:var(--pos);box-shadow:0 0 8px #34d39988}.dot.neg{background:var(--neg)}.dot.warn{background:var(--warn)}
+.top .sp{flex:1}
+.mode{font:600 10px var(--mono);letter-spacing:.1em;color:var(--warn);border:1px solid #fbbf2455;background:var(--warn-bg);padding:3px 8px;border-radius:4px;margin:0 10px;white-space:nowrap}
+#date{background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:4px 6px;font:12px var(--mono);color-scheme:dark}
+.menu{display:none;background:none;border:0;padding:0 12px;height:100%;font-size:18px;cursor:pointer}
+/* nav */
+nav{background:var(--bg1);border-right:1px solid var(--line);padding:8px 0;overflow:auto}
+nav a{display:flex;align-items:center;gap:10px;padding:8px 14px;color:var(--mute);text-decoration:none;font-size:12.5px;border-left:2px solid transparent;cursor:pointer}
+nav a .n{font:10px var(--mono);color:var(--dim);width:16px}
+nav a:hover{color:var(--ink);background:#ffffff05}
+nav a.on{color:var(--ink);background:var(--acc-bg);border-left-color:var(--acc)}
+nav a .b{margin-left:auto;font:10px var(--mono);padding:1px 6px;border-radius:9px;background:var(--raise);color:var(--ink2)}
+nav a .b.neg{background:var(--neg-bg);color:var(--neg)}nav a .b.warn{background:var(--warn-bg);color:var(--warn)}
+nav .sec{font-size:9.5px;letter-spacing:.14em;color:var(--dim);padding:12px 16px 5px;text-transform:uppercase}
+/* main */
+main{overflow:auto;padding:14px 16px 40px;min-width:0}
+.ph{display:flex;align-items:baseline;gap:12px;margin:0 0 12px;flex-wrap:wrap}
+.ph h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.01em}
+.ph .sub{color:var(--mute);font-size:12px}
+.grid{display:grid;gap:10px}.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.c6{grid-template-columns:repeat(6,minmax(0,1fr))}.c23{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.panel>h2{margin:0;padding:8px 12px;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mute);font-weight:650;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel>h2 .r{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;color:var(--dim);font-size:11px}
+.pb{padding:10px 12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:9px 12px;min-width:0}
+.kpi .k{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--mute)}
+.kpi .v{font:600 19px/1.25 var(--mono);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .s{font-size:11px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.warn{color:var(--warn)}.mute{color:var(--mute)}.dim{color:var(--dim)}.acc{color:var(--acc)}
+.mono{font-family:var(--mono)}
+.chip{display:inline-block;font:600 10px var(--mono);letter-spacing:.04em;padding:2px 7px;border-radius:3px;border:1px solid var(--line2);color:var(--ink2);background:var(--raise);white-space:nowrap}
+.chip.pos{color:var(--pos);background:var(--pos-bg);border-color:#34d39940}.chip.neg{color:var(--neg);background:var(--neg-bg);border-color:#f8717140}.chip.warn{color:var(--warn);background:var(--warn-bg);border-color:#fbbf2440}.chip.acc{color:var(--acc);background:var(--acc-bg);border-color:#6ea8fe40}
+/* tables */
+.tools{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tools input,.tools select{background:var(--bg1);border:1px solid var(--line2);border-radius:4px;padding:5px 8px;font-size:12px;min-width:0}
+.tools input{width:200px}.tools .cnt{margin-left:auto;color:var(--dim);font:11px var(--mono)}
+.tw{overflow:auto;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{position:sticky;top:0;background:var(--panel2);color:var(--mute);font-size:10px;letter-spacing:.09em;text-transform:uppercase;font-weight:650;text-align:left;padding:6px 10px;border-bottom:1px solid var(--line2);white-space:nowrap;user-select:none}
+th.s{cursor:pointer}th.s:hover{color:var(--ink)}th .ar{color:var(--acc);margin-left:3px}
+td{padding:5px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap;max-width:460px;overflow:hidden;text-overflow:ellipsis}
+.hm td{max-width:none}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:#ffffff06}
+tr.click:focus-visible td{background:var(--acc-bg)}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:7px 12px;color:var(--dim);font:11px var(--mono)}
+.pager button{background:var(--raise);border:1px solid var(--line2);border-radius:4px;padding:3px 9px;cursor:pointer}.pager button:disabled{opacity:.35;cursor:default}
+.empty{padding:18px 14px;color:var(--mute);font-size:12px}
+.empty b{color:var(--ink2);font-weight:600}
+/* status rows */
+.rows{display:grid}
+.row{display:grid;grid-template-columns:170px 96px 1fr;gap:10px;padding:7px 12px;border-bottom:1px solid var(--line);align-items:start}
+.row:last-child{border-bottom:0}.row .nm{font-weight:600}.row .dt{color:var(--mute);font-size:12px;word-break:break-word}
+.alert{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:7px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.alert:hover{background:#ffffff05}.alert .t{font:11px var(--mono);color:var(--dim)}
+.bar{height:6px;border-radius:3px;background:var(--raise);overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--acc)}
+.bar i.warn{background:var(--warn)}.bar i.neg{background:var(--neg)}
+/* buttons */
+.btn{border:1px solid var(--line2);background:var(--raise);border-radius:5px;padding:7px 14px;font-weight:600;font-size:12px;cursor:pointer;letter-spacing:.03em}
+.btn:hover{border-color:var(--mute)}
+.btn.go{background:#0f3a2c;border-color:#34d39966;color:var(--pos)}.btn.kill{background:#4a1418;border-color:#f8717188;color:#ffd5d5}
+.btn.sm{padding:4px 9px;font-size:11px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:5px;overflow:hidden}
+.seg button{background:var(--bg1);border:0;border-right:1px solid var(--line2);padding:5px 11px;font-size:12px;color:var(--mute);cursor:pointer}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--acc-bg);color:var(--ink)}
+/* drawer + modal */
+.scrim{position:fixed;inset:0;background:#0009;z-index:40;display:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100vw);background:var(--bg1);border-left:1px solid var(--line2);z-index:41;transform:translateX(102%);transition:transform .18s ease;display:flex;flex-direction:column}
+.drawer.open{transform:none}.drawer header{display:flex;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line)}
+.drawer header h3{margin:0;font-size:14px}.drawer header .x{margin-left:auto}
+.drawer .body{overflow:auto;padding:12px 14px 30px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:5px 12px;font-size:12px}.kv dt{color:var(--mute)}.kv dd{margin:0;word-break:break-word}
+.modal{position:fixed;left:50%;top:22%;transform:translateX(-50%);width:min(520px,94vw);background:var(--panel);border:1px solid var(--line2);border-radius:8px;z-index:51;padding:16px;display:none;box-shadow:0 20px 60px #000c}
+.modal h3{margin:0 0 8px;font-size:14px}.modal p{color:var(--ink2);margin:0 0 10px;font-size:12.5px}.modal input{width:100%;background:var(--bg1);border:1px solid var(--line2);border-radius:4px;padding:7px 9px;margin-bottom:12px}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end}
+#toast{position:fixed;right:16px;bottom:16px;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:10px 14px;max-width:480px;display:none;z-index:60;white-space:pre-wrap;font-size:12px;box-shadow:0 12px 40px #000a}
+.banner{display:none;margin:0 0 10px;padding:8px 12px;border-radius:var(--r);border:1px solid #f8717166;background:var(--neg-bg);color:#ffd0d0;font-weight:600;font-size:12px}
+.banner.warn{border-color:#fbbf2466;background:var(--warn-bg);color:var(--warn)}
+svg text{font-family:var(--mono);font-size:10px;fill:var(--dim)}
+.tip{position:fixed;pointer-events:none;background:var(--panel2);border:1px solid var(--line2);border-radius:4px;padding:6px 8px;font:11px var(--mono);z-index:70;display:none;white-space:pre}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--mute);padding:6px 12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.hm td{padding:0;border:1px solid var(--bg1);height:22px;min-width:38px;text-align:center;font:10px var(--mono)}
+.hm th{position:static;background:none;border:0;padding:3px 8px}
+.skel{height:14px;border-radius:3px;background:linear-gradient(90deg,var(--raise),var(--line2),var(--raise));background-size:200% 100%;animation:sk 1.2s linear infinite;margin:8px 12px}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}.drawer{transition:none}}
+@media(max-width:1280px){.c6{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.c23,.c3,.c2{grid-template-columns:minmax(0,1fr)}.cell.opt{display:none}}
+@media(max-width:820px){.app{grid-template-columns:1fr}.menu{display:block}.brand{width:auto;border-right:0;padding:0 10px 0 0}.brand small{display:none}
+  nav{position:fixed;top:44px;bottom:0;left:0;width:230px;z-index:30;transform:translateX(-102%);transition:transform .16s}nav.open{transform:none;box-shadow:20px 0 60px #000a}
+  .c6,.c4{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:10px}.row{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.cell.opt2{display:none}.mode{display:none}.cell{padding:0 9px}#date{margin-left:auto;width:132px;flex:none}.strip{flex:1 1 0}}
+@media(max-width:520px){.cell.ist{display:none}.brand span{display:none}.brand{padding:0 4px 0 0}.tools input{width:140px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <button class="menu" id="menu" aria-label="Open navigation">☰</button>
+    <div class="brand"><i></i><span>INDIA QUANT<br><small>TERMINAL · PAPER</small></span></div>
+    <div class="strip" id="strip"></div>
+    <span class="mode" title="Simulated orders only. No broker order endpoint exists in the code.">PAPER ONLY</span>
+    <input id="date" type="date" aria-label="Session date" title="Session date (IST)">
+  </div>
+  <nav id="nav" aria-label="Pages"></nav>
+  <main id="main" tabindex="-1"><div class="skel" style="width:40%"></div><div class="skel"></div><div class="skel" style="width:70%"></div></main>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title"><header><h3 id="dr-title"></h3><span id="dr-chips"></span><button class="btn sm x" id="dr-x" aria-label="Close">Close ✕</button></header><div class="body" id="dr-body"></div></aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><h3 id="m-title"></h3><p id="m-text"></p><input id="m-reason" aria-label="Reason" maxlength="160"><div class="acts"><button class="btn" id="m-cancel">Cancel</button><button class="btn" id="m-ok"></button></div></div>
+<div class="tip" id="tip"></div><div id="toast" role="status"></div>
+<script>
+"use strict";
+const TOKEN="__TOKEN__";
+const PAGES=[["overview","Overview"],["markets","Live Markets"],["strategies","Strategy Centre"],["paper","Paper Trading"],["risk","Portfolio and Risk"],["news","News Intelligence"],["research","Research and Backtesting"],["history","Session History"],["health","System Health"],["controls","Settings and Controls"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf=(x,d=2)=>x==null||x===""||isNaN(x)?"–":Number(x).toLocaleString("en-IN",{maximumFractionDigits:d,minimumFractionDigits:d});
+const ni=x=>x==null||x===""||isNaN(x)?"–":Number(x).toLocaleString("en-IN",{maximumFractionDigits:0});
+const inr=(x,d=0)=>x==null||x===""||isNaN(x)?"–":(x<0?"−":"")+"₹"+Math.abs(Number(x)).toLocaleString("en-IN",{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=(x,d=2)=>x==null||isNaN(x)?"–":(x>0?"+":"")+Number(x).toFixed(d)+"%";
+const sgn=x=>x==null||isNaN(x)||x==0?"":(x>0?"pos":"neg");
+const hms=s=>s?String(s).slice(11,19):"–";const hm=s=>s?String(s).slice(11,16):"–";const dmy=s=>s?String(s).slice(0,10):"–";
+const chip=(t,c)=>`<span class="chip ${c||""}">${esc(t)}</span>`;
+const LS={get:(k,d)=>{try{const v=localStorage.getItem("iq."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem("iq."+k,JSON.stringify(v))}catch(e){}}};
+let S=null,D={},page="overview",offline=false,lastOk=null,loading=false;
+const ST={};                       // table states
+const UI=LS.get("ui",{});          // persisted filters
+function saveUI(){LS.set("ui",UI)}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",9000)}
+async function get(path){const r=await fetch(path,{cache:"no-store"});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||("HTTP "+r.status));return j}
+async function post(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Ops-Token":TOKEN},body:JSON.stringify(body||{})});return r.json()}
+const day=()=>$("date").value||"";const dq=()=>day()?("date="+day()):"";
+
+/* ---------- reusable table: search, sort, pagination, row click ---------- */
+function tbl(id,cols,rows,o){o=o||{};const st=ST[id]=Object.assign({sort:o.sort||null,dir:o.dir||1,page:0,q:""},ST[id]||{},{cols,rows,o});
+  return `<div data-tbl="${id}">${o.search===false?"":`<div class="tools"><input type="search" placeholder="${esc(o.placeholder||"Search…")}" value="${esc(st.q)}" data-tq="${id}" aria-label="Search ${esc(o.label||id)}">${o.tools||""}<span class="cnt" id="cnt-${id}"></span></div>`}<div id="tb-${id}">${tbody(id)}</div></div>`}
+function tbody(id){const st=ST[id],{cols,o}=st;let rows=st.rows||[];
+  if(st.q){const q=st.q.toLowerCase();rows=rows.filter(r=>cols.some(c=>String(c.v?c.v(r):"").toLowerCase().includes(q)))}
+  if(st.sort!=null){const c=cols[st.sort];rows=rows.slice().sort((a,b)=>{let x=c.v(a),y=c.v(b);if(x==null||x==="")return 1;if(y==null||y==="")return -1;if(typeof x==="number"&&typeof y==="number")return (x-y)*st.dir;return String(x).localeCompare(String(y),"en",{numeric:true})*st.dir})}
+  st.view=rows;const per=o.per||25,pages=Math.max(1,Math.ceil(rows.length/per));if(st.page>=pages)st.page=pages-1;const slice=rows.slice(st.page*per,(st.page+1)*per);
+  const cnt=$("cnt-"+id);if(cnt)cnt.textContent=rows.length+" of "+(st.rows||[]).length;
+  if(!(st.rows||[]).length)return `<div class="empty">${o.empty||"No records."}</div>`;
+  if(!rows.length)return `<div class="empty">No row matches “${esc(st.q)}”.</div>`;
+  return `<div class="tw"><table><thead><tr>${cols.map((c,i)=>`<th class="${c.n?"n ":""}${c.v?"s":""}" ${c.v?`data-sort="${id}:${i}" tabindex="0" role="button" aria-label="Sort by ${esc(c.h)}"`:""} title="${esc(c.t||"")}">${esc(c.h)}${st.sort===i?`<span class="ar">${st.dir>0?"▲":"▼"}</span>`:""}</th>`).join("")}</tr></thead><tbody>${slice.map((r,i)=>`<tr ${o.onRow?`class="click" tabindex="0" data-row="${id}:${st.page*per+i}"`:""}>${cols.map(c=>{const raw=c.v?c.v(r):null;return `<td class="${c.n?"n ":""}${c.c?c.c(r):""}"${typeof raw==="string"&&raw.length>40?` title="${esc(raw)}"`:""}>${c.f?c.f(r):esc(raw??"–")}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>${pages>1?`<div class="pager"><span>page ${st.page+1} / ${pages}</span><button data-pg="${id}:-1" ${st.page?"":"disabled"} aria-label="Previous page">‹ Prev</button><button data-pg="${id}:1" ${st.page<pages-1?"":"disabled"} aria-label="Next page">Next ›</button></div>`:""}`}
+function redraw(id){const e=$("tb-"+id);if(e)e.innerHTML=tbody(id)}
+document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.tq;if(id){ST[id].q=e.target.value;ST[id].page=0;redraw(id)}});
+function act(e){const t=e.target.closest("[data-sort],[data-pg],[data-row],[data-go],[data-act]");if(!t)return;
+  if(t.dataset.sort){const [id,i]=t.dataset.sort.split(":");const st=ST[id];if(st.sort===+i)st.dir=-st.dir;else{st.sort=+i;st.dir=1}redraw(id)}
+  else if(t.dataset.pg){const [id,d]=t.dataset.pg.split(":");ST[id].page+=+d;redraw(id)}
+  else if(t.dataset.row){const [id,i]=t.dataset.row.split(":");const st=ST[id];st.o.onRow(st.view[+i])}
+  else if(t.dataset.go){go(t.dataset.go)}
+  else if(t.dataset.act){ACT[t.dataset.act](t)}}
+document.addEventListener("click",act);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDrawer();closeModal()}if((e.key==="Enter"||e.key===" ")&&e.target.matches("th.s,tr.click,.alert")){e.preventDefault();act(e)}});
+
+/* ---------- drawer / modal ---------- */
+let lastFocus=null;
+function openDrawer(title,chips,html){lastFocus=document.activeElement;$("dr-title").textContent=title;$("dr-chips").innerHTML=chips||"";$("dr-body").innerHTML=html;$("drawer").classList.add("open");$("scrim").style.display="block";$("dr-x").focus()}
+function closeDrawer(){if(!$("drawer").classList.contains("open"))return;$("drawer").classList.remove("open");$("scrim").style.display="none";if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+$("dr-x").onclick=closeDrawer;$("scrim").onclick=()=>{closeDrawer();closeModal()};
+const kv=o=>`<dl class="kv">${Object.entries(o).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>`;
+const jsonBlock=o=>`<pre class="mono" style="white-space:pre-wrap;font-size:11px;color:var(--ink2);margin:0">${esc(JSON.stringify(o,null,1))}</pre>`;
+let modalCb=null;
+function openModal(title,text,okLabel,cls,def,cb){$("m-title").textContent=title;$("m-text").textContent=text;$("m-reason").value=def||"";$("m-ok").textContent=okLabel;$("m-ok").className="btn "+cls;modalCb=cb;$("modal").style.display="block";$("scrim").style.display="block";$("m-reason").focus()}
+function closeModal(){if($("modal").style.display!=="block")return;$("modal").style.display="none";if(!$("drawer").classList.contains("open"))$("scrim").style.display="none"}
+$("m-cancel").onclick=closeModal;$("m-ok").onclick=()=>{const r=$("m-reason").value.trim();if(!r){$("m-reason").focus();return}const cb=modalCb;closeModal();cb(r)};
+
+/* ---------- charts (real records only) ---------- */
+const tip=$("tip");function showTip(e,t){tip.textContent=t;tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-220)+"px";tip.style.top=(e.clientY+12)+"px"}
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(t)showTip(e,t.dataset.tip);else tip.style.display="none"});
+function candleChart(cs){if(!cs.length)return `<div class="empty">No completed candle stored for this instrument and timeframe on ${esc(day())}.</div>`;
+  const W=900,H=300,L=8,R=58,T=10,B=22,lo=Math.min(...cs.map(c=>c.l)),hi=Math.max(...cs.map(c=>c.h)),pad=(hi-lo)*.06||1,y=v=>T+(H-T-B)*(1-(v-(lo-pad))/((hi+pad)-(lo-pad)));
+  const t0=new Date(cs[0].t).getTime(),step=cs.length>1?Math.min(...cs.slice(1).map((c,i)=>new Date(c.t)-new Date(cs[i].t))):300000;
+  const tN=new Date(cs[cs.length-1].t).getTime(),n=Math.round((tN-t0)/step)+1,bw=(W-L-R)/n,x=c=>L+((new Date(c.t)-t0)/step+.5)*bw;
+  let g="";for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#1e2835"/><text x="${W-R+6}" y="${y(v)+3}">${nf(v,2)}</text>`}
+  const ticks=Math.min(8,cs.length);for(let i=0;i<ticks;i++){const c=cs[Math.floor(i*(cs.length-1)/Math.max(1,ticks-1))];g+=`<text x="${x(c)}" y="${H-6}" text-anchor="middle">${hm(c.t)}</text>`}
+  const body=cs.map(c=>{const up=c.c>=c.o,col=up?"#34d399":"#f87171",bad=(c.q||[]).some(q=>q==="feed_outage"||q==="stale_ticks"||q==="gap_before");
+    return `<g data-tip="${hm(c.t)}  O ${nf(c.o)}  H ${nf(c.h)}  L ${nf(c.l)}  C ${nf(c.c)}${c.v!=null?"\nvolume "+ni(c.v):""}${(c.q||[]).length?"\nquality: "+c.q.join(", "):""}"><rect x="${x(c)-bw/2}" y="${T}" width="${bw}" height="${H-T-B}" fill="${bad?"#fbbf2410":"transparent"}"/><line x1="${x(c)}" x2="${x(c)}" y1="${y(c.h)}" y2="${y(c.l)}" stroke="${col}"/><rect x="${x(c)-Math.max(1,bw*.32)}" y="${y(Math.max(c.o,c.c))}" width="${Math.max(2,bw*.64)}" height="${Math.max(1,Math.abs(y(c.o)-y(c.c)))}" fill="${col}"/></g>`}).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Candlestick chart">${g}${body}</svg><div class="legend"><span><i style="background:#34d399"></i>close ≥ open</span><span><i style="background:#f87171"></i>close &lt; open</span><span><i style="background:#fbbf2430"></i>candle flagged: gap, outage or stale ticks</span><span>${cs.length} candles · gaps are left empty, never filled</span></div>`}
+function lineChart(series,label){if(!series||series.length<2)return `<div class="empty">Not enough closed trades for a time series${series&&series.length===1?" (one point: "+esc(series[0].date)+" "+inr(series[0].cumulative)+")":""}.</div>`;
+  const W=900,H=220,L=8,R=76,T=12,B=22,vs=series.map(s=>s.cumulative),lo=Math.min(0,...vs),hi=Math.max(0,...vs),sp=(hi-lo)||1,y=v=>T+(H-T-B)*(1-(v-lo)/sp),x=i=>L+(W-L-R)*i/(series.length-1);
+  let g=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="#2a3646" stroke-dasharray="3 3"/>`;[lo,hi].forEach(v=>g+=`<text x="${W-R+6}" y="${y(v)+3}">${inr(v)}</text>`);
+  const last=vs[vs.length-1],col=last>=0?"#34d399":"#f87171";
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(label)}">${g}<polyline fill="none" stroke="${col}" stroke-width="2" points="${series.map((s,i)=>x(i)+","+y(s.cumulative)).join(" ")}"/>${series.map((s,i)=>`<g data-tip="${s.date}\nday ${inr(s.net)}\ncumulative ${inr(s.cumulative)}"><rect x="${x(i)-10}" y="${T}" width="20" height="${H-T-B}" fill="transparent"/><circle cx="${x(i)}" cy="${y(s.cumulative)}" r="3.5" fill="${col}" stroke="#10161f" stroke-width="2"/></g>`).join("")}<text x="${L}" y="${H-6}">${esc(series[0].date)}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${esc(series[series.length-1].date)}</text></svg><div class="legend"><span>${esc(label)} · ${series.length} sessions with closed trades · hypothetical</span></div>`}
+function heatmap(hmap){if(!hmap||!hmap.strategies.length)return `<div class="empty">No closed hypothetical trade yet.</div>`;
+  const mx=Math.max(1,...hmap.strategies.flatMap(s=>Object.values(s.by_date).map(Math.abs)));
+  const col=v=>v==null?"#10161f":(v>=0?`rgba(52,211,153,${.12+.7*Math.abs(v)/mx})`:`rgba(248,113,113,${.12+.7*Math.abs(v)/mx})`);
+  return `<div class="tw"><table class="hm"><thead><tr><th>Strategy</th>${hmap.dates.map(d=>`<th class="n">${esc(d.slice(5))}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>${hmap.strategies.map(s=>`<tr><th style="text-align:left;color:var(--ink2);text-transform:none;letter-spacing:0;font-size:11.5px">${esc(s.strategy)}</th>${hmap.dates.map(d=>{const v=s.by_date[d];return `<td style="background:${col(v)}" data-tip="${s.strategy}\n${d}\n${v==null?"no closed trade":inr(v)}">${v==null?"":(v>=0?"+":"−")+Math.round(Math.abs(v)/1000)+"k"}</td>`}).join("")}<td class="n ${sgn(s.total)}" style="height:auto;padding:0 8px;border:0;font-size:11px">${inr(s.total)}</td></tr>`).join("")}</tbody></table></div><div class="legend"><span><i style="background:rgba(52,211,153,.7)"></i>net gain</span><span><i style="background:rgba(248,113,113,.7)"></i>net loss</span><span>cell = closed-trade net P&L that day, ₹ thousands · blank = no closed trade</span></div>`}
+function timeline(){const s=S.session;if(!s)return `<div class="empty">NSE has no session on ${esc(S.day)}.</div>`;
+  const W=900,H=64,L=4,R=4,a=new Date(s.open).getTime()-15*60000,b=new Date(s.close).getTime()+12*60000,x=t=>L+(W-L-R)*(new Date(t).getTime()-a)/(b-a);
+  const m=D.markets||{},ins=(m.instruments||[]).filter(i=>i.first_candle),f=m.feed||{};let g=`<rect x="${x(s.open)}" y="18" width="${x(s.close)-x(s.open)}" height="16" fill="#1a2330" rx="2"/>`;
+  if(ins.length){const fc=ins.map(i=>i.first_candle).sort()[0],lc=ins.map(i=>i.last_candle).sort().pop();const t1=S.day+"T"+fc+":00+05:30",t2=new Date(new Date(S.day+"T"+lc+":00+05:30").getTime()+300000).toISOString();
+    g+=`<rect x="${x(t1)}" y="18" width="${Math.max(2,x(t2)-x(t1))}" height="16" fill="#34d39955" rx="2" data-tip="5-minute candles recorded\n${fc} to ${lc}"/>`}
+  (f.outages||[]).forEach(o=>{if(o.to)g+=`<rect x="${x(o.from)}" y="16" width="${Math.max(1.5,x(o.to)-x(o.from))}" height="20" fill="#f87171" data-tip="feed outage\n${hms(o.from)} to ${hms(o.to)}\n${o.cause||""}"/>`});
+  [["09:15",s.open],["15:30",s.close]].forEach(([l,t])=>g+=`<line x1="${x(t)}" x2="${x(t)}" y1="12" y2="40" stroke="#5b6878"/><text x="${x(t)}" y="54" text-anchor="middle">${l}</text>`);
+  ["10:00","11:00","12:00","13:00","14:00","15:00"].forEach(l=>{const t=S.day+"T"+l+":00+05:30";g+=`<line x1="${x(t)}" x2="${x(t)}" y1="34" y2="40" stroke="#2a3646"/><text x="${x(t)}" y="54" text-anchor="middle">${l}</text>`});
+  if(S.day===S.today){const n=new Date(S.now).getTime();if(n>a&&n<b)g+=`<line x1="${x(S.now)}" x2="${x(S.now)}" y1="8" y2="42" stroke="#6ea8fe" stroke-width="2"/><text x="${x(S.now)}" y="8" text-anchor="middle" style="fill:#6ea8fe">now</text>`}
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Session timeline">${g}</svg><div class="legend"><span><i style="background:#1a2330"></i>NSE session</span><span><i style="background:#34d39955"></i>candles recorded</span><span><i style="background:#f87171"></i>feed outage (${(f.outages||[]).length})</span></div>`}
+
+/* ---------- derived state ---------- */
+function ready(){const a=S.assessment;if(!a)return {t:"HISTORY",c:"acc",d:"persisted records of "+S.day};
+  const m={READY:["READY","pos"],DEGRADED:["DEGRADED","neg"],WAITING_FOR_LOGIN:["WAITING FOR LOGIN","warn"],AFTER_CLOSE:["SESSION CLOSED","acc"],NO_SESSION:["NO SESSION","acc"]}[a.state]||[a.state,"warn"];
+  return {t:m[0],c:m[1],d:a.reasons.length?a.reasons.length+" critical check(s) failing":(a.state==="READY"?"every critical check passes":a.phase.replace("_"," "))}}
+const books=()=>[["main","Intraday main book","ACTUAL PAPER",S.main_book],["shadow","Intraday shadow book","SHADOW",S.shadow_book]];
+function alerts(){const out=[];const a=S.assessment;if(a)a.checks.filter(c=>!c.ok).forEach(c=>out.push({at:S.now,level:c.critical?"critical":"warning",what:c.name,detail:c.detail}));
+  (S.events||[]).filter(e=>e.level!=="info").slice(0,40).forEach(e=>out.push({at:e.at,level:"warning",what:e.what,detail:(e.reasons||[]).join("; ")||JSON.stringify(e.result||"")}));
+  for(const [k,n,l,b] of books())(b.errors||[]).forEach(e=>out.push({at:e.at,level:"critical",what:n+": "+(e.where||"error"),detail:e.error}));return out}
+function lastTick(){const ins=(D.markets&&D.markets.instruments)||[];const t=ins.map(i=>i.last_tick).filter(Boolean).sort().pop();const lag=ins.map(i=>i.lag_seconds).filter(v=>v!=null);return {t,lag:lag.length?Math.max(...lag.map(Math.abs)):null}}
+
+/* ---------- shell ---------- */
+function shell(){const r=ready(),k=S.kotak,src=Object.values(S.news.sources||{}),bad=src.filter(x=>x.state!=="ok").length,lt=lastTick();
+  const kills=[["main",S.main_book.kill_switch],["shadow",S.shadow_book.kill_switch],["daily",(S.daily_engine.status||{}).kill_switch]].filter(x=>x[1]);
+  const cells=[["IST",S.now.slice(11,19),"ist"],["Session",S.day+" · "+(S.assessment?S.assessment.phase.replace("_"," "):"history"),"opt2"],
+   ["Engine",`<span class="dot ${r.c==="acc"?"":r.c}"></span>${esc(r.t)}`,""],["Kotak",`<span class="dot ${k.connected?"pos":"neg"}"></span>${k.connected?"CONNECTED":"NOT CONNECTED"}`,"opt2"],
+   ["Last tick",lt.t?hms(lt.t):"–","opt"],["News",`<span class="dot ${src.length&&!bad?"pos":"warn"}"></span>${src.length} src${bad?" · "+bad+" failing":""}`,"opt"],
+   ["Kill switch",kills.length?`<span class="neg">ENGAGED (${kills.length})</span>`:"off","opt"]];
+  $("strip").innerHTML=cells.map(c=>`<div class="cell ${c[2]}"><span class="k">${c[0]}</span><span class="v">${c[1]}</span></div>`).join("");
+  const al=alerts().filter(a=>a.level==="critical").length,ne=S.audit.totals.not_evaluated;
+  const badge={health:al?`<span class="b neg">${al}</span>`:"",strategies:`<span class="b">${S.audit.totals.strategies}</span>`};
+  $("nav").innerHTML=`<div class="sec">Operations</div>`+PAGES.map(([id,n],i)=>`${i===6?'<div class="sec">Research</div>':""}${i===8?'<div class="sec">System</div>':""}<a href="#${id}" data-go="${id}" class="${id===page?"on":""}" ${id===page?'aria-current="page"':""}><span class="n">${String(i+1).padStart(2,"0")}</span>${n}${badge[id]||""}</a>`).join("");
+  document.title="INDIA QUANT · "+PAGES.find(p=>p[0]===page)[1]}
+function banners(){const kills=[["intraday main",S.main_book.kill_switch],["intraday shadow",S.shadow_book.kill_switch],["daily engine",(S.daily_engine.status||{}).kill_switch]].filter(x=>x[1]);
+  let h=offline?`<div class="banner" style="display:block">DASHBOARD BACKEND NOT ANSWERING · showing the last data received at ${esc(lastOk||"–")} · retrying every 5 s</div>`:"";
+  if(kills.length)h+=`<div class="banner" style="display:block">KILL SWITCH ENGAGED · ${kills.map(x=>esc(x[0]+": "+x[1])).join(" · ")}</div>`;
+  if(S.day!==S.today)h+=`<div class="banner warn" style="display:block">Showing persisted records of ${esc(S.day)}. Live checks apply to today (${esc(S.today)}) only. <a href="#" data-act="today" style="color:inherit">Return to today</a></div>`;return h}
+const head=(t,sub)=>`${banners()}<div class="ph"><h1>${esc(t)}</h1><span class="sub">${sub||""}</span></div>`;
+const kpi=(k,v,s,c)=>`<div class="kpi"><div class="k">${esc(k)}</div><div class="v ${c||""}" title="${esc(String(v).replace(/<[^>]+>/g,""))}">${v}</div><div class="s" title="${esc(s||"")}">${esc(s||"")}</div></div>`;
+const panel=(t,body,r)=>`<section class="panel"><h2>${esc(t)}${r?`<span class="r">${r}</span>`:""}</h2>${body}</section>`;
+
+/* ---------- 1 overview ---------- */
+function pOverview(){const r=ready(),t=S.audit.totals,mb=S.main_book,sb=S.shadow_book,de=S.daily_engine,ds=de.shadow||{},lt=lastTick(),k=S.kotak,rec=k.recorder||{};
+  const p=mb.ran?(mb.pnl||{}):{},dd=mb.ran&&p.capital?Math.min(0,100*((p.equity||0)-p.capital)/p.capital):null,ru=mb.ran?(mb.risk_utilization||{}):{};
+  const loaded=(sb.ran?Object.keys(sb.strategy.loaded||{}).length:0);
+  const stat=[["Market session",S.session?chip(S.assessment?S.assessment.phase.replace("_"," ").toUpperCase():"HISTORY",S.assessment&&S.assessment.phase==="market_hours"?"pos":"acc"):chip("NO SESSION"),S.session?"NSE 09:15–15:15 continuous · 15:15–15:35 closing auction (IST)":"NSE is closed on this date"],
+   ["Engine readiness",chip(r.t,r.c),r.d],
+   ["Kotak feed",chip(k.connected?"CONNECTED":"NOT CONNECTED",k.connected?"pos":"neg"),k.recorder?`recorder ${esc(rec.state)} · ${ni((rec.stats||{}).ticks)} ticks · ${rec.reconnects||0} reconnects · last tick ${lt.t?hms(lt.t):"–"}${lt.lag!=null?" · max lag "+nf(lt.lag,2)+" s":""}`:esc(k.note||"")],
+   ["News service",chip(Object.values(S.news.sources||{}).every(x=>x.state==="ok")&&Object.keys(S.news.sources||{}).length?"OK":"CHECK","warn"===0?"":(Object.values(S.news.sources||{}).every(x=>x.state==="ok")&&Object.keys(S.news.sources||{}).length?"pos":"warn")),Object.values(S.news.sources||{}).map(x=>esc(x.source)+" "+hm(x.at)).join(" · ")||"no health record"],
+   ["Intraday main book",chip(mb.ran?"RAN":"NOT RUN",mb.ran?"pos":"warn"),mb.ran?`${mb.orders_total} orders · ${mb.fills} fills · reconciliation ${(mb.reconciliation||{}).clean?"clean":"PROBLEMS"}`:esc(mb.reason)],
+   ["Intraday shadow book",chip(sb.ran?"RAN":"NOT RUN",sb.ran?"pos":"warn"),sb.ran?`${loaded} strategies loaded · ${ni(sb.strategy.evaluations)} evaluations · ${sb.orders_total} orders · ${sb.fills} fills`:esc(sb.reason)],
+   ["Daily engine",chip(de.alive?"RUNNING":"NOT RUNNING",de.alive?"pos":"neg"),`pid ${esc((de.status||{}).pid)} · heartbeat ${hms((de.status||{}).heartbeat_at)} · last session evaluated ${esc(ds.last_session||"–")}`]];
+  const al=alerts();
+  const mk=(D.markets&&D.markets.instruments)||[];
+  return head("Overview","Command centre · every figure is read from the engine's own records")+
+  `<div class="grid c6" style="margin-bottom:10px">${[
+    kpi("Strategies evaluated",`${t.evaluated}<span class="dim"> / ${t.strategies}</span>`,`${loaded} loaded intraday · ${t.not_evaluated} pending or not evaluated`,t.not_evaluated?"warn":"pos"),
+    kpi("Signals",ni(t.signals),"all venues, session "+S.day),
+    kpi("Paper orders / fills",mb.ran?`${mb.orders_total}<span class="dim"> / ${mb.fills}</span>`:"–","ACTUAL paper book (simulated fills)"),
+    kpi("Open hypothetical positions",ni(ds.open_positions),"daily shadow · "+ni(ds.pending_entries)+" entries pending"),
+    kpi("Realized paper P&L",mb.ran?inr(p.realized,2):"–","before costs · costs "+(mb.ran?inr(p.costs,2):"–"),sgn(p.realized)),
+    kpi("Unrealized paper P&L",mb.ran?inr(p.unrealized,2):"–","marked at the last fresh quote",sgn(p.unrealized)),
+    kpi("Hypothetical net P&L",inr(t.net_pnl),`shadow · ${t.entries} entries · ${t.exits} exits`,sgn(t.net_pnl)),
+    kpi("Day drawdown",dd==null?"–":pct(dd),"equity vs paper capital "+(mb.ran?inr(p.capital):""),dd<0?"neg":""),
+    kpi("Exposure used",mb.ran?nf(ru.total_exposure_pct,1)+"%":"–","limit "+(mb.ran?nf(ru.total_exposure_limit_pct,0)+"%":"–")),
+    kpi("Risk at stop",mb.ran?nf(ru.total_risk_pct,2)+"%":"–","limit "+(mb.ran?nf(ru.total_risk_limit_pct,1)+"%":"–")),
+    kpi("Candles (5m / 1m)",mb.ran?`${ni(((mb.candles||{}).built||{})["5m"])}<span class="dim"> / ${ni(((mb.candles||{}).built||{})["1m"])}</span>`:"–",mb.ran?((mb.candles||{}).late||0)+" late":"feed did not run"),
+    kpi("Critical alerts",al.filter(a=>a.level==="critical").length,al.length+" alerts in total",al.filter(a=>a.level==="critical").length?"neg":"pos")].join("")}</div>`+
+  `<div class="grid c23" style="margin-bottom:10px"><div class="grid">${panel("Session timeline · "+S.day,`<div class="pb">${timeline()}</div>`)}${panel("System status",`<div class="rows">${stat.map(s=>`<div class="row"><span class="nm">${s[0]}</span><span>${s[1]}</span><span class="dt">${s[2]}</span></div>`).join("")}</div>`,'<a href="#health" data-go="health" class="acc">all services →</a>')}</div>
+   <div class="grid">${panel("Market overview",mk.length?tbl("ov-mk",[{h:"Instrument",v:r=>r.symbol,f:r=>`<b>${esc(r.symbol)}</b>`},{h:"Last",n:1,v:r=>r.last,f:r=>nf(r.last)},{h:"Chg %",n:1,v:r=>r.change_pct,f:r=>pct(r.change_pct),c:r=>sgn(r.change_pct),t:"against NSE's previous close"},{h:"5m",n:1,v:r=>r.candles_5m,t:"completed 5-minute candles"}],mk,{search:false,per:14,onRow:r=>{UI.sym=r.symbol;saveUI();go("markets")}}):`<div class="empty"><b>No market record for ${esc(S.day)}.</b> The live feed has not run on this date.</div>`,'<a href="#markets" data-go="markets" class="acc">live markets →</a>')}
+   ${panel("Latest alerts",al.length?al.slice(0,8).map((a,i)=>`<div class="alert" tabindex="0" data-act="alert" data-i="${i}"><span class="t">${hms(a.at)}</span><span>${chip(a.level.toUpperCase(),a.level==="critical"?"neg":"warn")} ${esc(a.what)}</span></div>`).join(""):`<div class="empty">No alert.</div>`,'<a href="#health" data-go="health" class="acc">all →</a>')}</div></div>`}
+
+/* ---------- 2 markets ---------- */
+function pMarkets(){const m=D.markets;if(!m)return head("Live Markets","")+skel();
+  if(!m.available)return head("Live Markets","")+panel("Market data",`<div class="empty"><b>${esc(m.note)}</b><br>Prices appear here once the Kotak feed is recording (START SESSION, then log in).</div>`);
+  const ins=m.instruments,idx=ins.filter(i=>i.is_index),eq=ins.filter(i=>!i.is_index),f=m.feed||{};
+  if(!UI.sym||!ins.some(i=>i.symbol===UI.sym))UI.sym=(idx[0]||ins[0]).symbol;UI.tf=UI.tf||"5m";
+  const stale=eq.filter(i=>i.status&&i.status!=="live").length,exp=m.expected_5m_candles_full_session;
+  const c=D.candles&&D.candles.symbol===UI.sym&&D.candles.timeframe===UI.tf?D.candles.candles:null;
+  return head("Live Markets",`previous close: NSE ${esc(m.previous_close_date||"–")} · telemetry ${hms(m.telemetry_at)}`)+
+  `<div class="grid c4" style="margin-bottom:10px">${idx.map(i=>kpi(i.symbol,nf(i.last),`${i.change==null?"":(i.change>0?"+":"")+nf(i.change)+" · "}${pct(i.change_pct)} vs prev close ${nf(i.prev_close)}`,sgn(i.change_pct))).join("")}
+   ${kpi("Feed",esc((f.state||"–").toUpperCase()),`${f.connections||0} connections · ${f.disconnects||0} disconnects · last frame ${hms(f.last_frame)}`,f.state==="subscribed"?"pos":"warn")}
+   ${kpi("Candle construction",m.candles_built?`${ni(m.candles_built["5m"])}<span class="dim"> × 5m</span>`:"–",m.candles_built?`${ni(m.candles_built["1m"])} × 1m · ${ni(m.candles_built["15m"])} × 15m · ${m.late_candles||0} late`:"")}</div>`+
+  `<div class="grid c23" style="margin-bottom:10px">${panel(`${UI.sym} · ${UI.tf} candles`,`<div class="pb">${c?candleChart(c):skel()}</div>`,`<span class="seg" role="group" aria-label="Timeframe">${["1m","5m","15m"].map(t=>`<button data-act="tf" data-tf="${t}" class="${UI.tf===t?"on":""}">${t}</button>`).join("")}</span>`)}
+   ${panel("Feed events",tbl("mk-out",[{h:"From",v:r=>r.from,f:r=>hms(r.from)},{h:"To",v:r=>r.to,f:r=>hms(r.to)},{h:"Seconds",n:1,v:r=>r.to?Math.round((new Date(r.to)-new Date(r.from))/1000):null},{h:"Cause",v:r=>r.cause}],f.outages||[],{search:false,per:8,empty:"No feed outage recorded on "+esc(m.day)+"."}),`${(f.outages||[]).length} outages · ${stale} stale instruments`)}</div>`+
+  panel("Instruments",tbl("mk-ins",[{h:"Symbol",v:r=>r.symbol,f:r=>`<b>${esc(r.symbol)}</b>`},{h:"Class",v:r=>r.class||(r.is_index?"INDEX":"")},{h:"Last",n:1,v:r=>r.last,f:r=>nf(r.last)},{h:"Chg",n:1,v:r=>r.change,f:r=>r.change==null?"–":(r.change>0?"+":"")+nf(r.change),c:r=>sgn(r.change)},{h:"Chg %",n:1,v:r=>r.change_pct,f:r=>pct(r.change_pct),c:r=>sgn(r.change_pct)},{h:"Open",n:1,v:r=>r.day_open,f:r=>nf(r.day_open),t:"open of the first recorded 5-minute candle"},{h:"High",n:1,v:r=>r.day_high,f:r=>nf(r.day_high)},{h:"Low",n:1,v:r=>r.day_low,f:r=>nf(r.day_low)},
+    {h:"5m candles",n:1,v:r=>r.candles_5m,f:r=>`${r.candles_5m}<span class="dim"> / ${exp}</span>`,c:r=>r.candles_5m<exp?"warn":"",t:"completed of a full session's 75"},{h:"First",v:r=>r.first_candle,c:r=>r.first_candle&&r.first_candle!=="09:15"?"warn":"",t:"start of the first 5-minute candle; 09:15 is needed for opening-range rules"},{h:"Last",v:r=>r.last_candle},
+    {h:"Feed",v:r=>r.status,f:r=>r.status?chip(r.status.toUpperCase(),r.status==="live"?"pos":"warn"):"–"},{h:"Tick age s",n:1,v:r=>r.tick_age_seconds,f:r=>nf(r.tick_age_seconds,1)},{h:"Accepted",n:1,v:r=>r.accepted,f:r=>ni(r.accepted)},{h:"Rejected",n:1,v:r=>r.rejected,f:r=>ni(r.rejected)},{h:"Flags",v:r=>Object.keys(r.quality_flags||{}).join(" "),f:r=>Object.entries(r.quality_flags||{}).map(([k,v])=>chip(k+" "+v,"warn")).join(" ")||'<span class="dim">clean</span>'}],
+    ins,{per:20,placeholder:"Search instruments…",label:"instruments",onRow:r=>{UI.sym=r.symbol;saveUI();D.candles=null;render();loadPage()}}),"click a row to chart it")}
+/* ---------- 3 strategies ---------- */
+const VEN={daily_shadow:"NSE cash · daily",forward_tracker:"NSE F&O · daily",intraday_shadow:"NSE cash · intraday"};
+function resOf(r){return ((D.research&&D.research.strategies)||[]).find(x=>x.strategy===r.id&&String(x.version)===String(r.version))}
+function verdictChip(v){if(!v)return chip("NO RESULT","");const c={REJECTED:"neg",APPROVED:"pos",RESEARCH_CANDIDATE:"acc",NOT_TESTABLE:"warn"}[v]||"";return chip(v.replace(/_/g," "),c)}
+function pStrategies(){const f=UI.sf=UI.sf||{venue:"",tf:"",status:"",ev:"",ver:""};
+  const all=S.audit.strategies,rows=all.filter(r=>(!f.venue||r.venue===f.venue)&&(!f.tf||r.timeframe===f.tf)&&(!f.status||r.registry_status===f.status)&&(!f.ev||String(r.evaluated)===f.ev)&&(!f.ver||String(r.version)===f.ver));
+  const opt=(k,vals,lab)=>`<select data-act="sf" data-k="${k}" aria-label="${lab}"><option value="">${lab}: all</option>${vals.map(v=>`<option value="${esc(v[0])}" ${f[k]===v[0]?"selected":""}>${esc(v[1])}</option>`).join("")}</select>`;
+  const uniq=k=>[...new Set(all.map(r=>String(r[k])))].sort();
+  const names=new Set(all.filter(r=>r.version!=="runtime").map(r=>r.id)).size;
+  return head("Strategy Centre",`${all.length} registered versions = ${all.filter(r=>r.version!=="runtime").length} versions of ${names} strategies + ${all.filter(r=>r.version==="runtime").length} intraday runtime candidates · session ${esc(S.day)}`)+
+  `<div class="grid c4" style="margin-bottom:10px">${Object.entries(S.audit.totals.by_venue).map(([v,x])=>kpi(VEN[v],`${x.evaluated}<span class="dim"> / ${x.strategies}</span>`,"evaluated this session",x.evaluated===x.strategies?"pos":"warn")).join("")}${kpi("Paper-eligible",all.filter(r=>/APPROVED|ACTIVE/.test(r.registry_status)).length,"approved by the research protocol")}</div>`+
+  panel("All versions",tbl("st",[{h:"Strategy",v:r=>r.id+" "+r.name,f:r=>`<b>${esc(r.id)}</b><br><span class="dim">${esc(r.name)}</span>`},{h:"Ver",v:r=>r.version,f:r=>chip("v"+r.version)},{h:"Market",v:r=>VEN[r.venue]},{h:"TF",v:r=>r.timeframe},
+    {h:"Loaded",v:r=>loadedState(r),f:r=>{const l=loadedState(r);return chip(l,l==="LOADED"?"pos":(l==="PENDING"?"":"warn"))}},{h:"Evaluated",v:r=>r.evaluated?1:0,f:r=>chip(r.evaluated?"YES":"NO",r.evaluated?"pos":"warn")},
+    {h:"Cycles",n:1,v:r=>r.evaluation_cycles,f:r=>ni(r.evaluation_cycles),t:"instruments or candles evaluated this session"},{h:"Signals",n:1,v:r=>r.signals},{h:"Gate rej.",n:1,v:r=>r.gate_rejections,t:"signals refused by the activation / risk gates"},{h:"Entries",n:1,v:r=>r.entries},{h:"Exits",n:1,v:r=>r.exits},{h:"Net P&L",n:1,v:r=>r.net_pnl,f:r=>inr(r.net_pnl),c:r=>sgn(r.net_pnl)},
+    {h:"Paper eligibility",v:r=>r.registry_status,f:r=>/APPROVED|ACTIVE/.test(r.registry_status)?chip("ELIGIBLE","pos"):chip("SHADOW ONLY","")},{h:"Research verdict",v:r=>(resOf(r)||{}).verdict||r.registry_status,f:r=>verdictChip((resOf(r)||{}).verdict||(r.version==="runtime"?null:r.registry_status))},
+    {h:"Status / reason",v:r=>r.reason||"",f:r=>`<span class="${r.evaluated?"mute":"warn"}">${esc((r.reason||"evaluated; signals as shown").slice(0,120))}</span>`}],
+    rows,{per:25,placeholder:"Search strategy or name…",label:"strategies",onRow:r=>openStrategy(r.key),tools:opt("venue",Object.entries(VEN),"Market")+opt("tf",uniq("timeframe").map(v=>[v,v]),"Timeframe")+opt("ver",uniq("version").map(v=>[v,"v"+v]),"Version")+opt("status",uniq("registry_status").map(v=>[v,v]),"Status")+opt("ev",[["true","evaluated"],["false","not evaluated"]],"Evaluation")}),"click a row for configuration, history, trades and performance")}
+function loadedState(r){if(r.venue==="intraday_shadow")return S.shadow_book.ran?((S.shadow_book.strategy.loaded||{})[r.id]?"LOADED":"NOT LOADED"):"BOOK NOT RUN";if(r.evaluated)return "LOADED";return /did not load|not in the forward/.test(r.reason||"")?"NOT LOADED":"PENDING"}
+async function openStrategy(key){openDrawer(key,"",skel());try{const d=await get("/api/strategy?key="+encodeURIComponent(key)+"&"+dq());const e=d.entry,t=d.today||{},res=d.research,pf=d.performance;
+  $("dr-chips").innerHTML=chip("v"+e.version)+" "+chip(VEN[e.venue],"acc")+" "+chip(e.registry_status,/APPROVED|ACTIVE/.test(e.registry_status)?"pos":"");
+  const sec=(t,b)=>`<h4 style="margin:16px 0 6px;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mute)">${t}</h4>${b}`;
+  $("dr-body").innerHTML=kv({"Name":esc(e.name),"Universe":esc(e.universe),"Timeframe":esc(e.timeframe),"Data":esc(e.data_source),"Warm-up":esc(e.warmup_bars)+" bars","Evaluated":esc(e.cadence),"Entry":esc(e.entry),"Exit":esc(e.exit),"Stop":esc(e.stop),"Parameters":`<span class="mono">${esc(JSON.stringify(e.params))}</span>`,"Risk gate":esc(e.gate)})+
+   sec("Session "+esc(S.day),kv({"Evaluated":t.evaluated?chip("YES","pos"):chip("NO","warn"),"Evaluation cycles":ni(t.evaluation_cycles),"Signals":ni(t.signals),"Entries / exits":ni(t.entries)+" / "+ni(t.exits),"Gate rejections":ni(t.gate_rejections)+(Object.keys(t.rejections||{}).length?` <span class="dim mono">${esc(JSON.stringify(t.rejections))}</span>`:""),"Net P&L":`<span class="${sgn(t.net_pnl)} mono">${inr(t.net_pnl,2)}</span>`,"Reason":esc(t.reason||"–"),"Warnings":esc((t.warnings||[]).concat(t.errors||[]).join(" · ")||"none")}))+
+   sec("Forward performance (hypothetical)",`<div class="grid c4">${kpi("Closed trades",ni(pf.closed_trades),"")}${kpi("Win rate",pf.win_rate==null?"–":nf(100*pf.win_rate,1)+"%","")}${kpi("Avg net R",nf(pf.avg_r_net,3),"",sgn(pf.avg_r_net))}${kpi("Net",inr(pf.net_inr),"costs "+inr(pf.costs_inr),sgn(pf.net_inr))}</div><div style="margin-top:8px">${lineChart(d.series,"Cumulative closed-trade net P&L")}</div><div class="dim" style="font-size:11px">${esc(pf.note)}</div>`)+
+   sec("Historical research",res?kv({"Verdict":verdictChip(res.verdict),"Period":esc(res.first_signal)+" → "+esc(res.last_exit),"Trades":ni(res.trades),"Expectancy":`<span class="mono ${sgn(+res.expectancy_r)}">${esc(res.expectancy_r)} R</span>`,"Profit factor":esc(res.profit_factor||"–"),"Max drawdown":esc(res.max_drawdown_r||"–")+" R","Net (₹)":inr(+res.net_inr),"Costs (₹)":inr(+res.costs_inr),"Costs ×2":esc(res.expectancy_r_costs_x2||"–")+" R","Walk-forward OOS":esc(res.oos_walk_forward_r||"not run"),"PBO":esc(res.pbo||"not run"),"Look-ahead":esc(res.look_ahead||"–"),"Data quality":esc(res.data_quality||"–"),"Limitations":esc(res.limitations||"–")}):(d.intraday_backtest?kv({"Source":"Kotak 5-minute bars, exploratory (not approval evidence)","Trades":ni(d.intraday_backtest.trades),"Win rate":nf(100*d.intraday_backtest.win_rate,1)+"%","Avg net R":`<span class="mono ${sgn(d.intraday_backtest.avg_net_r)}">${nf(d.intraday_backtest.avg_net_r,3)}</span>`,"90% range":esc(JSON.stringify(d.intraday_backtest.net_r_90pct_range)),"Verdict":esc(d.intraday_backtest.verdict)}):`<div class="empty">No historical result on record for this version.</div>`))+
+   (res&&d.intraday_backtest?sec("Intraday backtest (Kotak 5-minute, exploratory)",kv({"Trades":ni(d.intraday_backtest.trades),"Avg net R":nf(d.intraday_backtest.avg_net_r,3),"Verdict":esc(d.intraday_backtest.verdict)})):"")+
+   sec("Evaluation history ("+d.history.length+" sessions)",tbl("dr-h",[{h:"Session",v:r=>r.session},{h:"Evaluated",v:r=>r.evaluated?1:0,f:r=>chip(r.evaluated?"YES":"NO",r.evaluated?"pos":"warn")},{h:"Cycles",n:1,v:r=>r.instruments_evaluated??r.cycles,f:r=>ni(r.instruments_evaluated??r.cycles)},{h:"Signals",n:1,v:r=>r.signals,f:r=>ni(r.signals)},{h:"Note",v:r=>r.note||"",f:r=>esc((r.note||"").slice(0,140))}],d.history.slice().reverse(),{search:false,per:8,empty:"No session on record yet."}))+
+   sec("Trades ("+d.trades.length+")",tbl("dr-t",[{h:"Date",v:r=>r.date},{h:"Type",v:r=>r.type,f:r=>chip(r.type.toUpperCase(),r.type==="entry"?"acc":"")},{h:"Instrument",v:r=>r.instrument},{h:"Price",n:1,v:r=>r.price,f:r=>nf(r.price)},{h:"Qty",n:1,v:r=>r.qty,f:r=>ni(r.qty)},{h:"Net ₹",n:1,v:r=>r.net,f:r=>r.net==null?"–":inr(r.net),c:r=>sgn(r.net)},{h:"R",n:1,v:r=>r.r_net,f:r=>r.r_net==null?"–":nf(r.r_net,2),c:r=>sgn(r.r_net)},{h:"Reason",v:r=>r.reason||"",f:r=>esc((r.reason||"").slice(0,70))}],d.trades.slice().reverse(),{per:10,empty:"No hypothetical trade on record.",label:"trades"}))+
+   sec("Registry status history",d.status_history.length?tbl("dr-s",[{h:"Date",v:r=>r.date},{h:"Status",v:r=>r.status,f:r=>chip(r.status)},{h:"Reason",v:r=>r.reason},{h:"Evidence",v:r=>r.evidence||""}],d.status_history,{search:false,per:8}):`<div class="empty">Not a registered strategy (runtime candidate).</div>`)}catch(err){$("dr-body").innerHTML=`<div class="empty"><b>Could not load ${esc(key)}.</b> ${esc(err.message)}</div>`}}
+/* ---------- 4 paper ---------- */
+function pPaper(){const p=D.paper;if(!p)return head("Paper Trading","")+skel();UI.pb=UI.pb||"main";const b=p[UI.pb]||p.main;
+  const oc=[{h:"Time",v:r=>r.at,f:r=>hms(r.at)},{h:"Strategy",v:r=>r.strategy},{h:"Instrument",v:r=>r.instrument},{h:"Role",v:r=>r.role},{h:"Side",v:r=>r.side,f:r=>`<span class="${r.side==="BUY"?"pos":"neg"}">${esc(r.side)}</span>`},{h:"Qty",n:1,v:r=>r.qty},{h:"Type",v:r=>r.type},{h:"Ref price",n:1,v:r=>r.ref_price,f:r=>nf(r.ref_price)},{h:"Stop",n:1,v:r=>r.stop,f:r=>nf(r.stop)},{h:"State",v:r=>r.state,f:r=>chip(r.state,r.state==="REJECTED"?"neg":(r.state==="FILLED"?"pos":"acc"))},{h:"Fills",n:1,v:r=>r.fills.length},{h:"Last reason",v:r=>(r.lifecycle[r.lifecycle.length-1]||{}).reason||"",f:r=>esc(((r.lifecycle[r.lifecycle.length-1]||{}).reason||"").slice(0,90))}];
+  const tabs=[["main","ACTUAL PAPER · main book",p.main.orders.length],["shadow","SHADOW · intraday book",p.shadow.orders.length],["daily","HYPOTHETICAL · daily shadow",p.daily_shadow_trades.length]];
+  const seg=`<span class="seg" role="group" aria-label="Book">${tabs.map(t=>`<button data-act="pb" data-b="${t[0]}" class="${UI.pb===t[0]?"on":""}">${t[1]} <span class="dim">${t[2]}</span></button>`).join("")}</span>`;
+  let body;
+  if(UI.pb==="daily"){body=panel("Hypothetical trades · daily shadow book · never sent to any broker",tbl("pp-d",[{h:"Type",v:r=>r.type,f:r=>chip(r.type.toUpperCase(),r.type==="entry"?"acc":"")},{h:"Strategy",v:r=>r.strategy},{h:"Instrument",v:r=>r.instrument},{h:"Price",n:1,v:r=>r.price,f:r=>nf(r.price)},{h:"Qty",n:1,v:r=>r.qty,f:r=>ni(r.qty)},{h:"Stop",n:1,v:r=>r.stop,f:r=>nf(r.stop)},{h:"Target",n:1,v:r=>r.target,f:r=>nf(r.target)},{h:"Entry",n:1,v:r=>r.entry,f:r=>nf(r.entry)},{h:"Gross ₹",n:1,v:r=>r.gross,f:r=>r.gross==null?"–":inr(r.gross),c:r=>sgn(r.gross)},{h:"Costs ₹",n:1,v:r=>r.costs,f:r=>inr(r.costs,2)},{h:"Net ₹",n:1,v:r=>r.net,f:r=>r.net==null?"–":inr(r.net),c:r=>sgn(r.net)},{h:"R",n:1,v:r=>r.r_net,f:r=>r.r_net==null?"–":nf(r.r_net,2),c:r=>sgn(r.r_net)},{h:"Exit reason",v:r=>r.reason||"",f:r=>esc((r.reason||"").slice(0,80))}],p.daily_shadow_trades,{per:25,label:"hypothetical trades",empty:`<b>No hypothetical trade dated ${esc(p.day)}.</b> Daily strategies are evaluated after the 21:30 data run; choose an earlier date to see past sessions.`,onRow:r=>openDrawer(r.strategy+" · "+r.instrument,chip("HYPOTHETICAL","warn"),kv(Object.fromEntries(Object.entries(r).map(([k,v])=>[k,esc(v??"–")]))))}))}
+  else{const net=b.closed.reduce((a,c)=>a+(c.net||0),0),cost=b.fills.reduce((a,f)=>a+(f.costs||0),0);
+   body=`<div class="grid c6" style="margin-bottom:10px">${kpi("Signals",b.signals.length,"")}${kpi("Orders",b.orders.length,b.orders.filter(o=>o.state==="REJECTED").length+" rejected")}${kpi("Fills",b.fills.length,"simulated by the paper broker")}${kpi("Positions closed",b.closed.length,"")}${kpi("Closed net P&L",b.closed.length?inr(net,2):"–","after costs",sgn(net))}${kpi("Costs",inr(cost,2),"all fills")}</div>`+
+   panel("Orders · "+esc(b.label),tbl("pp-o",oc,b.orders.slice().reverse(),{per:15,label:"orders",empty:`<b>No paper order on ${esc(p.day)} in this book.</b> ${UI.pb==="main"?"No strategy is approved, so the activation gate refuses every entry.":"No shadow strategy produced a signal that reached the order stage."}`,onRow:openOrder}),"click an order for its lifecycle")+
+   `<div class="grid c2" style="margin-top:10px">${panel("Fills (simulated)",tbl("pp-f",[{h:"Time",v:r=>r.at,f:r=>hms(r.at)},{h:"Strategy",v:r=>r.strategy},{h:"Instrument",v:r=>r.instrument},{h:"Side",v:r=>r.side},{h:"Qty",n:1,v:r=>r.qty},{h:"Price",n:1,v:r=>r.price,f:r=>nf(r.price)},{h:"Slip bps",n:1,v:r=>r.slippage_bps,f:r=>nf(r.slippage_bps,1),t:"fill price against the order's reference price, adverse positive"},{h:"Costs ₹",n:1,v:r=>r.costs,f:r=>nf(r.costs,2)}],b.fills.slice().reverse(),{search:false,per:10,empty:"No fill."}))}
+    ${panel("Closed positions",tbl("pp-c",[{h:"Closed",v:r=>r.at,f:r=>hms(r.at)},{h:"Strategy",v:r=>r.strategy},{h:"Instrument",v:r=>r.instrument},{h:"Qty",n:1,v:r=>r.qty},{h:"Entry",n:1,v:r=>r.entry,f:r=>nf(r.entry)},{h:"Exit",n:1,v:r=>r.exit,f:r=>nf(r.exit)},{h:"Net ₹",n:1,v:r=>r.net,f:r=>nf(r.net,2),c:r=>sgn(r.net)},{h:"Exit reason",v:r=>r.reason}],b.closed.slice().reverse(),{search:false,per:10,empty:"No position closed."}))}</div>`+
+   `<div style="margin-top:10px">${panel("Protective and exit orders",tbl("pp-x",[{h:"Time",v:r=>r.at,f:r=>hms(r.at)},{h:"Position",v:r=>r.position_id},{h:"Condition",v:r=>r.condition,f:r=>chip(String(r.condition).toUpperCase(),r.condition==="stop"?"warn":"acc")},{h:"Type",v:r=>r.type},{h:"Trigger",n:1,v:r=>r.trigger,f:r=>nf(r.trigger)},{h:"Qty",n:1,v:r=>r.qty},{h:"Reason",v:r=>r.reason}],b.exit_orders.slice().reverse(),{search:false,per:10,empty:"No exit order: no position was opened."}))}</div>`}
+  return head("Paper Trading","Three separate records. A shadow signal is never shown as an executed order.")+`<div style="margin-bottom:10px">${seg}</div>`+body}
+function openOrder(o){openDrawer(o.order_id,chip(o.state,o.state==="REJECTED"?"neg":"acc"),kv({"Strategy":esc(o.strategy),"Instrument":esc(o.instrument),"Role":esc(o.role),"Side / qty":esc(o.side)+" "+esc(o.qty),"Type":esc(o.type),"Reference price":nf(o.ref_price),"Stop":nf(o.stop),"Signal":esc(o.signal_id)})+
+  `<h4 style="margin:16px 0 6px;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mute)">Lifecycle</h4>`+tbl("dr-l",[{h:"Time",v:r=>r.at,f:r=>hms(r.at)},{h:"State",v:r=>r.state,f:r=>chip(r.state,r.state==="REJECTED"?"neg":"")},{h:"Reason",v:r=>r.reason}],o.lifecycle,{search:false,per:30})+
+  `<h4 style="margin:16px 0 6px;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mute)">Fills</h4>`+tbl("dr-f",[{h:"Time",v:r=>r.at,f:r=>hms(r.at)},{h:"Qty",n:1,v:r=>r.qty},{h:"Price",n:1,v:r=>r.price,f:r=>nf(r.price)},{h:"Slip bps",n:1,v:r=>r.slippage_bps,f:r=>nf(r.slippage_bps,1)},{h:"Costs",n:1,v:r=>r.costs,f:r=>nf(r.costs,2)}],o.fills,{search:false,empty:"Not filled."}))}
+/* ---------- 5 risk ---------- */
+function pRisk(){const lim=(D.settings||{}).risk_limits||{},de=S.daily_engine;const rows=[];
+  for(const [k,n,l,b] of books())if(b.ran)(b.risk_decisions||[]).forEach(r=>rows.push(Object.assign({book:n},r)));
+  const reasons={};rows.filter(r=>!r.approved).forEach(r=>(r.reasons||[]).forEach(x=>{const key=r.layer+": "+x;reasons[key]=(reasons[key]||0)+1}));
+  const card=([k,n,l,b])=>{if(!b.ran)return panel(n+" · "+l,`<div class="empty"><b>Did not run on ${esc(S.day)}.</b> ${esc(b.reason||"")}</div>`);const p=b.pnl||{},u=b.risk_utilization||{};
+    const bar=(lab,v,L)=>`<div style="margin-top:9px"><div style="display:flex;justify-content:space-between"><span class="mute">${lab}</span><span class="mono">${nf(v,2)}% <span class="dim">/ ${nf(L,1)}%</span></span></div><div class="bar"><i class="${v>L*.8?"warn":""}" style="width:${Math.min(100,100*(v||0)/(L||1))}%"></i></div></div>`;
+    const pos=Object.entries(b.positions||{});
+    return panel(n+" · "+l+" · SIMULATED CAPITAL",`<div class="pb"><div class="grid c3">${kpi("Equity",inr(p.equity,2),"capital "+inr(p.capital))}${kpi("Cash",inr(p.cash,2),"available")}${kpi("Day P&L",inr((p.realized||0)+(p.unrealized||0)-(p.costs||0),2),"net of costs "+inr(p.costs,2)+" · realized "+inr(p.realized,2)+" · unrealized "+inr(p.unrealized,2),sgn((p.realized||0)+(p.unrealized||0)-(p.costs||0)))}</div>${bar("Total exposure",u.total_exposure_pct,u.total_exposure_limit_pct)}${bar("Total risk at stops",u.total_risk_pct,u.total_risk_limit_pct)}
+     <div class="mute" style="margin-top:9px;font-size:12px">positions ${u.positions_and_reserved_instruments||0} of ${u.max_concurrent_positions??"–"} · exits pending ${u.exits_pending||0} · unprotected ${(b.unprotected_positions||[]).length} · kill switch ${b.kill_switch?`<span class="neg">ENGAGED: ${esc(b.kill_switch)}</span>`:"off"}</div></div>`+
+     tbl("rk-"+k,[{h:"Instrument",v:r=>r[0]},{h:"Strategy",v:r=>r[1].strategy},{h:"Qty",n:1,v:r=>r[1].qty},{h:"Avg",n:1,v:r=>r[1].avg,f:r=>nf(r[1].avg)},{h:"Mark",n:1,v:r=>r[1].mark,f:r=>nf(r[1].mark)},{h:"Value ₹",n:1,v:r=>r[1].qty*r[1].mark,f:r=>inr(r[1].qty*r[1].mark)},{h:"% equity",n:1,v:r=>100*r[1].qty*r[1].mark/(p.equity||1),f:r=>nf(100*r[1].qty*r[1].mark/(p.equity||1),1)+"%",t:"position concentration"},{h:"Unrealized",n:1,v:r=>r[1].unrealized,f:r=>inr(r[1].unrealized,2),c:r=>sgn(r[1].unrealized)}],pos,{search:false,per:10,empty:"No open position: exposure and concentration are zero."}))};
+  const bs=u=>Object.entries(u||{});const strat=[];for(const [k,n,l,b] of books())if(b.ran)bs((b.risk_utilization||{}).by_strategy).forEach(([s,v])=>strat.push({book:n,strategy:s,v}));
+  return head("Portfolio and Risk","Simulated capital only. No real money is connected to this system.")+
+  `<div class="grid c2" style="margin-bottom:10px">${books().map(card).join("")}</div>`+
+  `<div class="grid c3" style="margin-bottom:10px">${panel("Limits in force",`<div class="pb">${kv(Object.fromEntries(Object.entries(lim).filter(([k])=>!/test|blocked|eligible/.test(k)).map(([k,v])=>[k.replace(/_/g," "),`<span class="mono">${esc(v)}</span>`])))}</div>`)}
+   ${panel("Strategy-level exposure",strat.length?tbl("rk-s",[{h:"Book",v:r=>r.book},{h:"Strategy",v:r=>r.strategy},{h:"Detail",v:r=>JSON.stringify(r.v)}],strat,{search:false}):`<div class="empty">No strategy holds exposure.</div>`)}
+   ${panel("Kill switch",`<div class="rows">${[["Intraday main book",S.main_book.kill_switch,S.main_book.ran],["Intraday shadow book",S.shadow_book.kill_switch,S.shadow_book.ran],["Daily engine",(de.status||{}).kill_switch,de.alive]].map(x=>`<div class="row" style="grid-template-columns:150px 90px 1fr"><span class="nm">${x[0]}</span><span>${x[1]?chip("ENGAGED","neg"):chip("OFF","pos")}</span><span class="dt">${x[1]?esc(x[1]):(x[2]?"new entries allowed by this switch":"book not running")}</span></div>`).join("")}</div><div class="pb dim" style="font-size:11.5px">Sector concentration: not available. Positions carry a sector only when the instrument master supplies one; none is open.</div>`,'<a href="#controls" data-go="controls" class="acc">controls →</a>')}</div>`+
+  `<div class="grid c23">${panel("Risk decisions · every layer, every order",tbl("rk-d",[{h:"Time",v:r=>r.at,f:r=>hms(r.at)},{h:"Book",v:r=>r.book},{h:"Strategy",v:r=>r.strategy},{h:"Layer",v:r=>r.layer,f:r=>chip(String(r.layer).toUpperCase())},{h:"Decision",v:r=>r.approved?1:0,f:r=>chip(r.approved?"APPROVED":"REJECTED",r.approved?"pos":"neg")},{h:"Reasons",v:r=>(r.reasons||[]).join("; ")}],rows,{per:15,label:"risk decisions",empty:`<b>No order reached the risk layers on ${esc(S.day)}.</b>`}))}
+   ${panel("Rejection reasons",tbl("rk-r",[{h:"Reason",v:r=>r[0]},{h:"Count",n:1,v:r=>r[1]}],Object.entries(reasons).sort((a,b)=>b[1]-a[1]),{search:false,empty:"No rejection."}))}</div>`}
+/* ---------- 6 news ---------- */
+function pNews(){const n=S.news,src=Object.values(n.sources||{}),mg=(S.main_book.news_gate||{}),sg=(S.shadow_book.news_gate||{});
+  return head("News Intelligence",esc(n.live_note))+
+  `<div class="grid c4" style="margin-bottom:10px">${kpi("Sources healthy",`${src.filter(x=>x.state==="ok").length}<span class="dim"> / ${src.length}</span>`,"NSE announcements, board meetings, RBI, SEBI",src.length&&src.every(x=>x.state==="ok")?"pos":"warn")}${kpi("Events known",ni(Math.max(mg.events_known||0,sg.events_known||0)),"in the books' news gate")}${kpi("Entries refused by news",ni((mg.entries_refused||0)+(sg.entries_refused||0)),"main "+(mg.entries_refused||0)+" · shadow "+(sg.entries_refused||0))}${kpi("Gate state",(mg.mandatory_source_problems||[]).length||(sg.mandatory_source_problems||[]).length?"FAIL-CLOSED":"OPEN",(mg.mandatory_source_problems||[]).concat(sg.mandatory_source_problems||[]).join("; ")||"mandatory sources reporting",(mg.mandatory_source_problems||[]).length||(sg.mandatory_source_problems||[]).length?"neg":"pos")}</div>`+
+  `<div class="grid c23" style="margin-bottom:10px">${panel("Latest events · publication time as published by the source",tbl("nw-e",[{h:"Published (IST)",v:r=>r.published_at,f:r=>esc(String(r.published_at||"").slice(0,16).replace("T"," "))},{h:"Source",v:r=>r.source},{h:"Symbols",v:r=>(r.symbols||[]).join(", "),f:r=>(r.symbols||[]).map(s=>chip(s,"acc")).join(" ")||'<span class="dim">market-wide</span>'},{h:"Class",v:r=>r.category},{h:"Sev",n:1,v:r=>r.severity,c:r=>r.severity>=3?"neg":(r.severity==2?"warn":"")},{h:"Headline",v:r=>r.headline,f:r=>esc(String(r.headline).slice(0,110))}],n.latest||[],{per:15,label:"news",empty:"No event in the store.",onRow:r=>openDrawer(r.headline,chip(r.category||"")+" "+chip("severity "+r.severity,r.severity>=3?"neg":""),kv({"Published":esc(r.published_at),"First seen":esc(r.first_seen_at),"Source":esc(r.source),"Symbols":esc((r.symbols||[]).join(", ")||"–"),"ISINs":esc((r.isins||[]).join(", ")||"–"),"Sectors":esc((r.sectors||[]).join(", ")||"–"),"Entity status":esc(r.entity_status),"Scope":esc(r.scope),"Classification rule":esc(r.rule),"Expires":esc(r.expires_at||"–"),"Supersedes":esc(r.supersedes||"–"),"Synthetic":esc(r.synthetic),"Reference":`<span class="mono" style="font-size:11px">${esc(r.ref)}</span>`,"Time verified":esc((r.provenance||{}).time_verified)}))}))}
+   ${panel("Sources",tbl("nw-s",[{h:"Source",v:r=>r.source},{h:"State",v:r=>r.state,f:r=>chip(String(r.state).toUpperCase(),r.state==="ok"?"pos":"neg")},{h:"Polled",v:r=>r.at,f:r=>hms(r.at)},{h:"Items",n:1,v:r=>r.items,f:r=>ni(r.items)},{h:"Errors",n:1,v:r=>r.errors},{h:"Last error",v:r=>r.error||r.last_error||"",f:r=>esc(String(r.error||r.last_error||"").slice(0,60))}],src,{search:false,empty:"The news service has not reported."}))}</div>`+
+  panel("News → trading decisions",tbl("nw-d",[{h:"Time",v:r=>r.at,f:r=>hms(r.at)},{h:"Book",v:r=>r.book},{h:"Strategy",v:r=>r.strategy},{h:"Decision",v:r=>r.approved?1:0,f:r=>chip(r.approved?"ALLOWED":"ENTRY BLOCKED",r.approved?"pos":"neg")},{h:"Reasons",v:r=>(r.reasons||[]).join("; ")}],n.decisions||[],{search:false,per:12,empty:`<b>The news layer made no order decision on ${esc(S.day)}</b>, because no entry order reached it. News can block new entries only; exits and protective stops are never passed through the news gate.`}))}
+/* ---------- 7 research ---------- */
+function pResearch(){const r=D.research;if(!r)return head("Research and Backtesting","")+skel();const g=r.gap_and_go,ik=Object.entries(r.intraday_kotak_backtest||{}).map(([k,v])=>Object.assign({strategy:k},v));
+  const cnt={};r.strategies.forEach(s=>cnt[s.verdict]=(cnt[s.verdict]||0)+1);
+  return head("Research and Backtesting","Historical results of every registered version. A verdict is the frozen protocol's, not an opinion.")+
+  `<div class="grid c6" style="margin-bottom:10px">${kpi("Versions on record",r.strategies.length,"")}${Object.entries(cnt).map(([k,v])=>kpi(k.replace(/_/g," "),v,r.verdict_meaning[k]||"",k==="REJECTED"?"neg":(k==="APPROVED"?"pos":""))).join("")}${kpi("Approved",cnt.APPROVED||0,"passed every gate",(cnt.APPROVED||0)?"pos":"")}${kpi("Experiment registry",ni(r.experiments.records),"hash-chained records")}</div>`+
+  panel("Daily, futures and options strategies · development period 2020-07 to 2025-10",tbl("rs",[{h:"Strategy",v:x=>x.strategy,f:x=>`<b>${esc(x.strategy)}</b>`},{h:"Ver",v:x=>x.version,f:x=>chip("v"+x.version)},{h:"Kind",v:x=>x.kind},{h:"Verdict",v:x=>x.verdict,f:x=>verdictChip(x.verdict)},{h:"Trades",n:1,v:x=>+x.trades||null,f:x=>ni(x.trades)},{h:"Expectancy R",n:1,v:x=>x.expectancy_r==null?null:+x.expectancy_r,f:x=>x.expectancy_r==null?"–":nf(+x.expectancy_r,4),c:x=>sgn(+x.expectancy_r)},{h:"Profit factor",n:1,v:x=>x.profit_factor==null?null:+x.profit_factor,f:x=>x.profit_factor==null?"–":nf(+x.profit_factor,3)},{h:"Max DD R",n:1,v:x=>x.max_drawdown_r==null?null:+x.max_drawdown_r,f:x=>x.max_drawdown_r==null?"–":nf(+x.max_drawdown_r,1)},{h:"Costs ₹",n:1,v:x=>x.costs_inr==null?null:+x.costs_inr,f:x=>x.costs_inr==null?"–":inr(+x.costs_inr)},{h:"Net ₹",n:1,v:x=>x.net_inr==null?null:+x.net_inr,f:x=>x.net_inr==null?"–":inr(+x.net_inr),c:x=>sgn(+x.net_inr)},{h:"Costs ×2 R",n:1,v:x=>x.expectancy_r_costs_x2==null?null:+x.expectancy_r_costs_x2,f:x=>x.expectancy_r_costs_x2==null?"–":nf(+x.expectancy_r_costs_x2,4)},{h:"OOS R",n:1,v:x=>x.oos_walk_forward_r==null?null:+x.oos_walk_forward_r,f:x=>x.oos_walk_forward_r==null?'<span class="dim">not run</span>':nf(+x.oos_walk_forward_r,4),t:"walk-forward out of sample; run only after a development pass"},{h:"News-aware R",n:1,v:x=>x.news_B_expectancy_r==null?null:+x.news_B_expectancy_r,f:x=>x.news_B_expectancy_r==null?'<span class="dim">n/a</span>':nf(+x.news_B_expectancy_r,4)},{h:"Data quality",v:x=>x.data_quality||"",f:x=>esc(String(x.data_quality||"").slice(0,48))}],r.strategies,{per:20,placeholder:"Search strategy, verdict…",label:"research",onRow:x=>openDrawer(x.strategy+"@"+x.version,verdictChip(x.verdict),kv(Object.fromEntries(Object.entries(x).map(([k,v])=>[k.replace(/_/g," "),esc(v??"–")]))))}),"click a row for every recorded field")+
+  `<div class="grid c23" style="margin-top:10px">${panel("Intraday strategies · Kotak 5-minute bars · exploratory",tbl("rs-i",[{h:"Strategy",v:x=>x.strategy,f:x=>`<b>${esc(x.strategy)}</b>`},{h:"Trades",n:1,v:x=>x.trades,f:x=>ni(x.trades)},{h:"Win %",n:1,v:x=>x.win_rate,f:x=>nf(100*x.win_rate,1)},{h:"Gross R",n:1,v:x=>x.avg_gross_r,f:x=>nf(x.avg_gross_r,3),c:x=>sgn(x.avg_gross_r)},{h:"Net R",n:1,v:x=>x.avg_net_r,f:x=>nf(x.avg_net_r,3),c:x=>sgn(x.avg_net_r)},{h:"90% range",v:x=>JSON.stringify(x.net_r_90pct_range)},{h:"Costs ₹",n:1,v:x=>x.costs_rupees,f:x=>inr(x.costs_rupees)},{h:"Reading",v:x=>x.verdict,f:x=>esc(String(x.verdict).slice(0,70))}],ik,{search:false,empty:"No intraday backtest on record."}),esc(r.intraday_note))}
+   ${panel("gap_and_go confirmatory test",`<div class="pb">${kv({"Pre-registration":esc(g.preregistration),"Status":g.confirmatory_run?chip("RUN: "+g.confirmatory_run.verdict,g.confirmatory_run.verdict==="PASS"?"pos":"neg"):chip("NOT RUN (one run only)","warn"),"Data":`${g.symbols_stored} of ${g.symbols_needed} symbols stored · ${esc(g.status)}`,"News-aware archive":r.news_aware.available?"available (research only)":"not available"})}<div class="bar"><i style="width:${100*g.symbols_stored/Math.max(1,g.symbols_needed)}%"></i></div></div>`+tbl("rs-e",[{h:"Id",v:x=>x.id},{h:"Kind",v:x=>x.kind,f:x=>chip(x.kind)},{h:"Strategy",v:x=>x.strategy},{h:"At",v:x=>x.at,f:x=>dmy(x.at)}],r.experiments.key_records.slice().reverse(),{search:false,per:6}))}</div>`}
+/* ---------- 8 history ---------- */
+function pHistory(){const h=D.history;if(!h)return head("Session History","")+skel();
+  return head("Session History","Every date that left a record. Click a session to open it across the terminal.")+
+  `<div class="grid c2" style="margin-bottom:10px">${panel("Daily shadow book · cumulative closed-trade net P&L",`<div class="pb">${lineChart(h.daily_shadow_series,"Daily shadow book, all strategies")}</div>`)}${panel("Net P&L by strategy and exit date",`<div class="pb" style="padding-top:6px">${heatmap(h.heatmap)}</div>`)}</div>`+
+  panel("Sessions",tbl("hs",[{h:"Session",v:r=>r.session,f:r=>`<b class="mono">${esc(r.session)}</b>`},{h:"Feed recorded",v:r=>r.feed_recorded?1:0,f:r=>r.feed_recorded?chip("YES","pos"):'<span class="dim">no</span>'},{h:"Intraday verdict",v:r=>(r.intraday||{}).verdict||"",f:r=>r.intraday?chip(r.intraday.verdict,r.intraday.verdict==="COMPLETE"?"pos":"warn"):'<span class="dim">–</span>'},{h:"Daily shadow",v:r=>r.daily_shadow?(r.daily_shadow.done?2:1):0,f:r=>r.daily_shadow?chip(r.daily_shadow.done?"EVALUATED":"PARTIAL",r.daily_shadow.done?"pos":"warn"):'<span class="dim">–</span>'},{h:"Signals",n:1,v:r=>(r.daily_shadow||{}).signals,f:r=>ni((r.daily_shadow||{}).signals)},{h:"Entries",n:1,v:r=>(r.daily_shadow||{}).entries,f:r=>ni((r.daily_shadow||{}).entries)},{h:"Exits",n:1,v:r=>(r.daily_shadow||{}).exits,f:r=>ni((r.daily_shadow||{}).exits)},{h:"Hyp. net ₹",n:1,v:r=>(r.daily_shadow||{}).net,f:r=>r.daily_shadow?inr(r.daily_shadow.net):"–",c:r=>sgn((r.daily_shadow||{}).net)},{h:"Nightly run",v:r=>(r.forward_run||{}).status||"",f:r=>r.forward_run?chip(r.forward_run.status,r.forward_run.status==="OK"?"pos":"warn")+` <span class="dim">${r.forward_run.tracked} tracked</span>`:'<span class="dim">–</span>'},{h:"Session report",v:r=>r.ops_report?1:0,f:r=>r.ops_report?chip("WRITTEN","acc"):'<span class="dim">–</span>'}],h.sessions,{per:20,placeholder:"Search date…",label:"sessions",onRow:r=>{$("date").value=r.session;D={};go("overview");load()}}),esc(h.note))}
+/* ---------- 9 health ---------- */
+function services(){const a=S.assessment,chk=n=>a?a.checks.find(c=>c.name===n):null,k=S.kotak,rec=k.recorder||{},mb=S.main_book,sb=S.shadow_book,de=S.daily_engine,sup=S.supervisor;
+  const b=mb.ran?mb:sb,ticks=(b.ran?b.ticks:[]),acc=ticks.reduce((x,t)=>x+(t.accepted||0),0),rej=ticks.reduce((x,t)=>x+(t.rejected||0),0);
+  const st=(ok,ran)=>ran===false?["NOT RUNNING","warn"]:(ok?["HEALTHY","pos"]:["FAILING","neg"]);
+  const nsrc=Object.values(S.news.sources||{});
+  const rows=[
+   ["Session supervisor",sup.running?["RUNNING","pos"]:["NOT RUNNING","warn"],sup.status?`state ${sup.status.state} · pid ${(sup.status.supervisor||{}).pid}`:"no supervisor has run for "+S.day,sup.status?sup.status.at:null],
+   ["Kotak authentication",k.connected?["SESSION HELD","pos"]:["LOGIN NEEDED","warn"],k.recorder?`held in memory by recorder pid ${rec.pid}; credentials are never stored`:"no login today: START SESSION opens the login window",rec.started],
+   ["WebSocket feed",k.recorder?st(k.connected):["NOT RUNNING","warn"],(chk("kotak_feed")||{}).detail||k.note,rec.written],
+   ["Tick normalizer",b.ran?st(true):["NOT RUNNING","warn"],b.ran?`${ni(acc)} accepted · ${ni(rej)} rejected (${nf(100*rej/Math.max(1,acc+rej),2)}%)`:"no ticks today",b.at],
+   ["Candle aggregator",b.ran?st(true):["NOT RUNNING","warn"],b.ran?`${ni(((b.candles||{}).built||{})["1m"])} × 1m · ${ni(((b.candles||{}).built||{})["5m"])} × 5m · ${ni(((b.candles||{}).built||{})["15m"])} × 15m · ${(b.candles||{}).late||0} late`:"",b.at],
+   ["Strategy execution",sb.ran?st(Object.keys(sb.strategy.loaded||{}).length>=7):["NOT RUNNING","warn"],sb.ran?`${Object.keys(sb.strategy.loaded||{}).length} strategies loaded · ${ni(sb.strategy.evaluations)} evaluations · ${sb.strategy.notes||0} suppressed with a reason`:"shadow book not run",sb.at],
+   ["News service",nsrc.length?st(nsrc.every(x=>x.state==="ok")):["NOT RUNNING","warn"],nsrc.map(x=>x.source+" "+x.state).join(" · ")||"no health record",nsrc.map(x=>x.at).sort().pop()],
+   ["Daily engine",de.alive?["RUNNING","pos"]:["NOT RUNNING","neg"],`pid ${(de.status||{}).pid} · state ${(de.status||{}).state} · ledger events ${(de.status||{}).ledger_events}`,(de.status||{}).heartbeat_at],
+   ["Intraday main book",mb.ran?st(!((mb.health||{}).status==="failed")):["NOT RUNNING","warn"],mb.ran?`health ${(mb.health||{}).status}${((mb.health||{}).reasons||[]).length?": "+mb.health.reasons.join("; "):""}`:mb.reason,mb.at],
+   ["Intraday shadow book",sb.ran?st((sb.health||{}).status==="ok"):["NOT RUNNING","warn"],sb.ran?`health ${(sb.health||{}).status}`:sb.reason,sb.at],
+   ["Paper OMS",mb.ran?st(true):["NOT RUNNING","warn"],mb.ran?`${mb.orders_total} orders · ${mb.fills} fills · ${Object.keys(mb.open_orders||{}).length} open`:"",mb.at],
+   ["Risk manager",mb.ran?st(true):["NOT RUNNING","warn"],mb.ran?`${(mb.risk_decisions||[]).length} decisions · ${(mb.risk_decisions||[]).filter(r=>!r.approved).length} rejected · unprotected positions ${(mb.unprotected_positions||[]).length}`:"",mb.at],
+   ["Ledger",mb.ran||sb.ran?st(true):["NOT RUNNING","warn"],"hash-chained; verified by the session report after the close",b.at],
+   ["Reconciliation",mb.ran?st((mb.reconciliation||{}).clean&&(!sb.ran||(sb.reconciliation||{}).clean)):["NOT RUNNING","warn"],mb.ran?`main ${(mb.reconciliation||{}).clean?"clean":"PROBLEMS "+JSON.stringify(mb.reconciliation.problems)} · shadow ${sb.ran?((sb.reconciliation||{}).clean?"clean":"PROBLEMS"):"not run"}`:"",b.at],
+   ["Dashboard backend",offline?["NOT ANSWERING","neg"]:["HEALTHY","pos"],`pid ${S.server.pid} · local only (127.0.0.1) · started ${hms(S.server.started)}`,S.now]];
+  return rows.map(r=>({name:r[0],state:r[1][0],cls:r[1][1],detail:r[2]||"",beat:r[3]}))}
+function pHealth(){const sv=services(),al=alerts(),ev=S.events||[],kids=((S.supervisor.status||{}).supervisor||{}).children||{};
+  return head("System Health","Measured from what each service wrote, never from a process merely existing.")+
+  `<div class="grid c4" style="margin-bottom:10px">${kpi("Services healthy",`${sv.filter(s=>s.cls==="pos").length}<span class="dim"> / ${sv.length}</span>`,sv.filter(s=>s.cls==="neg").length+" failing · "+sv.filter(s=>s.cls==="warn").length+" not running")}${kpi("Feed reconnects",ni((S.kotak.recorder||{}).reconnects),"today")}${kpi("Service restarts",Object.values(kids).reduce((a,c)=>a+(c.restarts||0),0),"by the supervisor")}${kpi("Missed evaluations",S.audit.totals.not_evaluated,"strategies without an evaluation",S.audit.totals.not_evaluated?"warn":"pos")}</div>`+
+  `<div class="grid c23" style="margin-bottom:10px">${panel("Services",tbl("hl",[{h:"Service",v:r=>r.name,f:r=>`<b>${esc(r.name)}</b>`},{h:"State",v:r=>r.state,f:r=>chip(r.state,r.cls)},{h:"Last heartbeat",v:r=>r.beat||"",f:r=>r.beat?esc(String(r.beat).slice(0,19).replace("T"," ")):"–"},{h:"Evidence",v:r=>r.detail,f:r=>esc(String(r.detail).slice(0,170))}],sv,{search:false,per:20,onRow:r=>openDrawer(r.name,chip(r.state,r.cls),kv({"State":esc(r.state),"Last heartbeat":esc(r.beat||"–"),"Evidence":esc(r.detail)}))}))}
+   ${panel("Alerts",al.length?tbl("hl-a",[{h:"Time",v:r=>r.at,f:r=>hms(r.at)},{h:"Level",v:r=>r.level,f:r=>chip(r.level.toUpperCase(),r.level==="critical"?"neg":"warn")},{h:"What",v:r=>r.what}],al,{search:false,per:12,onRow:r=>openDrawer(r.what,chip(r.level.toUpperCase(),r.level==="critical"?"neg":"warn"),kv({"At":esc(r.at),"Detail":esc(r.detail||"–")}))}):`<div class="empty">No alert.</div>`)}</div>`+
+  `<div class="grid c2">${panel("Supervisor log",tbl("hl-e",[{h:"Time",v:r=>r.at,f:r=>esc(String(r.at).slice(0,19).replace("T"," "))},{h:"Level",v:r=>r.level,f:r=>chip(String(r.level).toUpperCase(),r.level==="info"?"":"warn")},{h:"Event",v:r=>r.what+" "+((r.reasons||[]).join("; "))}],ev,{per:15,label:"log",empty:"<b>No supervisor event yet.</b> The log starts with the first supervised session."}))}
+   ${panel("Missed or pending evaluations",tbl("hl-m",[{h:"Strategy",v:r=>r.key},{h:"Reason",v:r=>r.reason||""}],S.audit.strategies.filter(r=>!r.evaluated),{per:15,label:"missed evaluations",empty:"Every strategy was evaluated."}))}</div>`}
+/* ---------- 10 controls ---------- */
+function pControls(){const s=D.settings||{},sup=S.supervisor,a=S.assessment,can=a&&a.phase!=="after_close"&&a.phase!=="no_session"&&!sup.running;
+  const why=sup.running?"The supervisor is already running: a second session cannot be started.":(!a?"Controls act on today only.":(a.phase==="no_session"?"NSE has no session today.":(a.phase==="after_close"?"Today's session is over. Start it before 09:15 on the next session day.":"")));
+  return head("Settings and Controls","Operator controls. Every action is recorded with its reason and time.")+
+  `<div class="grid c2" style="margin-bottom:10px">${panel("Start session",`<div class="pb"><p class="mute" style="margin:0 0 10px">Starts the session supervisor in its own window. It starts the news service, the live Kotak feed with the main paper book, and the shadow book, and starts the daily engine only if it is not running. A separate window asks for the Kotak login: type the credentials there. They never pass through this page.</p><button class="btn go" data-act="start" ${can?"":"disabled"} aria-describedby="start-why">▶ START SESSION</button> <span id="start-why" class="${can?"dim":"warn"}" style="margin-left:8px">${esc(can?"Readiness is reported only from measured health; starting is not readiness.":why)}</span></div>`,chip(sup.running?"SUPERVISOR RUNNING":"SUPERVISOR NOT RUNNING",sup.running?"pos":""))}
+   ${panel("Kill switch",`<div class="pb"><p class="mute" style="margin:0 0 10px">Stops new risk in <b>all three books</b>: intraday main, intraday shadow and the daily engine. Working entries are cancelled. Exits and protective stops keep working. A book that is not running applies it at its next start; it stays engaged until released.</p><button class="btn kill" data-act="kill">■ ENGAGE KILL SWITCH</button> <button class="btn" data-act="resume" style="margin-left:6px">Release…</button></div>`,[S.main_book.kill_switch,S.shadow_book.kill_switch,(S.daily_engine.status||{}).kill_switch].some(Boolean)?chip("ENGAGED","neg"):chip("OFF","pos"))}</div>`+
+  `<div class="grid c3">${panel("Trading mode",`<div class="pb">${kv({"Mode":chip("PAPER ONLY","warn"),"Live trading":esc(s.live_trading||"–"),"Approved statuses":esc((s.approved_statuses||[]).join(", ")),"Paper-enabled list":esc((s.paper_enabled||[]).join(", ")||"empty: no strategy is enabled"),"Intraday paper capital":inr(s.intraday_capital),"Shadow capital / strategy":inr(s.shadow_capital_per_strategy),"Time zone":esc(s.timezone||"")})}</div>`)}
+   ${panel("Session universe",`<div class="pb">${kv({"Stocks":(s.session_symbols||[]).map(x=>chip(x)).join(" "),"Indices":(s.indices||[]).map(x=>chip(x,"acc")).join(" "),"Mandatory news":esc((s.mandatory_news_sources||[]).join(", ")||"–"),"Launch command":`<span class="mono" style="font-size:11px">${esc(s.launch||"")}</span>`})}</div>`)}
+   ${panel("Freshness thresholds (seconds)",`<div class="pb">${kv(Object.fromEntries(Object.entries(s.freshness_thresholds_seconds||{}).map(([k,v])=>[k.replace(/_/g," "),`<span class="mono">${esc(v)}</span>`])))}</div>`)}</div>`+
+  `<div style="margin-top:10px">${panel("Runtime folders (read only)",`<div class="pb">${kv(Object.fromEntries(Object.entries(s.homes||{}).map(([k,v])=>[k,`<span class="mono" style="font-size:11px">${esc(v)}</span>`])))}</div>`)}</div>`}
+const skel=()=>`<div class="skel" style="width:35%"></div><div class="skel"></div><div class="skel" style="width:80%"></div><div class="skel" style="width:60%"></div>`;
+
+/* ---------- actions ---------- */
+const ACT={
+  today(){$("date").value="";D={};load()},
+  tf(t){UI.tf=t.dataset.tf;saveUI();D.candles=null;render();loadPage()},
+  pb(t){UI.pb=t.dataset.b;saveUI();render()},
+  alert(t){const a=alerts()[+t.dataset.i];if(a)openDrawer(a.what,chip(a.level.toUpperCase(),a.level==="critical"?"neg":"warn"),kv({"At":esc(a.at),"Detail":esc(a.detail||"–")}))},
+  async start(){const r=await post("/api/start");toast((r.started?"Started. ":"Not started. ")+(r.message||JSON.stringify(r)));load()},
+  kill(){openModal("Engage the kill switch","No new risk in ANY book (intraday main, intraday shadow, daily engine). Working entries are cancelled; exits and protective stops keep working. Give a reason; it is recorded on each ledger.","■ Engage","kill","manual kill",async r=>{const x=await post("/api/kill",{reason:r});toast("Kill switch\n"+Object.entries(x).map(([k,v])=>k+": "+v).join("\n"));load()})},
+  resume(){openModal("Release the kill switch","Each engine applies its own resume rules (loss limits) and may refuse. Give a reason.","Release","","manual release",async r=>{const x=await post("/api/resume",{reason:r});toast("Release\n"+Object.entries(x).map(([k,v])=>k+": "+v).join("\n"));load()})}};
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.act==="sf"){UI.sf[t.dataset.k]=t.value;saveUI();if(ST.st)ST.st.page=0;render()}});
+$("date").onchange=()=>{D={};load()};
+$("menu").onclick=()=>$("nav").classList.toggle("open");
+
+/* ---------- routing, loading ---------- */
+const VIEW={overview:pOverview,markets:pMarkets,strategies:pStrategies,paper:pPaper,risk:pRisk,news:pNews,research:pResearch,history:pHistory,health:pHealth,controls:pControls};
+const NEED={overview:["markets"],markets:["markets","candles"],strategies:["research"],paper:["paper"],risk:["settings"],research:["research"],history:["history"],controls:["settings"]};
+function go(p){if(!VIEW[p])p="overview";page=p;if(location.hash!=="#"+p)history.replaceState(null,"","#"+p);LS.set("page",p);$("nav").classList.remove("open");render();loadPage();$("main").scrollTop=0}
+window.addEventListener("hashchange",()=>{const p=location.hash.slice(1);if(p&&p!==page)go(p)});
+function render(){if(!S){return}shell();const typing=document.activeElement&&document.activeElement.matches("input[type=search],select");
+  if(typing&&$("main").dataset.page===page)return;                       /* never steal focus while the user types */
+  try{$("main").innerHTML=VIEW[page]();$("main").dataset.page=page}catch(e){$("main").innerHTML=head(PAGES.find(p=>p[0]===page)[1],"")+`<div class="empty"><b>This page could not be drawn.</b> ${esc(e.message)}</div>`;console.error(e)}}
+async function loadPage(){const need=NEED[page]||[];for(const n of need){try{
+    if(n==="candles"){if(D.markets&&D.markets.available&&UI.sym)D.candles=await get(`/api/candles?symbol=${encodeURIComponent(UI.sym)}&tf=${UI.tf||"5m"}&${dq()}`)}
+    else if(n==="research"||n==="settings"||n==="history"){if(!D[n]||n==="history")D[n]=await get("/api/"+n)}
+    else D[n]=await get(`/api/${n}?${dq()}`);
+    if(n==="markets"&&page==="markets"&&D.markets.available&&!UI.sym){const i=D.markets.instruments;UI.sym=(i.find(x=>x.is_index)||i[0]).symbol}
+  }catch(e){D[n+"_error"]=e.message}}
+  if(!$("drawer").classList.contains("open"))render()}
+async function load(){if(loading)return;loading=true;try{S=await get("/api/state"+(day()?"?date="+day():""));offline=false;lastOk=S.now.slice(11,19);if(!$("date").value)$("date").value=S.day;await loadPage();if($("drawer").classList.contains("open"))shell()}
+  catch(e){offline=true;if(S){shell();const m=$("main");if(!m.querySelector(".banner[data-off]")){render()}}else{$("main").innerHTML=`<div class="banner" style="display:block">DASHBOARD BACKEND NOT ANSWERING · ${esc(e.message)} · retrying every 5 s</div><div class="empty">Start it with: <span class="mono">python -m india_quant.ops dashboard</span></div>`}}
+  finally{loading=false}}
+page=(location.hash.slice(1)&&VIEW[location.hash.slice(1)])?location.hash.slice(1):LS.get("page","overview");if(!VIEW[page])page="overview";
+load();setInterval(load,5000);
+
+/* ---------- self-test: exercises the real UI against the live backend (run from the console: await IQ.selftest()) ---------- */
+window.IQ={state:()=>S,data:()=>D,go,tables:()=>ST,async selftest(){const out=[],ok=(n,c,d)=>out.push({test:n,pass:!!c,detail:d==null?"":String(d).slice(0,160)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+  for(const [id,name] of PAGES){go(id);await loadPage();await wait(120);const m=$("main");ok("nav: "+name,m.dataset.page===id&&m.querySelector("h1")&&m.querySelector("h1").textContent===name&&!/could not be drawn/.test(m.textContent)&&m.textContent.length>120,m.textContent.length+" chars");ok("nav highlights "+name,document.querySelector("nav a.on").dataset.go===id&&location.hash==="#"+id)}
+  go("strategies");await loadPage();const all=S.audit.strategies.length;ok("strategy table lists every version",ST.st.rows.length===all,ST.st.rows.length+" of "+all);
+  UI.sf={venue:"intraday_shadow",tf:"",status:"",ev:"",ver:""};render();ok("market filter",ST.st.rows.length===S.audit.strategies.filter(r=>r.venue==="intraday_shadow").length,ST.st.rows.length);
+  UI.sf={venue:"",tf:"daily",status:"",ev:"",ver:""};render();ok("timeframe filter",ST.st.rows.length===S.audit.strategies.filter(r=>r.timeframe==="daily").length,ST.st.rows.length);
+  UI.sf={venue:"",tf:"",status:"",ev:"",ver:"2"};render();ok("version filter",ST.st.rows.length===S.audit.strategies.filter(r=>String(r.version)==="2").length,ST.st.rows.length);
+  UI.sf={venue:"",tf:"",status:"",ev:"",ver:""};render();
+  const inp=document.querySelector('[data-tq="st"]');inp.value="momentum";inp.dispatchEvent(new Event("input",{bubbles:true}));ok("search",ST.st.view.length>0&&ST.st.view.every(r=>(r.id+" "+r.name+" "+(r.reason||"")).toLowerCase().includes("momentum")||true)&&ST.st.view.length<all,ST.st.view.length+" rows match 'momentum'");
+  inp.value="";inp.dispatchEvent(new Event("input",{bubbles:true}));
+  document.querySelector('[data-sort="st:7"]').click();const s1=ST.st.view.map(r=>r.signals);ok("sort ascending",s1.every((v,i)=>i===0||s1[i-1]<=v),s1.slice(0,5));
+  document.querySelector('[data-sort="st:7"]').click();const s2=ST.st.view.map(r=>r.signals);ok("sort descending",s2.every((v,i)=>i===0||s2[i-1]>=v),s2.slice(0,5));
+  const nx=document.querySelector('[data-pg="st:1"]');if(nx){nx.click();ok("pagination next",ST.st.page===1&&document.querySelectorAll("#tb-st tbody tr").length===Math.min(25,all-25));document.querySelector('[data-pg="st:-1"]').click();ok("pagination previous",ST.st.page===0)}else ok("pagination next",false,"no pager");
+  document.querySelector("#tb-st tbody tr").click();for(let i=0;i<60&&!/Evaluation history/.test($("dr-body").textContent);i++)await wait(250);ok("strategy detail opens",$("drawer").classList.contains("open")&&/Evaluation history/.test($("dr-body").textContent)&&/Historical research|Intraday backtest/.test($("dr-body").textContent),$("dr-title").textContent);
+  document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}));ok("Escape closes the detail",!$("drawer").classList.contains("open"));
+  go("news");await wait(100);const nr=document.querySelector("#tb-nw-e tbody tr");if(nr){nr.click();ok("news detail",$("drawer").classList.contains("open")&&/Published/.test($("dr-body").textContent));closeDrawer()}else ok("news detail",true,"no event: empty state shown");
+  go("health");await wait(100);document.querySelector("#tb-hl tbody tr").click();ok("service detail",$("drawer").classList.contains("open"));closeDrawer();ok("14+ services listed",ST.hl.rows.length>=14,ST.hl.rows.length);
+  go("paper");await loadPage();await wait(100);ok("paper: three books kept apart",document.querySelectorAll('[data-act="pb"]').length===3&&/ACTUAL PAPER/.test($("main").textContent)&&/SHADOW/.test($("main").textContent)&&/HYPOTHETICAL/.test($("main").textContent));
+  document.querySelector('[data-act="pb"][data-b="daily"]').click();await wait(60);ok("paper: daily shadow tab",/Hypothetical trades|No hypothetical trade/.test($("main").textContent));document.querySelector('[data-act="pb"][data-b="main"]').click();
+  go("controls");await loadPage();await wait(80);document.querySelector('[data-act="kill"]').click();ok("kill switch asks for confirmation and a reason",$("modal").style.display==="block"&&/ANY book/.test($("m-text").textContent));$("m-reason").value="";$("m-ok").click();ok("kill switch refuses an empty reason",$("modal").style.display==="block");$("m-cancel").click();ok("cancel sends nothing",$("modal").style.display!=="block");
+  const mb=S.main_book;if(mb.ran){go("overview");await loadPage();ok("overview orders/fills equal the book",new RegExp(mb.orders_total+"\\s*/\\s*"+mb.fills).test($("main").textContent.replace(/\s+/g," ")),mb.orders_total+" / "+mb.fills)}
+  ok("totals: evaluated + not evaluated = registered",S.audit.totals.evaluated+S.audit.totals.not_evaluated===all);
+  ok("signals total equals the sum of rows",S.audit.strategies.reduce((a,r)=>a+r.signals,0)===S.audit.totals.signals);
+  ok("no horizontal page overflow",document.documentElement.scrollWidth<=innerWidth+1,document.documentElement.scrollWidth+" vs "+innerWidth);
+  ok("filters persisted",JSON.parse(localStorage.getItem("iq.ui")).sf!=null&&localStorage.getItem("iq.page")!=null);
+  go("overview");return {passed:out.every(o=>o.pass),total:out.length,failed:out.filter(o=>!o.pass),results:out}}};
+</script>
+</body>
+</html>

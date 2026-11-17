@@ -6,7 +6,11 @@ os.replace is atomic on the same volume (POSIX rename; MoveFileEx with replace o
 """
 
 import os
+import time
 from pathlib import Path
+
+REPLACE_TRIES = 25          # x REPLACE_PAUSE: about 2.5 s for a reader to let go of the file
+REPLACE_PAUSE = 0.1
 
 
 class PublishError(RuntimeError):
@@ -30,11 +34,26 @@ def publish_bytes(path, data, validate=None):
             os.fsync(fh.fileno())
         if validate is not None:
             validate(tmp)
-        os.replace(tmp, path)
+        replace(tmp, path)
     finally:
         if tmp.exists():
             tmp.unlink()
     return path
+
+
+def replace(src, dst, tries=None, pause=None, sleep=time.sleep):
+    """os.replace, retried while Windows says the target is in use (another process is reading it: PermissionError,
+    WinError 5 or 32). Still atomic: each try replaces the whole file or nothing. Raises after the last try."""
+    tries = REPLACE_TRIES if tries is None else tries
+    pause = REPLACE_PAUSE if pause is None else pause
+    for i in range(tries):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if i == tries - 1:
+                raise
+            sleep(pause)
 
 
 def publish_text(path, text, validate=None):
@@ -52,7 +71,7 @@ def publish_parquet(table, path, **kw):
         n = pq.read_metadata(tmp).num_rows
         if n != table.num_rows:
             raise PublishError("%s: staged %d rows, expected %d" % (path.name, n, table.num_rows))
-        os.replace(tmp, path)
+        replace(tmp, path)
     finally:
         if tmp.exists():
             tmp.unlink()

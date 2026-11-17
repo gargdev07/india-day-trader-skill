@@ -61,6 +61,43 @@ def _refuse_daily_home(home):
         raise SystemExit("refused: %s is the daily engine's home; the intraday runtime keeps its own ledger" % home)
 
 
+def _follow(a):
+    """The MAIN paper book as a journal follower: started by the supervisor when the live recorder switched its own
+    paper runtime off (it keeps recording). Refused while that runtime is still running: one writer per ledger."""
+    from .. import calendar as cal
+    from ..broker.kotak.__main__ import default_home as feed_default
+    from . import shadow_book as SB
+    home = Path(a.home) if a.home else default_home()
+    _refuse_daily_home(home)
+    feed_home = Path(a.feed_home) if a.feed_home else feed_default()
+    day = _dt.date.fromisoformat(a.date) if a.date else _dt.datetime.now(cal.ist()).date()
+    stopped, why = SB.main_runtime_stopped(feed_home, day)
+    if not stopped and not a.finish:
+        print("refused: the live recorder's paper runtime is not reported stopped (%s); two writers must never share "
+              "%s" % (why, home))
+        return 2
+    until = None
+    if a.until:
+        hh, mm = map(int, a.until.split(":"))
+        until = _dt.datetime.combine(day, _dt.time(hh, mm), cal.ist())
+    gate = None
+    if os.environ.get("INDIA_QUANT_NO_NEWS") != "1":
+        from ..news.__main__ import default_home as news_home
+        from ..news.risk import NewsGate
+        from ..news.service import load_config as news_config
+        from ..news.store import NewsStore
+        gate = NewsGate(NewsStore(news_home()), news_config())
+    logging.basicConfig(level=logging.WARNING)
+    print("MAIN book follower (%s): catching up from %s for %s, then following%s." % (
+        why, feed_home, day, " until %s" % a.until if a.until else ""))
+    t = SB.run(home, feed_home, day, until=until, news_gate=gate, main=True)
+    if t is None:
+        print("no journal for %s in %s" % (day, feed_home))
+        return 1
+    print("main book follower done: orders %d, fills %d" % (t["paper"]["orders_total"], t["paper"]["fills"]))
+    return 0
+
+
 def _shadow(a):
     from .. import calendar as cal
     from ..broker.kotak.__main__ import default_home as feed_default
@@ -99,7 +136,7 @@ def _shadow(a):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m india_quant.intraday")
     ap.add_argument("cmd", choices=["demo", "replay", "telemetry", "live", "crashtest", "perf", "oracle", "session-report",
-                                    "research", "shadow"])
+                                    "research", "shadow", "follow"])
     ap.add_argument("--until")
     ap.add_argument("--instruments", type=int, default=50)
     ap.add_argument("--minutes", type=int, default=10)
@@ -109,6 +146,8 @@ def main(argv=None):
     ap.add_argument("--date")
     ap.add_argument("--finish", action="store_true", help="replay: close the session's books at the end of the data")
     a, rest = ap.parse_known_args(argv)
+    if a.cmd == "follow":
+        return _follow(a)
     if a.cmd == "shadow":
         return _shadow(a)
     home = Path(a.home) if a.home else default_home()
@@ -216,7 +255,8 @@ def main(argv=None):
             print("no recording for %s in %s" % (day, feed_home))
             return 1
         logging.basicConfig(level=logging.WARNING)
-        rt = IntradayRuntime(home, InstrumentMaster.from_journal_home(feed_home, day))
+        from .runtime import nse_sectors
+        rt = IntradayRuntime(home, InstrumentMaster.from_journal_home(feed_home, day, sectors=nse_sectors()))
         first = J.read(files[0])[0]
         from .. import calendar as cal
         rt.start(_dt.datetime.fromtimestamp(first[0]["t"] / 1e9, cal.ist()) if first else _dt.datetime.now(cal.ist()))
@@ -241,7 +281,8 @@ def main(argv=None):
     if rec_args is None:
         return 1
     session, refs, indices, until, today, universe = rec_args
-    master = InstrumentMaster(symbols={r.key: r.symbol for r in refs if r.symbol})
+    from .runtime import nse_sectors
+    master = InstrumentMaster(symbols={r.key: r.symbol for r in refs if r.symbol}, sectors=nse_sectors())
     master.add_meta({"indices": [{"key": i.key, "symbol": i.symbol} for i in indices]})
     master.add_universe(universe["instruments"])
     gate = None
@@ -272,9 +313,13 @@ def main(argv=None):
             rt.write_telemetry()
             state["last_telemetry"] = recv_ns
     print("paper runtime: %s (simulated orders only); telemetry in %s" % (home, home / "telemetry.json"))
-    reason = Recorder(feed_home, session, refs, mode="scrips", indices=indices, until=until, sink=sink,
-                      universe=universe).run()
-    rt.write_telemetry()
+    recorder = Recorder(feed_home, session, refs, mode="scrips", indices=indices, until=until, sink=sink,
+                        universe=universe)
+    reason = recorder.run()
+    if recorder.sink_failed is None:
+        rt.write_telemetry()
+    else:                                            # the supervisor's follower owns the main book now: hands off
+        print("paper runtime had stopped (%s): its final telemetry is not written" % recorder.sink_failed)
     rt.close()
     print("stopped: %s" % reason)
     return 0 if not reason.startswith("auth") else 1

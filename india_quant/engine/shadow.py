@@ -97,7 +97,10 @@ def candidates():
         impl = registry.REGISTRY[key]()
         d = impl.definition
         if d.kind in KINDS and d.timeframe == "daily":
-            out[d.id] = impl
+            # EVERY version is evaluated (found 16 Nov 2026: one entry per id kept only the newest version, so a second
+            # version silently replaced the first under the first's name). Version 1 keeps the bare id, the key its
+            # ledger history already uses; a later version is "id@version".
+            out[d.id if d.version == "1" else key] = impl
     return out
 
 
@@ -204,7 +207,7 @@ class ShadowEvaluator:
         return report
 
     def _qualifies(self, sid, gap, active):
-        why = list(active.get(sid, {}).get("reasons", ["not registered"]))
+        why = list(active.get(sid.split("@")[0], {}).get("reasons", ["not registered"]))
         if gap:
             why.append("look-back crosses the holdout gap (development warm-up to forward data)")
         return not why, why

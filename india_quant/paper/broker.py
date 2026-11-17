@@ -580,7 +580,12 @@ class PaperBroker:
         elif req.product == "MIS" and not self._reducing(req):
             hh, mm = map(int, self.exec["squareoff"].split(":"))
             if cal.to_ist(now).time() >= _dt.time(hh, mm):
-                out.append("no new intraday entries after the %s square-off" % self.exec["squareoff"])
+                pos = self.state.positions.get(inst.id)
+                if pos and pos["qty"] and (pos["qty"] > 0) != (req.side == "BUY"):
+                    out.append("the position is already being closed by the %s square-off (%d pending)" % (
+                        self.exec["squareoff"], self._pending(inst.id, req.side)))
+                else:
+                    out.append("no new intraday entries after the %s square-off" % self.exec["squareoff"])
         q = self.quotes.get(inst.id)
         if q and req.order_type == "LIMIT" and req.price:
             if q.upper_band is not None and req.price > q.upper_band:

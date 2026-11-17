@@ -92,6 +92,14 @@ def _mutate(home, cmd, **args):
         lock.release()
 
 
+def _require_qdata(ap, root):
+    """A forward engine on a folder without NSE data would run "healthy" and never evaluate a session (17 Nov 2026: a
+    mangled path, ..qdata, ran 1.5 h unnoticed). Refused before it starts."""
+    m = Path(root).resolve() / "processed" / "manifest.json"
+    if not m.exists():
+        ap.error("--data-root %s has no processed/manifest.json: not a qdata folder (refused)" % Path(root).resolve())
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m india_quant.engine")
     ap.add_argument("cmd", choices=["init", "start", "run", "stop", "status", "positions", "orders", "signals", "pnl", "enable",
@@ -203,6 +211,7 @@ def main(argv=None):
         if a.forward:
             if not a.data_root:
                 ap.error("start --forward needs --data-root")
+            _require_qdata(ap, a.data_root)
             args += ["--forward", "--data-root", str(Path(a.data_root).resolve())]
             if a.poll_seconds:
                 args += ["--poll-seconds", str(a.poll_seconds)]
@@ -229,6 +238,7 @@ def main(argv=None):
         if a.forward:
             if not a.data_root:
                 ap.error("run --forward needs --data-root")
+            _require_qdata(ap, a.data_root)
             from .engine import SimClock
             svc = SV.Service(home, mode="forward", clock=SimClock())
             try:

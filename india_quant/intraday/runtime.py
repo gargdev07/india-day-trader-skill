@@ -107,6 +107,20 @@ class InstrumentMaster:
         return m
 
 
+def nse_sectors(data_root=None):
+    """NSE symbol -> industry, from the latest Nifty 500 list in the raw store: the daily engine's own source
+    (live.bridge). The broker's sector limits need it; a stock without one is refused there (fail closed).
+    -> {} with a warning when the list is not available."""
+    from ..data.store import RawStore
+    from ..research.data import read_industry
+    root = Path(data_root) if data_root else Path(__file__).resolve().parents[3] / "qdata"
+    try:
+        return read_industry(RawStore(root))[0]
+    except Exception as err:
+        log.warning("no NSE industry list in %s (%s): every stock entry will be refused for a missing sector", root, err)
+        return {}
+
+
 class IntradayRuntime:
     def __init__(self, home, master, intraday_cfg=None, engine_cfg=None, source="replay", news_gate=None):
         self.home = Path(home)
@@ -141,6 +155,10 @@ class IntradayRuntime:
         self.normalized = None
         self.file = None
         self.now = None
+        self._eval_fh, self._eval_day, self._eval_n = None, None, 0
+        for st in self.engine.strategies.values():            # every candle strategy reports each evaluation
+            if hasattr(st, "_audit"):
+                st.eval_sink = self._eval_record
         self.days_closed = set()
         # "segment|token" (an index: "nse_cm|<name>") -> {sent, acknowledged, last_tick}: every subscribed instrument has
         # an explicit status in the telemetry, whether or not it ever ticked
@@ -324,8 +342,11 @@ class IntradayRuntime:
                          open=c.open, high=c.high, low=c.low, sector=self.master.sectors.get(c.instrument),
                          timeframe=c.timeframe, quality=",".join(c.quality) or None)
         self.t["events"]["candle"] += 1
-        self.t["strategy"]["evaluations"] += sum(1 for s in self.engine.strategies.values()
-                                                if getattr(s, "timeframe", None) == c.timeframe)
+        by = self.t["strategy"].setdefault("evaluations_by", {})    # per strategy: completed candles handed to it
+        for sid, st in self.engine.strategies.items():
+            if getattr(st, "timeframe", None) == c.timeframe and (not hasattr(st, "_mine") or st._mine(ev)):
+                by[sid] = by.get(sid, 0) + 1
+                self.t["strategy"]["evaluations"] += 1     # only the strategies that trade this instrument
         r = self._process(ev)
         if self._already(r):                             # processed before a restart: rebuild what the strategies saw
             for s in self.engine.strategies.values():
@@ -539,9 +560,59 @@ class IntradayRuntime:
         return {"instruments": per, "live": live, "total": len(per), "missing_or_silent": missing,
                 "in_market_hours": in_hours}, reasons
 
+    def _eval_record(self, rec):
+        """One line per evaluated candle in <home>/evaluations/<date>.jsonl (the candle's own date)."""
+        day = rec["candle"][:10]
+        if self._eval_day != day:
+            if self._eval_fh:
+                self._eval_fh.close()
+            d = self.home / "evaluations"
+            d.mkdir(parents=True, exist_ok=True)
+            self._eval_fh = open(d / ("%s.jsonl" % day), "a", encoding="utf-8")
+            self._eval_day = day
+        self._eval_fh.write(json.dumps(rec, separators=(",", ":")) + "\n")
+        self._eval_n += 1
+        if self._eval_n % 50 == 0:
+            self._eval_fh.flush()
+
+    def apply_controls(self):
+        """Operator commands dropped in <home>/inbox/control (kill, resume, disable, enable: the daily engine's own
+        commands, engine.service.apply_control), applied between events. A kill blocks new risk and cancels working
+        entries; exits and protective stops keep working. -> [(file, result)]."""
+        from ..engine import service as SV
+        d = SV.control_dir(self.home)
+        out = []
+        for p in sorted(d.glob("*.json")):
+            try:
+                doc = json.loads(p.read_text(encoding="utf-8"))
+                if doc.get("cmd") == "stop":
+                    result = "not applied: the intraday runtime stops with its recorder (Ctrl+C) or at --until"
+                else:
+                    result, _ = SV.apply_control(self.engine, doc, self.now or _dt.datetime.now(_dt.timezone.utc))
+            except Exception as err:                         # a bad command is reported, never fatal
+                result = "failed: %s: %s" % (type(err).__name__, err)
+            log.info("control %s: %s", p.name, result)
+            publish_text(d / "done" / p.name, json.dumps({"command": p.name, "result": result,
+                                                          "at": _dt.datetime.now(_dt.timezone.utc).isoformat()}))
+            p.unlink()
+            out.append((p.name, result))
+        return out
+
     def write_telemetry(self):
-        publish_text(self.home / "telemetry.json", json.dumps(self.telemetry(), indent=1, default=str))
+        self.apply_controls()
+        if self._eval_fh:
+            self._eval_fh.flush()
+        # telemetry is a status file, rewritten every few seconds: a write that still fails after the retries is skipped
+        # and counted (the next one replaces it). The ledger and the journals are never written this way.
+        try:
+            publish_text(self.home / "telemetry.json", json.dumps(self.telemetry(), indent=1, default=str))
+        except OSError as err:
+            self.telemetry_write_failures = getattr(self, "telemetry_write_failures", 0) + 1
+            log.warning("telemetry.json not written (%s); the book continues (%d skipped)", err, self.telemetry_write_failures)
 
     def close(self):
+        if self._eval_fh:
+            self._eval_fh.close()
+            self._eval_fh = None
         self.end_file()
         self.engine.broker.ledger.close()
