@@ -1,10 +1,12 @@
 # Pre-registration: momentum v2, as a portfolio (fix plan B9)
 
-**Status: DRAFT, not frozen.** Two things are still open, and they are decided by the user, not by a run:
-1. which protocol scores it: v22 if the user adopts it after B8, otherwise v21 (section "Gates");
-2. what the cash holdout counts for (section "What has already been seen").
+**Status: DRAFT, not frozen.** One thing is still open, decided by the user, not by a run: which protocol scores it,
+v22 if the user adopts it after B8, otherwise v21 (section "Gates").
 
-When both are settled, this file is committed and its SHA-256 recorded in `research/experiments.jsonl` as a
+Settled: the cash holdout counts as **secondary** evidence (the user's decision, 18 Nov 2026; section "What has already
+been seen").
+
+When the gates are settled, this file is committed and its SHA-256 recorded in `research/experiments.jsonl` as a
 `preregistration` record, **before** any code for it is run on market data. Any later change is a new pre-registration,
 not an edit.
 
@@ -21,7 +23,7 @@ the sleeve's drawdown pause).
 - **The holdout year has been seen for this family.** momentum_12_1@1's go-live test on 1 Nov 2026
   (`research/RESULTS.md`) reported its last 12 months, which is the protocol's holdout (1 Nov 2025 – 30 Oct 2026):
   -0.264 R on 57 trades. The variants below were written on 17 Nov 2026 by people who knew that. The holdout is
-  therefore **not** a clean test for momentum v2. This draft proposes:
+  therefore **not** a clean test for momentum v2. The user decided (18 Nov 2026):
   - the holdout is still run once and its result recorded;
   - it counts as **secondary**: a holdout FAIL is final, but a holdout PASS is not enough. Paper approval needs the
     forward paper test below as well.
