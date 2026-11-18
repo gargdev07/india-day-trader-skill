@@ -76,7 +76,7 @@ def _ask(label):
 def _parser():
     ap = argparse.ArgumentParser(prog="python -m india_quant.broker.kotak")
     ap.add_argument("cmd", choices=["record", "report", "resolve", "preflight", "history", "history-probe",
-                                           "nightly", "quality"])
+                                           "nightly", "quality", "chain", "chain-report"])
     ap.add_argument("--hold", type=float, default=20.0, help="preflight: seconds to keep receiving after the reconnect")
     ap.add_argument("--symbols")
     ap.add_argument("--symbols-file")
@@ -133,6 +133,9 @@ def main(argv=None):
 
     if a.cmd in ("nightly", "quality"):
         return _nightly(a, ap, home)
+
+    if a.cmd in ("chain", "chain-report"):
+        return _chain(a, ap, home)
 
     # record
     from .recorder import Recorder
@@ -278,6 +281,33 @@ def _nightly(a, ap, home):
           "%d match; %d fetch errors" % (day, r["members"], r["requests"], t["days"], t["quarantined"], t["truncated"],
                                          r["daily_candles"]["ok"], r["daily_candles"]["days"], len(r["fetch_errors"])))
     return 0 if not r["fetch_errors"] else 1
+
+
+def _chain(a, ap, home):
+    """chain: record NIFTY and BANKNIFTY option chains every 5 minutes until --until (chain.py, fix plan B14).
+    chain-report: the largest gap between snapshots for --date (offline)."""
+    from . import chain as C
+    from . import history as H
+    store = Path(a.history_home) if a.history_home else H.DEFAULT_HOME
+    if a.cmd == "chain-report":
+        day = _dt.date.fromisoformat(a.date) if a.date else _today()
+        r = C.gaps(store, day)
+        print(json.dumps(r, indent=1))
+        return 0 if all(v["ok"] for v in r.values()) else 1
+    until = _dt.time.fromisoformat(a.until if a.until != "15:40" else "15:30")
+    print("Kotak Neo option chains (market data only), NIFTY and BANKNIFTY, nearest two expiries, ATM +- 20 strikes, every "
+          "5 minutes until %s. Only the ACCESS TOKEN is needed; nothing you type is saved or shown." % until)
+    token = _ask("access token")
+    try:
+        client = H.Client(token)
+    except H.HistoryError as e:
+        print("refused: %s" % e)
+        return 1
+    del token
+    r = C.record(client, store, until=until)
+    print("chain recorder done: %d snapshots, %d rows, %d requests" % (r["snapshots"], r["rows"], client.requests))
+    print(json.dumps(C.gaps(store, _today()), indent=1))
+    return 0
 
 
 def _preflight(a, ap, home):

@@ -101,9 +101,15 @@ class Client:
         return str(text).replace(self._token, "***") if self._token else str(text)
 
     def candles(self, neosymbol, interval, start, end):
-        q = urllib.parse.urlencode({"neosymbol": neosymbol, "interval": interval, "fromdate": start.isoformat(),
-                                    "todate": end.isoformat()})
-        req = urllib.request.Request(self.base_url + PATH + "?" + q, headers={
+        what = "%s %s %s..%s" % (neosymbol, interval, start, end)
+        return parse(self.get_json(PATH, {"neosymbol": neosymbol, "interval": interval, "fromdate": start.isoformat(),
+                                          "todate": end.isoformat()}, what, error_doc=parse))
+
+    def get_json(self, path, params, what, error_doc=None):
+        """One GET of a market-data endpoint, retried on 429 / 5xx / dropped connections. -> the JSON body.
+        error_doc(body) is called on an HTTP 400 body, to raise Kotak's own error message."""
+        q = urllib.parse.urlencode(params)
+        req = urllib.request.Request(self.base_url + path + "?" + q, headers={
             "Authorization": self._token, "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"})
         wait = 2.0
         for attempt in range(self.retries + 1):
@@ -112,7 +118,7 @@ class Client:
                 with self._open(req) as resp:
                     body = json.loads(resp.read().decode("utf-8"))
                 self.sleep(self.pause)
-                return parse(body)
+                return body
             except urllib.error.HTTPError as e:
                 text = self._scrub(e.read()[:400].decode("utf-8", "replace") if hasattr(e, "read") else "")
                 if e.code in (429, 500, 502, 503, 504) and attempt < self.retries:
@@ -120,13 +126,14 @@ class Client:
                     self.sleep(float(ra) if ra and str(ra).isdigit() else wait)
                     wait *= 2
                     continue
-                if e.code == 400:
+                if e.code == 400 and error_doc is not None:
                     try:
-                        return parse(json.loads(text))      # Kotak's own ERROR document, as a HistoryError
+                        body = json.loads(text)
+                        error_doc(body)                     # Kotak's own ERROR document, raised as a HistoryError
+                        return body
                     except (ValueError, HistoryError) as inner:
-                        raise HistoryError("HTTP 400 for %s %s %s..%s: %s" % (neosymbol, interval, start, end,
-                                                                              self._scrub(inner))) from None
-                raise HistoryError("HTTP %s for %s %s %s..%s: %s" % (e.code, neosymbol, interval, start, end, text)) from None
+                        raise HistoryError("HTTP 400 for %s: %s" % (what, self._scrub(inner))) from None
+                raise HistoryError("HTTP %s for %s: %s" % (e.code, what, text)) from None
             except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError) as e:
                 # a dropped connection (seen live 16 Nov: RemoteDisconnected after ~450 requests) is retried with backoff
                 if attempt < self.retries:
