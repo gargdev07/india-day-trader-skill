@@ -30,6 +30,8 @@ from india_quant.strategy import registry                    # noqa: E402
 
 PREREG = REPO / "research" / "PREREGISTRATION_GAP_AND_GO.md"
 PREREG_SHA = "cd698f70ae3056fc"                               # the first 16 hex of E00335's sha256
+AMEND = REPO / "research" / "PREREGISTRATION_GAP_AND_GO_AMENDMENT_1.md"
+AMEND_SHA = "b883fc33faead055"                                # E00337: adjusted previous close (A, B), quarantine
 DATA_ROOT = REPO.parent / "qdata"
 SEEN = set("AMBER APOLLO AXISBANK BAJFINANCE BFUTILITIE BHARTIARTL BLSPOLY BSE CUMMINSIND CUPID DIVISLAB ENRIN ETERNAL "
            "GODREJIND GROWW GVT&D HDFCBANK HINDALCO ICICIBANK IDEA IIFLCAPS INDHOTEL INDIGO INFY ITI JPL KALYANKJIL "
@@ -197,11 +199,17 @@ def _check_prereg():
     sha = hashlib.sha256(PREREG.read_bytes()).hexdigest()
     if not sha.startswith(PREREG_SHA):
         raise SystemExit("the pre-registration changed since E00335 (sha %s): refusing" % sha[:16])
+    sha = hashlib.sha256(AMEND.read_bytes()).hexdigest()
+    if not sha.startswith(AMEND_SHA):
+        raise SystemExit("amendment 1 changed since E00337 (sha %s): refusing" % sha[:16])
 
 
-def _load(symbols, store=KH.DEFAULT_HOME):
-    data, problems = KH.load_days(store, symbols)
-    return data, problems, RS.previous_closes_by_date(list(data), DATA_ROOT)
+def _load(symbols, column, store=KH.DEFAULT_HOME):
+    """Amendment 1 (E00337): stored Kotak bars are adjusted, so samples A and B take qdata's adjusted close ("close");
+    sample F, fetched the day after each session, the as-traded close ("close_raw"). Quarantined days are left out."""
+    data, problems = KH.load_days(store, symbols, quarantine=True)
+    quarantined = problems.pop("_quarantined", {})
+    return data, problems, RS.previous_closes_by_date(list(data), DATA_ROOT, column=column), quarantined
 
 
 def cmd_symbols(a):
@@ -225,11 +233,13 @@ def cmd_run(a):
         raise SystemExit("gap_and_go's confirmatory run is already recorded: it runs once")
     u, cal = universe()
     syms = sorted(set(members_between(u, A_EARLIEST_FETCH, A_TO)) | set(members_between(u, B_FROM, B_TO, SEEN)))
-    data, problems, prev = _load(syms)
+    data, problems, prev, quarantined = _load(syms, "close")
     days = sorted({d for v in data.values() for d in v if d <= A_TO})
     a_from = days[0] if days else None
     a_ok = a_from is not None and (A_TO - a_from).days >= 365
-    out = {"strategy": "gap_and_go@1", "preregistration": "research/PREREGISTRATION_GAP_AND_GO.md (E00335)",
+    out = {"strategy": "gap_and_go@1", "preregistration": "research/PREREGISTRATION_GAP_AND_GO.md (E00335), amendment 1 (E00337)",
+           "previous_close": "qdata adjusted close (amendment 1)",
+           "quarantined_stock_days": sum(quarantined.values()), "quarantined_by_symbol": quarantined,
            "kotak_first_date_before_B": str(a_from) if a_from else None, "missing_symbols": sorted(problems)}
     out["A"] = evaluate(data, u, prev, a_from, A_TO) if a_ok else {"verdict": "UNAVAILABLE",
                                                                     "reason": "under 12 months of Kotak bars before 2024-11-15"}
@@ -256,7 +266,7 @@ def cmd_forward(a):
     _check_prereg()
     u, cal = universe()
     syms = members_between(u, F_FROM, cal[-1])
-    data, problems, prev = _load(syms)
+    data, problems, prev, quarantined = _load(syms, "close_raw")
     trades = run_variant(BASE, data, u, prev, F_FROM, _dt.date(2099, 12, 31))
     n = len(trades)
     avg = ST.mean([t["r_net"] for t in trades]) if n else None

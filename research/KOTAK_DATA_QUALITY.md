@@ -36,7 +36,7 @@ Failed checks: range 12,613; candles 1,385; volume 604.
 5. **The open is reported, not judged.** NSE's open is the pre-open auction price. Kotak served a 09:10 pre-open candle
    only on older days, so recent 09:15 candles open at the first continuous trade.
 
-## Consequence for B10 (gap_and_go), to be decided by the user before it runs
+## Consequence for B10 (gap_and_go): amended before it runs (E00337, the user's decision of 19 Nov 2026)
 
 The pre-registration measures the gap against NSE's **as-traded** previous close (`close_raw`), but Kotak's bars are
 **adjusted**. On every day before a later split or bonus, the computed gap is off by the split ratio, so the rule can
@@ -44,8 +44,9 @@ never fire. That is 43,748 of Sample A's 172,895 stored stock-days (25 %), and 7
 2024.
 
 `india_quant.intraday.research.previous_closes_by_date(..., column="close")` gives the adjusted close, on the same
-scale as Kotak's bars. The quarantine keeps out the days where even that does not line up. The frozen script is
-unchanged until the user decides.
+scale as Kotak's bars. The quarantine keeps out the days where even that does not line up. Amendment 1
+(`research/PREREGISTRATION_GAP_AND_GO_AMENDMENT_1.md`, recorded as E00337) applies both to Samples A and B;
+`research/gap_and_go_confirm.py` checks both documents' hashes before it runs.
 
 ## Not done yet
 

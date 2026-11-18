@@ -160,7 +160,7 @@
   {
    "records": {
     "exploratory": 1,
-    "preregistration": 1
+    "preregistration": 2
    },
    "revision_reruns": 0,
    "strategy": "gap_and_go",
@@ -589,7 +589,7 @@
   "trend_pullback",
   "volatility_expansion"
  ],
- "last_record": "E00336",
+ "last_record": "E00337",
  "off_chain": [
   {
    "label": "news-aware filter variants (A is the baseline, already counted)",
@@ -603,7 +603,7 @@
   }
  ],
  "off_chain_trials": 125,
- "records": 336,
+ "records": 337,
  "strategy_families": 35,
  "strategy_keys_looked_at": 44,
  "total_trials": 265
