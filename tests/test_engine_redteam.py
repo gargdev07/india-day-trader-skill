@@ -587,8 +587,24 @@ class PhaseOrder(Base):
 
 # ================================================================ 3. risk at the fill
 class F3RiskAtTheFill(Base):
-    def test_the_audit_example_gap_up_keeps_the_approved_risk(self):
+    def no_band(self, e):
+        """The fill-time risk check on a gap far beyond the broker's protection band: the band itself is off here (with
+        it, such a gap is a missed entry: test_a_gap_beyond_the_protection_band_is_a_missed_entry)."""
+        e.broker.exec = dict(e.broker.exec, algo_market_protection={"enabled": False})
+        return e
+
+    def test_a_gap_beyond_the_protection_band_is_a_missed_entry(self):
         e = self.engine()
+        e.process(bar(1, D(2026, 11, 16), 100.0, 102.0, 99.5, 101.5))
+        r = e.process(bar(2, D(2026, 11, 17), 115.0, 116.0, 114.0, 115.5))          # +13 %, far beyond 1 % of 101.50
+        self.assertEqual([x for x in r["fills"] if x["side"] == "BUY"], [])
+        o = self.orders(e, role="entry")[0]                                         # the strategy may signal again at the close
+        self.assertEqual((o.state, o.filled), ("CANCELLED", 0))
+        self.assertIn("missed: opened 115.00, beyond the protection limit 102.52", " ".join(h["reason"] for h in o.history))
+        self.assertEqual(self.held(e), 0)
+
+    def test_the_audit_example_gap_up_keeps_the_approved_risk(self):
+        e = self.no_band(self.engine())
         e.process(bar(1, D(2026, 11, 16), 100.0, 102.0, 99.5, 101.5))
         (o,) = self.orders(e, role="entry")
         approved = e.broker.state.orders[o.order_id]["order_risk"]
@@ -622,7 +638,7 @@ class F3RiskAtTheFill(Base):
 
     def test_the_quantity_is_reduced_to_what_the_limits_allow_at_the_fill_price(self):
         self.cfg["risk"]["max_order_value"] = 5500.0                               # 50 x 101.50 = 5075 passes at the signal
-        e = self.engine()
+        e = self.no_band(self.engine())
         e.process(bar(1, D(2026, 11, 16), 100.0, 102.0, 99.5, 101.5))
         self.assertEqual(self.orders(e, role="entry")[0].state, "SUBMITTED")
         r = e.process(bar(2, D(2026, 11, 17), 115.0, 116.0, 114.0, 115.5))          # 50 x 115.10 = 5755 would not
@@ -801,13 +817,15 @@ class F4BarAndClose(Base):
             Path(self.data) / "processed" / "cash_eq_adjusted.parquet").to_pylist() if r["symbol"] == "BRKCO"}
         f = self.fills(e, "BUY")[0]
         o1 = bars[self.fwd[51]]["open"]
-        self.assertEqual(f["price"], ohlc.adverse(o1, "BUY", e.broker.exec))       # the next session's open
+        # the next session's open, with BRKCO's own modelled spread (its median traded value, ~Rs 25 crore: fix plan B7)
+        self.assertEqual(f["price"], ohlc.adverse(o1, "BUY", ohlc.with_spread(e.broker.exec, e.median_traded_value("BRKCO"))))
         self.assertAlmostEqual(f["stop_loss"], o1 - 10.0, places=2)                # the plan's distance below that open
         # the strategy's own exit rule fires on the completed bar after the signal's, and fills at the next open
         ex = self.orders(e, condition="strategy")
         self.assertEqual((ex[0].state, ex[0].qty), ("FILLED", 50))
         sell = self.fills(e, "SELL")[0]
-        self.assertEqual(sell["price"], ohlc.adverse(bars[self.fwd[52]]["open"], "SELL", e.broker.exec))
+        self.assertEqual(sell["price"], ohlc.adverse(bars[self.fwd[52]]["open"], "SELL",
+                                                     ohlc.with_spread(e.broker.exec, e.median_traded_value("BRKCO"))))
         self.assertEqual(e.reconcile(), [])
         ids = [s["event_id"] for s in e.state.signals.values()]                    # one signal per completed session and instrument
         self.assertEqual(len(ids), len(set(ids)))

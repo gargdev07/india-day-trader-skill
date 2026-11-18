@@ -214,7 +214,7 @@ class Runtime(unittest.TestCase):
         e.broker.on_quote(Quote("TESTCO", at(10, 0, 5), 100.1, volume=12000), at(10, 0, 5))
         e.process(ev(3, 10, 0, 10, 100.2, 13000))
         (m,) = e.state.active_managed()
-        self.assertEqual((m["source"], m["qty"]), ("engine default", 10))
+        self.assertEqual((m["source"], m["qty"]), ("unowned policy", 10))
         from india_quant.engine.exits import down
         self.assertEqual(m["stop"], down(m["avg"] * 0.95))                       # the engine default: 5 % below the fill average
         self.assertTrue([o for o in e.state.orders.values() if o.condition == "stop" and o.state == "SUBMITTED"])

@@ -165,9 +165,10 @@ class BarExecutor:
             if self.left is None:
                 break
             if o.side == "BUY" and o.role == "entry":
-                if o.order_type == "MARKET" and o.ref_price and PR.missed("cash", o.ref_price, ev.open):
+                ex = self.e.broker.exec
+                if o.order_type == "MARKET" and o.ref_price and PR.missed("cash", o.ref_price, ev.open, ex):
                     # placed at the signal close: the broker's protection band (fix plan B6) keeps it from an open beyond
-                    lim = PR.limit("cash", "BUY", o.ref_price)
+                    lim = PR.limit("cash", "BUY", o.ref_price, ex)
                     e.oms.cancel(t_open, o, "missed: opened %.2f, beyond the protection limit %.2f (signal close %.2f)"
                                  % (ev.open, lim, o.ref_price))
                     out["notes"].append("%s: entry missed, opened beyond the protection band" % iid)

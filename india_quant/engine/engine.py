@@ -152,7 +152,8 @@ class Engine:
     def median_traded_value(self, iid):
         """The median daily traded value (Rs) of this instrument's recent completed bars, or None (fix plan B7)."""
         q = self.traded_values.get(iid)
-        if not q:
+        rule = self.broker.exec.get("cash_half_spread_by_traded_value") or {}
+        if not q or len(q) < int(rule.get("min_sessions", 1)):
             return None
         xs = sorted(q)
         n = len(xs)
