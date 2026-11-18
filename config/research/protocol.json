@@ -1,6 +1,6 @@
 {
- "version": "21",
- "written": "2026-11-16",
+ "version": "22",
+ "written": "2026-11-18",
  "changes": {
   "2": "2026-11-02, before any run: a stock must have traded in the 5 sessions before the month start to be eligible (version 1 let a delisted stock keep its place on stale volume; found by tests/test_research.py)",
   "3": "2026-11-03: adds the index-futures section (Phase 4), written before any futures run. The cash-equity sections are unchanged.",
@@ -21,7 +21,8 @@
   "18": "2026-11-11: PBO is judged as the median over the pre-registered evaluation set (117 values) for strategies registered after 2026-11-11, adopted under research/tester_validation/PREREGISTRATION_9_pbo_distribution.md (all four criteria met). Every strategy registered on or before that date keeps the single 10-block PBO: no recorded verdict can move.",
   "19": "2026-11-13, data revision for the forward period only, before any forward run used it: the Nifty 50 and Nifty Bank closes (market filter, relative strength, futures basis) come from NSE's own F&O bhavcopy (UDiFF, the underlying price every NIFTY / BANKNIFTY contract reports, processed/index_eod.parquet) instead of Yahoo ^NSEI / ^NSEBANK. Reason: Yahoo's history lags NSE by a day or more and leaves out special sessions. On the 581 / 580 sessions both sources have (2024-07-08 to 2026-11-11) the values are identical to the paisa. Development and holdout keep the Yahoo history: no recorded result, verdict, gate, grid, period, cost or strategy rule changes.",
   "20": "2026-11-16, before any run on it: data revision for the cash universe. Fund units (ISIN prefix INF) are excluded from liquid200, as its written rule ('stocks') always required; recorded through the revision path. No gate, threshold, grid, cost, engine, period or strategy rule changes.",
-  "21": "2026-11-16, before any run of momentum_12_1@3: a validation grid for momentum_12_1 (top 8/10/12 x lookback 189/252/315, the same shape as residual_momentum's), which never had one because it was reference-only; without a grid PBO cannot be computed. No gate, threshold, cost, engine, period or other grid changes."
+  "21": "2026-11-16, before any run of momentum_12_1@3: a validation grid for momentum_12_1 (top 8/10/12 x lookback 189/252/315, the same shape as residual_momentum's), which never had one because it was reference-only; without a grid PBO cannot be computed. No gate, threshold, cost, engine, period or other grid changes.",
+  "22": "2026-11-18, adopted by the user after the gate calibration (research/GATE_CALIBRATION.md, preregistered in research/tester_validation/PREREGISTRATION_10_gate_calibration.md), before any strategy ran under it: PBO stops being a validation gate and is reported only, for strategy versions registered after 2026-11-18 (pbo.gate_until). On 1,200 synthetic runs v21 passed no noise case but only 47.5 % of planted Sharpe-1.0 edges, PBO being the check that failed them most; without it (stack S1) false passes stayed 0 % and the pass rate at Sharpe 1.0 rose to 67 %. Every other gate, threshold, grid, cost, period and the holdout are unchanged. Versions registered on or before 2026-11-18 keep PBO as a gate, so no recorded verdict can move; a reference-only strategy returns only as a new version. The deflated Sharpe ratio is not a gate: at the measured spread of trial Sharpes it rejected every planted edge."
  },
  "note": "Frozen before any Phase 3 run. The sha256 of this file is locked in research/protocol_lock.json; the research engine refuses to run validation or a holdout under a different protocol. Changing a rule means a new version, a new lock and a written reason in docs/VALIDATION_PROTOCOL.md.",
  "data": {
@@ -92,7 +93,9 @@
   "blocks": 10,
   "metric": "average net R per trade",
   "distribution_from": "2026-11-11",
-  "distribution": "median of: block counts 6, 8, 10, 12, 14; start moved 0-5 months; each year left out; 100 seeded subsamples dropping 10 % of signal dates (seeds 0-99); limit unchanged (validation pbo_le)"
+  "distribution": "median of: block counts 6, 8, 10, 12, 14; start moved 0-5 months; each year left out; 100 seeded subsamples dropping 10 % of signal dates (seeds 0-99); limit unchanged (validation pbo_le)",
+  "gate_until": "2026-11-18",
+  "gate_note": "protocol v22: PBO (validation pbo_le) is a gate only for strategy versions registered on or before gate_until; for later ones it is computed and reported, never a reason to fail"
  },
  "stress": {
   "cost_multiplier": 2.0,
