@@ -111,6 +111,9 @@
       "account_excess_cagr_pct": -19.78
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 29280.89,
      "2020-08": 30858.86,
@@ -259,6 +262,9 @@
       "account_excess_cagr_pct": -40.82
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 94653.05,
      "2020-08": 104433.54,
@@ -325,6 +331,22 @@
      "2025-09": 28266.81,
      "2025-10": 28033.1
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": -0.51,
+    "sharpe": -0.11,
+    "max_drawdown_pct": 9.88,
+    "costs_inr": 6766.26,
+    "trades_taken": 292
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -1.55,
+    "sharpe": -0.44,
+    "max_drawdown_pct": 11.35,
+    "costs_inr": 6946.04,
+    "trades_taken": 206
    }
   }
  },
@@ -440,6 +462,9 @@
       "account_excess_cagr_pct": -19.71
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 30108.56,
      "2020-08": 31313.12,
@@ -588,6 +613,9 @@
       "account_excess_cagr_pct": -38.77
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 96239.21,
      "2020-08": 104892.3,
@@ -654,6 +682,22 @@
      "2025-09": 32044.98,
      "2025-10": 32139.67
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": -0.33,
+    "sharpe": -0.08,
+    "max_drawdown_pct": 10.15,
+    "costs_inr": 4825.38,
+    "trades_taken": 211
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -1.27,
+    "sharpe": -0.37,
+    "max_drawdown_pct": 11.47,
+    "costs_inr": 6665.07,
+    "trades_taken": 199
    }
   }
  },
@@ -768,6 +812,9 @@
       "account_excess_cagr_pct": -21.01
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 29900.67,
      "2020-08": 30446.59,
@@ -916,6 +963,9 @@
       "account_excess_cagr_pct": -36.79
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 105038.82,
      "2020-08": 108450.77,
@@ -982,6 +1032,22 @@
      "2025-09": 38340.34,
      "2025-10": 36559.87
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": -1.52,
+    "sharpe": -0.47,
+    "max_drawdown_pct": 11.12,
+    "costs_inr": 5375.9,
+    "trades_taken": 223
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -1.89,
+    "sharpe": -0.69,
+    "max_drawdown_pct": 11.51,
+    "costs_inr": 4639.86,
+    "trades_taken": 137
    }
   }
  },
@@ -1096,6 +1162,9 @@
       "account_excess_cagr_pct": -20.56
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 30184.37,
      "2020-08": 30730.29,
@@ -1244,6 +1313,9 @@
       "account_excess_cagr_pct": -35.17
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 108046.11,
      "2020-08": 110514.67,
@@ -1310,6 +1382,22 @@
      "2025-09": 42991.05,
      "2025-10": 40555.3
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": -1.37,
+    "sharpe": -0.41,
+    "max_drawdown_pct": 11.07,
+    "costs_inr": 6701.99,
+    "trades_taken": 277
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -1.64,
+    "sharpe": -0.5,
+    "max_drawdown_pct": 11.2,
+    "costs_inr": 7572.11,
+    "trades_taken": 224
    }
   }
  },
@@ -1418,6 +1506,9 @@
       "account_excess_cagr_pct": -11.13
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 76698.4,
      "2020-09": 84010.35,
@@ -1565,6 +1656,9 @@
       "account_excess_cagr_pct": -8.78
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 108888.31,
      "2020-09": 116835.83,
@@ -1630,6 +1724,22 @@
      "2025-09": 159530.68,
      "2025-10": 159706.29
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": 7.14,
+    "sharpe": 0.84,
+    "max_drawdown_pct": 14.68,
+    "costs_inr": 6790.52,
+    "trades_taken": 199
+   },
+   "kotak_neo:app": {
+    "cagr_pct": 5.87,
+    "sharpe": 0.68,
+    "max_drawdown_pct": 16.66,
+    "costs_inr": 12734.99,
+    "trades_taken": 199
    }
   }
  },
@@ -1744,6 +1854,9 @@
       "account_excess_cagr_pct": -16.23
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 30518.04,
      "2020-08": 31179.24,
@@ -1892,6 +2005,9 @@
       "account_excess_cagr_pct": -1.45
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 109670.3,
      "2020-08": 117868.42,
@@ -1958,6 +2074,22 @@
      "2025-09": 238500.32,
      "2025-10": 233143.62
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": 2.1,
+    "sharpe": 0.54,
+    "max_drawdown_pct": 10.17,
+    "costs_inr": 6097.75,
+    "trades_taken": 266
+   },
+   "kotak_neo:app": {
+    "cagr_pct": 1.47,
+    "sharpe": 0.49,
+    "max_drawdown_pct": 10.3,
+    "costs_inr": 4391.57,
+    "trades_taken": 150
    }
   }
  },
@@ -2072,6 +2204,9 @@
       "account_excess_cagr_pct": -16.23
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 30518.04,
      "2020-08": 31179.24,
@@ -2220,6 +2355,9 @@
       "account_excess_cagr_pct": -1.45
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 109670.3,
      "2020-08": 117868.42,
@@ -2286,6 +2424,22 @@
      "2025-09": 238500.32,
      "2025-10": 233143.62
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": 2.1,
+    "sharpe": 0.54,
+    "max_drawdown_pct": 10.17,
+    "costs_inr": 6097.75,
+    "trades_taken": 266
+   },
+   "kotak_neo:app": {
+    "cagr_pct": 1.47,
+    "sharpe": 0.49,
+    "max_drawdown_pct": 10.3,
+    "costs_inr": 4391.57,
+    "trades_taken": 150
    }
   }
  },
@@ -2394,6 +2548,9 @@
       "account_excess_cagr_pct": -17.62
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 69969.73,
      "2020-09": 69954.74,
@@ -2541,6 +2698,9 @@
       "account_excess_cagr_pct": -16.4
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 98291.69,
      "2020-09": 100292.6,
@@ -2606,6 +2766,22 @@
      "2025-09": 110066.43,
      "2025-10": 110083.71
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": 0.78,
+    "sharpe": 0.16,
+    "max_drawdown_pct": 17.39,
+    "costs_inr": 8266.66,
+    "trades_taken": 244
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -0.31,
+    "sharpe": -0.02,
+    "max_drawdown_pct": 17.92,
+    "costs_inr": 12969.7,
+    "trades_taken": 205
    }
   }
  },
@@ -2713,6 +2889,9 @@
       "account_excess_cagr_pct": -10.99
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 69357.6,
      "2020-09": 72991.31,
@@ -2860,6 +3039,9 @@
       "account_excess_cagr_pct": -7.72
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 99690.99,
      "2020-09": 105588.73,
@@ -2925,6 +3107,22 @@
      "2025-09": 168516.35,
      "2025-10": 167907.7
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": 3.03,
+    "sharpe": 0.37,
+    "max_drawdown_pct": 16.89,
+    "costs_inr": 8776.75,
+    "trades_taken": 257
+   },
+   "kotak_neo:app": {
+    "cagr_pct": 1.83,
+    "sharpe": 0.24,
+    "max_drawdown_pct": 16.84,
+    "costs_inr": 14460.36,
+    "trades_taken": 227
    }
   }
  },
@@ -3034,6 +3232,9 @@
       "account_excess_cagr_pct": -5.66
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 81454.27,
      "2020-09": 88775.49,
@@ -3179,6 +3380,9 @@
       "account_excess_cagr_pct": -2.2
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 113947.41,
      "2020-09": 121587.02,
@@ -3244,6 +3448,22 @@
      "2025-09": 226632.59,
      "2025-10": 224821.81
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": 13.04,
+    "sharpe": 1.1,
+    "max_drawdown_pct": 14.91,
+    "costs_inr": 13137.27,
+    "trades_taken": 377
+   },
+   "kotak_neo:app": {
+    "cagr_pct": 6.39,
+    "sharpe": 0.64,
+    "max_drawdown_pct": 17.14,
+    "costs_inr": 16847.5,
+    "trades_taken": 258
    }
   }
  },
@@ -3353,6 +3573,9 @@
       "account_excess_cagr_pct": -5.66
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 81454.27,
      "2020-09": 88775.49,
@@ -3498,6 +3721,9 @@
       "account_excess_cagr_pct": -2.2
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 113947.41,
      "2020-09": 121587.02,
@@ -3563,6 +3789,22 @@
      "2025-09": 226632.59,
      "2025-10": 224821.81
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": 13.04,
+    "sharpe": 1.1,
+    "max_drawdown_pct": 14.91,
+    "costs_inr": 13137.27,
+    "trades_taken": 377
+   },
+   "kotak_neo:app": {
+    "cagr_pct": 6.39,
+    "sharpe": 0.64,
+    "max_drawdown_pct": 17.14,
+    "costs_inr": 16847.5,
+    "trades_taken": 258
    }
   }
  },
@@ -3672,6 +3914,9 @@
       "account_excess_cagr_pct": -5.66
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 81454.27,
      "2020-09": 88775.49,
@@ -3817,6 +4062,9 @@
       "account_excess_cagr_pct": -2.2
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 113947.41,
      "2020-09": 121587.02,
@@ -3882,6 +4130,22 @@
      "2025-09": 226632.59,
      "2025-10": 224821.81
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": 13.04,
+    "sharpe": 1.1,
+    "max_drawdown_pct": 14.91,
+    "costs_inr": 13137.27,
+    "trades_taken": 377
+   },
+   "kotak_neo:app": {
+    "cagr_pct": 6.39,
+    "sharpe": 0.64,
+    "max_drawdown_pct": 17.14,
+    "costs_inr": 16847.5,
+    "trades_taken": 258
    }
   }
  },
@@ -3997,6 +4261,9 @@
       "account_excess_cagr_pct": -20.38
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 30190.4,
      "2020-08": 30337.5,
@@ -4145,6 +4412,9 @@
       "account_excess_cagr_pct": -30.53
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 101873.62,
      "2020-08": 103337.13,
@@ -4211,6 +4481,22 @@
      "2025-09": 52113.11,
      "2025-10": 52910.9
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": -1.2,
+    "sharpe": -0.4,
+    "max_drawdown_pct": 9.92,
+    "costs_inr": 3690.61,
+    "trades_taken": 147
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -1.91,
+    "sharpe": -0.67,
+    "max_drawdown_pct": 10.89,
+    "costs_inr": 4902.36,
+    "trades_taken": 131
    }
   }
  },
@@ -4326,6 +4612,9 @@
       "account_excess_cagr_pct": -19.79
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 30190.4,
      "2020-08": 30337.5,
@@ -4474,6 +4763,9 @@
       "account_excess_cagr_pct": -29.66
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 101873.62,
      "2020-08": 103337.13,
@@ -4540,6 +4832,22 @@
      "2025-09": 54841.41,
      "2025-10": 55728.4
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": -0.73,
+    "sharpe": -0.24,
+    "max_drawdown_pct": 9.47,
+    "costs_inr": 3885.92,
+    "trades_taken": 154
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -1.53,
+    "sharpe": -0.53,
+    "max_drawdown_pct": 10.21,
+    "costs_inr": 5271.71,
+    "trades_taken": 141
    }
   }
  },
@@ -4655,6 +4963,9 @@
       "account_excess_cagr_pct": -21.71
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 29673.54,
      "2020-08": 30089.82,
@@ -4803,6 +5114,9 @@
       "account_excess_cagr_pct": -34.68
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 98006.62,
      "2020-08": 101267.85,
@@ -4869,6 +5183,22 @@
      "2025-09": 40748.22,
      "2025-10": 42789.88
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": -2.09,
+    "sharpe": -0.89,
+    "max_drawdown_pct": 10.84,
+    "costs_inr": 2974.23,
+    "trades_taken": 121
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -2.06,
+    "sharpe": -0.93,
+    "max_drawdown_pct": 10.45,
+    "costs_inr": 3845.39,
+    "trades_taken": 106
    }
   }
  },
@@ -4984,6 +5314,9 @@
       "account_excess_cagr_pct": -21.46
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 29673.54,
      "2020-08": 30089.82,
@@ -5132,6 +5465,9 @@
       "account_excess_cagr_pct": -34.29
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 98006.62,
      "2020-08": 101267.85,
@@ -5198,6 +5534,22 @@
      "2025-09": 41664.38,
      "2025-10": 43828.43
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": -1.74,
+    "sharpe": -0.75,
+    "max_drawdown_pct": 10.18,
+    "costs_inr": 3073.4,
+    "trades_taken": 125
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -1.96,
+    "sharpe": -0.88,
+    "max_drawdown_pct": 10.03,
+    "costs_inr": 4039.94,
+    "trades_taken": 111
    }
   }
  },
@@ -5313,6 +5665,9 @@
       "account_excess_cagr_pct": -21.56
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 29403.03,
      "2020-08": 29288.93,
@@ -5461,6 +5816,9 @@
       "account_excess_cagr_pct": -39.97
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 95569.52,
      "2020-08": 99085.34,
@@ -5527,6 +5885,22 @@
      "2025-09": 30537.54,
      "2025-10": 29683.21
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": -1.81,
+    "sharpe": -0.59,
+    "max_drawdown_pct": 10.3,
+    "costs_inr": 4104.31,
+    "trades_taken": 162
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -1.84,
+    "sharpe": -0.92,
+    "max_drawdown_pct": 10.31,
+    "costs_inr": 2651.56,
+    "trades_taken": 72
    }
   }
  },
@@ -5642,6 +6016,9 @@
       "account_excess_cagr_pct": -21.54
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 29127.21,
      "2020-08": 28989.28,
@@ -5790,6 +6167,9 @@
       "account_excess_cagr_pct": -41.06
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 95042.95,
      "2020-08": 98072.82,
@@ -5856,6 +6236,22 @@
      "2025-09": 28131.57,
      "2025-10": 27566.58
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": -1.91,
+    "sharpe": -0.72,
+    "max_drawdown_pct": 10.75,
+    "costs_inr": 3280.43,
+    "trades_taken": 129
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -1.8,
+    "sharpe": -0.92,
+    "max_drawdown_pct": 10.11,
+    "costs_inr": 2489.84,
+    "trades_taken": 67
    }
   }
  },
@@ -5965,6 +6361,9 @@
       "account_excess_cagr_pct": -11.05
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 76272.91,
      "2020-09": 78039.9,
@@ -6112,6 +6511,9 @@
       "account_excess_cagr_pct": -7.12
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 107478.74,
      "2020-09": 112559.57,
@@ -6177,6 +6579,22 @@
      "2025-09": 172763.28,
      "2025-10": 172672.65
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": 6.92,
+    "sharpe": 0.68,
+    "max_drawdown_pct": 15.05,
+    "costs_inr": 14784.93,
+    "trades_taken": 436
+   },
+   "kotak_neo:app": {
+    "cagr_pct": 4.46,
+    "sharpe": 0.44,
+    "max_drawdown_pct": 16.54,
+    "costs_inr": 27508.79,
+    "trades_taken": 429
    }
   }
  },
@@ -6284,6 +6702,9 @@
       "account_excess_cagr_pct": -14.39
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 74137.21,
      "2020-09": 79834.76,
@@ -6428,6 +6849,9 @@
       "account_excess_cagr_pct": -11.21
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 104004.76,
      "2020-09": 108651.85,
@@ -6493,6 +6917,22 @@
      "2025-09": 150747.77,
      "2025-10": 147880.99
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": 4.4,
+    "sharpe": 0.42,
+    "max_drawdown_pct": 24.11,
+    "costs_inr": 6640.81,
+    "trades_taken": 190
+   },
+   "kotak_neo:app": {
+    "cagr_pct": 2.99,
+    "sharpe": 0.3,
+    "max_drawdown_pct": 26.33,
+    "costs_inr": 12647.3,
+    "trades_taken": 190
    }
   }
  },
@@ -6607,6 +7047,9 @@
       "account_excess_cagr_pct": -20.78
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 30022.52,
      "2020-08": 29726.91,
@@ -6755,6 +7198,9 @@
       "account_excess_cagr_pct": -22.62
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 102079.25,
      "2020-08": 102912.87,
@@ -6821,6 +7267,22 @@
      "2025-09": 78229.12,
      "2025-10": 81482.86
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": -2.06,
+    "sharpe": -1.16,
+    "max_drawdown_pct": 10.64,
+    "costs_inr": 5584.91,
+    "trades_taken": 239
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -1.97,
+    "sharpe": -1.27,
+    "max_drawdown_pct": 10.25,
+    "costs_inr": 4746.78,
+    "trades_taken": 157
    }
   }
  },
@@ -6936,6 +7398,9 @@
       "account_excess_cagr_pct": -18.6
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 30495.02,
      "2020-08": 29856.77,
@@ -7084,6 +7549,9 @@
       "account_excess_cagr_pct": -19.9
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 104756.56,
      "2020-08": 105970.9,
@@ -7150,6 +7618,22 @@
      "2025-09": 96080.95,
      "2025-10": 98402.67
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": 0.66,
+    "sharpe": 0.17,
+    "max_drawdown_pct": 9.04,
+    "costs_inr": 6668.36,
+    "trades_taken": 293
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -0.51,
+    "sharpe": -0.09,
+    "max_drawdown_pct": 10.11,
+    "costs_inr": 9084.42,
+    "trades_taken": 273
    }
   }
  },
@@ -7255,6 +7739,9 @@
       "account_excess_cagr_pct": -13.91
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 72001.59,
      "2020-09": 70601.28,
@@ -7399,6 +7886,9 @@
       "account_excess_cagr_pct": -13.69
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-08": 102694.87,
      "2020-09": 100943.84,
@@ -7464,6 +7954,22 @@
      "2025-09": 126093.93,
      "2025-10": 126049.38
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": 4.08,
+    "sharpe": 0.42,
+    "max_drawdown_pct": 16.9,
+    "costs_inr": 9213.51,
+    "trades_taken": 268
+   },
+   "kotak_neo:app": {
+    "cagr_pct": 2.14,
+    "sharpe": 0.24,
+    "max_drawdown_pct": 20.91,
+    "costs_inr": 17382.77,
+    "trades_taken": 266
    }
   }
  },
@@ -7577,6 +8083,9 @@
       "account_excess_cagr_pct": -19.49
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 30000.0,
      "2020-08": 30305.35,
@@ -7725,6 +8234,9 @@
       "account_excess_cagr_pct": -14.87
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 99115.07,
      "2020-08": 101791.37,
@@ -7791,6 +8303,22 @@
      "2025-09": 118282.69,
      "2025-10": 122987.33
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": -1.5,
+    "sharpe": -0.73,
+    "max_drawdown_pct": 10.24,
+    "costs_inr": 2362.89,
+    "trades_taken": 98
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -1.73,
+    "sharpe": -0.85,
+    "max_drawdown_pct": 10.68,
+    "costs_inr": 2927.88,
+    "trades_taken": 88
    }
   }
  },
@@ -7906,6 +8434,9 @@
       "account_excess_cagr_pct": -21.15
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 30411.59,
      "2020-08": 30012.93,
@@ -8055,6 +8586,9 @@
       "account_excess_cagr_pct": -39.04
      }
     },
+    "missed_beyond_band": 0,
+    "missed_rate_pct": 0.0,
+    "schedule": "zerodha_nse",
     "equity_monthly": {
      "2020-07": 108646.85,
      "2020-08": 117424.36,
@@ -8121,6 +8655,22 @@
      "2025-09": 31012.57,
      "2025-10": 31570.95
     }
+   }
+  },
+  "recost": {
+   "kotak_neo:api": {
+    "cagr_pct": -1.62,
+    "sharpe": -0.45,
+    "max_drawdown_pct": 10.39,
+    "costs_inr": 3933.87,
+    "trades_taken": 170
+   },
+   "kotak_neo:app": {
+    "cagr_pct": -1.76,
+    "sharpe": -0.54,
+    "max_drawdown_pct": 10.06,
+    "costs_inr": 5214.63,
+    "trades_taken": 140
    }
   }
  }
