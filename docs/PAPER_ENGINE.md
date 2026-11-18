@@ -180,7 +180,8 @@ python -m india_quant.engine demo                            # the end-to-end de
 
 An algo MARKET entry is matched as a LIMIT at the last price plus the broker's protection band (Kotak's published bands,
 `config/paper/execution.json` `algo_market_protection`; fix plan B6): a market that ran past it leaves the order
-resting, and on daily bars an open beyond the band from the signal close cancels the entry as missed. The modelled cash
+resting. A daily entry is sent after the open, at the opening price (the user's decision of 18 Nov 2026), so on daily
+bars a gap is filled at the open, never missed. The modelled cash
 half-spread on daily bars follows the stock's median traded value (`cash_half_spread_by_traded_value`, never below the
 flat 5 bps; fix plan B7).
 

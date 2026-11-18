@@ -26,7 +26,6 @@ resumed after an interruption knows what it already filled: nothing fills twice.
 import datetime as _dt
 import logging
 
-from .. import protection as PR
 from .. import calendar as cal
 from ..paper.models import Quote
 from . import models as MD
@@ -165,14 +164,9 @@ class BarExecutor:
             if self.left is None:
                 break
             if o.side == "BUY" and o.role == "entry":
-                ex = self.e.broker.exec
-                if o.order_type == "MARKET" and o.ref_price and PR.missed("cash", o.ref_price, ev.open, ex):
-                    # placed at the signal close: the broker's protection band (fix plan B6) keeps it from an open beyond
-                    lim = PR.limit("cash", "BUY", o.ref_price, ex)
-                    e.oms.cancel(t_open, o, "missed: opened %.2f, beyond the protection limit %.2f (signal close %.2f)"
-                                 % (ev.open, lim, o.ref_price))
-                    out["notes"].append("%s: entry missed, opened beyond the protection band" % iid)
-                    continue
+                # A daily entry is sent AFTER the open, at the opening price (the user's decision of 18 Nov 2026), so the
+                # broker's protection band (fix plan B6) is measured from the open, which the adverse fill is within:
+                # a gap is filled, never missed. The band matters for intraday market orders (paper.matching).
                 px, note = ohlc.entry(o.order_type, o.limit_price, bar, self.cfg)
                 if px is not None and (o.order_type == "MARKET" or ev.open <= (o.limit_price or 0)):
                     f = self._entry(o, ev, px, t_open, note)

@@ -587,24 +587,9 @@ class PhaseOrder(Base):
 
 # ================================================================ 3. risk at the fill
 class F3RiskAtTheFill(Base):
-    def no_band(self, e):
-        """The fill-time risk check on a gap far beyond the broker's protection band: the band itself is off here (with
-        it, such a gap is a missed entry: test_a_gap_beyond_the_protection_band_is_a_missed_entry)."""
-        e.broker.exec = dict(e.broker.exec, algo_market_protection={"enabled": False})
-        return e
-
-    def test_a_gap_beyond_the_protection_band_is_a_missed_entry(self):
-        e = self.engine()
-        e.process(bar(1, D(2026, 11, 16), 100.0, 102.0, 99.5, 101.5))
-        r = e.process(bar(2, D(2026, 11, 17), 115.0, 116.0, 114.0, 115.5))          # +13 %, far beyond 1 % of 101.50
-        self.assertEqual([x for x in r["fills"] if x["side"] == "BUY"], [])
-        o = self.orders(e, role="entry")[0]                                         # the strategy may signal again at the close
-        self.assertEqual((o.state, o.filled), ("CANCELLED", 0))
-        self.assertIn("missed: opened 115.00, beyond the protection limit 102.52", " ".join(h["reason"] for h in o.history))
-        self.assertEqual(self.held(e), 0)
-
     def test_the_audit_example_gap_up_keeps_the_approved_risk(self):
-        e = self.no_band(self.engine())
+        # a daily entry is sent after the open (18 Nov 2026): the +13 % gap is filled, at the approved risk
+        e = self.engine()
         e.process(bar(1, D(2026, 11, 16), 100.0, 102.0, 99.5, 101.5))
         (o,) = self.orders(e, role="entry")
         approved = e.broker.state.orders[o.order_id]["order_risk"]
@@ -638,7 +623,7 @@ class F3RiskAtTheFill(Base):
 
     def test_the_quantity_is_reduced_to_what_the_limits_allow_at_the_fill_price(self):
         self.cfg["risk"]["max_order_value"] = 5500.0                               # 50 x 101.50 = 5075 passes at the signal
-        e = self.no_band(self.engine())
+        e = self.engine()
         e.process(bar(1, D(2026, 11, 16), 100.0, 102.0, 99.5, 101.5))
         self.assertEqual(self.orders(e, role="entry")[0].state, "SUBMITTED")
         r = e.process(bar(2, D(2026, 11, 17), 115.0, 116.0, 114.0, 115.5))          # 50 x 115.10 = 5755 would not

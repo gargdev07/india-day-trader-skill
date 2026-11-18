@@ -475,8 +475,7 @@ def rescore(profiles=("live", "protocol"), data_root=QDATA, capital=100000.0):
                "profiles": {}}
         for prof in profiles:
             lim = PROFILES[prof](strategy=key) if prof == "live" else PROFILES[prof]()
-            row["profiles"][prof] = evaluate(trades, lim, data_root, capital, benches=bench_cache[span],
-                                             protection=prof == "live")
+            row["profiles"][prof] = evaluate(trades, lim, data_root, capital, benches=bench_cache[span])
             print("%-26s %-8s CAGR %7s%%  MaxDD %6s%%  Sharpe %5s  taken %d / %d" % (
                 key, prof, row["profiles"][prof]["account"].get("cagr_pct"),
                 row["profiles"][prof]["account"].get("max_drawdown_pct"), row["profiles"][prof]["account"].get("sharpe"),
@@ -484,7 +483,7 @@ def rescore(profiles=("live", "protocol"), data_root=QDATA, capital=100000.0):
         row["recost"] = {}
         for sch in RECOST:
             rep = evaluate(trades, PROFILES["live"](strategy=key), data_root, capital, schedule=sch,
-                           benches=bench_cache[span], protection=True)
+                           benches=bench_cache[span])
             row["recost"][sch] = {"cagr_pct": rep["account"].get("cagr_pct"), "sharpe": rep["account"].get("sharpe"),
                                   "max_drawdown_pct": rep["account"].get("max_drawdown_pct"), "costs_inr": rep["costs_inr"],
                                   "trades_taken": rep["trades_taken"]}
@@ -515,25 +514,27 @@ def render(results, capital=100000.0):
         "corrected).",
         "* Sharpe and Sortino from daily account returns, no risk-free rate. Development-period runs only "
         "(signals 2020-07-01 to 2025-10-31); the holdout is not read.",
-        "* **live** also applies the broker's protection band on an algo market order (fix plan B6, Kotak's published "
-        "bands): an entry whose next open was beyond it from the signal close is refused as MISSED (column 'missed %').",
+        "* Entries fill at the next open: a daily order is sent after the open, at the opening price (the user's "
+        "decision of 18 Nov 2026), so the broker's protection band (fix plan B6) never turns a gap into a missed trade. "
+        "Measured from the signal close instead (an order sent overnight), 20-33 % of these entries would have been "
+        "missed (`simulate(..., protection=True)`).",
         "",
     ]
     for prof in ("live", "protocol"):
         lines += ["## Profile: %s" % prof, "",
                   "| strategy | CAGR % | max DD % | Sharpe | Calmar | NIFTYBEES CAGR % | excess CAGR % | beta | "
-                  "trades taken / offered | missed % | avg positions | invested % | costs Rs | recorded avg net R |",
-                  "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+                  "trades taken / offered | avg positions | invested % | costs Rs | recorded avg net R |",
+                  "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
         rows = sorted(results, key=lambda r: -(r["profiles"][prof]["account"].get("cagr_pct") or -999))
         for r in rows:
             p = r["profiles"][prof]
             a = p["account"]
             b = p["benchmarks"].get("NIFTYBEES", {})
-            lines.append("| %s | %s | %s | %s | %s | %s | %s | %s | %d / %d | %s | %s | %s | %s | %s |" % (
+            lines.append("| %s | %s | %s | %s | %s | %s | %s | %s | %d / %d | %s | %s | %s | %s |" % (
                 r["strategy"] + (" (%s sleeve, Rs %s)" % (p["limits"]["sleeve"], format(int(p["capital"]), ","))
                                  if p["limits"].get("sleeve") else ""), g(a, "cagr_pct"), g(a, "max_drawdown_pct"), g(a, "sharpe"), g(a, "calmar"),
                 g(b, "cagr_pct"), g(b, "account_excess_cagr_pct"), g(b, "beta"), p["trades_taken"],
-                p["trades_offered"], "-" if prof != "live" else g(p, "missed_rate_pct"), p["avg_positions"], p["avg_invested_pct"], format(int(p["costs_inr"]), ","),
+                p["trades_offered"], p["avg_positions"], p["avg_invested_pct"], format(int(p["costs_inr"]), ","),
                 "-" if r["avg_net_r_recorded"] is None else r["avg_net_r_recorded"]))
         lines.append("")
     lines += ["## Why trades were refused (live profile)", "", "| strategy | refused | by reason |", "| --- | --- | --- |"]
