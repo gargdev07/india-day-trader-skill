@@ -77,7 +77,7 @@ def _demonstrate(out=None):
     breakout = [s for s in sigs if s["strategy"] == "intraday_test_breakout"]
     C["3 candles trigger a compatible strategy"] = {
         "ok": len(breakout) == 3 and all(s.get("price") and s.get("data_quality") == "ok" for s in breakout)
-        and "intraday_orb" in e.strategies and all("daily" in r or "registry intraday" in r for r in a.excluded.values()),
+        and "intraday_orb" in e.strategies and all("daily" in r or "registry intraday" in r or "disabled" in r for r in a.excluded.values()),
         "signals": [{k: s.get(k) for k in ("strategy", "instrument_id", "ts", "price", "data_quality", "reason")} for s in sigs],
         "loaded": sorted(e.strategies), "excluded (daily or unapproved registry intraday)": len(a.excluded)}
     orb = [o for o in e.state.orders.values() if o.strategy == "intraday_orb"]

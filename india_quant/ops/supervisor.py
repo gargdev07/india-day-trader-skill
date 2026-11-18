@@ -45,8 +45,7 @@ from . import REPO, homes
 
 log = logging.getLogger("india_quant.ops")
 DEFAULT_SYMBOLS = "RELIANCE,HDFCBANK,ICICIBANK,INFY,TCS,SBIN,BHARTIARTL,ITC,LT,AXISBANK"
-EXPECTED_SHADOW = ("intraday_orb", "intraday_orb_volume", "intraday_vwap_reclaim", "orb_15m", "vwap_reclaim",
-                   "intraday_mean_reversion", "gap_and_go")
+EXPECTED_SHADOW = None    # None: config/intraday/intraday.json's "shadow" list (fix plan B12)
 FRESH = {"telemetry": 45, "recorder": 45, "tick": 90, "candle_1m": 200, "news": 300, "news_slow": 1500, "daily_heartbeat": 1500,
          "evaluation_gap": 420}
 
@@ -166,7 +165,9 @@ def assess(now, h, prev=None, expected_shadow=EXPECTED_SHADOW, mandatory_news=No
             why.append("%d runtime error(s), last: %s" % (len(t["errors"]), str(t["errors"][-1])[:160]))
         st = t.get("strategy") or {}
         if name == "shadow_book":
-            miss = [s for s in expected_shadow if s not in (st.get("loaded") or {})]
+            from ..intraday.shadow_book import shadow_strategies
+            miss = [s for s in (expected_shadow if expected_shadow is not None else shadow_strategies())
+                    if s not in (st.get("loaded") or {})]
             if miss:
                 why.append("strategies not loaded: %s" % ", ".join(miss))
         evals[name] = st.get("evaluations", 0)

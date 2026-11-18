@@ -70,7 +70,8 @@ def run(day=None, h=None):
     aud = state["audit"]
     cmp("registered versions (dashboard rows vs strategy registry + 3 runtime candidates)", len(aud["strategies"]), len(SR.keys()) + 3)
     cmp("strategy names", len({r["id"] for r in aud["strategies"] if r["version"] != "runtime"}), len({k.split("@")[0] for k in SR.keys()}))
-    cmp("evaluated + not evaluated = registered", aud["totals"]["evaluated"] + aud["totals"]["not_evaluated"], len(aud["strategies"]))
+    cmp("evaluated + not evaluated + retired = registered",
+        aud["totals"]["evaluated"] + aud["totals"]["not_evaluated"] + aud["totals"].get("retired", 0), len(aud["strategies"]))
 
     # the two intraday books
     for label, key, home in (("main book", "main_book", h["intraday"]), ("shadow book", "shadow_book", h["intraday_shadow"])):

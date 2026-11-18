@@ -37,7 +37,9 @@ class RegistryCompleteness(unittest.TestCase):
         for k in SR.keys():
             self.assertIn(k, keys)
         for e in cat:
-            self.assertIn(e["venue"], ("daily_shadow", "forward_tracker", "intraday_shadow"))
+            self.assertIn(e["venue"], ("daily_shadow", "forward_tracker", "intraday_shadow", "retired"))
+            if e["venue"] == "retired":                                 # fix plan B12: said why, never silent
+                self.assertIn("B12", e["retired"])
             for f in ("entry", "exit", "stop", "universe", "data_source", "cadence", "gate"):
                 self.assertTrue(e[f], (e["key"], f))
         self.assertEqual(len({e["id"] for e in cat if e["version"] != "runtime"}), 38)
@@ -48,7 +50,8 @@ class RegistryCompleteness(unittest.TestCase):
                 self.assertEqual(e["venue"], "forward_tracker")        # never an underlying-only evaluation
                 self.assertIn("F&O", e["data_source"])
             if e["kind"] == "intraday":
-                self.assertEqual((e["venue"], e["timeframe"]), ("intraday_shadow", "5m"))
+                self.assertIn(e["venue"], ("intraday_shadow", "retired"))
+                self.assertEqual(e["timeframe"], "5m")
             if e["kind"] in ("per_stock", "cross_sectional"):
                 self.assertEqual((e["venue"], e["timeframe"]), ("daily_shadow", "daily"))
 
@@ -75,7 +78,7 @@ class RegistryCompleteness(unittest.TestCase):
         for e in R.catalog():
             if e["venue"] == "intraday_shadow":
                 self.assertIn(e["id"], ids)
-                self.assertIn(e["id"], SB.SHADOW_STRATEGIES)
+                self.assertIn(e["id"], SB.shadow_strategies())
 
     def test_nothing_is_skipped_silently(self):
         doc = R.collect(dt.date(2026, 11, 16), empty_homes())
@@ -83,7 +86,7 @@ class RegistryCompleteness(unittest.TestCase):
         for r in doc["strategies"]:
             self.assertFalse(r["evaluated"])
             self.assertTrue(r["reason"] and "NOT EVALUATED" in r["reason"], r["key"])
-        self.assertEqual(doc["totals"]["not_evaluated"], len(doc["strategies"]))
+        self.assertEqual(doc["totals"]["not_evaluated"] + doc["totals"]["retired"], len(doc["strategies"]))
 
     def test_report_covers_the_registry_and_separates_shadow_from_actual(self):
         h = empty_homes()

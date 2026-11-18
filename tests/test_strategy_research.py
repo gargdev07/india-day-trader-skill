@@ -142,6 +142,8 @@ class RulesAndGates(unittest.TestCase):
         load, excluded = S.loader(icfg, icfg["timeframes"])
         e = Engine(tempfile.mkdtemp(), load_config(), SimClock(), strategy_loader=load)
         for sid in ("intraday_orb_volume", "intraday_vwap_reclaim"):
+            self.assertNotIn(sid, e.strategies)                         # retired (fix plan B12)
+        for sid in ("intraday_orb",):                                   # the plumbing probe
             self.assertIn(sid, e.strategies)
             self.assertFalse(e.strategies[sid].test)
             entry = type("O", (), {"role": "entry", "strategy": sid})()
