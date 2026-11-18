@@ -158,6 +158,7 @@ class IntradayTestBreakout(IntradayCandleStrategy):
 class IntradayOpeningRange(IntradayCandleStrategy):
     """Research-style: the high of the first `range_minutes` is the opening range; the first candle after it that
     closes above it is a BUY, stop at the range low. Not approved: every order it asks for is rejected by the gate."""
+    OWN_EXITS = True          # every entry carries its stop, target and time exit (exit_spec)
 
     def decide(self, ev, c, prior, ctx):
         rm = int(self.p.get("range_minutes", 15))
@@ -179,7 +180,7 @@ class IntradayOpeningRange(IntradayCandleStrategy):
                        "closed %.2f above the %d-minute opening range high %.2f" % (c["c"], rm, hi), stop_loss=round(lo, 2),
                        qty=capped_qty(ctx, c["c"], round(lo, 2)), product="MIS", sector=self.cfg.get("sector"), price=c["c"],
                        data_quality=self.quality(c), exit_spec=_time_exit_spec(c["start"], self.timeframe,
-                                                                               self.p.get("square_off", "15:10")))], []
+                                                                               square_off()))], []
 
 
 # ---------------------------------------------------------------- research candidates (UNAPPROVED)
@@ -201,20 +202,32 @@ def _today(c, prior):
     return [x for x in prior if x["start"].date() == c["start"].date()]
 
 
-def _exit_spec(entry, stop, target, start, tf, square_off="15:10"):
+_SQUARE_OFF = {}
+
+
+def square_off():
+    """THE intraday square-off time (config/intraday/intraday.json "square_off"; fix plan B3): every intraday strategy's
+    time exit, live and in research, before NSE's 15:15 close of continuous trading."""
+    if "t" not in _SQUARE_OFF:
+        from .runtime import load_intraday_config
+        _SQUARE_OFF["t"] = load_intraday_config()["square_off"]
+    return _SQUARE_OFF["t"]
+
+
+def _exit_spec(entry, stop, target, start, tf, square_off=None):
     """Target as a % above the entry reference; the time exit at square_off (before the 15:15 MIS square-off)."""
-    hh, mm = map(int, square_off.split(":"))
+    hh, mm = map(int, (square_off or globals()["square_off"]()).split(":"))
     end = start.replace(hour=hh, minute=mm, second=0, microsecond=0)
     hold = max(60, int((end - (start + _dt.timedelta(minutes=TF_MIN[tf]))).total_seconds()))
     return {"stop_pct": None, "target_pct": round((target / entry - 1) * 100, 4), "trail_pct": None, "partials": [],
             "max_hold_seconds": hold, "max_hold_sessions": None}
 
 
-def _time_exit_spec(start, tf, square_off="15:10"):
+def _time_exit_spec(start, tf, square_off=None):
     """No target: the stop (the signal's stop_loss) or the time exit at square_off, before NSE's 15:15 closing auction.
     Without it the engine applied its swing default (a 5% stop, 20 sessions) and only the broker's square-off closed the
     position (seen 17 Nov 2026)."""
-    hh, mm = map(int, square_off.split(":"))
+    hh, mm = map(int, (square_off or globals()["square_off"]()).split(":"))
     end = start.replace(hour=hh, minute=mm, second=0, microsecond=0)
     hold = max(60, int((end - (start + _dt.timedelta(minutes=TF_MIN[tf]))).total_seconds()))
     return {"stop_pct": None, "target_pct": None, "trail_pct": None, "partials": [], "max_hold_seconds": hold,
@@ -318,6 +331,7 @@ def vwap_reclaim_rule(c, prior, p):
 
 class RuleCandidate(IntradayCandleStrategy):
     """A research candidate: its rule decides; this wrapper adds the position checks and the signal. Unapproved."""
+    OWN_EXITS = True          # every entry carries its stop, target and time exit (exit_spec)
 
     rule = None
 
@@ -334,7 +348,7 @@ class RuleCandidate(IntradayCandleStrategy):
         return [Signal(self.id, ev.instrument_id, "BUY", ev.event_id, ev.ts, d["reason"], stop_loss=d["stop"],
                        qty=capped_qty(ctx, c["c"], d["stop"]), product="MIS", sector=self.cfg.get("sector"), price=c["c"], data_quality=self.quality(c),
                        exit_spec=_exit_spec(d["entry_ref"], d["stop"], d["target"], c["start"], self.timeframe,
-                                            self.p.get("square_off", "15:10")))], []
+                                            square_off()))], []
 
     def __init__(self, cfg):
         super().__init__(cfg)
@@ -419,6 +433,7 @@ class RegistryIntraday(IntradayCandleStrategy):
     exactly as written in the library: the day so far is laid out in 5-minute slots from 09:15 (None where no candle
     closed), and it trades only when the rule's FIRST signal of the day is the candle that just closed. Unapproved: only
     the intraday SHADOW book lets its orders through (shadow_book.py); the main book's gate rejects them."""
+    OWN_EXITS = True          # every entry carries its stop, target and time exit (exit_spec)
 
     def __init__(self, cfg):
         super().__init__(cfg)
@@ -443,7 +458,7 @@ class RegistryIntraday(IntradayCandleStrategy):
         if d is None:
             return [], (["%s: %s %s" % (ev.instrument_id, self.id, note)] if note else [])
         self.entered[ev.instrument_id] = c["start"].date()
-        flat = min(self.rule.definition.p.get("flat_by", "15:15"), self.p.get("square_off", "15:10"))
+        flat = min(self.rule.definition.p.get("flat_by", "15:15"), square_off())
         return [Signal(self.id, ev.instrument_id, "BUY", ev.event_id, ev.ts, "%s: %s" % (self.id, d["reason"]),
                        stop_loss=d["stop"], qty=capped_qty(ctx, d["entry_ref"], d["stop"]), product="MIS",
                        sector=self.cfg.get("sector"), price=d["entry_ref"], data_quality=self.quality(c),

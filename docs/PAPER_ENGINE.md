@@ -174,7 +174,15 @@ python -m india_quant.engine demo                            # the end-to-end de
 1. the entry signal's `exit_spec`: the test strategy's configured `exits`, or a research strategy's own `exit_plan` at the
    signal (stop distance, target in R, holding period, and its exit rule);
 2. the strategy's configured `exits`;
-3. `exits.default` (5 % stop, 20 sessions), which also covers any position the engine did not open itself.
+3. `exits.unowned` (5 % stop, 20 sessions), ONLY for a position the engine did not open itself. A strategy must state
+   its own exits: one with neither an exit spec on its signals nor configured `exits` is refused at start-up (fix plan
+   B4), so no strategy's position falls back to a swing default.
+
+An algo MARKET entry is matched as a LIMIT at the last price plus the broker's protection band (Kotak's published bands,
+`config/paper/execution.json` `algo_market_protection`; fix plan B6): a market that ran past it leaves the order
+resting, and on daily bars an open beyond the band from the signal close cancels the entry as missed. The modelled cash
+half-spread on daily bars follows the stock's median traded value (`cash_half_spread_by_traded_value`, never below the
+flat 5 bps; fix plan B7).
 
 **Levels.** They are set on NSE's tick grid from the average fill price:
 - the stop, which is the entry's own stop when it had one;

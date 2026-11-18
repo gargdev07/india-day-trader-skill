@@ -98,6 +98,8 @@ class Engine:
         self.status_fn = status_fn
         # strategy_loader(cfg, status_fn): another runtime's own strategies (india_quant.intraday); the default is unchanged
         self.strategies = (strategy_loader or (lambda c, f: ST.load(c, f, histories)))(self.cfg, status_fn)
+        from .exits import check_exits
+        check_exits(self.strategies)                      # a strategy without its own exits is refused (fix plan B4)
         limits = dict(RE.load_limits())
         if "limits" in self.cfg:                           # the sleeves this book uses: its strategies' (india_quant.limits)
             from .. import limits as L
@@ -125,9 +127,11 @@ class Engine:
         self.exits = ExitManager(self)
         self.bars = BarExecutor(self)
         self.bar_volume = {}              # instrument -> the last completed bar's volume (the daily-bar liquidity cap)
+        self.traded_values = {}           # instrument -> recent completed bars' traded value (the modelled spread, B7)
         for p in self.state.events.values():
             if p.get("event_kind") == "BAR" and p["event_id"] not in self.state.incomplete:
                 self.bar_volume[p["instrument_id"]] = p.get("volume")
+                self._note_traded_value(p["instrument_id"], p.get("volume"), p.get("price"))
         self.stats = {"events": 0, "duplicates": 0, "rejected_events": 0, "signals": 0, "orders": 0, "fills": 0, "errors": 0,
                       "resumed": 0}
         self.sectors = {p["instrument_id"]: p.get("sector") for p in self.state.events.values() if p.get("sector")}
@@ -136,6 +140,23 @@ class Engine:
 
     # ---------------------------------------------------------------- records
 
+
+    def _note_traded_value(self, iid, volume, price):
+        if not volume or not price:
+            return
+        import collections
+        rule = self.broker.exec.get("cash_half_spread_by_traded_value") or {}
+        q = self.traded_values.setdefault(iid, collections.deque(maxlen=int(rule.get("window_sessions", 20))))
+        q.append(float(volume) * float(price))
+
+    def median_traded_value(self, iid):
+        """The median daily traded value (Rs) of this instrument's recent completed bars, or None (fix plan B7)."""
+        q = self.traded_values.get(iid)
+        if not q:
+            return None
+        xs = sorted(q)
+        n = len(xs)
+        return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2.0
     def record(self, now, kind, **payload):
         e = self.broker.record(now, kind, **payload)
         self.state.apply(e)
@@ -284,6 +305,7 @@ class Engine:
             else:
                 self.bars.mark(ev, "close")
             self.bar_volume[ev.instrument_id] = ev.volume
+            self._note_traded_value(ev.instrument_id, ev.volume, ev.price)
         elif ev.kind == "CANDLE":
             # a completed intraday candle: a summary of prints already seen, never a print itself. Nothing is marked or
             # filled on it; strategies and the exit manager's bookkeeping see it (step 2), fills come from the next QUOTE.

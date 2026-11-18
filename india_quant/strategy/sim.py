@@ -124,46 +124,7 @@ def run_daily(bars, i, plan, slip_bps=3.0, force_close=False):
             "exit": round(exit_px, 2), "exit_why": why, "r": round((exit_px - entry) / risk, 4)}
 
 
-def run_intraday(day_bars, k, stop_price, target_r, flat_bar, slip_bps=3.0):
-    """A session's bars (list, None for a bar with no trade); entry at bar k's close."""
-    slip = slip_bps / 1e4
-    signal_px = day_bars[k]["c"]
-    entry = signal_px * (1 + slip)
-    tick = tick_size(signal_px)
-    stop = to_tick(stop_price, tick, ROUND_FLOOR)
-    risk = entry - stop
-    if risk <= 0 or risk < entry * 0.05 / 100:
-        return None
-    target = to_tick(signal_px + target_r * (signal_px - stop), tick, ROUND_HALF_UP) if target_r else None
-    exit_px = why = xk = None
-    for j in range(k + 1, flat_bar + 1):
-        b = day_bars[j]
-        if b is None:
-            continue
-        if b["o"] <= stop:
-            exit_px, why, xk = b["o"], "stop (gap)", j
-        elif b["l"] <= stop:
-            exit_px, why, xk = stop, "stop", j
-        elif target is not None and b["o"] >= target:
-            exit_px, why, xk = b["o"], "target (gap)", j
-        elif target is not None and b["h"] >= target:
-            exit_px, why, xk = target, "target", j
-        if why:
-            break
-    if why is None:
-        xk = flat_bar
-        while xk > k and day_bars[xk] is None:
-            xk -= 1
-        if xk <= k:
-            return None
-        exit_px, why = day_bars[xk]["c"], "flat by close"
-    exit_px *= (1 - slip)
-    return {"entry_index": k, "exit_index": xk, "entry": round(entry, 2), "stop": stop, "target": target,
-            "risk": round(risk, 4), "exit": round(exit_px, 2), "exit_why": why,
-            "r": round((exit_px - entry) / risk, 4)}
-
-
-def size_and_cost(t, sizing=None, schedule="zerodha_nse", bars=None):
+def size_and_cost(t, sizing=None, schedule=None, bars=None):
     """Shares, costs and net R for a simulated trade (in place). False if no whole share fits (t["skip_reason"] says why).
     With sizing["liquidity"] (the policy) and the bars, the entry is capped by trailing liquidity and the exit fills up to
     trailing capacity, the rest at later opens (engine 5)."""
@@ -311,30 +272,45 @@ def run_cross_sectional(strategy, charts, calendar, context=None, sizing=None, s
     return trades, signals
 
 
-def run_intraday_strategy(strategy, sessions_by_symbol, context=None, sizing=None, slip_bps=3.0):
-    """sessions_by_symbol = {symbol: {date: [bar or None] * bars_per_session}}. One trade per symbol per day."""
+def run_intraday_strategy(strategy, sessions_by_symbol, context=None, sizing=None, slip_bps=3.0, protection=True):
+    """sessions_by_symbol = {symbol: {date: [bar or None] * bars_per_session}}. One trade per symbol per day.
+
+    Fix plan B3: ONE intraday simulator. The registry strategy's own session_signal is run exactly as the live shadow
+    book runs it (india_quant.intraday.strategies.registry_decision, on completed candles only) and executed by the
+    intraday harness's model (india_quant.intraday.research.trade_path): entry at the next bar's open, the protection
+    band, slippage on every exit, one square-off time. The previous session's close is NSE's official close
+    (close_raw), given as context["prev_close_by_symbol"] = {symbol: {date: close}}; without it a strategy that needs one
+    (gap_and_go) does not trade. It is never the last 5-minute bar's close."""
+    from ..intraday import research as IR
+    from ..intraday import strategies as IS
+    from .base import Signal
     context = context or {}
+    prev = context.get("prev_close_by_symbol") or {}
+
+    def rule(c, prior, p):
+        return IS.registry_decision(strategy, c, prior, p.get("prev_close_by_date", {}).get(c["start"].date()))[0]
+
     trades, signals = [], []
     for sym in sorted(sessions_by_symbol):
-        prev_close = None
+        params = {"prev_close_by_date": prev.get(sym, {})}
         for d in sorted(sessions_by_symbol[sym]):
-            day = sessions_by_symbol[sym][d]
-            got = strategy.session_signal(day, dict(context, prev_close=prev_close))
-            last = [b for b in day if b is not None]
-            prev_close = last[-1]["c"] if last else prev_close   # the next session's "previous close"
-            if not got:
+            day = IR.candles(d, sessions_by_symbol[sym][d])
+            p = IR.trade_path(rule, params, day, slip_bps, protection=protection)
+            if p is None or "skipped" in p:
                 continue
-            k, stop_price, target_r, reason, feats = got
-            t = run_intraday(day, k, stop_price, target_r, strategy.flat_bar(context), slip_bps)
-            if t is None:
-                continue
+            t = {"entry_index": p["entry_index"], "exit_index": p["exit_index"], "entry": round(p["entry"], 2),
+                 "stop": p["stop"], "target": p["target"], "risk": round(p["entry"] - p["stop"], 4),
+                 "exit": round(p["exit"], 2), "exit_why": p["exit_reason"],
+                 "r": round((p["exit"] - p["entry"]) / (p["entry"] - p["stop"]), 4)}
             t.update(entry_date=d, exit_date=d, symbol=sym, strategy=strategy.definition.key(), signal_date=d,
-                     reason=reason, date=d.isoformat())
+                     reason=p["decision"]["reason"], date=d.isoformat())
             if not size_and_cost(t, sizing):
                 continue
             trades.append(t)
             dfn = strategy.definition
-            from .base import Signal
+            k, dec = p["signal_index"], p["decision"]
             signals.append(Signal(dfn.id, dfn.version, sym, (d, k), dfn.direction, day[k]["c"],
-                                  t["entry"] - t["stop"], target_r, reason, feats))
+                                  t["entry"] - t["stop"],
+                                  round((dec["target"] - dec["entry_ref"]) / (dec["entry_ref"] - dec["stop"]), 4),
+                                  dec["reason"], {}))
     return trades, signals

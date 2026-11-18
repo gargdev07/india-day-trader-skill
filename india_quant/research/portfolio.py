@@ -43,6 +43,7 @@ import sys
 from pathlib import Path
 
 from .. import costs as C
+from .. import protection as PR
 
 REPO = Path(__file__).resolve().parents[2]
 QDATA = REPO.parent / "qdata"
@@ -106,6 +107,7 @@ def read_trades(path):
             raise ValueError("%s row %d: segment %r is not cash; the portfolio simulator covers cash strategies only"
                              % (path, n + 1, r.get("segment")))
         out.append({"n": n, "symbol": r["symbol"], "entry_date": _d(r["entry_date"]), "exit_date": _d(r["exit_date"]),
+                    "signal_date": _d(r["signal_date"]) if r.get("signal_date") else None,
                     "entry": float(r["entry"]), "stop": float(r["stop"]), "exit": float(r["exit"]),
                     "exit_why": r.get("exit_why", ""), "reason": r.get("reason", "")})
     return out
@@ -161,8 +163,10 @@ def undo_splits(xs):
 
 # ---------------------------------------------------------------- the simulation
 
-def simulate(trades, closes, calendar, limits, capital=100000.0, schedule="zerodha_nse"):
-    """-> dict(equity=[(date, equity)], fills=[...], refused=[...], positions=[(date, n)])."""
+def simulate(trades, closes, calendar, limits, capital=100000.0, schedule=None, protection=False, slip_bps=3.0):
+    """-> dict(equity=[(date, equity)], fills=[...], refused=[...], positions=[(date, n)]).
+    protection: the broker's band on an algo market order (fix plan B6): a next-open entry whose open (the recorded
+    entry less its slippage) is beyond the band from the signal day's close is refused as MISSED."""
     entries, exits = {}, {}
     for t in trades:
         entries.setdefault(t["entry_date"], []).append(t)
@@ -192,6 +196,12 @@ def simulate(trades, closes, calendar, limits, capital=100000.0, schedule="zerod
             risk_ps = t["entry"] - t["stop"]
             open_risk = sum(p["risk"] for p in open_pos.values())
             gross = sum(p["shares"] * (mark(p["symbol"], d) or p["entry"]) for p in open_pos.values())
+            if protection and t.get("signal_date") and t["signal_date"] < d:
+                ref = mark(t["symbol"], t["signal_date"])
+                if ref and PR.missed("cash", ref, t["entry"] / (1 + slip_bps / 1e4)):
+                    refused.append({"date": d.isoformat(), "symbol": t["symbol"],
+                                    "reason": "missed: opened beyond the protection band"})
+                    continue
             if t["symbol"] in held:
                 why = "symbol already held"
             elif risk_ps <= 0:
@@ -351,13 +361,13 @@ def beta_corr(series, bench):
     return round(cov / vb, 2), round(cov / math.sqrt(va * vb), 2)
 
 
-def evaluate(trades, limits, data_root=QDATA, capital=100000.0, schedule="zerodha_nse", benches=None):
+def evaluate(trades, limits, data_root=QDATA, capital=100000.0, schedule=None, benches=None, protection=False):
     """Simulate one strategy's trades and score it against the benchmarks. -> report dict. With a sleeve profile the
     account is the sleeve: `capital` x its share (the rest of the account is the other sleeves')."""
     capital = capital * limits.get("capital_share", 1.0)
     start, end = min(t["entry_date"] for t in trades), max(t["exit_date"] for t in trades)
     closes, cal = read_closes({t["symbol"] for t in trades}, start, end, data_root)
-    sim = simulate(trades, closes, cal, limits, capital, schedule)
+    sim = simulate(trades, closes, cal, limits, capital, schedule, protection)
     eq = [(d, v) for d, v, _ in sim["equity"]]
     # the account starts at `capital` the session before its first entry
     first = eq[0][0]
@@ -374,6 +384,10 @@ def evaluate(trades, limits, data_root=QDATA, capital=100000.0, schedule="zerodh
     for r in sim["refused"]:
         k = r["reason"].split(" (")[0]
         out["refused_by_reason"][k] = out["refused_by_reason"].get(k, 0) + 1
+    missed = out["refused_by_reason"].get("missed: opened beyond the protection band", 0)
+    out["missed_beyond_band"] = missed
+    out["missed_rate_pct"] = round(100.0 * missed / len(trades), 2) if trades else None
+    out["schedule"] = schedule or C.DEFAULT
     for f in sim["fills"]:
         out["binding_limit"][f["binding"]] = out["binding_limit"].get(f["binding"], 0) + 1
     benches = benches if benches is not None else load_benchmarks(start, end, data_root)
@@ -442,6 +456,9 @@ def recorded_cash_runs(experiments=REPO / "research" / "experiments.jsonl", repo
     return out
 
 
+RECOST = ("kotak_neo:api", "kotak_neo:app")      # fix plan B5: the live profile re-costed on Kotak's tariff (secondary)
+
+
 def rescore(profiles=("live", "protocol"), data_root=QDATA, capital=100000.0):
     runs = recorded_cash_runs()
     if not runs:
@@ -458,11 +475,19 @@ def rescore(profiles=("live", "protocol"), data_root=QDATA, capital=100000.0):
                "profiles": {}}
         for prof in profiles:
             lim = PROFILES[prof](strategy=key) if prof == "live" else PROFILES[prof]()
-            row["profiles"][prof] = evaluate(trades, lim, data_root, capital, benches=bench_cache[span])
+            row["profiles"][prof] = evaluate(trades, lim, data_root, capital, benches=bench_cache[span],
+                                             protection=prof == "live")
             print("%-26s %-8s CAGR %7s%%  MaxDD %6s%%  Sharpe %5s  taken %d / %d" % (
                 key, prof, row["profiles"][prof]["account"].get("cagr_pct"),
                 row["profiles"][prof]["account"].get("max_drawdown_pct"), row["profiles"][prof]["account"].get("sharpe"),
                 row["profiles"][prof]["trades_taken"], len(trades)), flush=True)
+        row["recost"] = {}
+        for sch in RECOST:
+            rep = evaluate(trades, PROFILES["live"](strategy=key), data_root, capital, schedule=sch,
+                           benches=bench_cache[span], protection=True)
+            row["recost"][sch] = {"cagr_pct": rep["account"].get("cagr_pct"), "sharpe": rep["account"].get("sharpe"),
+                                  "max_drawdown_pct": rep["account"].get("max_drawdown_pct"), "costs_inr": rep["costs_inr"],
+                                  "trades_taken": rep["trades_taken"]}
         results.append(row)
     return results
 
@@ -477,7 +502,8 @@ def render(results, capital=100000.0):
         "",
         "Generated by `python -m india_quant.research.portfolio rescore` (fix plan B1). Each strategy's **own recorded "
         "trades** (the latest base-rules run with a saved trades file) are replayed on one cash balance of Rs %s, sized "
-        "under each limits profile; trades that do not fit are refused. Costs: `zerodha_nse`, dated, per order. "
+        "under each limits profile; trades that do not fit are refused. Costs: `zerodha_nse`, dated, per order, unless "
+        "named (see the Kotak section). "
         "**This is a re-scoring of recorded runs, not a protocol stage: no status moves on it.**" % format(int(capital), ","),
         "",
         "* **live**: the limits of the strategy's SLEEVE from `config/limits/portfolio.json` (the one source the engine, "
@@ -489,23 +515,25 @@ def render(results, capital=100000.0):
         "corrected).",
         "* Sharpe and Sortino from daily account returns, no risk-free rate. Development-period runs only "
         "(signals 2020-07-01 to 2025-10-31); the holdout is not read.",
+        "* **live** also applies the broker's protection band on an algo market order (fix plan B6, Kotak's published "
+        "bands): an entry whose next open was beyond it from the signal close is refused as MISSED (column 'missed %').",
         "",
     ]
     for prof in ("live", "protocol"):
         lines += ["## Profile: %s" % prof, "",
                   "| strategy | CAGR % | max DD % | Sharpe | Calmar | NIFTYBEES CAGR % | excess CAGR % | beta | "
-                  "trades taken / offered | avg positions | invested % | costs Rs | recorded avg net R |",
-                  "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+                  "trades taken / offered | missed % | avg positions | invested % | costs Rs | recorded avg net R |",
+                  "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
         rows = sorted(results, key=lambda r: -(r["profiles"][prof]["account"].get("cagr_pct") or -999))
         for r in rows:
             p = r["profiles"][prof]
             a = p["account"]
             b = p["benchmarks"].get("NIFTYBEES", {})
-            lines.append("| %s | %s | %s | %s | %s | %s | %s | %s | %d / %d | %s | %s | %s | %s |" % (
+            lines.append("| %s | %s | %s | %s | %s | %s | %s | %s | %d / %d | %s | %s | %s | %s | %s |" % (
                 r["strategy"] + (" (%s sleeve, Rs %s)" % (p["limits"]["sleeve"], format(int(p["capital"]), ","))
                                  if p["limits"].get("sleeve") else ""), g(a, "cagr_pct"), g(a, "max_drawdown_pct"), g(a, "sharpe"), g(a, "calmar"),
                 g(b, "cagr_pct"), g(b, "account_excess_cagr_pct"), g(b, "beta"), p["trades_taken"],
-                p["trades_offered"], p["avg_positions"], p["avg_invested_pct"], format(int(p["costs_inr"]), ","),
+                p["trades_offered"], "-" if prof != "live" else g(p, "missed_rate_pct"), p["avg_positions"], p["avg_invested_pct"], format(int(p["costs_inr"]), ","),
                 "-" if r["avg_net_r_recorded"] is None else r["avg_net_r_recorded"]))
         lines.append("")
     lines += ["## Why trades were refused (live profile)", "", "| strategy | refused | by reason |", "| --- | --- | --- |"]
@@ -513,6 +541,17 @@ def render(results, capital=100000.0):
         p = r["profiles"]["live"]
         lines.append("| %s | %d | %s |" % (r["strategy"], p["trades_refused"],
                                           ", ".join("%s %d" % kv for kv in sorted(p["refused_by_reason"].items())) or "-"))
+    lines += ["", "## The live profile re-costed on Kotak Neo's tariff (fix plan B5)", "",
+              "Kotak's rows are its published tariff read on 2026-11-18, applied back to 2020 (`config/costs/kotak_neo.json`, "
+              "**secondary** until a real contract note reconciles). Research stays on `zerodha_nse` until then.", "",
+              "| strategy | zerodha_nse CAGR % | kotak_neo:api CAGR % | kotak_neo:app CAGR % | costs Rs (zerodha / api / app) |",
+              "| --- | --- | --- | --- | --- |"]
+    for r in results:
+        z, k = r["profiles"]["live"], r.get("recost") or {}
+        a, b = k.get("kotak_neo:api", {}), k.get("kotak_neo:app", {})
+        lines.append("| %s | %s | %s | %s | %s / %s / %s |" % (
+            r["strategy"], g(z["account"], "cagr_pct"), g(a, "cagr_pct"), g(b, "cagr_pct"), format(int(z["costs_inr"]), ","),
+            format(int(a.get("costs_inr") or 0), ","), format(int(b.get("costs_inr") or 0), ",")))
     lines += ["", "## Sources", ""]
     lines += ["* %s: record %s (%s), `%s`" % (r["strategy"], r["record"], r["kind"], r["trades_file"]) for r in results]
     return "\n".join(lines) + "\n"

@@ -117,7 +117,7 @@ def run_variant(params, data, u, prev, a, b, exclude=(), slip_bps=3.0):
             rank = D.membership(u, d).get(sym)
             if rank is None:
                 continue
-            t = RS.simulate_day(rule, pp, bars, slip_bps=slip_bps)
+            t = RS.simulate_day(rule, pp, bars, slip_bps=slip_bps, **RS.PREREG_E00335)   # as pre-registered
             if t and "skipped" not in t:
                 out.append(to_trade(t, sym, rank))
     return out

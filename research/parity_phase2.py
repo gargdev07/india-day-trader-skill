@@ -90,8 +90,11 @@ def main():
     old, _ = bt.backtest(sess, cfg, "or-mid", 2.0, 3.0, True)
     old = [dict(t, signal_date=t["date"], exit_date=t["date"]) for t in old]
     new, _ = sim.run_intraday_strategy(L.ORB15(), sess, {})
-    oo, on, g, n = compare("orb_15m", old, new)
-    problems += len(oo) + len(on) + g + n
+    # since fix plan B3 the registry path fills like the live runtime (next open, band, slippage on every exit): only the
+    # signal days are compared with the skill's backtester, not the prices
+    extra = {t["date"] for t in new} - {t["date"] for t in old}
+    print("orb_15m: %d old, %d new trades; %d new-only signal days" % (len(old), len(new), len(extra)))
+    problems += len(extra)
     print("PARITY OK" if problems == 0 else "PARITY PROBLEMS: %d" % problems)
     return 0 if problems == 0 else 1
 

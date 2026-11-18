@@ -19,7 +19,7 @@
   "fut_vol_breakout",
   "fut_weekly_momentum",
   "opt_breakout_long_weekly",
-  "opt_bull_put_spread",
+  "opt_bull_put_spread@2",
   "opt_bull_put_spread@1",
   "opt_expiry_day_condor",
   "opt_expiry_straddle",

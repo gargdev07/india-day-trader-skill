@@ -33,6 +33,29 @@ def bar_problem(o, h, l, c):
     return None
 
 
+def half_spread_bps(cfg, median_value, kind="cash"):
+    """The modelled cash half-spread for a stock whose median daily traded value is `median_value` (Rs; None: unknown):
+    config/paper/execution.json cash_half_spread_by_traded_value, never below the flat value (fix plan B7)."""
+    flat = cfg["modelled_half_spread_bps"][kind]
+    rule = cfg.get("cash_half_spread_by_traded_value")
+    if kind != "cash" or not rule or not median_value:
+        return flat
+    for floor, bps in rule["tiers"]:
+        if median_value >= floor:
+            return max(flat, bps)
+    return flat
+
+
+def with_spread(cfg, median_value, kind="cash"):
+    """cfg with this stock's modelled half-spread in place of the flat one (the same dict when nothing changes)."""
+    h = half_spread_bps(cfg, median_value, kind)
+    if h == cfg["modelled_half_spread_bps"][kind]:
+        return cfg
+    out = dict(cfg)
+    out["modelled_half_spread_bps"] = dict(cfg["modelled_half_spread_bps"], **{kind: h})
+    return out
+
+
 def adverse_bps(cfg, kind="cash"):
     return cfg["modelled_half_spread_bps"][kind] + cfg["slippage_bps"][kind]
 

@@ -77,7 +77,7 @@ def shadow_intraday_config(day, data_root=DATA_ROOT):
     for sid in REGISTRY_INTRADAY:
         icfg["strategies"].append({"id": sid, "type": "registry_intraday", "registry_id": sid, "enabled": True,
                                    "timeframe": "5m", "instruments": None, "instrument_classes": ["EQUITY"],
-                                   "params": {"square_off": "15:10", "max_quote_age_seconds": 10.0},
+                                   "params": {"max_quote_age_seconds": 10.0},
                                    "prev_close": prev if sid == "gap_and_go" else {},
                                    "note": "REGISTERED research strategy, NOT APPROVED: shadow book only",
                                    "news": {"mode": "filter"}})

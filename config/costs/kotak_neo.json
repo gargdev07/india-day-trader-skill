@@ -1,0 +1,39 @@
+{
+  "schedule": "kotak_neo",
+  "version": "2026-11-18",
+  "currency": "INR",
+  "last_verified": "2026-11-18",
+  "covers_from": "2020-07-01",
+  "include": ["nse_statutory"],
+  "verification": "secondary",
+  "notes": [
+    "Kotak Neo, Trade Free plan (fix plan B5). Use it as kotak_neo:api (orders placed through the Neo Trade API) or kotak_neo:app (orders placed in the Neo app or web). Research will default to kotak_neo:api (the channel an algo strategy would use) once a contract note reconciles; until then the default stays zerodha_nse (india_quant.costs.DEFAULT).",
+    "SECONDARY until research/cost_check.py reconciles a real Kotak contract note to the rupee (python -m india_quant.research.cost_check note FILE). Until then the rows below are Kotak's published tariff, read on 2026-11-18, not a measurement.",
+    "Kotak's tariff is applied back to 2020-07-01 so the whole research history can be re-costed on one schedule. The Trade Free plan and the zero-brokerage API are recent: for older dates this is 'what these trades would cost today', not what a client paid then (verified: assumed_backdated).",
+    "The first 30 days' Rs 0 brokerage of a new account are not modelled (they would flatter the result).",
+    "DP: 0.04 % of the value sold, at least Rs 20, on the sell side of delivery trades, charged once per scrip per day; it is modelled per sell order (it over-charges when one scrip is sold in several orders on the same day). Whether GST is added on top is not stated on Kotak's page: not modelled."
+  ],
+  "rules": [
+    {"component": "dp", "segments": ["cash_delivery"], "side": "sell", "type": "pct_min", "rate_pct": 0.04, "min": 20.0,
+     "effective_from": "2020-07-01", "source": "Kotak Neo support: DP outgoing charges in the Trade Free plan",
+     "url": "https://www.kotakneo.com/support/what-are-the-dp-outgoing-charges-in-the-trade-free-plan/", "verified": "assumed_backdated"}
+  ],
+  "channels": {
+    "api": [
+      {"component": "brokerage", "segments": ["cash_intraday", "cash_delivery", "futures", "options"], "side": "both", "type": "flat", "amount": 0.0,
+       "effective_from": "2020-07-01", "source": "Kotak Neo Trade API: 'Brokerage is Rs 0 per order on all trade free plans when you place trades via Neo Trade APIs' (bracket orders' square-off leg excepted; not used here)",
+       "url": "https://www.kotakneo.com/trade-api/", "verified": "assumed_backdated"}
+    ],
+    "app": [
+      {"component": "brokerage", "segments": ["cash_intraday"], "side": "both", "type": "pct_cap", "rate_pct": 0.05, "cap": 10.0,
+       "effective_from": "2020-07-01", "source": "Kotak Neo Trade Free plan: equity intraday Rs 10 or 0.05 % per executed order, whichever is lower",
+       "url": "https://www.kotakneo.com/kotak-trade-free-plan/", "verified": "assumed_backdated"},
+      {"component": "brokerage", "segments": ["cash_delivery"], "side": "both", "type": "pct", "rate_pct": 0.2,
+       "effective_from": "2020-07-01", "source": "Kotak Neo Trade Free plan: stock delivery 0.20 % per executed order",
+       "url": "https://www.kotakneo.com/kotak-trade-free-plan/", "verified": "assumed_backdated"},
+      {"component": "brokerage", "segments": ["futures", "options"], "side": "both", "type": "flat", "amount": 10.0,
+       "effective_from": "2020-07-01", "source": "Kotak Neo Trade Free plan: futures and options Rs 10 per executed order",
+       "url": "https://www.kotakneo.com/kotak-trade-free-plan/", "verified": "assumed_backdated"}
+    ]
+  }
+}

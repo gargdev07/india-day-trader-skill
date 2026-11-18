@@ -6,7 +6,20 @@
  "resting_limit_participation_pct": 2.0,
  "slippage_bps": {"cash": 3.0, "futures": 2.0, "options": 100.0},
  "modelled_half_spread_bps": {"cash": 5.0, "futures": 1.0, "options": 100.0},
+ "cash_half_spread_by_traded_value": {
+  "note": "Fix plan B7 (audit item f), written 2026-11-18 before any run used it: a cash stock's modelled half-spread by the MEDIAN traded value (Rs, volume x close) of its last `window_sessions` completed daily bars. [at least Rs, half-spread bps], first match wins. It never goes below the flat cash value (5 bps), so it can only add cost to thinner stocks; with no traded-value history the flat value applies.",
+  "window_sessions": 20,
+  "tiers": [[1000000000.0, 5.0], [200000000.0, 8.0], [50000000.0, 15.0], [0.0, 30.0]]
+ },
  "margin_pct": {"cash_short": 100.0, "futures": 15.0, "options_short_naked": 20.0},
  "squareoff": "15:12",
- "tick": {"futures": 0.05, "options": 0.05}
+ "tick": {"futures": 0.05, "options": 0.05},
+ "algo_market_protection": {
+  "enabled": true,
+  "note": "SEBI's retail-algo rules: a MARKET order placed through the broker's API becomes a LIMIT at the last price plus (buy) or minus (sell) this band; beyond it the order rests or expires, it never fills at any price (fix plan B6). Kotak Neo's published bands, read 2026-11-18. [upper price bound in Rs or null, band]: band in % of the last price, or {\"inr\": x} for a fixed amount.",
+  "source": "https://www.kotakneo.com/support/are-market-orders-allowed-trade-api/",
+  "cash": [[100, 2.0], [500, 1.0], [null, 0.5]],
+  "futures": [[100, 2.0], [500, 1.0], [null, 0.5]],
+  "options": [[1, {"inr": 0.1}], [5, 10.0], [10, 5.0], [100, 3.0], [500, 2.0], [null, 1.0]]
+ }
 }

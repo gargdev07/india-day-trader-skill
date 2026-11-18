@@ -99,7 +99,7 @@ def _opens(bars, i, s, plan, slip_bps):
     return (o0 * (1 + s * slip_bps / 1e4) - stop) * s > 0
 
 
-def cost_trade(t, bars, schedule="zerodha_nse"):
+def cost_trade(t, bars, schedule=None):
     """Lot, rupee costs and net R for a simulated futures trade (in place)."""
     s = 1 if t["direction"] == "long" else -1
     lot, src = lot_of(bars[t["entry_index"]])
@@ -123,7 +123,7 @@ def cost_trade(t, bars, schedule="zerodha_nse"):
     return t
 
 
-def run_futures(strategy, series, context=None, slip_bps=2.0, schedule="zerodha_nse"):
+def run_futures(strategy, series, context=None, slip_bps=2.0, schedule=None):
     """Every signal of a futures strategy on each instrument, one position at a time. A new position
     may open at the same open where the previous one closed (a reversal or a monthly re-entry).
     -> (trades, signals)."""

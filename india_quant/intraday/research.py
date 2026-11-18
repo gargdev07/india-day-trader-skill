@@ -11,9 +11,10 @@ The simulation is deliberately conservative and uses only what was known at each
     runtime calls), and the harness hands it nothing else: test_strategy_research checks that changing any later bar
     changes no earlier decision
   * entry at the NEXT bar's open plus slippage (never the signal candle's close); an entry whose open is at or below
-    the stop is not taken
+    the stop is not taken; an open beyond the broker's protection band from the signal close is a MISSED trade (B6)
   * a bar that touches both the stop and the target counts as the stop; a gap through the stop exits at the open
-  * the time exit is the open of the square-off bar (15:10) less slippage
+  * slippage on every exit, the target included; the time exit is the open of the square-off bar (one time, from
+    config/intraday/intraday.json) less slippage
   * NSE intraday charges (india_quant.costs, cash_intraday) on both orders; the size risks a fixed amount per trade,
     capped by the capital
 Results are in R (the planned risk): gross, net of costs and slippage, with a resampled 90% range for the net mean.
@@ -75,10 +76,36 @@ def _tick(px):
     return float(tick_size(px))
 
 
-def simulate_day(rule, params, bars, risk_rupees=1000.0, capital=100000.0, slip_bps=3.0, square_off="15:10"):
-    """One instrument, one day: the rule over the completed candles, at most one trade. -> trade dict or None.
-    `bars`: [candle or None] * 75 for the day. A candle is handed to the rule only after it is complete, with only the
-    completed candles before it."""
+# The execution gap_and_go@1's confirmatory test was pre-registered with (research/PREREGISTRATION_GAP_AND_GO.md, E00335:
+# "simulate_day, unchanged"): no slippage on a target exit, no protection band, the Zerodha schedule, 15:10. The fixed
+# simulator keeps it reproducible: research/gap_and_go_confirm.py passes exactly these.
+PREREG_E00335 = {"slip_target": False, "protection": False, "schedule": "zerodha_nse", "square_off": "15:10"}
+
+
+def candles(day, bars):
+    """The strategy simulator's session bars ({o, h, l, c, v} or None, one per 5-minute slot from 09:15) as candles."""
+    ist = _dt.timezone(_dt.timedelta(hours=5, minutes=30))
+    out = []
+    for k, b in enumerate(bars):
+        if b is None:
+            out.append(None)
+            continue
+        start = _dt.datetime.combine(day, _dt.time(9, 15), ist) + _dt.timedelta(minutes=5 * k)
+        out.append({"start": start, "o": b["o"], "h": b["h"], "l": b["l"], "c": b["c"], "v": b.get("v") or None,
+                    "quality": []})
+    return out
+
+
+def trade_path(rule, params, bars, slip_bps=3.0, square_off=None, slip_target=True, protection=True):
+    """THE intraday execution model (fix plan B3), unsized: the rule over the completed candles, at most one trade.
+    -> None (no signal), {"skipped": why, ...}, or the trade's prices. Every intraday backtest goes through it
+    (simulate_day here; india_quant.strategy.sim.run_intraday_strategy for the registry's intraday strategies), and it
+    mirrors the live runtime: the rule sees only completed candles, entry at the NEXT bar's open plus slippage, a BUY at
+    market is protected by the broker's band from the signal close (india_quant.protection: an open beyond it is a
+    MISSED trade), slippage on EVERY exit (target included), the stop first when a bar touches both, a gap through the
+    stop exits at the open, and the time exit at the open of the square-off bar (config/intraday/intraday.json)."""
+    from .strategies import square_off as _square_off
+    square_off = square_off or _square_off()
     hh, mm = map(int, square_off.split(":"))
     so_k = (hh * 60 + mm - (9 * 60 + 15)) // 5
     prior = []
@@ -94,44 +121,61 @@ def simulate_day(rule, params, bars, risk_rupees=1000.0, capital=100000.0, slip_
         nxt = bars[k + 1]
         if nxt is None:
             return {"skipped": "no bar after the signal", "signal_at": c["start"]}
+        if protection:
+            from .. import protection as PR
+            if PR.missed("cash", c["c"], nxt["o"]):
+                return {"skipped": "missed: opened %.2f, beyond the protection band from the signal close %.2f"
+                        % (nxt["o"], c["c"]), "missed": True, "signal_at": c["start"]}
         slip = slip_bps / 10000
         entry = nxt["o"] * (1 + slip)
         stop, target = d["stop"], d["target"]
         if entry <= stop:
             return {"skipped": "opened at or below the stop", "signal_at": c["start"]}
-        risk = entry - stop
-        qty = int(min(risk_rupees / risk, capital / entry))
-        if qty < 1:
-            return {"skipped": "risk per share above the per-trade risk", "signal_at": c["start"]}
-        exit_px, why, exit_at = None, None, None
+        exit_px, why, exit_at, xk = None, None, None, None
         for j in range(k + 1, so_k + 1):
             b = bars[j] if j < len(bars) else None
             if b is None:
                 continue
             if j == so_k:
-                exit_px, why, exit_at = b["o"] * (1 - slip), "time", b["start"]
+                exit_px, why, exit_at, xk = b["o"] * (1 - slip), "time", b["start"], j
                 break
-            lo_hit = b["l"] <= stop
-            hi_hit = b["h"] >= target
-            if lo_hit:                                   # stop first, including a bar that touched both
-                exit_px, why, exit_at = min(b["o"], stop) * (1 - slip), "stop", b["start"]
+            if b["l"] <= stop:                           # stop first, including a bar that touched both
+                exit_px, why, exit_at, xk = min(b["o"], stop) * (1 - slip), "stop", b["start"], j
                 break
-            if hi_hit:
-                exit_px, why, exit_at = max(b["o"], target), "target", b["start"]
+            if b["h"] >= target:
+                exit_px, why, exit_at, xk = max(b["o"], target) * ((1 - slip) if slip_target else 1.0), "target",                     b["start"], j
                 break
         if exit_px is None:
-            last = next((b for b in reversed(bars[k + 1:so_k + 1]) if b is not None), None)
-            if last is None:
+            xk = next((j for j in range(min(so_k, len(bars) - 1), k, -1) if bars[j] is not None), None)
+            if xk is None:
                 return {"skipped": "no bar to exit on", "signal_at": c["start"]}
+            last = bars[xk]
             exit_px, why, exit_at = last["c"] * (1 - slip), "time (last bar)", last["start"]
-        gross = (exit_px - entry) * qty
-        cost, _ = C.round_trip("cash_intraday", c["start"].date(), entry * qty, exit_px * qty)
-        planned = risk * qty
-        return {"date": c["start"].date(), "signal_at": c["start"], "entry": round(entry, 2), "stop": stop,
-                "target": target, "exit": round(exit_px, 2), "exit_reason": why, "exit_at": exit_at, "qty": qty,
-                "gross_r": gross / planned, "net_r": (gross - cost) / planned, "costs": round(cost, 2),
-                "reason": d["reason"]}
+        return {"signal_index": k, "entry_index": k + 1, "exit_index": xk, "signal_at": c["start"], "decision": d,
+                "entry": entry, "stop": stop, "target": target, "exit": exit_px, "exit_reason": why, "exit_at": exit_at}
     return None
+
+
+def simulate_day(rule, params, bars, risk_rupees=1000.0, capital=100000.0, slip_bps=3.0, square_off=None,
+                 slip_target=True, protection=True, schedule=None):
+    """One instrument, one day (trade_path), sized to risk `risk_rupees` capped by `capital`, with NSE intraday charges
+    on both orders (`schedule`, india_quant.costs). -> trade dict, {"skipped": ...} or None."""
+    t = trade_path(rule, params, bars, slip_bps, square_off, slip_target, protection)
+    if t is None or "skipped" in t:
+        return t
+    c, d = bars[t["signal_index"]], t["decision"]
+    entry, stop, exit_px = t["entry"], t["stop"], t["exit"]
+    risk = entry - stop
+    qty = int(min(risk_rupees / risk, capital / entry))
+    if qty < 1:
+        return {"skipped": "risk per share above the per-trade risk", "signal_at": c["start"]}
+    gross = (exit_px - entry) * qty
+    cost, _ = C.round_trip("cash_intraday", c["start"].date(), entry * qty, exit_px * qty, name=schedule)
+    planned = risk * qty
+    return {"date": c["start"].date(), "signal_at": c["start"], "entry": round(entry, 2), "stop": stop,
+            "target": t["target"], "exit": round(exit_px, 2), "exit_reason": t["exit_reason"], "exit_at": t["exit_at"],
+            "qty": qty, "gross_r": gross / planned, "net_r": (gross - cost) / planned, "costs": round(cost, 2),
+            "reason": d["reason"]}
 
 
 def backtest(rule, params, data, **kw):
@@ -167,7 +211,10 @@ def summary(trades, skipped, sessions, symbols):
                "no edge: the net mean's 90%% range %s includes or is below zero" % rng if rng and rng[0] <= 0 else
                "worth forward paper testing only: a positive in-sample net mean on %d trades over a short window "
                "(NOT approval evidence)" % n)
+    missed = sum(1 for t in skipped if t.get("missed"))
     return {"trades": n, "skipped": len(skipped), "symbols": symbols, "sessions": sessions,
+            "missed_beyond_protection_band": missed,
+            "missed_rate": round(missed / (n + missed), 4) if n + missed else None,
             "win_rate": round(sum(1 for x in net if x > 0) / n, 3) if n else None,
             "avg_gross_r": round(sum(gross) / n, 3) if n else None, "avg_net_r": round(sum(net) / n, 3) if n else None,
             "net_r_90pct_range": rng, "costs_rupees": round(sum(t["costs"] for t in trades), 2),

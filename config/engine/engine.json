@@ -30,11 +30,12 @@
   }
  ],
  "exits": {
-  "default": {"stop_pct": 5.0, "max_hold_sessions": 20},
+  "unowned": {"stop_pct": 5.0, "max_hold_sessions": 20,
+              "note": "ONLY for a position no loaded strategy owns (one the engine did not open). A strategy's positions use its own exits; a strategy without them is refused at start-up (fix plan B4)."},
   "max_exit_attempts": 3,
   "retry": {"max_attempts": 3, "base_seconds": 60, "max_backoff_seconds": 3600, "max_age_seconds": 259200, "max_age_sessions": 3,
             "note": "Prints (QUOTE/OPEN/CLOSE): backoff and age in seconds. Daily bars (BAR): one attempt per session, and the age is counted in sessions of the instrument (max_age_sessions, the session equivalent of max_age_seconds = 3 days), so a weekend or holiday never spends the budget."},
-  "note": "Every open position is managed: the entry signal's exit_spec, else the strategy's exits, else this default (also for positions the engine did not open)."
+  "note": "Every open position is managed: the entry signal's exit_spec, else the strategy's exits; \"unowned\" only for positions the engine did not open."
  },
  "forward": {"min_traded_value": 50000000.0, "poll_seconds": 600.0, "max_session_failures": 3,
              "note": "Research strategies (none approved) are evaluated on forward-period symbols trading at least this value (Rs) in the session: not the research universe, which needs pre-forward history."},

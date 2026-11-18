@@ -4,8 +4,10 @@ When an entry fills, the position gets a policy (an engine_exit_policy record), 
   1. the entry signal's exit_spec (the test strategy's configured exits; a research strategy's own exit_plan at the signal:
      stop distance, target in R, holding period, and its exit rule evaluated on each completed bar);
   2. the strategy's configured "exits";
-  3. the engine's "exits.default" (also for any position the engine did not open itself).
-A position is never left unmanaged.
+  3. the engine's "exits.unowned", ONLY for a position no loaded strategy owns (one the engine did not open itself).
+A strategy must state its own exits: the engine refuses at start-up a strategy that has none (check_exits; fix plan B4),
+so a strategy's position never falls back to a swing default silently. A position is never left unmanaged: if an owned
+position still arrives without a spec (a defect), it gets the unowned policy and an ERROR in the log and the record.
 
 Levels (from the average fill price, on NSE's tick grid): stop (the entry's own stop when it had one), optional target,
 trailing percentage, partial exits [{gain_pct, fraction}], and a time limit in sessions or seconds.
@@ -54,6 +56,17 @@ def up(x):
     return to_tick(x, tick_size(x), ROUND_CEILING)
 
 
+def check_exits(strategies):
+    """Fix plan B4: every loaded strategy states how its positions are managed, either by its class (OWN_EXITS: each
+    entry signal carries its exit_spec) or by its configured "exits". Anything else is refused at start-up."""
+    from ..config import ConfigError
+    bad = sorted(k for k, s in strategies.items()
+                 if not getattr(s, "OWN_EXITS", False) and not (getattr(s, "cfg", None) or {}).get("exits"))
+    if bad:
+        raise ConfigError("no exit rules of its own for %s: configure \"exits\" for it (there is no default for a "
+                          "strategy's positions)" % ", ".join(bad))
+
+
 class ExitManager:
     def __init__(self, engine):
         self.e = engine
@@ -77,7 +90,11 @@ class ExitManager:
         s = self.e.strategies.get(strategy)
         if s is not None and (s.cfg or {}).get("exits"):
             return dict(s.cfg["exits"]), "strategy configuration"
-        return dict(self.cfg["default"]), "engine default"
+        if s is not None:
+            log.error("position of %s has no exit spec although the strategy states its own exits: unowned policy applied",
+                      strategy)
+            return dict(self.cfg["unowned"]), "unowned policy: MISSING exit spec (defect)"
+        return dict(self.cfg["unowned"]), "unowned policy"
 
     def adopt(self, now):
         """Give every open position without an active policy one. -> new position ids."""

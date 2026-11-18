@@ -163,3 +163,79 @@ def sweep(order_costs, schedule="zerodha_nse"):
                             problems.append({"segment": seg, "date": str(d), "side": side, "value": v, "component": c,
                                              "engine": got.get(c, 0.0), "reference": ref[c]})
     return {"clean": not problems, "compared": n, "problems_total": len(problems), "worst_inr": worst, "shown": problems[:MAX_SHOWN]}
+
+
+# ---------------------------------------------------------------- a real contract note (fix plan B5)
+
+NOTE_FIELDS = ("date", "segment", "side", "value") + COMPONENTS
+NOTE_TOLERANCE_INR = 1.0          # "to the rupee": each charge of each order within Rs 1, and the note's total within Rs 1
+
+
+def read_note(path):
+    """A contract note typed into CSV, one row per executed order: date (YYYY-MM-DD), segment (cash_intraday,
+    cash_delivery, futures, options), side (buy / sell), value (Rs; premium value for options), then each charge in Rs
+    exactly as the note prints it (brokerage, stt, exchange, sebi, stamp, dp, gst; 0 or blank when the note shows none).
+    The broker's note is the user's document: it is read from a local file, never fetched, and no account detail is kept."""
+    import csv
+    rows = []
+    with open(path, newline="", encoding="utf-8") as fh:
+        for k, r in enumerate(csv.DictReader(fh), 2):
+            missing = [f for f in ("date", "segment", "side", "value") if not (r.get(f) or "").strip()]
+            if missing:
+                raise ReferenceError_("%s line %d: no %s" % (path, k, ", ".join(missing)))
+            row = {"line": k, "date": _d(r["date"].strip()), "segment": r["segment"].strip(), "side": r["side"].strip().lower(),
+                   "value": float(r["value"])}
+            for c in COMPONENTS:
+                row[c] = float(r.get(c) or 0.0)
+            rows.append(row)
+    if not rows:
+        raise ReferenceError_("%s has no orders" % path)
+    return rows
+
+
+def reconcile_note(rows, schedule, order_costs=None):
+    """Every order of a contract note priced by `schedule` and compared charge by charge. -> {reconciled, orders,
+    total_note, total_model, worst, differences}. reconciled: every charge within NOTE_TOLERANCE_INR and the totals too.
+    Only a reconciled note may move a schedule from secondary to primary (by hand, with the note's date recorded)."""
+    if order_costs is None:
+        from .. import costs as C
+        order_costs = C.order_costs
+    diffs, tn, tm, worst = [], 0.0, 0.0, 0.0
+    for r in rows:
+        got = order_costs(r["segment"], r["date"], r["side"], r["value"], schedule).components
+        for c in COMPONENTS:
+            d = got.get(c, 0.0) - r[c]
+            worst = max(worst, abs(d))
+            tn += r[c]
+            tm += got.get(c, 0.0)
+            if abs(d) > NOTE_TOLERANCE_INR:
+                diffs.append({"line": r["line"], "component": c, "note": r[c], "model": round(got.get(c, 0.0), 4),
+                              "difference": round(d, 4)})
+    ok = not diffs and abs(tn - tm) <= NOTE_TOLERANCE_INR
+    return {"schedule": schedule, "reconciled": ok, "orders": len(rows), "total_note": round(tn, 2),
+            "total_model": round(tm, 2), "worst_inr": round(worst, 4), "differences": diffs[:MAX_SHOWN],
+            "differences_total": len(diffs)}
+
+
+def main(argv=None):
+    import argparse
+    import json
+    ap = argparse.ArgumentParser(prog="python -m india_quant.research.cost_check")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    n = sub.add_parser("note", help="reconcile a contract note (CSV, see read_note) against a cost schedule")
+    n.add_argument("file")
+    n.add_argument("--schedule", default="kotak_neo:api")
+    sub.add_parser("sweep", help="the Zerodha schedule against the independent reference")
+    a = ap.parse_args(argv)
+    if a.cmd == "sweep":
+        from .. import costs as C
+        r = sweep(C.order_costs)
+    else:
+        r = reconcile_note(read_note(a.file), a.schedule)
+    print(json.dumps(r, indent=1, default=str))
+    return 0 if r.get("reconciled", r.get("clean")) else 1
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())

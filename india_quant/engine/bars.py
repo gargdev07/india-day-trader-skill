@@ -26,6 +26,7 @@ resumed after an interruption knows what it already filled: nothing fills twice.
 import datetime as _dt
 import logging
 
+from .. import protection as PR
 from .. import calendar as cal
 from ..paper.models import Quote
 from . import models as MD
@@ -40,10 +41,13 @@ class BarExecutor:
         self.left = None               # units this bar may still fill; None: no previous volume, nothing fills
         self.event_id = None
         self.short = {}                # exit order id -> units it could not fill for want of liquidity
+        self.iid = None                # the instrument whose bar is being executed (its modelled spread, B7)
 
     @property
     def cfg(self):
-        return self.e.broker.exec
+        """The paper execution config, with the executing stock's modelled half-spread (its median traded value)."""
+        median = getattr(self.e, "median_traded_value", None)
+        return ohlc.with_spread(self.e.broker.exec, median(self.iid) if median and self.iid else None)
 
     def _working(self, iid, before):
         out = []
@@ -147,6 +151,7 @@ class BarExecutor:
     def run_open(self, ev, prev_volume):
         """The open (09:15): working exits, then entries (after the fill-time check), then targets the open reached; a
         position opened here is protected at once."""
+        self.iid = ev.instrument_id
         e, iid = self.e, ev.instrument_id
         bar = (ev.open, ev.high, ev.low, ev.price)
         t_open, _ = self.times(ev)
@@ -160,6 +165,13 @@ class BarExecutor:
             if self.left is None:
                 break
             if o.side == "BUY" and o.role == "entry":
+                if o.order_type == "MARKET" and o.ref_price and PR.missed("cash", o.ref_price, ev.open):
+                    # placed at the signal close: the broker's protection band (fix plan B6) keeps it from an open beyond
+                    lim = PR.limit("cash", "BUY", o.ref_price)
+                    e.oms.cancel(t_open, o, "missed: opened %.2f, beyond the protection limit %.2f (signal close %.2f)"
+                                 % (ev.open, lim, o.ref_price))
+                    out["notes"].append("%s: entry missed, opened beyond the protection band" % iid)
+                    continue
                 px, note = ohlc.entry(o.order_type, o.limit_price, bar, self.cfg)
                 if px is not None and (o.order_type == "MARKET" or ev.open <= (o.limit_price or 0)):
                     f = self._entry(o, ev, px, t_open, note)
@@ -184,6 +196,7 @@ class BarExecutor:
     def run_intra(self, ev, prev_volume):
         """Inside the bar (time unknown: stamped at the bar's completion): the stop first, then targets and partials the
         high reached; limit entries the low reached."""
+        self.iid = ev.instrument_id
         e, iid = self.e, ev.instrument_id
         bar = (ev.open, ev.high, ev.low, ev.price)
         t_open, t_close = self.times(ev)

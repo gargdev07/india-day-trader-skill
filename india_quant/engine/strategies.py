@@ -84,6 +84,7 @@ class RegistryDailyStrategy:
     the decision is deferred and said, never a signal on a misleading history. Entries carry the strategy's own exit plan
     (stop distance, target in R, holding period) as their exit_spec, and exit_due() applies its exit rule on each
     completed bar: the exit manager (exits.py) acts on both."""
+    OWN_EXITS = True          # every entry carries the research exit_plan as its exit_spec
 
     test = False
 

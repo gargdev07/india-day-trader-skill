@@ -11,7 +11,11 @@ given to anyone. The system is for its owner's own use.
   static-IP and API-key controls. Check which parts apply to one person running their own strategy through Zerodha's Kite Connect,
   and the current implementation dates.
 - Zerodha's own terms for Kite Connect (paid plan) and any algo registration it requires.
-- STT, stamp duty and the exchange fees in `config/costs/zerodha_nse.json` (several are graded `secondary`).
+- STT, stamp duty and the exchange fees in `config/costs/nse_statutory.json`, shared by the Zerodha and Kotak Neo
+  schedules (several are graded `secondary`). Kotak Neo's brokerage by channel (API / app) and DP charge are in
+  `config/costs/kotak_neo.json`, secondary until a real contract note reconciles (`python -m india_quant.research.cost_check note FILE`).
+- An algo MARKET order is modelled as Kotak converts it: a LIMIT at the last price plus its protection band
+  (`india_quant/protection.py`).
 - Tax treatment of trading income (business income, audit thresholds).
 - NSE's terms on automated downloads of its public archives (used here at a low request rate).
 

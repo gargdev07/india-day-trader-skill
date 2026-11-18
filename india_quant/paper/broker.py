@@ -667,12 +667,20 @@ class PaperBroker:
                            instrument=req.instrument.id if isinstance(req.instrument, Instrument) else str(req.instrument),
                            strategy=req.strategy)
                 return Result("REJECTED", coid, reasons)
+            extra = {}
+            if req.order_type == "MARKET" and not v.reducing and req.strategy and req.strategy != "manual":
+                # SEBI's algo rules: an algo MARKET entry is a LIMIT at the last price plus the broker's band (fix plan
+                # B6); a market that has run past it leaves the order resting, never filled at any price
+                from .. import protection as PR
+                lim = PR.limit(req.instrument.kind, req.side, self.mark(req.instrument.id), self.exec)
+                if lim is not None:
+                    extra["protection_limit"] = round(lim, 4)
             self._emit(now, "order_accepted", client_order_id=coid, instrument=req.instrument.to_dict(), side=req.side,
                        qty=req.qty, order_type=req.order_type, product=req.product, price=req.price, trigger=req.trigger,
                        stop_loss=req.stop_loss, strategy=req.strategy, reason=req.reason, reducing=v.reducing,
                        notional=v.notional or 0.0, order_risk=v.order_risk or 0.0,
                        cash_needed=0.0 if v.reducing else (v.cash_needed or 0.0),
-                       active_from=M.eligible_from(now, self.exec).isoformat())
+                       active_from=M.eligible_from(now, self.exec).isoformat(), **extra)
             return Result("ACCEPTED", coid)
         except LedgerUnavailable as err:
             return Result("REJECTED", coid, [str(err)])
@@ -886,7 +894,7 @@ class PaperBroker:
             if r["triggered"]:
                 self._emit(now, "order_triggered", client_order_id=coid, last=q.last)
             if r["qty"] <= 0:
-                if o["order_type"] == "LIMIT" and not o["rested"] and r["note"] == "limit not traded through":
+                if (o["order_type"] == "LIMIT" or o.get("protection_limit")) and not o["rested"]                         and r["note"] == "limit not traded through":
                     self._emit(now, "order_rested", client_order_id=coid)
                 continue
             seg = _segment(o["instrument"], o["product"])

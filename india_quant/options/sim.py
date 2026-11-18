@@ -81,7 +81,7 @@ def lot_of(quote_lot, forward):
     return max(1, math.ceil(MIN_CONTRACT_VALUE / forward)), "assumed_5_lakh"
 
 
-def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule="zerodha_nse", liquidity=None):
+def run_structure(chain, sym, sessions, i, st, slip_bps=100.0, schedule=None, liquidity=None):
     """Simulate structure st signalled at sessions[i]. -> trade dict, None when it cannot be entered, or UNFINISHED.
     With the execution-liquidity policy, a leg too thin to exit when planned fills later (_delay_thin_legs)."""
     e = i + 1
@@ -325,7 +325,7 @@ def _leg_records(chain, sym, sessions, i, e, xi, st, lot, fills, entry_q, exit_f
     return out
 
 
-def run_options(strategy, series, chain, context=None, slip_bps=100.0, schedule="zerodha_nse", liquidity=None):
+def run_options(strategy, series, chain, context=None, slip_bps=100.0, schedule=None, liquidity=None):
     """Every signal of an options strategy, one structure per instrument at a time and one per expiry.
     series = {symbol: continuous futures bars}, used for sessions and features. -> (trades, unfilled)."""
     context = context or {}

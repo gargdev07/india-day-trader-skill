@@ -10,6 +10,8 @@
   - Size is limited to a share of the displayed size or session volume, in whole lots. With neither
     known, nothing fills: liquidity is never assumed.
   - With no book in the quote, the spread is modelled from config and the fill says so.
+  - An algo MARKET entry carries the broker's protection limit (india_quant.protection, fix plan B6): it is matched as a
+    LIMIT at that price, so a market that ran past the band leaves it resting instead of filling at any price.
 """
 
 import datetime as _dt
@@ -75,6 +77,10 @@ def match(order, q, config, now, traded_since=None):
             out["note"] = "stop not reached"
             return out
         out["triggered"] = True
+    protected = otype == "MARKET" and order.get("protection_limit") is not None
+    if protected:
+        otype = "LIMIT"
+        order = dict(order, price=order["protection_limit"])
     if otype == "LIMIT":
         limit = order["price"]
         marketable = ask <= limit if side == "BUY" else bid >= limit
