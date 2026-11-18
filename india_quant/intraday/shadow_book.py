@@ -30,7 +30,18 @@ from .runtime import InstrumentMaster, IntradayRuntime, load_intraday_config, ns
 
 log = logging.getLogger("india_quant.intraday.shadow")
 REGISTRY_INTRADAY = ("orb_15m", "vwap_reclaim", "intraday_mean_reversion", "gap_and_go")
-SHADOW_STRATEGIES = ("intraday_orb", "intraday_orb_volume", "intraday_vwap_reclaim") + REGISTRY_INTRADAY
+
+
+def shadow_strategies(icfg=None):
+    """The strategy ids the shadow book runs (config/intraday/intraday.json "shadow", fix plan B12)."""
+    icfg = icfg or load_intraday_config()
+    return tuple((icfg.get("shadow") or {}).get("strategies") or ())
+
+
+def retired(icfg=None):
+    """{strategy id: why} for the intraday strategies retired from the books (fix plan B12)."""
+    icfg = icfg or load_intraday_config()
+    return dict((icfg.get("shadow") or {}).get("retired") or {})
 DATA_ROOT = Path(__file__).resolve().parents[3] / "qdata"
 
 
@@ -70,11 +81,11 @@ def _previous_session(day):
 
 
 def shadow_intraday_config(day, data_root=DATA_ROOT):
-    """The intraday configuration plus the four REGISTERED intraday research strategies, on 5-minute candles, for this
-    book only (config/intraday/intraday.json is unchanged)."""
+    """The intraday configuration plus the REGISTERED intraday research strategies its "shadow" list names, on 5-minute
+    candles, for this book only (config/intraday/intraday.json is unchanged)."""
     icfg = copy.deepcopy(load_intraday_config())
     prev = previous_closes(day, data_root)
-    for sid in REGISTRY_INTRADAY:
+    for sid in (x for x in REGISTRY_INTRADAY if x in shadow_strategies(icfg)):
         icfg["strategies"].append({"id": sid, "type": "registry_intraday", "registry_id": sid, "enabled": True,
                                    "timeframe": "5m", "instruments": None, "instrument_classes": ["EQUITY"],
                                    "params": {"max_quote_age_seconds": 10.0},
@@ -87,7 +98,7 @@ def shadow_intraday_config(day, data_root=DATA_ROOT):
 def shadow_config():
     from ..engine.engine import load_config
     cfg = copy.deepcopy(load_config())
-    cfg["shadow_unapproved"] = list(SHADOW_STRATEGIES)
+    cfg["shadow_unapproved"] = list(shadow_strategies())
     return cfg
 
 

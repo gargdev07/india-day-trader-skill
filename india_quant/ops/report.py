@@ -55,7 +55,8 @@ def build(day, h=None):
                            "intraday_shadow_book": ((shadow.get("paper") or {}).get("reconciliation")) if sh_ok else "book did not run",
                            "intraday_session_verdict": sess.get("verdict"),
                            "intraday_session_checks": checks if isinstance(checks, (dict, list)) else None},
-        "missing_evaluations": {r["key"]: r["reason"] for r in audit["strategies"] if not r["evaluated"]},
+        "missing_evaluations": {r["key"]: r["reason"] for r in audit["strategies"]
+                                if not r["evaluated"] and r["venue"] != "retired"},
         "intraday_evaluation_frequency": {r["key"]: r.get("frequency") for r in audit["strategies"] if r["venue"] == "intraday_shadow"},
         "news_decisions": _news(day, h),
         "code_freeze": _json(h["ops"] / ("code-%s.json" % day)),
@@ -75,8 +76,8 @@ def markdown(doc):
     t = doc["totals"]
     L = ["# INDIA QUANT session report: %s" % doc["session"], "",
          "Generated %s. Every figure comes from a ledger, a report or telemetry written by the engine itself." % doc["generated_at"], "",
-         "**%d strategy versions: %d evaluated, %d not evaluated.** Signals %d, hypothetical entries %d, exits %d, hypothetical net P&L Rs %s." % (
-             t["strategies"], t["evaluated"], t["not_evaluated"], t["signals"], t["entries"], t["exits"], t["net_pnl"]), ""]
+         "**%d strategy versions: %d evaluated, %d not evaluated, %d retired.** Signals %d, hypothetical entries %d, exits %d, hypothetical net P&L Rs %s." % (
+             t["strategies"], t["evaluated"], t["not_evaluated"], t.get("retired", 0), t["signals"], t["entries"], t["exits"], t["net_pnl"]), ""]
     names = {"daily_shadow": "Daily stock strategies (daily engine shadow book)",
              "forward_tracker": "Futures and options strategies (nightly forward tracker)",
              "intraday_shadow": "Intraday strategies (intraday shadow book, live Kotak feed)"}
@@ -93,6 +94,9 @@ def markdown(doc):
                 r["gate_rejections"], "-" if r["net_pnl"] is None else r["net_pnl"],
                 "-" if r["costs"] is None else r["costs"], note.replace("|", "/")[:260]))
         L.append("")
+    gone = [r for r in doc["shadow_strategies"] if r["venue"] == "retired"]
+    if gone:
+        L += ["## Retired (not evaluated; fix plan B12)", ""] + ["* %s: %s" % (r["key"], r["reason"]) for r in gone] + [""]
     L += ["## Intraday evaluation frequency (every 5-minute candle of every eligible instrument)", "",
           "| Strategy | Version | Instruments | Candles produced | Records | Evaluated | Signals | Skipped | Missed by strategy | Feed gaps (of full session) | Skip reasons |",
           "|---|---|---|---|---|---|---|---|---|---|---|"]

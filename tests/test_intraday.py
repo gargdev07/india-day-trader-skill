@@ -309,8 +309,7 @@ class Strategies(unittest.TestCase):
         icfg["strategies"].append(dict(icfg["strategies"][0], id="hourly", timeframe="60m"))
         load, excluded = S.loader(icfg, ["1m", "5m", "15m"])
         loaded = load(load_config())
-        self.assertEqual(sorted(loaded), ["intraday_orb", "intraday_orb_volume", "intraday_test_breakout",
-                                          "intraday_vwap_reclaim"])
+        self.assertEqual(sorted(loaded), ["intraday_orb", "intraday_test_breakout"])   # two retired (fix plan B12)
         self.assertIn("timeframe '60m'", excluded["hourly"])
         self.assertIn("daily-engine strategy", excluded["engine_test_threshold"])
         from india_quant.strategy import registry
@@ -321,7 +320,7 @@ class Strategies(unittest.TestCase):
         no_test = load_config()
         no_test["risk"]["allow_test_strategy"] = False
         load2, ex2 = S.loader(load_intraday_config(), ["1m", "5m", "15m"])
-        self.assertEqual(sorted(load2(no_test)), ["intraday_orb", "intraday_orb_volume", "intraday_vwap_reclaim"])
+        self.assertEqual(sorted(load2(no_test)), ["intraday_orb"])
         self.assertIn("allow_test_strategy is false", ex2["intraday_test_breakout"])
 
 

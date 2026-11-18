@@ -29,11 +29,30 @@ class Gate(unittest.TestCase):
 
     def test_the_flag_allows_only_the_listed_strategies_and_labels_them(self):
         cfg = SB.shadow_config()
-        ok, why = A.allows(_engine(cfg), SimpleNamespace(role="entry", strategy="intraday_orb_volume"))
+        ok, why = A.allows(_engine(cfg), SimpleNamespace(role="entry", strategy="intraday_orb"))
         self.assertTrue(ok)
         self.assertIn("SHADOW", why[0])
+        ok, _ = A.allows(_engine(cfg), SimpleNamespace(role="entry", strategy="intraday_orb_volume"))
+        self.assertFalse(ok)                                   # retired (fix plan B12): the normal gate
         ok, _ = A.allows(_engine(cfg), SimpleNamespace(role="entry", strategy="breakout_20d"))
         self.assertFalse(ok)                                   # anything not listed: the normal gate
+
+    def test_the_books_carry_gap_and_go_and_one_plumbing_probe(self):
+        """Fix plan B12: the six intraday strategies B3 found no edge in are retired; one stays as the probe."""
+        from india_quant.intraday.runtime import load_intraday_config
+        icfg = load_intraday_config()
+        sh = icfg["shadow"]
+        self.assertEqual(set(SB.shadow_strategies()), {"gap_and_go", sh["plumbing_probe"]})
+        gone = set(SB.retired())
+        self.assertEqual(gone | {sh["plumbing_probe"]}, {"intraday_orb", "intraday_orb_volume", "intraday_vwap_reclaim",
+                                                          "orb_15m", "vwap_reclaim", "intraday_mean_reversion"})
+        self.assertFalse(gone & set(SB.shadow_strategies()))
+        for s in icfg["strategies"]:
+            if s["id"] in gone:
+                self.assertFalse(s["enabled"], s["id"])
+        from india_quant.strategy import registry as SR
+        self.assertTrue({"orb_15m", "vwap_reclaim", "intraday_mean_reversion"} <= {SR.REGISTRY[k]().definition.id
+                                                                                   for k in SR.keys()})   # not deleted
 
     def test_no_shipped_configuration_sets_the_flag(self):
         for p in (ROOT / "config").rglob("*.json"):
@@ -127,7 +146,8 @@ class RegistryIntradayInShadow(unittest.TestCase):
         import datetime as dt
         icfg = SB.shadow_intraday_config(dt.date(2026, 11, 16), data_root=Path(tempfile.mkdtemp()))
         ids = [s["id"] for s in icfg["strategies"]]
-        for sid in SB.REGISTRY_INTRADAY:
+        self.assertNotIn("orb_15m", ids)                           # retired (fix plan B12)
+        for sid in (x for x in SB.REGISTRY_INTRADAY if x in SB.shadow_strategies()):
             self.assertIn(sid, ids)
             ok, why = A.allows(_engine(SB.shadow_config()), SimpleNamespace(role="entry", strategy=sid))
             self.assertTrue(ok)

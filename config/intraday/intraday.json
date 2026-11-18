@@ -27,6 +27,21 @@
  "capital": 100000.0,
  "square_off": "15:10",
  "square_off_note": "The ONE intraday square-off time (fix plan B3): every intraday strategy's time exit, live and in research, at the open of this 5-minute bar, before NSE's 15:15 close of continuous trading. Strategies may not set their own.",
+ "shadow": {
+  "strategies": [
+   "intraday_orb",
+   "gap_and_go"
+  ],
+  "plumbing_probe": "intraday_orb",
+  "retired": {
+   "intraday_orb_volume": "Retired from the books by fix plan B12 (18 Nov 2026): B3's revision (research/reports/intraday_revision_B3.md) gives it no edge over 2021-11-22 to 2026-11-13: avg net R -0.098 on 3,219 trades, 90% range [-0.126, -0.07]. Not deleted: the code, the registry entry and every recorded verdict and ledger stay; it is only no longer evaluated live.",
+   "intraday_vwap_reclaim": "Retired from the books by fix plan B12 (18 Nov 2026): B3's revision (research/reports/intraday_revision_B3.md) gives it no edge over 2021-11-22 to 2026-11-13: avg net R -0.194 on 14,611 trades, 90% range [-0.209, -0.177]. Not deleted: the code, the registry entry and every recorded verdict and ledger stay; it is only no longer evaluated live.",
+   "orb_15m": "Retired from the books by fix plan B12 (18 Nov 2026): B3's revision (research/reports/intraday_revision_B3.md) gives it no edge over 2021-11-22 to 2026-11-13: avg net R -0.184 on 24,408 trades, 90% range [-0.198, -0.171]. Not deleted: the code, the registry entry and every recorded verdict and ledger stay; it is only no longer evaluated live.",
+   "vwap_reclaim": "Retired from the books by fix plan B12 (18 Nov 2026): B3's revision (research/reports/intraday_revision_B3.md) gives it no edge over 2021-11-22 to 2026-11-13: avg net R -0.172 on 24,966 trades, 90% range [-0.182, -0.162]. Not deleted: the code, the registry entry and every recorded verdict and ledger stay; it is only no longer evaluated live.",
+   "intraday_mean_reversion": "Retired from the books by fix plan B12 (18 Nov 2026): B3's revision (research/reports/intraday_revision_B3.md) gives it no edge over 2021-11-22 to 2026-11-13: avg net R -0.549 on 8,754 trades, 90% range [-0.566, -0.532]. Not deleted: the code, the registry entry and every recorded verdict and ledger stay; it is only no longer evaluated live."
+  },
+  "note": "The intraday shadow book's strategies (fix plan B12): gap_and_go's forward sample (F, pre-registered E00335) and one plumbing probe. A registered intraday strategy runs there only when listed here. A strategy that passes the holdout is added by name, between sessions."
+ },
  "strategies": [
   {
    "id": "intraday_test_breakout",
@@ -70,7 +85,7 @@
     "range_minutes": 15,
     "max_quote_age_seconds": 10.0
    },
-   "note": "A research-style opening-range breakout. NOT registered or approved: it is evaluated and its signals recorded, and the activation gate rejects every order it asks for.",
+   "note": "THE PLUMBING AND PARITY PROBE (fix plan B12), NOT A STRATEGY: a research-style opening-range breakout kept unchanged only because it fires often (24,589 trades in B3's revision), which exercises the order path every session. It has no edge (avg net R -0.097, 90% range [-0.107, -0.088]); its fills are never research or performance evidence. NOT registered or approved: the activation gate rejects every order it asks for.",
    "news": {
     "mode": "filter"
    }
@@ -78,7 +93,7 @@
   {
    "id": "intraday_orb_volume",
    "type": "intraday_orb_volume",
-   "enabled": true,
+   "enabled": false,
    "timeframe": "5m",
    "instruments": null,
    "instrument_classes": [
@@ -97,12 +112,13 @@
    "note": "RESEARCH CANDIDATE, NOT APPROVED: opening-range breakout with volume confirmation (strategies.orb_volume_rule). The activation gate rejects every order it asks for; its signals are recorded for forward paper evaluation.",
    "news": {
     "mode": "filter"
-   }
+   },
+   "retired": "Retired from the books by fix plan B12 (18 Nov 2026): B3's revision (research/reports/intraday_revision_B3.md) gives it no edge over 2021-11-22 to 2026-11-13: avg net R -0.098 on 3,219 trades, 90% range [-0.126, -0.07]. Not deleted: the code, the registry entry and every recorded verdict and ledger stay; it is only no longer evaluated live."
   },
   {
    "id": "intraday_vwap_reclaim",
    "type": "intraday_vwap_reclaim",
-   "enabled": true,
+   "enabled": false,
    "timeframe": "5m",
    "instruments": null,
    "instrument_classes": [
@@ -121,7 +137,8 @@
    "note": "RESEARCH CANDIDATE, NOT APPROVED: session-VWAP reclaim after a stretch below it (strategies.vwap_reclaim_rule). The activation gate rejects every order it asks for; its signals are recorded for forward paper evaluation.",
    "news": {
     "mode": "filter"
-   }
+   },
+   "retired": "Retired from the books by fix plan B12 (18 Nov 2026): B3's revision (research/reports/intraday_revision_B3.md) gives it no edge over 2021-11-22 to 2026-11-13: avg net R -0.194 on 14,611 trades, 90% range [-0.209, -0.177]. Not deleted: the code, the registry entry and every recorded verdict and ledger stay; it is only no longer evaluated live."
   }
  ]
 }

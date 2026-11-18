@@ -25,13 +25,16 @@ from . import homes
 
 VENUE = {"per_stock": "daily_shadow", "cross_sectional": "daily_shadow", "futures": "forward_tracker",
          "options": "forward_tracker", "intraday": "intraday_shadow"}
+RETIRED = "retired"
 CADENCE = {"daily_shadow": "once per session, after NSE end-of-day data is published (about 21:30 IST)",
            "forward_tracker": "once per session, in the 21:30 IST daily run",
-           "intraday_shadow": "every completed 5-minute candle, 09:15-15:10 IST"}
+           "intraday_shadow": "every completed 5-minute candle, 09:15-15:10 IST",
+           RETIRED: "not evaluated: retired from the books (fix plan B12)"}
 INTRADAY_CANDIDATES = ("intraday_orb", "intraday_orb_volume", "intraday_vwap_reclaim")
 DATA = {"daily_shadow": "NSE cash end-of-day (qdata/processed/cash_eq_adjusted.parquet), NSE index closes",
         "forward_tracker": "NSE F&O end-of-day (qdata/processed/futidx.parquet, optidx.parquet)",
-        "intraday_shadow": "live Kotak Neo ticks -> 5-minute candles (market_feed/kotak)"}
+        "intraday_shadow": "live Kotak Neo ticks -> 5-minute candles (market_feed/kotak)",
+        RETIRED: "none: not evaluated"}
 
 
 def _warmup(impl):
@@ -49,11 +52,13 @@ def shadow_key(d):
 
 def catalog():
     """-> [entry] for every strategy version and runtime candidate, in a stable order."""
+    from ..intraday.shadow_book import retired as _retired
+    gone = _retired()
     out = []
     for key in SR.keys():
         impl = SR.REGISTRY[key]()
         d = impl.definition
-        venue = VENUE[d.kind]
+        venue = RETIRED if d.id in gone else VENUE[d.kind]
         try:
             status = SR.status(d.id)
         except Exception:
@@ -65,20 +70,22 @@ def catalog():
                     "params": d.p, "entry": d.entry, "exit": d.exit, "stop": d.stop, "direction": d.direction,
                     "registry_status": status, "venue": venue, "cadence": CADENCE[venue],
                     "ledger_key": shadow_key(d) if venue == "daily_shadow" else (d.id if venue == "intraday_shadow" else key),
+                    "retired": gone.get(d.id),
                     "gate": "shadow only: activation gate refuses every paper order (status %s)" % status
                             if status not in ("PAPER_APPROVED", "PAPER_ACTIVE") else "approved for paper"})
     try:
         from ..intraday.runtime import load_intraday_config
         for s in load_intraday_config()["strategies"]:
             if s["id"] in INTRADAY_CANDIDATES:
+                venue = RETIRED if s["id"] in gone else "intraday_shadow"
                 out.append({"key": "%s@runtime" % s["id"], "id": s["id"], "version": "runtime", "name": s["id"],
                             "kind": "intraday", "timeframe": s["timeframe"], "universe": "the session's subscribed NSE equities",
                             "required_data": ["5-minute OHLCV"], "data_source": DATA["intraday_shadow"],
                             "warmup_bars": int((s.get("params") or {}).get("range_minutes", 15)) // 5,
                             "params": s.get("params") or {}, "entry": s.get("note", ""), "exit": "target / stop / 15:10 square-off",
                             "stop": "the rule's stop (range low or session low)", "direction": "long",
-                            "registry_status": "UNREGISTERED_CANDIDATE", "venue": "intraday_shadow",
-                            "cadence": CADENCE["intraday_shadow"], "ledger_key": s["id"],
+                            "registry_status": "UNREGISTERED_CANDIDATE", "venue": venue,
+                            "cadence": CADENCE[venue], "ledger_key": s["id"], "retired": gone.get(s["id"]),
                             "gate": "shadow only: not a registered strategy; the main book's gate refuses every order"})
     except Exception:
         pass
@@ -387,11 +394,15 @@ def collect(day=None, h=None):
     recs.update(_daily_shadow([e for e in cat if e["venue"] == "daily_shadow"], day, h))
     recs.update(_forward([e for e in cat if e["venue"] == "forward_tracker"], day, h))
     recs.update(_intraday([e for e in cat if e["venue"] == "intraday_shadow"], day, h))
+    for e in cat:
+        if e["venue"] == RETIRED:
+            recs[e["key"]] = dict(_blank(e, day), reason="NOT EVALUATED, retired: %s" % e.get("retired"))
     rows = [recs[e["key"]] for e in cat]
     missing = [e["key"] for e in cat if e["key"] not in recs]
     assert not missing, missing                                   # every catalog entry has a record: nothing is skipped
     tot = {"strategies": len(rows), "evaluated": sum(1 for r in rows if r["evaluated"]),
-           "not_evaluated": sum(1 for r in rows if not r["evaluated"]),
+           "not_evaluated": sum(1 for r in rows if not r["evaluated"] and r["venue"] != RETIRED),
+           "retired": sum(1 for r in rows if r["venue"] == RETIRED),
            "signals": sum(r["signals"] for r in rows), "entries": sum(r["entries"] for r in rows),
            "exits": sum(r["exits"] for r in rows),
            "net_pnl": round(sum(r["net_pnl"] or 0 for r in rows), 2),
@@ -411,6 +422,6 @@ def write_audit(doc, h=None):
     publish_text(p, json.dumps(doc, indent=1, default=str))
     with open(d / "audit.jsonl", "a", encoding="utf-8") as fh:
         fh.write(json.dumps({"at": doc["generated_at"], "session": doc["session"], "totals": doc["totals"],
-                             "not_evaluated": {r["key"]: r["reason"] for r in doc["strategies"] if not r["evaluated"]}},
+                             "not_evaluated": {r["key"]: r["reason"] for r in doc["strategies"] if not r["evaluated"] and r["venue"] != RETIRED}},
                             default=str) + "\n")
     return p

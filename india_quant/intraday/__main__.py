@@ -121,7 +121,7 @@ def _shadow(a):
         gate = NewsGate(NewsStore(news_home()), news_config())
     logging.basicConfig(level=logging.WARNING)
     print("SHADOW book: unapproved strategies %s trade SIMULATED orders in %s (status SHADOW_UNAPPROVED; nothing is "
-          "approved). Following %s for %s%s." % (", ".join(SB.SHADOW_STRATEGIES), home, feed_home, day,
+          "approved). Following %s for %s%s." % (", ".join(SB.shadow_strategies()), home, feed_home, day,
                                                  " until %s" % a.until if a.until else ""))
     t = SB.run(home, feed_home, day, until=until, news_gate=gate)
     if t is None:
