@@ -245,12 +245,19 @@ def probe(client, neosymbol, interval="5min", today=None, back_years=12):
 
 # ---------------------------------------------------------------- the research harness's shape
 
-def load_days(home, symbols, interval="5min", before=None):
+def load_days(home, symbols, interval="5min", before=None, quarantine=True):
     """-> ({symbol: {date: [candle or None] * 75}}, {symbol: problem}) from the store, in the shape
-    india_quant.intraday.research uses (09:15 .. 15:25 five-minute slots). Days before `before` only."""
+    india_quant.intraday.research uses (09:15 .. 15:25 five-minute slots). Days before `before` only.
+    quarantine: days that failed the bhavcopy check (quality.py, <store>/quarantine.json) are left out, and counted in
+    problems["_quarantined"] as {symbol: days left out}."""
     if interval != "5min":
         raise HistoryError("the research harness runs on 5-minute candles")
     out, problems = {}, {}
+    q = {}
+    if quarantine:
+        from .quality import load_quarantine
+        q = {s: set(v) for s, v in load_quarantine(home).items()}
+    left_out = {}
     for s in symbols:
         rows = read(home, interval, s)
         if not rows:
@@ -261,6 +268,9 @@ def load_days(home, symbols, interval="5min", before=None):
             d = r["t"].date()
             if before and d >= before:
                 continue
+            if d.isoformat() in q.get(s, ()):
+                left_out.setdefault(s, set()).add(d)
+                continue
             k = (r["t"].hour * 60 + r["t"].minute - (9 * 60 + 15)) // 5
             if not 0 <= k < 75:
                 continue
@@ -268,4 +278,6 @@ def load_days(home, symbols, interval="5min", before=None):
             row[k] = {"start": r["t"], "o": r["o"], "h": r["h"], "l": r["l"], "c": r["c"], "v": r["v"] or None,
                       "quality": []}
         out[s] = days
+    if left_out:
+        problems["_quarantined"] = {s: len(v) for s, v in left_out.items()}
     return out, problems

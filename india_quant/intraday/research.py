@@ -240,18 +240,21 @@ def strategy_params(strategy_id, intraday_cfg=None):
     return candidate_params(strategy_id, intraday_cfg)
 
 
-def previous_closes_by_date(symbols, data_root):
-    """{symbol: {date: the previous session's NSE close}} from qdata (read only), for gap_and_go. {} when unreadable."""
+def previous_closes_by_date(symbols, data_root, column="close_raw"):
+    """{symbol: {date: the previous session's NSE close}} from qdata (read only), for gap_and_go. {} when unreadable.
+    column "close_raw" is the close as traded (live bars). Kotak's stored history is split- and bonus-adjusted as of
+    the day it was fetched (india_quant.broker.kotak.quality), so on its bars the comparable close is qdata's adjusted
+    "close": with close_raw, every day before a later split shows a gap of the split ratio (fix plan B13 finding)."""
     p = Path(data_root) / "processed" / "cash_eq_adjusted.parquet" if data_root else None
     if p is None or not p.exists() or not symbols:
         return {}
     import pyarrow as pa
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
-    t = pq.read_table(p, columns=["date", "symbol", "close_raw"])
+    t = pq.read_table(p, columns=["date", "symbol", column])
     t = t.filter(pc.is_in(t["symbol"], value_set=pa.array(sorted(symbols)))).to_pydict()
     rows = {}
-    for d, s, c in zip(t["date"], t["symbol"], t["close_raw"]):
+    for d, s, c in zip(t["date"], t["symbol"], t[column]):
         rows.setdefault(s, []).append((d, c))
     out = {}
     for s, xs in rows.items():

@@ -75,7 +75,8 @@ def _ask(label):
 
 def _parser():
     ap = argparse.ArgumentParser(prog="python -m india_quant.broker.kotak")
-    ap.add_argument("cmd", choices=["record", "report", "resolve", "preflight", "history", "history-probe"])
+    ap.add_argument("cmd", choices=["record", "report", "resolve", "preflight", "history", "history-probe",
+                                           "nightly", "quality"])
     ap.add_argument("--hold", type=float, default=20.0, help="preflight: seconds to keep receiving after the reconnect")
     ap.add_argument("--symbols")
     ap.add_argument("--symbols-file")
@@ -129,6 +130,9 @@ def main(argv=None):
 
     if a.cmd in ("history", "history-probe"):
         return _history(a, ap, home)
+
+    if a.cmd in ("nightly", "quality"):
+        return _nightly(a, ap, home)
 
     # record
     from .recorder import Recorder
@@ -224,6 +228,56 @@ def _history(a, ap, home):
     for sym, errs in failed.items():
         print("  %s: %s" % (sym, errs[0]))
     return 0 if total or skipped else 1
+
+
+def _nightly(a, ap, home):
+    """nightly: fetch the month's liquid100 members and the two indices up to --date, then check them (nightly.py).
+    quality: only the bhavcopy check, on what is stored (--symbols or every stored stock, --from .. --date)."""
+    from . import history as H
+    from . import instruments as I
+    from . import nightly as N
+    from . import quality as Q
+    store = Path(a.history_home) if a.history_home else H.DEFAULT_HOME
+    data_root = Path(a.data_root) if a.data_root else default_data_root()
+    if data_root is None:
+        ap.error("needs a readable --data-root (qdata)")
+    day = _dt.date.fromisoformat(a.date) if a.date else _today() - _dt.timedelta(days=1)
+    if a.cmd == "quality":
+        syms = [x.strip().upper() for x in (a.symbols or "").split(",") if x.strip()] or             sorted(p.stem for p in (store / "5min").glob("*.parquet") if not p.stem.startswith("NIFTY"))
+        start = _dt.date.fromisoformat(a.date_from) if a.date_from else day - _dt.timedelta(days=30)
+        r = Q.run(store, data_root, syms, start, day)
+        p = Q.write_report(store, r)
+        print("%d stock-days: %d ok, %d quarantined, %d truncated, %d without a bhavcopy; failed checks %s; report %s" % (
+            r["totals"]["days"], r["totals"]["ok"], r["totals"]["quarantined"], r["totals"]["truncated"],
+            r["totals"]["no_bhavcopy"], r["failed_checks"], p))
+        return 0
+    print("Kotak Neo nightly data run for %s (market data only). Only the ACCESS TOKEN is needed; nothing you type is "
+          "saved or shown." % day)
+    token = _ask("access token")
+    try:
+        client = H.Client(token)
+    except H.HistoryError as e:
+        print("refused: %s" % e)
+        return 1
+    del token
+    scrip = Path(a.scrip_file) if a.scrip_file else _latest_scrip_file(home)
+    if scrip is None:
+        try:
+            scrip = I.download(H.BASE_URL, client._token, "nse_cm", store / "instruments")
+        except Exception as e:
+            print("scrip master not available (%s): pass --scrip-file" % client._scrub(e))
+            return 1
+
+    def resolve(symbols):
+        refs, problems = I.resolve(scrip, symbols)
+        return [(r.symbol, r.key) for r in refs], problems
+
+    r = N.run(client, store, data_root, day, resolve)
+    t = r["totals"]
+    print("nightly %s: %d members, %d requests; %d stock-days checked, %d quarantined, %d truncated; daily candles %d of "
+          "%d match; %d fetch errors" % (day, r["members"], r["requests"], t["days"], t["quarantined"], t["truncated"],
+                                         r["daily_candles"]["ok"], r["daily_candles"]["days"], len(r["fetch_errors"])))
+    return 0 if not r["fetch_errors"] else 1
 
 
 def _preflight(a, ap, home):
