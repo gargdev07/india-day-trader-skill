@@ -260,6 +260,14 @@
   },
   {
    "records": {
+    "preregistration": 1
+   },
+   "revision_reruns": 0,
+   "strategy": "momentum_v2",
+   "trials": 0
+  },
+  {
+   "records": {
     "causality_audit": 1,
     "development": 1,
     "revision_development": 3
@@ -581,7 +589,7 @@
   "trend_pullback",
   "volatility_expansion"
  ],
- "last_record": "E00335",
+ "last_record": "E00336",
  "off_chain": [
   {
    "label": "news-aware filter variants (A is the baseline, already counted)",
@@ -595,7 +603,7 @@
   }
  ],
  "off_chain_trials": 125,
- "records": 335,
+ "records": 336,
  "strategy_families": 35,
  "strategy_keys_looked_at": 44,
  "total_trials": 265

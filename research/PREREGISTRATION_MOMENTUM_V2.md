@@ -1,14 +1,11 @@
 # Pre-registration: momentum v2, as a portfolio (fix plan B9)
 
-**Status: DRAFT, not frozen.** One thing is still open, decided by the user, not by a run: which protocol scores it,
-v22 if the user adopts it after B8, otherwise v21 (section "Gates").
+**Status: FROZEN, 18 Nov 2026.** Both open points were decided by the user before anything ran:
+- the cash holdout counts as **secondary** evidence (section "What has already been seen");
+- it is scored under **protocol v22** (section "Gates").
 
-Settled: the cash holdout counts as **secondary** evidence (the user's decision, 18 Nov 2026; section "What has already
-been seen").
-
-When the gates are settled, this file is committed and its SHA-256 recorded in `research/experiments.jsonl` as a
-`preregistration` record, **before** any code for it is run on market data. Any later change is a new pre-registration,
-not an edit.
+This file's SHA-256 is recorded in `research/experiments.jsonl` as a `preregistration` record, **before** any code for
+it is run on market data. Any later change is a new pre-registration, not an edit.
 
 ## Why
 
@@ -92,8 +89,23 @@ fix plan, reported three ways (trials, versions, families) as in `research/GATE_
 
 ## Gates
 
-**To be filled at freeze:** protocol v22's gates if the user adopts v22 after B8, otherwise protocol v21's, unchanged.
-Walk-forward and the holdout apply in either case. Whatever is chosen is written here before the file is committed.
+**Protocol v22** (`config/research/protocol.json`, locked in `research/protocol_lock.json`), the cross-sectional
+gates, unchanged:
+- **development:** at least 100 trades; average net R > 0; net profit factor ≥ 1.10;
+- **validation:** block-bootstrap lower 5 % > 0; average net R > 0 at costs × 2 and at 10 bps slippage; walk-forward
+  out-of-sample average net R > 0 and the base variant positive in at least 3 of 5 years; at least 70 % of the
+  family's 12 variants with average net R > 0; both universe halves positive; positive without the 5 best stocks.
+  PBO over the 12 variants is computed and **reported, not a gate** (these are new versions, registered after
+  2026-11-18);
+- **holdout (secondary, read once):** at least 20 trades; average net R > 0, and > 0 at costs × 1.5.
+
+**The unit of R.** These rules have no stop, so a trade's R is its net return divided by a fixed **10 % of its entry
+value** (1 R = a 10 % move). Every gate above is a sign or a ratio test, so this scale changes no pass or fail; it only
+makes the numbers comparable with the rest of the leaderboard. A **trade** is one name from its entry to its exit, so a
+name kept across rebalances is one trade.
+
+The deflated Sharpe ratio is reported beside the verdict, never as a gate (B8: at the measured spread of trial Sharpes
+it rejects every planted edge).
 
 ## Procedure
 

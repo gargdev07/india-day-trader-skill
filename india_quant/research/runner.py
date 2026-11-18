@@ -174,6 +174,26 @@ def pbo_rule(strategy, protocol):
     return "distribution" if h[0]["date"] > since else "single"
 
 
+def pbo_gated(strategy, protocol):
+    """Protocol v22: PBO is a validation gate only for strategy versions registered on or before pbo.gate_until (no
+    recorded verdict can move); a later version has it computed and reported, never as a reason to fail. Synthetic,
+    unregistered strategies keep the gate, as recorded in the calibration."""
+    until = protocol["pbo"].get("gate_until")
+    if not until:
+        return True
+    try:
+        h = registry.history(strategy.definition.id)
+    except Exception:
+        h = []
+    if not h:
+        return True
+    d = strategy.definition
+    mine = [x for x in h if str(x.get("version", "1")) == str(d.version)]
+    if not mine:
+        return False            # a version with no status entry yet is newer than every recorded one
+    return mine[0]["date"] <= until
+
+
 def section(kind, protocol):
     """The protocol parts a strategy kind is judged by: (gates, grids, stress, slippage_bps)."""
     if kind in ("futures", "options"):
@@ -477,12 +497,13 @@ def judge_validation(s, ds, protocol, grid):
         _check("parameter neighbours positive", ">= %.0f %%" % (g["sensitivity_positive_share_ge"] * 100),
                "%.0f %%" % (share * 100), share >= g["sensitivity_positive_share_ge"]),
         _check("PBO (CSCV)", ("<= %s" if pbo.get("rule") is None else "median of the evaluation set <= %s") % g["pbo_le"], pbo["pbo"],
-               pbo["pbo"] is not None and pbo["pbo"] <= g["pbo_le"]),
+               pbo["pbo"] is not None and pbo["pbo"] <= g["pbo_le"]) if pbo_gated(s, protocol) else
+        dict(_check("PBO (CSCV)", "reported only (protocol v22)", pbo["pbo"], True), gate=False),
         _check("NIFTY and BANKNIFTY" if derivative else "both universe halves", "avg net R > 0", halves,
                all((v or 0) > 0 for v in halves.values())),
         _check(wo_name, "avg net R > 0", wo, (wo or 0) > wo_gate),
     ]
-    verdict = "PASS" if all(c["pass"] for c in checks) else "FAIL"
+    verdict = "PASS" if all(c["pass"] for c in checks if c.get("gate", True)) else "FAIL"
     numbers = {"base": st, "bootstrap": bs, "stress_costs": s_cost, "stress_slippage": s_slip,
                "info_slippage_20bps": s_slip20, "walk_forward": {"chosen": chosen, "oos": wf, "base_by_year": folds},
                "sensitivity": sens, "pbo": pbo, "halves": halves, "top5_symbols": top5,

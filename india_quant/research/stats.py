@@ -270,3 +270,79 @@ def pbo_distribution(variant_trades, start, end, blocks=(6, 8, 10, 12, 14), offs
         return {"median": None, "share_le_030": None, "min": None, "max": None, "n": 0}
     return {"median": vals[len(vals) // 2], "share_le_030": round(sum(v <= 0.30 for v in vals) / len(vals), 3), "min": vals[0],
             "max": vals[-1], "n": len(vals)}
+
+
+# ---------------------------------------------------------------- the deflated Sharpe ratio (fix plan B8)
+
+EULER_GAMMA = 0.5772156649015329
+
+
+def _moments(xs):
+    n = len(xs)
+    m = sum(xs) / n
+    d = [x - m for x in xs]
+    var = sum(v * v for v in d) / (n - 1)
+    sd = math.sqrt(var)
+    if sd == 0:
+        return m, 0.0, 0.0, 3.0
+    m2 = sum(v * v for v in d) / n
+    skew = (sum(v ** 3 for v in d) / n) / m2 ** 1.5
+    kurt = (sum(v ** 4 for v in d) / n) / m2 ** 2
+    return m, sd, skew, kurt
+
+
+def expected_max_sharpe(n_trials, sr_variance):
+    """The Sharpe ratio the best of `n_trials` independent trials with no skill would show, given the variance of the
+    trials' Sharpe ratios (Bailey and Lopez de Prado 2014, eq. for SR_0). Same units as the trials' Sharpe ratios."""
+    from statistics import NormalDist
+    if n_trials < 2 or sr_variance <= 0:
+        return 0.0
+    z = NormalDist().inv_cdf
+    return math.sqrt(sr_variance) * ((1 - EULER_GAMMA) * z(1 - 1.0 / n_trials) +
+                                     EULER_GAMMA * z(1 - 1.0 / (n_trials * math.e)))
+
+
+def probabilistic_sharpe(sr, benchmark, n_obs, skew=0.0, kurt=3.0):
+    """P(true Sharpe > benchmark) given an observed per-observation Sharpe `sr` over n_obs observations with these
+    skewness and (non-excess) kurtosis (Bailey and Lopez de Prado 2012)."""
+    from statistics import NormalDist
+    if n_obs < 2:
+        return None
+    den = 1 - skew * sr + (kurt - 1) / 4.0 * sr * sr
+    if den <= 0:
+        return None
+    return NormalDist().cdf((sr - benchmark) * math.sqrt(n_obs - 1) / math.sqrt(den))
+
+
+def deflated_sharpe(returns, n_trials, sr_variance):
+    """The deflated Sharpe ratio of one strategy's returns (per trade: its net R), against the best of `n_trials` trials
+    with no skill (research/TRIALS.md counts them; `sr_variance` is the variance of the trials' per-trade Sharpe ratios).
+    -> {sr, sr0, dsr, trades, skew, kurtosis}: dsr is the probability that the true Sharpe exceeds what the best of that
+    many skill-less trials would show. Per-trade units throughout."""
+    xs = [float(x) for x in returns if x is not None]
+    if len(xs) < 3:
+        return {"sr": None, "sr0": None, "dsr": None, "trades": len(xs), "skew": None, "kurtosis": None}
+    m, sd, skew, kurt = _moments(xs)
+    sr = m / sd if sd else 0.0
+    sr0 = expected_max_sharpe(n_trials, sr_variance)
+    p = probabilistic_sharpe(sr, sr0, len(xs), skew, kurt)
+    return {"sr": round(sr, 5), "sr0": round(sr0, 5), "dsr": None if p is None else round(p, 5), "trades": len(xs),
+            "skew": round(skew, 4), "kurtosis": round(kurt, 4)}
+
+
+def monthly_r(trades, start, end):
+    """A fixed-risk account's monthly result: net R summed by the month a trade closed, every month from `start` to `end`
+    (a month with no trade counts as 0). The common frequency the deflated Sharpe compares trials on: per-trade Sharpe
+    ratios of strategies trading 100 and 14,000 times are not comparable."""
+    start, end = _d(start), _d(end)
+    months = []
+    y, m = start.year, start.month
+    while (y, m) <= (end.year, end.month):
+        months.append((y, m))
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    acc = dict.fromkeys(months, 0.0)
+    for t in trades:
+        d = _d(t.get("exit_date") or t["signal_date"])
+        if (d.year, d.month) in acc and t.get("r_net") is not None:
+            acc[(d.year, d.month)] += float(t["r_net"])
+    return [acc[k] for k in months]

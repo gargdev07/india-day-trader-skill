@@ -64,3 +64,34 @@ class WhoGetsWhichRule(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class V22PboGate(unittest.TestCase):
+    """Protocol v22 (fix plan B8): PBO is a gate only for versions registered on or before pbo.gate_until."""
+
+    def setUp(self):
+        self.protocol, _ = R.load_protocol()
+
+    def _s(self, sid, version):
+        return mock.Mock(definition=mock.Mock(id=sid, version=version))
+
+    def test_v22_is_locked_and_dates_the_change(self):
+        self.assertEqual(self.protocol["version"], "22")
+        self.assertEqual(self.protocol["pbo"]["gate_until"], "2026-11-18")
+        self.assertEqual(self.protocol["gates"]["validation"]["pbo_le"], 0.3)        # the threshold itself is unchanged
+
+    def test_recorded_versions_keep_the_gate_and_new_ones_report_it(self):
+        h = [{"date": "2026-11-01", "version": "1", "status": "RESEARCH"},
+             {"date": "2026-11-16", "version": "2", "status": "RESEARCH"},
+             {"date": "2026-11-20", "version": "3", "status": "RESEARCH"}]
+        with mock.patch.object(registry, "history", return_value=h):
+            self.assertTrue(R.pbo_gated(self._s("x", "1"), self.protocol))
+            self.assertTrue(R.pbo_gated(self._s("x", "2"), self.protocol))             # no recorded verdict can move
+            self.assertFalse(R.pbo_gated(self._s("x", "3"), self.protocol))
+            self.assertFalse(R.pbo_gated(self._s("x", "4"), self.protocol))            # not yet registered: newer
+        with mock.patch.object(registry, "history", return_value=[]):
+            self.assertTrue(R.pbo_gated(self._s("synthetic", "1"), self.protocol))     # as the calibration recorded
+
+    def test_without_gate_until_every_version_is_gated(self):
+        p = dict(self.protocol, pbo={k: v for k, v in self.protocol["pbo"].items() if k != "gate_until"})
+        self.assertTrue(R.pbo_gated(self._s("x", "9"), p))
