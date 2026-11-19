@@ -56,6 +56,11 @@ class RegistryCompleteness(unittest.TestCase):
                 self.assertIn(e["venue"], ("daily_shadow", "research_only"))                   # momentum v2: research only
                 self.assertEqual(e["timeframe"], "daily")
 
+    def test_every_fo_strategy_shows_the_research_only_policy(self):
+        fo = [e for e in R.catalog() if e["venue"] == "forward_tracker"]
+        self.assertTrue(fo)
+        self.assertTrue(all(e["gate"].startswith("RESEARCH ONLY (F&O policy, fix plan B21") for e in fo))
+
     def test_forward_tracker_lists_every_futures_and_options_version(self):
         from india_quant import config
         tracked = set()

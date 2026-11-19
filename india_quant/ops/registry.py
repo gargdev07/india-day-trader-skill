@@ -25,6 +25,9 @@ from . import homes
 
 VENUE = {"per_stock": "daily_shadow", "cross_sectional": "daily_shadow", "futures": "forward_tracker",
          "options": "forward_tracker", "intraday": "intraday_shadow"}
+FO_POLICY = ("RESEARCH ONLY (F&O policy, fix plan B21; docs/FUTURES.md, docs/OPTIONS.md): no F&O structure is traded "
+             "until capital >= 3 x Kotak's real margin for it (B15), its version passes the v22 gates and holdout, and "
+             "Kotak's backtesting tool agrees within 10 % of premium (B16). None holds today.")
 RETIRED = "retired"
 RESEARCH_ONLY = "research_only"          # fix plan B9: momentum v2 trades forward only once a family passes
 NOT_LIVE = (RETIRED, RESEARCH_ONLY)
@@ -76,8 +79,9 @@ def catalog():
                     "registry_status": status, "venue": venue, "cadence": CADENCE[venue],
                     "ledger_key": shadow_key(d) if venue == "daily_shadow" else (d.id if venue == "intraday_shadow" else key),
                     "retired": gone.get(d.id),
-                    "gate": "shadow only: activation gate refuses every paper order (status %s)" % status
-                            if status not in ("PAPER_APPROVED", "PAPER_ACTIVE") else "approved for paper"})
+                    "gate": FO_POLICY if venue == "forward_tracker" else
+                            ("shadow only: activation gate refuses every paper order (status %s)" % status
+                             if status not in ("PAPER_APPROVED", "PAPER_ACTIVE") else "approved for paper")})
     try:
         from ..intraday.runtime import load_intraday_config
         for s in load_intraday_config()["strategies"]:

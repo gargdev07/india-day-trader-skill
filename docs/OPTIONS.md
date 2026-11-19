@@ -15,6 +15,20 @@ python -m india_quant.options extract --root ../qdata       # validated fo days 
 python -m india_quant.research pipeline --root ../qdata     # adds the options strategies
 ```
 
+## Deployment policy (fix plan B21, 19 Nov 2026)
+
+F&O is **research and forward tracking only**. Results are reported in R per lot. No F&O structure trades in a paper
+book, and none can reach the broker, until **all three** hold for that structure:
+
+1. **Capital:** the account's capital is at least 3 x the structure's real margin, the SPAN plus exposure figure Kotak's
+   `check-margin` returns (fix plan B15), never the simulator's estimate.
+2. **Evidence:** the strategy version passes protocol v22's gates (v23 changed only grids) and its holdout.
+3. **Cross-check:** Kotak's own backtesting tool agrees with our gross P&L per trade to within 10 % of premium on the
+   five structures chosen for fix plan B16.
+
+Today none holds. B15 and B16 need the user's logged-in session. The dashboard shows every F&O strategy as "RESEARCH
+ONLY", with this reason.
+
 ## Scope: what this can and cannot test
 
 - **End-of-day only.** Fills come from the daily open and close of real listed
