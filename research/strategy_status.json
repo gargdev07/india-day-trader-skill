@@ -353,6 +353,13 @@
    "reason": "pre-registered (research/PREREGISTRATION_MOMENTUM_V2.md, E00336); implemented, not run",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-11-19",
+   "evidence": "research/reports/mom2_high52_v1_development.md",
+   "reason": "development stage PASS (E00339)",
+   "status": "BACKTESTED",
+   "version": "1"
   }
  ],
  "mom2_lowvol": [
@@ -361,6 +368,13 @@
    "evidence": "research/PREREGISTRATION_MOMENTUM_V2.md",
    "reason": "pre-registered (research/PREREGISTRATION_MOMENTUM_V2.md, E00336); implemented, not run",
    "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-19",
+   "evidence": "research/reports/mom2_lowvol_v1_development.md",
+   "reason": "development stage PASS (E00340)",
+   "status": "BACKTESTED",
    "version": "1"
   }
  ],
@@ -371,6 +385,13 @@
    "reason": "pre-registered (research/PREREGISTRATION_MOMENTUM_V2.md, E00336); implemented, not run",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-11-19",
+   "evidence": "research/reports/mom2_plain_v1_development.md",
+   "reason": "development stage PASS (E00338)",
+   "status": "BACKTESTED",
+   "version": "1"
   }
  ],
  "mom2_residual": [
@@ -379,6 +400,13 @@
    "evidence": "research/PREREGISTRATION_MOMENTUM_V2.md",
    "reason": "pre-registered (research/PREREGISTRATION_MOMENTUM_V2.md, E00336); implemented, not run",
    "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-19",
+   "evidence": "research/reports/mom2_residual_v1_development.md",
+   "reason": "development stage PASS (E00341)",
+   "status": "BACKTESTED",
    "version": "1"
   }
  ],
