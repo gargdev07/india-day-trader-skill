@@ -229,6 +229,50 @@
   },
   {
    "records": {
+    "development": 1,
+    "holdout": 1,
+    "holdout_opened": 1,
+    "validation": 1
+   },
+   "revision_reruns": 0,
+   "strategy": "mom2_high52@1",
+   "trials": 12
+  },
+  {
+   "records": {
+    "development": 1,
+    "holdout": 1,
+    "holdout_opened": 1,
+    "validation": 1
+   },
+   "revision_reruns": 0,
+   "strategy": "mom2_lowvol@1",
+   "trials": 12
+  },
+  {
+   "records": {
+    "development": 1,
+    "holdout": 1,
+    "holdout_opened": 1,
+    "validation": 1
+   },
+   "revision_reruns": 0,
+   "strategy": "mom2_plain@1",
+   "trials": 12
+  },
+  {
+   "records": {
+    "development": 1,
+    "holdout": 1,
+    "holdout_opened": 1,
+    "validation": 1
+   },
+   "revision_reruns": 0,
+   "strategy": "mom2_residual@1",
+   "trials": 12
+  },
+  {
+   "records": {
     "causality_audit": 1,
     "cost_reconciliation": 1,
     "fill_audit": 1,
@@ -551,7 +595,7 @@
    "trials": 0
   }
  ],
- "chain_trials": 140,
+ "chain_trials": 188,
  "families": [
   "breakout_20d",
   "bull_flag",
@@ -568,6 +612,10 @@
   "high52_trend",
   "low_volatility",
   "lowvol_momentum",
+  "mom2_high52",
+  "mom2_lowvol",
+  "mom2_plain",
+  "mom2_residual",
   "momentum_12_1",
   "opt_breakout_long_weekly",
   "opt_bull_put_spread",
@@ -589,7 +637,7 @@
   "trend_pullback",
   "volatility_expansion"
  ],
- "last_record": "E00337",
+ "last_record": "E00353",
  "off_chain": [
   {
    "label": "news-aware filter variants (A is the baseline, already counted)",
@@ -603,8 +651,8 @@
   }
  ],
  "off_chain_trials": 125,
- "records": 337,
- "strategy_families": 35,
- "strategy_keys_looked_at": 44,
- "total_trials": 265
+ "records": 353,
+ "strategy_families": 39,
+ "strategy_keys_looked_at": 48,
+ "total_trials": 313
 }

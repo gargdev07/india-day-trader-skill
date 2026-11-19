@@ -4,10 +4,9 @@ Built from research/experiments.jsonl (every run, hash-chained) and research/str
 
 | strategy | status | stage reached | trades | avg net R | profit factor | max DD (R) | validation | holdout | runs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| mom2_plain@1 | VALIDATION | validation | 326 | 1.2894 | 3.332 | 39.52 | PASS | - | 2 |
-| mom2_lowvol@1 | VALIDATION | validation | 346 | 1.0013 | 3.162 | 38.31 | PASS | - | 2 |
-| mom2_high52@1 | VALIDATION | validation | 708 | 0.2325 | 1.723 | 38.69 | PASS | - | 2 |
-| mom2_residual@1 | VALIDATION | validation | 855 | 0.1288 | 1.451 | 37.95 | PASS | - | 2 |
+| mom2_plain@1 | PAPER_APPROVED | holdout | 326 | 1.2894 | 3.332 | 39.52 | PASS | PASS | 4 |
+| mom2_lowvol@1 | PAPER_APPROVED | holdout | 346 | 1.0013 | 3.162 | 38.31 | PASS | PASS | 4 |
+| mom2_high52@1 | PAPER_APPROVED | holdout | 708 | 0.2325 | 1.723 | 38.69 | PASS | PASS | 4 |
 | gap_and_go | RESEARCH | - | - | - | - | - | - | - | 3 |
 | gap_and_go@1 | RESEARCH | not testable | - | - | - | - | - | - | 2 |
 | intraday_mean_reversion@1 | RESEARCH | not testable | - | - | - | - | - | - | 2 |
@@ -18,6 +17,7 @@ Built from research/experiments.jsonl (every run, hash-chained) and research/str
 | lowvol_momentum@1 | REJECTED | validation | 503 | 0.1619 | 1.482 | 24.63 | FAIL | - | 6 |
 | fut_turn_of_month@1 | REJECTED | validation | 114 | 0.1565 | 1.539 | 8.46 | FAIL | - | 13 |
 | trend_pullback@1 | REJECTED | validation | 311 | 0.1439 | 1.472 | 15.39 | FAIL | - | 16 |
+| mom2_residual@1 | REJECTED | holdout | 855 | 0.1288 | 1.451 | 37.95 | PASS | FAIL | 4 |
 | high52_trend@1 | REJECTED | development | 2849 | 0.1265 | 1.361 | 88.89 | - | - | 10 |
 | high52_trend@2 | REJECTED | validation | 2849 | 0.1265 | 1.361 | 88.89 | FAIL | - | 2 |
 | residual_momentum@1 | REJECTED | validation | 507 | 0.1223 | 1.398 | 20.03 | FAIL | - | 6 |

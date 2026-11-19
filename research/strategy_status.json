@@ -367,6 +367,20 @@
    "reason": "validation stage PASS (E00343)",
    "status": "VALIDATION",
    "version": "1"
+  },
+  {
+   "date": "2026-11-20",
+   "evidence": "research/reports/mom2_high52_v1_holdout.md",
+   "reason": "holdout PASS (E00349)",
+   "status": "PAPER_APPROVED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-20",
+   "evidence": "research/PREREGISTRATION_MOMENTUM_V2.md",
+   "reason": "holdout PASS (E00349) is SECONDARY evidence under the frozen pre-registration (E00336; the holdout year was seen by momentum_12_1@1): paper trading needs the forward paper test and the user's decision",
+   "status": "SUSPENDED",
+   "version": "1"
   }
  ],
  "mom2_lowvol": [
@@ -389,6 +403,20 @@
    "evidence": "research/reports/mom2_lowvol_v1_validation.md",
    "reason": "validation stage PASS (E00344)",
    "status": "VALIDATION",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-20",
+   "evidence": "research/reports/mom2_lowvol_v1_holdout.md",
+   "reason": "holdout PASS (E00351)",
+   "status": "PAPER_APPROVED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-20",
+   "evidence": "research/PREREGISTRATION_MOMENTUM_V2.md",
+   "reason": "holdout PASS (E00351) is SECONDARY evidence under the frozen pre-registration (E00336; the holdout year was seen by momentum_12_1@1): paper trading needs the forward paper test and the user's decision",
+   "status": "SUSPENDED",
    "version": "1"
   }
  ],
@@ -413,6 +441,20 @@
    "reason": "validation stage PASS (E00342)",
    "status": "VALIDATION",
    "version": "1"
+  },
+  {
+   "date": "2026-11-20",
+   "evidence": "research/reports/mom2_plain_v1_holdout.md",
+   "reason": "holdout PASS (E00347)",
+   "status": "PAPER_APPROVED",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-20",
+   "evidence": "research/PREREGISTRATION_MOMENTUM_V2.md",
+   "reason": "holdout PASS (E00347) is SECONDARY evidence under the frozen pre-registration (E00336; the holdout year was seen by momentum_12_1@1): paper trading needs the forward paper test and the user's decision",
+   "status": "SUSPENDED",
+   "version": "1"
   }
  ],
  "mom2_residual": [
@@ -435,6 +477,13 @@
    "evidence": "research/reports/mom2_residual_v1_validation.md",
    "reason": "validation stage PASS (E00345)",
    "status": "VALIDATION",
+   "version": "1"
+  },
+  {
+   "date": "2026-11-20",
+   "evidence": "research/reports/mom2_residual_v1_holdout.md",
+   "reason": "holdout FAIL (E00353)",
+   "status": "REJECTED",
    "version": "1"
   }
  ],
