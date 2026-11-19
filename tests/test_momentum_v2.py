@@ -118,3 +118,17 @@ class PeriodEnd(unittest.TestCase):
         t = sim.run_cross_sectional(strat(top=1), charts, cal, {"market_up": {d: True for d in cal}})[0]
         self.assertEqual(len(t), 1)
         self.assertEqual((t[0]["symbol"], t[0]["exit_why"], t[0]["exit_date"]), ("UP", "data ended", cal[-1]))
+
+
+class AccountReplay(unittest.TestCase):
+    def test_a_weighted_trade_without_a_stop_is_sized_to_its_weight(self):
+        from india_quant.research import portfolio as PF
+        cal = calendar(60)
+        t = {"n": 0, "symbol": "AAA", "entry_date": cal[1], "exit_date": cal[30], "signal_date": cal[0],
+             "entry": 100.0, "stop": None, "exit": 110.0, "risk": 10.0, "weight": 0.25}
+        lim = {"max_positions": None, "risk_per_trade_pct": 100.0, "max_position_pct": 100.0, "min_cash_buffer_pct": 0.0,
+               "max_order_value": None, "max_open_risk_pct": None, "max_gross_exposure_pct": None}
+        closes = {"AAA": ([d for d in cal], [100.0] * 60)}
+        r = PF.simulate([t], closes, cal, lim, capital=100000.0)
+        self.assertEqual(r["fills"][0]["shares"], 250)                         # 25 % of Rs 1,00,000 at Rs 100
+        self.assertEqual(r["fills"][0]["binding"], "weight")

@@ -108,8 +108,10 @@ def read_trades(path):
                              % (path, n + 1, r.get("segment")))
         out.append({"n": n, "symbol": r["symbol"], "entry_date": _d(r["entry_date"]), "exit_date": _d(r["exit_date"]),
                     "signal_date": _d(r["signal_date"]) if r.get("signal_date") else None,
-                    "entry": float(r["entry"]), "stop": float(r["stop"]), "exit": float(r["exit"]),
-                    "exit_why": r.get("exit_why", ""), "reason": r.get("reason", "")})
+                    "entry": float(r["entry"]), "stop": float(r["stop"]) if r.get("stop") not in (None, "") else None,
+                    "exit": float(r["exit"]), "exit_why": r.get("exit_why", ""), "reason": r.get("reason", ""),
+                    "risk": float(r["risk"]) if r.get("risk") not in (None, "") else None,
+                    "weight": float(r["weight"]) if r.get("weight") not in (None, "") else None})
     return out
 
 
@@ -193,7 +195,10 @@ def simulate(trades, closes, calendar, limits, capital=100000.0, schedule=None, 
         # 1. entries, in file order, sized on the previous close's equity
         for t in entries.get(d, []):
             why = None
-            risk_ps = t["entry"] - t["stop"]
+            weighted = t.get("stop") in (None, "") and t.get("weight") not in (None, "")
+            # momentum v2 (fix plan B9): no stop; 1 R is the nominal risk the trade carries, and the position is sized
+            # to its pre-registered weight of the account (equal or inverse volatility)
+            risk_ps = float(t["risk"]) if weighted else t["entry"] - t["stop"]
             open_risk = sum(p["risk"] for p in open_pos.values())
             gross = sum(p["shares"] * (mark(p["symbol"], d) or p["entry"]) for p in open_pos.values())
             if protection and t.get("signal_date") and t["signal_date"] < d:
@@ -220,6 +225,8 @@ def simulate(trades, closes, calendar, limits, capital=100000.0, schedule=None, 
                         "cash": (cash - eq * limits["min_cash_buffer_pct"] / 100.0) / (t["entry"] * 1.002)}
                 if limits["max_order_value"]:
                     caps["largest order"] = limits["max_order_value"] / t["entry"]
+                if weighted:
+                    caps["weight"] = eq * float(t["weight"]) / t["entry"]
                 if limits["max_open_risk_pct"] is not None:
                     caps["open-risk cap"] = (eq * limits["max_open_risk_pct"] / 100.0 - open_risk) / risk_ps
                 if limits["max_gross_exposure_pct"] is not None:
@@ -275,7 +282,10 @@ def _engine_size(t, risk_ps, L_, capital, cash, open_risk, gross, drawdown=0.0):
     share = L_.get("capital_share", 1.0)
     if L_.get("drawdown_pause_pct") and 100.0 * drawdown / capital > L_["drawdown_pause_pct"]:
         return 0, None, "sleeve paused at its drawdown limit (%s %%)" % L_["drawdown_pause_pct"]
-    shares = L.position_size(capital, t["entry"], t["stop"], L_, L_.get("max_order_qty"))
+    if t.get("stop") is None and t.get("weight") is not None:
+        shares = int(math.floor(capital * float(t["weight"]) / t["entry"]))    # momentum v2: sized to its weight
+    else:
+        shares = L.position_size(capital, t["entry"], t["stop"], L_, L_.get("max_order_qty"))
     if shares < 1:
         return 0, None, "no whole share fits (sizing)"
     value, risk = shares * t["entry"], shares * risk_ps
