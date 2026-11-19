@@ -99,6 +99,8 @@ class ExitPlan:
     max_bars: Optional[int] = None                       # time exit at the close of this many bars
     exit_fn: Optional[Callable[[int], bool]] = None      # True at bar j's close -> sell at bar j+1's open
     hard_exit_index: Optional[int] = None                # sell at this bar's open (rebalance)
+    stop_active: bool = True                             # False: no stop at all (momentum v2); stop_distance is R only
+    nominal_risk_pct: Optional[float] = None             # with stop_active False: 1 R = this share of the entry price
 
 
 class Strategy:

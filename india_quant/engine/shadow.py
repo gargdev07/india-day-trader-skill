@@ -96,6 +96,8 @@ def candidates():
     for key in registry.keys():
         impl = registry.REGISTRY[key]()
         d = impl.definition
+        if getattr(impl, "HOLD_WHILE_SELECTED", False):
+            continue        # momentum v2 (fix plan B9): no forward book until a family passes; its rules are not this loop's
         if d.kind in KINDS and d.timeframe == "daily":
             # EVERY version is evaluated (found 16 Nov 2026: one entry per id kept only the newest version, so a second
             # version silently replaced the first under the first's name). Version 1 keeps the bare id, the key its

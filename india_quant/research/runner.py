@@ -107,6 +107,10 @@ class Gated:
     def rebalance_dates(self, calendar):
         return self.inner.rebalance_dates(calendar)
 
+    @property
+    def HOLD_WHILE_SELECTED(self):          # momentum v2 (fix plan B9): kept names are one trade
+        return getattr(self.inner, "HOLD_WHILE_SELECTED", False)
+
     def select(self, d, snapshot, ctx):
         if not self._in(d):
             return []

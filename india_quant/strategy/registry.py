@@ -36,7 +36,8 @@ class RegistryError(ValueError):
 
 
 REGISTRY = {}
-for _cls in ALL + FUTURES + OPTIONS:
+from .momentum_v2 import MOMENTUM_V2  # noqa: E402  (fix plan B9)
+for _cls in ALL + FUTURES + OPTIONS + MOMENTUM_V2:
     _k = _cls.DEFINITION.key()
     if _k in REGISTRY:
         raise RegistryError("duplicate strategy %s" % _k)

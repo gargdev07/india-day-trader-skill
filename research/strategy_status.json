@@ -346,6 +346,42 @@
    "version": "1"
   }
  ],
+ "mom2_high52": [
+  {
+   "date": "2026-11-19",
+   "evidence": "research/PREREGISTRATION_MOMENTUM_V2.md",
+   "reason": "pre-registered (research/PREREGISTRATION_MOMENTUM_V2.md, E00336); implemented, not run",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "mom2_lowvol": [
+  {
+   "date": "2026-11-19",
+   "evidence": "research/PREREGISTRATION_MOMENTUM_V2.md",
+   "reason": "pre-registered (research/PREREGISTRATION_MOMENTUM_V2.md, E00336); implemented, not run",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "mom2_plain": [
+  {
+   "date": "2026-11-19",
+   "evidence": "research/PREREGISTRATION_MOMENTUM_V2.md",
+   "reason": "pre-registered (research/PREREGISTRATION_MOMENTUM_V2.md, E00336); implemented, not run",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
+ "mom2_residual": [
+  {
+   "date": "2026-11-19",
+   "evidence": "research/PREREGISTRATION_MOMENTUM_V2.md",
+   "reason": "pre-registered (research/PREREGISTRATION_MOMENTUM_V2.md, E00336); implemented, not run",
+   "status": "RESEARCH",
+   "version": "1"
+  }
+ ],
  "momentum_12_1": [
   {
    "date": "2026-11-01",

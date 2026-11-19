@@ -12,6 +12,7 @@ Sizing:    whole shares = min(max loss / risk, budget x position cap / entry) - 
 """
 
 import bisect
+import dataclasses
 import datetime as _dt
 from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
 
@@ -81,6 +82,10 @@ def run_daily(bars, i, plan, slip_bps=3.0, force_close=False):
     tick = tick_size(o0)
     stop = to_tick(o0 - plan.stop_distance, tick, ROUND_FLOOR)
     risk = entry - stop
+    if not plan.stop_active:
+        # no stop (momentum v2): the position is never stopped out; 1 R is a nominal share of the entry price
+        risk = entry * plan.nominal_risk_pct if plan.nominal_risk_pct else risk
+        stop = -1.0                                  # below any price: the stop branches below never fire
     if risk <= 0:
         return None
     target = to_tick(o0 + plan.target_r * (o0 - stop), tick, ROUND_HALF_UP) if plan.target_r else None
@@ -120,7 +125,7 @@ def run_daily(bars, i, plan, slip_bps=3.0, force_close=False):
         exit_px, why = bars[xi]["c"], "data ended"
     exit_px *= (1 - slip)
     return {"entry_index": e, "exit_index": xi, "entry_date": _date(bars[e]), "exit_date": _date(bars[xi]),
-            "entry": round(entry, 2), "stop": stop, "target": target, "risk": round(risk, 4),
+            "entry": round(entry, 2), "stop": stop if plan.stop_active else None, "target": target, "risk": round(risk, 4),
             "exit": round(exit_px, 2), "exit_why": why, "r": round((exit_px - entry) / risk, 4)}
 
 
@@ -244,6 +249,8 @@ def run_cross_sectional(strategy, charts, calendar, context=None, sizing=None, s
     days = {s: [_date(b) for b in bars] for s, bars in charts.items()}
     feats = {s: strategy.prepare(bars, context) for s, bars in charts.items()}
     dates = strategy.rebalance_dates(calendar)
+    if getattr(strategy, "HOLD_WHILE_SELECTED", False):
+        return _run_holding(strategy, charts, dates, idx, days, feats, context, sizing, slip_bps, force_end, skipped)
     trades, signals = [], []
     for k, d in enumerate(dates):
         snapshot = {s: (idx[s][d], charts[s], feats[s]) for s in charts if d in idx[s]}
@@ -258,7 +265,7 @@ def run_cross_sectional(strategy, charts, calendar, context=None, sizing=None, s
                 if hard >= len(days[s]):
                     hard = None               # no bar at or after it: the position runs until the data ends
             plan = strategy.exit_plan(i, charts[s], feats[s], context)
-            plan = type(plan)(plan.stop_distance, plan.target_r, plan.max_bars, plan.exit_fn, hard)
+            plan = dataclasses.replace(plan, hard_exit_index=hard)
             t = run_daily(charts[s], i, plan, slip_bps, s in force_end)
             if t is None:
                 continue
@@ -267,6 +274,46 @@ def run_cross_sectional(strategy, charts, calendar, context=None, sizing=None, s
                     skipped.append({"symbol": s, "signal_date": d, "reason": t.get("skip_reason")})
                 continue
             t.update(symbol=s, strategy=strategy.definition.key(), signal_date=d, reason=sig.reason)
+            trades.append(t)
+            signals.append(sig)
+    return trades, signals
+
+
+def _run_holding(strategy, charts, dates, idx, days, feats, context, sizing, slip_bps, force_end, skipped):
+    """Momentum v2 (fix plan B9): a name selected at rebalance k and still selected at k+1, k+2 ... is ONE trade, bought
+    at the open after rebalance k and sold at the open of the first rebalance that no longer selects it (or run to the
+    end of the data after the last rebalance)."""
+    picks = []
+    for d in dates:
+        snapshot = {s: (idx[s][d], charts[s], feats[s]) for s in charts if d in idx[s]}
+        picks.append({sig.instrument: sig for sig in strategy.select(d, snapshot, context)})
+    trades, signals = [], []
+    for k, chosen in enumerate(picks):
+        for s, sig in sorted(chosen.items()):
+            if k > 0 and s in picks[k - 1]:
+                continue                              # already held: the trade that began earlier continues
+            end = next((m for m in range(k + 1, len(dates)) if s not in picks[m]), None)
+            d = dates[k]
+            i = idx[s][d]
+            hard = None
+            if end is not None:
+                hard = bisect.bisect_left(days[s], dates[end])
+                if hard <= i + 1:
+                    continue                          # no bar before it is sold: the order lapses
+                if hard >= len(days[s]):
+                    hard = None
+            plan = dataclasses.replace(strategy.exit_plan(i, charts[s], feats[s], context), hard_exit_index=hard)
+            # a name still held when the period's data ends is closed at the last close ("data ended"): momentum v2
+            # holds for months, and dropping those trades would remove the longest-held names from every result
+            t = run_daily(charts[s], i, plan, slip_bps, s in force_end or hard is None)
+            if t is None:
+                continue
+            if not size_and_cost(t, sizing, bars=charts[s]):
+                if skipped is not None:
+                    skipped.append({"symbol": s, "signal_date": d, "reason": t.get("skip_reason")})
+                continue
+            t.update(symbol=s, strategy=strategy.definition.key(), signal_date=d, reason=sig.reason,
+                     weight=(sig.features or {}).get("weight"), rebalances_held=(end if end is not None else len(dates)) - k)
             trades.append(t)
             signals.append(sig)
     return trades, signals

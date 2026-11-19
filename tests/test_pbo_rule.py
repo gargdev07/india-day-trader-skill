@@ -40,7 +40,11 @@ class WhoGetsWhichRule(unittest.TestCase):
         self.protocol, _ = R.load_protocol()
 
     def test_every_existing_strategy_keeps_the_single_rule(self):
-        self.assertEqual({R.pbo_rule(registry.REGISTRY[k](), self.protocol) for k in registry.keys()}, {"single"})
+        rec = {k for k in registry.keys() if registry.history(k.split("@")[0])
+               and registry.history(k.split("@")[0])[0]["date"] <= self.protocol["pbo"]["distribution_from"]}
+        self.assertEqual({R.pbo_rule(registry.REGISTRY[k](), self.protocol) for k in rec}, {"single"})
+        for k in ("mom2_plain@1", "mom2_residual@1"):                  # registered 2026-11-19 (fix plan B9)
+            self.assertEqual(R.pbo_rule(registry.REGISTRY[k](), self.protocol), "distribution")
 
     def test_a_strategy_registered_later_gets_the_distribution(self):
         s = registry.get("momentum_12_1")
@@ -76,7 +80,7 @@ class V22PboGate(unittest.TestCase):
         return mock.Mock(definition=mock.Mock(id=sid, version=version))
 
     def test_v22_is_locked_and_dates_the_change(self):
-        self.assertEqual(self.protocol["version"], "22")
+        self.assertGreaterEqual(int(self.protocol["version"]), 22)
         self.assertEqual(self.protocol["pbo"]["gate_until"], "2026-11-18")
         self.assertEqual(self.protocol["gates"]["validation"]["pbo_le"], 0.3)        # the threshold itself is unchanged
 

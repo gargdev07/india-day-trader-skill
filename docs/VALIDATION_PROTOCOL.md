@@ -133,6 +133,7 @@ retried. Pass → PAPER_APPROVED (paper trading only), fail → REJECTED.
 | 8 to 18 | 2026-11-05 to 11-11 | see `config/research/protocol.json` `changes` |
 | 19 | 2026-11-13, before any forward run used it | forward period only: Nifty 50 and Nifty Bank closes (market filter, relative strength, futures basis) from NSE's F&O bhavcopy underlying price (`processed/index_eod.parquet`) instead of Yahoo, which lags NSE and leaves out special sessions. Identical to the paisa on the 581 / 580 shared sessions. Development and holdout keep the Yahoo history; no result, gate, grid, period, cost or strategy rule changes |
 | 20 to 21 | 2026-11-16 | see `config/research/protocol.json` `changes` |
+| 23 | 2026-11-19, before any run of them | validation grids for momentum v2's four families, the 12 variants its frozen pre-registration names; nothing else changes |
 | 22 | 2026-11-18, adopted by the user after B8, before any run under it | PBO reported, not a gate, for versions registered after 2026-11-18 (see "Why v22") |
 
 ### Why v22 (18 Nov 2026)

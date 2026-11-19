@@ -26,15 +26,19 @@ from . import homes
 VENUE = {"per_stock": "daily_shadow", "cross_sectional": "daily_shadow", "futures": "forward_tracker",
          "options": "forward_tracker", "intraday": "intraday_shadow"}
 RETIRED = "retired"
+RESEARCH_ONLY = "research_only"          # fix plan B9: momentum v2 trades forward only once a family passes
+NOT_LIVE = (RETIRED, RESEARCH_ONLY)
 CADENCE = {"daily_shadow": "once per session, after NSE end-of-day data is published (about 21:30 IST)",
            "forward_tracker": "once per session, in the 21:30 IST daily run",
            "intraday_shadow": "every completed 5-minute candle, 09:15-15:10 IST",
-           RETIRED: "not evaluated: retired from the books (fix plan B12)"}
+           RETIRED: "not evaluated: retired from the books (fix plan B12)",
+           RESEARCH_ONLY: "not evaluated live: the research runner only, until a family passes (fix plan B9)"}
 INTRADAY_CANDIDATES = ("intraday_orb", "intraday_orb_volume", "intraday_vwap_reclaim")
 DATA = {"daily_shadow": "NSE cash end-of-day (qdata/processed/cash_eq_adjusted.parquet), NSE index closes",
         "forward_tracker": "NSE F&O end-of-day (qdata/processed/futidx.parquet, optidx.parquet)",
         "intraday_shadow": "live Kotak Neo ticks -> 5-minute candles (market_feed/kotak)",
-        RETIRED: "none: not evaluated"}
+        RETIRED: "none: not evaluated",
+        RESEARCH_ONLY: "qdata, through the research runner (development, validation, holdout)"}
 
 
 def _warmup(impl):
@@ -58,7 +62,8 @@ def catalog():
     for key in SR.keys():
         impl = SR.REGISTRY[key]()
         d = impl.definition
-        venue = RETIRED if d.id in gone else VENUE[d.kind]
+        venue = RETIRED if d.id in gone else (RESEARCH_ONLY if getattr(impl, "HOLD_WHILE_SELECTED", False)
+                                              else VENUE[d.kind])
         try:
             status = SR.status(d.id)
         except Exception:
@@ -395,14 +400,18 @@ def collect(day=None, h=None):
     recs.update(_forward([e for e in cat if e["venue"] == "forward_tracker"], day, h))
     recs.update(_intraday([e for e in cat if e["venue"] == "intraday_shadow"], day, h))
     for e in cat:
+        if e["venue"] == RESEARCH_ONLY:
+            recs[e["key"]] = dict(_blank(e, day), reason="NOT EVALUATED, research only: momentum v2 trades forward only "
+                                                         "after a family passes (research/PREREGISTRATION_MOMENTUM_V2.md)")
         if e["venue"] == RETIRED:
             recs[e["key"]] = dict(_blank(e, day), reason="NOT EVALUATED, retired: %s" % e.get("retired"))
     rows = [recs[e["key"]] for e in cat]
     missing = [e["key"] for e in cat if e["key"] not in recs]
     assert not missing, missing                                   # every catalog entry has a record: nothing is skipped
     tot = {"strategies": len(rows), "evaluated": sum(1 for r in rows if r["evaluated"]),
-           "not_evaluated": sum(1 for r in rows if not r["evaluated"] and r["venue"] != RETIRED),
+           "not_evaluated": sum(1 for r in rows if not r["evaluated"] and r["venue"] not in NOT_LIVE),
            "retired": sum(1 for r in rows if r["venue"] == RETIRED),
+           "research_only": sum(1 for r in rows if r["venue"] == RESEARCH_ONLY),
            "signals": sum(r["signals"] for r in rows), "entries": sum(r["entries"] for r in rows),
            "exits": sum(r["exits"] for r in rows),
            "net_pnl": round(sum(r["net_pnl"] or 0 for r in rows), 2),
@@ -422,6 +431,6 @@ def write_audit(doc, h=None):
     publish_text(p, json.dumps(doc, indent=1, default=str))
     with open(d / "audit.jsonl", "a", encoding="utf-8") as fh:
         fh.write(json.dumps({"at": doc["generated_at"], "session": doc["session"], "totals": doc["totals"],
-                             "not_evaluated": {r["key"]: r["reason"] for r in doc["strategies"] if not r["evaluated"] and r["venue"] != RETIRED}},
+                             "not_evaluated": {r["key"]: r["reason"] for r in doc["strategies"] if not r["evaluated"] and r["venue"] not in NOT_LIVE}},
                             default=str) + "\n")
     return p

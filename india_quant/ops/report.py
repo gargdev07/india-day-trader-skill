@@ -56,7 +56,7 @@ def build(day, h=None):
                            "intraday_session_verdict": sess.get("verdict"),
                            "intraday_session_checks": checks if isinstance(checks, (dict, list)) else None},
         "missing_evaluations": {r["key"]: r["reason"] for r in audit["strategies"]
-                                if not r["evaluated"] and r["venue"] != "retired"},
+                                if not r["evaluated"] and r["venue"] not in ("retired", "research_only")},
         "intraday_evaluation_frequency": {r["key"]: r.get("frequency") for r in audit["strategies"] if r["venue"] == "intraday_shadow"},
         "news_decisions": _news(day, h),
         "code_freeze": _json(h["ops"] / ("code-%s.json" % day)),
@@ -95,8 +95,8 @@ def markdown(doc):
         from . import parity as PY
         L += PY.text(par["session"], par["rolling"])
     L += [
-         "**%d strategy versions: %d evaluated, %d not evaluated, %d retired.** Signals %d, hypothetical entries %d, exits %d, hypothetical net P&L Rs %s." % (
-             t["strategies"], t["evaluated"], t["not_evaluated"], t.get("retired", 0), t["signals"], t["entries"], t["exits"], t["net_pnl"]), ""]
+         "**%d strategy versions: %d evaluated, %d not evaluated, %d retired, %d research only.** Signals %d, hypothetical entries %d, exits %d, hypothetical net P&L Rs %s." % (
+             t["strategies"], t["evaluated"], t["not_evaluated"], t.get("retired", 0), t.get("research_only", 0), t["signals"], t["entries"], t["exits"], t["net_pnl"]), ""]
     names = {"daily_shadow": "Daily stock strategies (daily engine shadow book)",
              "forward_tracker": "Futures and options strategies (nightly forward tracker)",
              "intraday_shadow": "Intraday strategies (intraday shadow book, live Kotak feed)"}

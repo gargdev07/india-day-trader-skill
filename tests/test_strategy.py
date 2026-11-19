@@ -97,7 +97,7 @@ class Definitions(unittest.TestCase):
             versions.setdefault(sid, []).append(int(v))
         for sid, vs in versions.items():
             self.assertEqual(sorted(vs), list(range(1, len(vs) + 1)), sid)
-        self.assertEqual(len(versions), 38)
+        self.assertEqual(len(versions), 42)                      # + momentum v2 (fix plan B9)
         for k in R.keys():
             d = R.REGISTRY[k].DEFINITION
             self.assertTrue(d.hypothesis and d.source and d.entry and d.exit and d.stop, k)

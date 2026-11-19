@@ -37,12 +37,12 @@ class RegistryCompleteness(unittest.TestCase):
         for k in SR.keys():
             self.assertIn(k, keys)
         for e in cat:
-            self.assertIn(e["venue"], ("daily_shadow", "forward_tracker", "intraday_shadow", "retired"))
+            self.assertIn(e["venue"], ("daily_shadow", "forward_tracker", "intraday_shadow", "retired", "research_only"))
             if e["venue"] == "retired":                                 # fix plan B12: said why, never silent
                 self.assertIn("B12", e["retired"])
             for f in ("entry", "exit", "stop", "universe", "data_source", "cadence", "gate"):
                 self.assertTrue(e[f], (e["key"], f))
-        self.assertEqual(len({e["id"] for e in cat if e["version"] != "runtime"}), 38)
+        self.assertEqual(len({e["id"] for e in cat if e["version"] != "runtime"}), 42)      # + momentum v2 (B9)
 
     def test_venue_matches_what_the_rules_need(self):
         for e in R.catalog():
@@ -53,7 +53,8 @@ class RegistryCompleteness(unittest.TestCase):
                 self.assertIn(e["venue"], ("intraday_shadow", "retired"))
                 self.assertEqual(e["timeframe"], "5m")
             if e["kind"] in ("per_stock", "cross_sectional"):
-                self.assertEqual((e["venue"], e["timeframe"]), ("daily_shadow", "daily"))
+                self.assertIn(e["venue"], ("daily_shadow", "research_only"))                   # momentum v2: research only
+                self.assertEqual(e["timeframe"], "daily")
 
     def test_forward_tracker_lists_every_futures_and_options_version(self):
         from india_quant import config
@@ -67,7 +68,8 @@ class RegistryCompleteness(unittest.TestCase):
     def test_daily_shadow_evaluates_every_daily_cash_version(self):
         cands = ESH.candidates()
         want = {R.shadow_key(SR.REGISTRY[k]().definition) for k in SR.keys()
-                if SR.REGISTRY[k]().definition.kind in ("per_stock", "cross_sectional")}
+                if SR.REGISTRY[k]().definition.kind in ("per_stock", "cross_sectional")
+                and not getattr(SR.REGISTRY[k], "HOLD_WHILE_SELECTED", False)}
         self.assertEqual(set(cands), want)                              # no version silently replaced by a newer one
         self.assertEqual(cands["breakout_20d"].definition.version, "1")
         self.assertEqual(cands["breakout_20d@2"].definition.version, "2")
@@ -86,7 +88,8 @@ class RegistryCompleteness(unittest.TestCase):
         for r in doc["strategies"]:
             self.assertFalse(r["evaluated"])
             self.assertTrue(r["reason"] and "NOT EVALUATED" in r["reason"], r["key"])
-        self.assertEqual(doc["totals"]["not_evaluated"] + doc["totals"]["retired"], len(doc["strategies"]))
+        self.assertEqual(doc["totals"]["not_evaluated"] + doc["totals"]["retired"] + doc["totals"]["research_only"],
+                         len(doc["strategies"]))
 
     def test_report_covers_the_registry_and_separates_shadow_from_actual(self):
         h = empty_homes()
