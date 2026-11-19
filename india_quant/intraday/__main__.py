@@ -18,7 +18,9 @@
                             the journals `live` writes (run it beside `live`; no second login). Nothing is approved.
   telemetry [--home H]      the runtime's structured state (feed, ticks, candles, strategies, orders, fills, positions,
                             P&L, risk use, reconciliation, errors)
-  live [record options of python -m india_quant.broker.kotak]
+  live [--record-only] [record options of python -m india_quant.broker.kotak]
+                            --record-only (the supervisor's default, fix plan B17): record only; the main book runs as
+                            `follow`, a journal follower, beside the shadow book.
                             log in (hidden prompts, in this terminal), record Kotak market data AND paper-trade it: every
                             entry is journaled first, then fed to the runtime. A restart replays today's earlier journals
                             first, so nothing is duplicated. Orders are simulated by the paper broker; nothing is sent to
@@ -71,9 +73,9 @@ def _follow(a):
     _refuse_daily_home(home)
     feed_home = Path(a.feed_home) if a.feed_home else feed_default()
     day = _dt.date.fromisoformat(a.date) if a.date else _dt.datetime.now(cal.ist()).date()
-    stopped, why = SB.main_runtime_stopped(feed_home, day)
+    stopped, why = SB.main_book_followable(feed_home, day)
     if not stopped and not a.finish:
-        print("refused: the live recorder's paper runtime is not reported stopped (%s); two writers must never share "
+        print("refused: the live recorder still runs its own paper runtime (%s); two writers must never share "
               "%s" % (why, home))
         return 2
     until = None
@@ -277,10 +279,19 @@ def main(argv=None):
     from .. import calendar as cal
     from ..broker.kotak import __main__ as K
     from ..broker.kotak.recorder import Recorder
+    record_only = "--record-only" in rest
+    rest = [x for x in rest if x != "--record-only"]
     rec_args = K.record_arguments(rest)
     if rec_args is None:
         return 1
     session, refs, indices, until, today, universe = rec_args
+    if record_only:
+        # fix plan B17: the recorder only writes journals; every paper book is a journal follower (`follow`, `shadow`),
+        # so a book that crashes never touches the recording
+        print("recording only (no paper book in this process): the main book is `python -m india_quant.intraday follow`")
+        reason = Recorder(feed_home, session, refs, mode="scrips", indices=indices, until=until, universe=universe).run()
+        print("stopped: %s" % reason)
+        return 0 if not reason.startswith("auth") else 1
     from .runtime import nse_sectors
     master = InstrumentMaster(symbols={r.key: r.symbol for r in refs if r.symbol}, sectors=nse_sectors())
     master.add_meta({"indices": [{"key": i.key, "symbol": i.symbol} for i in indices]})

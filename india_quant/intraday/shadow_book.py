@@ -161,6 +161,19 @@ def main_runtime_stopped(feed_home, day):
     return True, lines[-1]
 
 
+def main_book_followable(feed_home, day):
+    """May a journal follower own the MAIN book now? Fix plan B17: yes when the live recorder records only
+    (status.json paper_runtime "none", the supervisor's default), or when its own runtime reported itself stopped.
+    -> (bool, detail). One writer per ledger: never while a recorder still runs its own book."""
+    try:
+        status = json.loads((Path(feed_home) / day.isoformat() / "status.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        status = {}
+    if status.get("paper_runtime") == "none":
+        return True, "the recorder records only (fix plan B17)"
+    return main_runtime_stopped(feed_home, day)
+
+
 def run(home, feed_home, day, until=None, news_gate=None, poll_seconds=2.0, sleep=time.sleep, clock=None, once=False,
         data_root=DATA_ROOT, main=False):
     """Follow the day's journals into the shadow runtime until `until` (IST datetime). -> the final telemetry.

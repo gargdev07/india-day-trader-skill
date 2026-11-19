@@ -111,7 +111,8 @@ class Recorder:
                "written": _dt.datetime.fromtimestamp(self.clock_ns() / 1e9, cal.ist()).isoformat(timespec="seconds"),
                "connected": bool(self.feed and self.feed.connected), "reconnects": self.feed.reconnects if self.feed else 0,
                "subscriptions": len(self.feed.wanted) if self.feed else 0, "dividers": self.feed.dividers if self.feed else {},
-               "stats": self.stats, "runtime_failed": self.sink_failed}
+               "stats": self.stats, "runtime_failed": self.sink_failed,
+               "paper_runtime": "inside" if self.sink is not None else "none"}   # fix plan B17: "none" = recorder only
         try:
             publish_text(self.journal.dir / "status.json", json.dumps(doc, indent=1, default=str))
             self.stats.pop("status_write_error", None)

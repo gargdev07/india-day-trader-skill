@@ -319,7 +319,7 @@ class Supervisor:
         return False
 
     def commands(self):
-        live = ["-m", "india_quant.intraday", "live", "--index", self.index, "--until", self.until_text]
+        live = ["-m", "india_quant.intraday", "live", "--record-only", "--index", self.index, "--until", self.until_text]
         live += ["--top", str(self.top)] if self.top else ["--symbols", self.symbols]
         return {"news": ["-m", "india_quant.news", "run", "--until", self.until_text],
                 "live": live,
@@ -417,9 +417,11 @@ class Supervisor:
     def _iteration(self, day, now):
         done = {name: self.ensure(name, day, now) for name in ("daily", "news", "live", "shadow")}
         from ..intraday import shadow_book as SB
-        stopped, why = SB.main_runtime_stopped(self.h["feed"], day)
+        stopped, why = SB.main_book_followable(self.h["feed"], day)
         if stopped:
-            if not self._running("main_follow"):
+            # fix plan B17: with a record-only recorder the main book is ALWAYS a follower; a follower that dies is
+            # restarted by ensure() and catches up from the journal (the ledger refuses what it already has)
+            if not self._running("main_follow") and "records only" not in why:
                 self.event("warning", "the main paper book stopped inside the recorder (%s): starting it as a journal "
                                       "follower" % why[:200])
             done["main_follow"] = self.ensure("main_follow", day, now)
