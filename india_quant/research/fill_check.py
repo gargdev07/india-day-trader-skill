@@ -88,7 +88,10 @@ def audit(trades, ds, kind, slip_bps):
         elif raw is not None and abs(raw - want) > tol:
             bad(t, "exit price breaks its rule", why=why, exit_before_slippage=round(raw, 4), rule_price=want)
         o = t["entry"] if x == e else b["o"]
-        past = (lambda p: p <= stop) if s > 0 else (lambda p: p >= stop)
+        if stop is None:                               # no stop at all (momentum v2): no stop rule to break
+            past = lambda p: False                     # noqa: E731
+        else:
+            past = (lambda p: p <= stop) if s > 0 else (lambda p: p >= stop)
         if why == "stop" and past(o):
             bad(t, "stop filled at the stop though the open was already through it", open=b["o"], stop=stop)
         if why == "stop (gap)" and not past(b["o"]):
