@@ -132,3 +132,26 @@ class AccountReplay(unittest.TestCase):
         r = PF.simulate([t], closes, cal, lim, capital=100000.0)
         self.assertEqual(r["fills"][0]["shares"], 250)                         # 25 % of Rs 1,00,000 at Rs 100
         self.assertEqual(r["fills"][0]["binding"], "weight")
+
+
+class Forward(unittest.TestCase):
+    def test_the_forward_test_tracks_only_the_families_that_passed_and_approves_nothing(self):
+        from india_quant.research import mom2_forward as MF
+        self.assertEqual(MF.FAMILIES, ("mom2_plain", "mom2_high52", "mom2_lowvol"))
+        doc = {"generated": "x", "forward_from": "2026-11-02", "data_to": "2026-11-17", "protocol": "23",
+               "families": {"mom2_plain": {"status": "SUSPENDED", "trades": 1, "closed": 0, "open": 1,
+                                           "avg_r_net_marked": 0.1, "closed_avg_r_net": None,
+                                           "holdings": [{"symbol": "AAA", "since": "2026-11-03", "entry": 1, "mark": 1.01,
+                                                         "r_net_marked": 0.1, "weight": 0.0667}]}}}
+        text = MF.render(doc)
+        self.assertIn("Nothing here approves a strategy", text)
+        self.assertIn("| AAA |", text)
+
+
+class SplitCheck(unittest.TestCase):
+    def test_an_exact_one_for_five_split_is_undone(self):
+        from india_quant.research import portfolio as PF
+        xs = [(dt.date(2022, 8, 10), 198.93), (dt.date(2022, 8, 11), 39.79), (dt.date(2022, 8, 12), 40.0)]
+        out, splits = PF.undo_splits(xs)
+        self.assertEqual(len(splits), 1)
+        self.assertAlmostEqual(out[dt.date(2022, 8, 10)], 198.93 * 39.79 / 198.93, places=4)

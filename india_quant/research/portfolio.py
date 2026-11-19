@@ -141,19 +141,22 @@ def nifty_index(start, end, data_root=QDATA):
     return {r["d"]: r["c"] for r in rows if start <= r["d"] <= end}
 
 
-def niftybees(start, end, data_root=QDATA):
-    """{date: NIFTYBEES close}, with any unadjusted split (a one-session move beyond 5x either way) undone."""
+def niftybees(start, end, data_root=QDATA, symbol="NIFTYBEES"):
+    """{date: NIFTYBEES close} (or another ETF's), with any unadjusted split (a one-session move beyond 5x either way)
+    undone."""
     import pyarrow.parquet as pq
     t = pq.read_table(Path(data_root) / "processed" / "cash_eq_adjusted.parquet", columns=["date", "symbol", "close"],
-                      filters=[("symbol", "=", "NIFTYBEES")]).to_pydict()
+                      filters=[("symbol", "=", symbol)]).to_pydict()
     out, splits = undo_splits(sorted((d, float(c)) for d, c in zip(t["date"], t["close"]) if c))
     return {d: c for d, c in out.items() if start <= d <= end}, splits
 
 
 def undo_splits(xs):
     """[(date, close)] sorted -> ({date: close in the latest units}, [(split date, move)]): a one-session move beyond
-    5x either way is a split the data did not adjust, so every earlier price is restated in today's units."""
-    splits = [(b[0], b[1] / a[1]) for a, b in zip(xs, xs[1:]) if b[1] / a[1] < 0.2 or b[1] / a[1] > 5.0]
+    4x either way is a split the data did not adjust, so every earlier price is restated in today's units."""
+    # 4x either way (found 20 Nov 2026: MOMOMENTUM's 1:5 split of 11 Aug 2022 is a move of exactly 0.2, which a strict
+    # "beyond 5x" test missed); no index fund moves 75 % in one session
+    splits = [(b[0], b[1] / a[1]) for a, b in zip(xs, xs[1:]) if b[1] / a[1] <= 0.25 or b[1] / a[1] >= 4.0]
     out = {}
     for d, c in xs:
         for d_split, move in splits:
@@ -429,6 +432,11 @@ def load_benchmarks(start, end, data_root=QDATA):
     except Exception as e:
         out["NIFTYBEES"] = {}
         print("warning: no NIFTYBEES: %s" % e, file=sys.stderr)
+    try:   # Nifty200 Momentum 30 (Motilal Oswal ETF), listed 17 Feb 2022: compared only where it traded (fix plan B9)
+        out["MOMOMENTUM (Nifty200 Momentum 30 ETF)"] = niftybees(start, end, data_root, "MOMOMENTUM")[0]
+    except Exception as e:
+        out["MOMOMENTUM (Nifty200 Momentum 30 ETF)"] = {}
+        print("warning: no MOMOMENTUM: %s" % e, file=sys.stderr)
     return out
 
 

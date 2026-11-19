@@ -33,8 +33,25 @@ entry value, so +1.0 R is a +10 % trade.
   matters.
 - **Seen before:** the earlier momentum family's results, and the holdout year's market. The variants were fixed in
   advance and not tuned.
+- **On one Rs 1 lakh account** (fix plan B1, protocol sizing, each name at its weight, Zerodha costs; 20 Nov):
+
+  | family | period | CAGR | max drawdown | Sharpe | NIFTYBEES | MOMOMENTUM ETF (from Feb 2022) |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | plain | development | 41.9 % | 38.0 % | 1.46 | 19.6 % | 13.7 % |
+  | plain | holdout | 60.3 % | 13.9 % | 2.26 | -9.4 % | -9.7 % |
+  | high52 | development | 19.9 % | 29.2 % | 1.14 | 19.6 % | 13.7 % |
+  | high52 | holdout | 9.0 % | 14.0 % | 0.63 | -9.4 % | -9.7 % |
+  | lowvol | development | 38.6 % | 34.9 % | 1.55 | 19.6 % | 13.7 % |
+  | lowvol | holdout | 54.0 % | 15.3 % | 2.19 | -9.4 % | -9.7 % |
+
+  - The MOMOMENTUM figure first came out at -26 %. The ETF's 1:5 split of 11 Aug 2022 was a move of exactly 0.2,
+    which the split check (strictly beyond 5x) missed. The check is now 4x either way.
+  - **Concentration:** one holding, CUPID (Rs 49 to Rs 324 across the holdout, a real move in NSE's adjusted series,
+    split of 9 Mar 2026 adjusted), is +55.8 R of plain's 64 holdout trades. Without it, plain's holdout average is
+    about +0.57 R instead of +1.43 R.
+- **Forward paper test:** `python -m india_quant.research.mom2_forward` replays the forward period (from 2 Nov 2026)
+  for the three, writes `research/MOMENTUM_V2_FORWARD.md`, and is re-run after each nightly data run. The first run
+  covers 2–17 Nov: 14-15 holdings each, all still open.
 - **Not yet done:**
-  - the account-level replay (fix plan B1: CAGR, drawdown, against NIFTYBEES and the MOMOMENTUM ETF), which now
-    supports these weights;
-  - a forward paper book for monthly portfolios. The daily shadow book's loop has per-name stops and monthly round
-    trips, so these families are kept out of it. The first forward rebalance would be 1 Dec 2026.
+  - enough forward months to judge. The next rebalance is 1 Dec 2026, and qdata's nightly run must be running for
+    the tracker to advance (qdata is complete only through 17 Nov).
