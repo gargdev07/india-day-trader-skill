@@ -5,8 +5,9 @@
 # It opens:
 #   1. the dashboard          http://127.0.0.1:8765   (python -m india_quant.ops dashboard)
 #   2. the session supervisor python -m india_quant.ops session
-#      The supervisor starts and watches every service: the news service, the live Kotak feed with the main paper book,
-#      the intraday shadow book (7 intraday strategies) and, only if it is not running, the daily engine.
+#      The supervisor starts and watches every service: the news service, the live Kotak feed (it only records, fix plan
+#      B17), the main paper book and the intraday shadow book (gap_and_go and the intraday_orb probe, fix plan B12) as
+#      journal followers, restarted if they stop, and, only if it is not running, the daily engine.
 #      It opens ONE more window that asks for the Kotak login (hidden prompts). Type the credentials THERE before 09:15.
 # The same can be done from the dashboard's START SESSION button. Paper only: nothing can send an order to Kotak.
 
