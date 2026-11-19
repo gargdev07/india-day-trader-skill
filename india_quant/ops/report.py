@@ -61,7 +61,19 @@ def build(day, h=None):
         "news_decisions": _news(day, h),
         "code_freeze": _json(h["ops"] / ("code-%s.json" % day)),
         "supervisor_warnings": events[-200:],
+        "parity": _parity(day, h),
     }
+
+
+def _parity(day, h):
+    """Fix plan B20: the session's backtest-to-live parity, stored under <ops>/parity, with 20-session rolling figures."""
+    from . import parity as PY
+    try:
+        doc = PY.session(day, {"main": h["intraday"], "shadow": h["intraday_shadow"]}, data_root=h["data"])
+        PY.save(h["ops"], doc)
+        return {"session": doc, "rolling": PY.rolling(h["ops"], day)}
+    except Exception as e:                       # the report is still written; the failure is shown, not hidden
+        return {"error": "%s: %s" % (type(e).__name__, e)}
 
 
 def _news(day, h):
@@ -75,7 +87,14 @@ def _news(day, h):
 def markdown(doc):
     t = doc["totals"]
     L = ["# INDIA QUANT session report: %s" % doc["session"], "",
-         "Generated %s. Every figure comes from a ledger, a report or telemetry written by the engine itself." % doc["generated_at"], "",
+         "Generated %s. Every figure comes from a ledger, a report or telemetry written by the engine itself." % doc["generated_at"], ""]
+    par = doc.get("parity") or {}
+    if par.get("error"):
+        L += ["## Parity: backtest against the paper books (fix plan B20)", "", "**Parity not computed:** %s" % par["error"], ""]
+    elif par:
+        from . import parity as PY
+        L += PY.text(par["session"], par["rolling"])
+    L += [
          "**%d strategy versions: %d evaluated, %d not evaluated, %d retired.** Signals %d, hypothetical entries %d, exits %d, hypothetical net P&L Rs %s." % (
              t["strategies"], t["evaluated"], t["not_evaluated"], t.get("retired", 0), t["signals"], t["entries"], t["exits"], t["net_pnl"]), ""]
     names = {"daily_shadow": "Daily stock strategies (daily engine shadow book)",

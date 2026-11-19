@@ -12,7 +12,8 @@ from . import homes
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m india_quant.ops")
-    ap.add_argument("cmd", choices=["registry", "session", "dashboard", "report", "simulate", "status", "verify", "freeze"])
+    ap.add_argument("cmd", choices=["registry", "session", "dashboard", "report", "simulate", "status", "verify", "freeze",
+                                           "parity"])
     ap.add_argument("--date")
     ap.add_argument("--until", default="15:40")
     ap.add_argument("--symbols")
@@ -66,6 +67,17 @@ def main(argv=None):
     if a.cmd == "report":
         from . import report as RP
         p = RP.write(day)
+        print("written: %s" % p)
+        return 0
+
+    if a.cmd == "parity":
+        from . import homes as _homes
+        from . import parity as PY
+        h = _homes()
+        doc = PY.session(day, {"main": h["intraday"], "shadow": h["intraday_shadow"]}, data_root=h["data"])
+        p = PY.save(h["ops"], doc)
+        for line in PY.text(doc, PY.rolling(h["ops"], day)):
+            print(line)
         print("written: %s" % p)
         return 0
 
