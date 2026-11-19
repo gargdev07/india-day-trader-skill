@@ -100,7 +100,7 @@ class Registered(unittest.TestCase):
             v = RN.variants_for(s, protocol["grids"][sid])
             self.assertEqual(len(v), 12)
             self.assertFalse(RN.pbo_gated(s, protocol))                        # registered after v22's date: reported
-            self.assertEqual(registry.status(sid), "RESEARCH")
+            self.assertIn(registry.status(sid), ("SUSPENDED", "REJECTED"))     # 20 Nov: holdout pass (secondary) / fail
 
     def test_the_daily_shadow_book_does_not_trade_them(self):
         from india_quant.engine import shadow as SH
