@@ -4,10 +4,10 @@ Built from research/experiments.jsonl (every run, hash-chained) and research/str
 
 | strategy | status | stage reached | trades | avg net R | profit factor | max DD (R) | validation | holdout | runs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| mom2_plain@1 | BACKTESTED | development | 326 | 1.2894 | 3.332 | 39.52 | - | - | 1 |
-| mom2_lowvol@1 | BACKTESTED | development | 346 | 1.0013 | 3.162 | 38.31 | - | - | 1 |
-| mom2_high52@1 | BACKTESTED | development | 708 | 0.2325 | 1.723 | 38.69 | - | - | 1 |
-| mom2_residual@1 | BACKTESTED | development | 855 | 0.1288 | 1.451 | 37.95 | - | - | 1 |
+| mom2_plain@1 | VALIDATION | validation | 326 | 1.2894 | 3.332 | 39.52 | PASS | - | 2 |
+| mom2_lowvol@1 | VALIDATION | validation | 346 | 1.0013 | 3.162 | 38.31 | PASS | - | 2 |
+| mom2_high52@1 | VALIDATION | validation | 708 | 0.2325 | 1.723 | 38.69 | PASS | - | 2 |
+| mom2_residual@1 | VALIDATION | validation | 855 | 0.1288 | 1.451 | 37.95 | PASS | - | 2 |
 | gap_and_go | RESEARCH | - | - | - | - | - | - | - | 3 |
 | gap_and_go@1 | RESEARCH | not testable | - | - | - | - | - | - | 2 |
 | intraday_mean_reversion@1 | RESEARCH | not testable | - | - | - | - | - | - | 2 |
