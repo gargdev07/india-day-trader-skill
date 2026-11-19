@@ -52,10 +52,17 @@ class Store(unittest.TestCase):
             V.remove(target)
         self.assertIsNone(V.load(target))
 
-    def test_setup_refuses_a_missing_item_and_stores_nothing(self):
+    def test_setup_refuses_a_missing_item_or_a_six_digit_code_and_stores_nothing(self):
         answers = iter(["tok", "", "ucc", "mpin", RFC_SECRET])
-        with self.assertRaises(V.VaultError):
-            V.setup(ask=lambda label: next(answers))
+        self.assertEqual(V.setup(ask=lambda label: next(answers)), 1)
+        answers = iter(["tok", "9999999999", "ucc", "mpin", "287082"])
+        self.assertEqual(V.setup(ask=lambda label: next(answers)), 1)
+
+    def test_the_key_is_accepted_spaced_lower_case_or_as_the_qr_text(self):
+        spaced = " ".join(RFC_SECRET[i:i + 4] for i in range(0, len(RFC_SECRET), 4)).lower()
+        uri = "otpauth://totp/Kotak:X?secret=%s&issuer=Kotak" % RFC_SECRET
+        for form in (spaced, uri):
+            self.assertEqual(V.totp(form, 59), "287082")
 
 
 class NoOrderPath(unittest.TestCase):

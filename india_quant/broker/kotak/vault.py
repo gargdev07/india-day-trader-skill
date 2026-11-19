@@ -42,7 +42,14 @@ class VaultError(RuntimeError):
 # ---------------------------------------------------------------- TOTP (RFC 6238: HMAC-SHA1, 30 s, 6 digits)
 
 def _key(secret):
-    s = "".join(str(secret).split()).upper()
+    s = str(secret).strip()
+    if s.lower().startswith("otpauth://"):          # the QR code's text, pasted whole: take its secret= part
+        import urllib.parse
+        s = (urllib.parse.parse_qs(urllib.parse.urlparse(s).query).get("secret") or [""])[0]
+    s = "".join(s.split()).replace("-", "").upper()
+    if s.isdigit():
+        raise VaultError("that is a 6-digit CODE, not the secret key: the key is letters A-Z and digits 2-7 "
+                         "(16-32 characters), shown when the authenticator is set up")
     s += "=" * (-len(s) % 8)
     try:
         return base64.b32decode(s)
@@ -137,8 +144,14 @@ def setup(ask=None):
           "this Windows user. Nothing is printed or written anywhere else.")
     items = {k: ask(label).strip() for k, label in FIELDS}
     if not all(items.values()):
-        raise VaultError("every item is needed; nothing was stored")
-    totp(items["totp_secret"])                       # a bad key is refused here, before anything is stored
+        print("refused: every item is needed. NOTHING was stored; run it again.")
+        return 1
+    try:
+        totp(items["totp_secret"])                   # a bad key is refused here, before anything is stored
+    except VaultError as e:
+        print("refused: %s. NOTHING was stored; run it again." % e)
+        return 1
     save(items)
     del items
     print("stored. Check it once with: python -m india_quant.broker.kotak autologin-test")
+    return 0

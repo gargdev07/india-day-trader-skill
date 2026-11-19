@@ -152,8 +152,7 @@ def main(argv=None):
         from . import vault as V
         from .session import KotakLoginError, KotakSession
         if a.cmd == "autologin-setup":
-            V.setup()
-            return 0
+            return V.setup()
         if a.cmd == "autologin-remove":
             print("removed" if V.remove() else "nothing was stored")
             return 0
