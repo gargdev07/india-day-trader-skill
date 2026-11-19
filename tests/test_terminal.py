@@ -133,7 +133,7 @@ class ApiAgreesWithTheLedger(unittest.TestCase):
 
     def test_strategy_detail_for_every_catalog_entry(self):
         rows = A.research(self.h)["strategies"]
-        self.assertEqual(len(rows), 47)
+        self.assertEqual(len(rows), 51)                                    # + momentum v2 (fix plan B9)
         for e in R.catalog():
             d = A.strategy(e["key"], FX.DAY, self.h)
             self.assertEqual(d["entry"]["key"], e["key"])
