@@ -1,0 +1,5 @@
+{
+ "note": "Alerts that wake a human (fix plan B19, india_quant/ops/alerts.py). toast: a Windows desktop notification on this computer. ntfy_topic: set it to a long random topic name of your own and install the free ntfy app on your phone, subscribed to the same topic, to get the alerts as phone pushes (https://ntfy.sh, no account). Only the alert's short text is sent.",
+ "toast": true,
+ "ntfy_topic": null
+}

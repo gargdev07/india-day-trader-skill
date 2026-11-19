@@ -355,6 +355,25 @@ class Supervisor:
             self.event("info", "started %s" % name, service=name, pid=getattr(self.children[name], "pid", None))
         return "started"
 
+    def _alerts(self, a, now, day):
+        """Fix plan B19: wake a human (ops/alerts.py). Never fatal: an alert that cannot be sent is logged."""
+        try:
+            from . import alerts as AL
+            if getattr(self, "alerter", None) is None:
+                self.alerter = AL.Alerter(self.h["ops"])
+            due = None
+            for k in range(1, 15):
+                d = day - _dt.timedelta(days=k)
+                if cal.session(d) is not None:
+                    due = d
+                    break
+            fired = self.alerter.check(AL.conditions(a, now, self.h, last_nightly=AL.last_nightly_session(self.h["data"]),
+                                                     nightly_due=due))
+            for k in fired:
+                self.event("warning", "ALERT sent: %s" % k)
+        except Exception as e:
+            self.event("warning", "alert check failed: %s" % e)
+
     def _freeze(self, when):
         """The code-freeze check (ops/freeze.py), recorded. Never fatal: a session is not stopped for it."""
         try:
@@ -432,6 +451,7 @@ class Supervisor:
             done["main_follow"] = "stopped"
         a = assess(now, self.h, self.prev)
         self.prev = a
+        self._alerts(a, now, day)
         if a["state"] != self.last_state:
             self.event("info" if a["ready"] else "warning", "state %s -> %s" % (self.last_state, a["state"]),
                        reasons=a["reasons"][:6])

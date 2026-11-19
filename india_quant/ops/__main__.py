@@ -13,7 +13,7 @@ from . import homes
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m india_quant.ops")
     ap.add_argument("cmd", choices=["registry", "session", "dashboard", "report", "simulate", "status", "verify", "freeze",
-                                           "parity"])
+                                           "parity", "alert-drill"])
     ap.add_argument("--date")
     ap.add_argument("--until", default="15:40")
     ap.add_argument("--symbols")
@@ -68,6 +68,13 @@ def main(argv=None):
         from . import report as RP
         p = RP.write(day)
         print("written: %s" % p)
+        return 0
+
+    if a.cmd == "alert-drill":
+        from . import alerts as AL
+        from . import homes as _homes
+        r = AL.drill(_homes()["ops"])
+        print(json.dumps(r, indent=1))
         return 0
 
     if a.cmd == "parity":
