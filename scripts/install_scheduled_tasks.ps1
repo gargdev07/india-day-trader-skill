@@ -1,0 +1,35 @@
+# INDIA QUANT: the scheduled tasks for an unattended paper day (the user's decision of 20 Nov 2026). Run once:
+#
+#     powershell -ExecutionPolicy Bypass -File scripts\install_scheduled_tasks.ps1
+#
+#   08:45 "INDIA QUANT session"            scripts\start_trading_day.ps1 (the supervisor stops by itself on a day NSE is
+#                                          closed). With the login stored (python -m india_quant.broker.kotak
+#                                          autologin-setup) nobody needs to be at the keyboard.
+#   21:30 "INDIA QUANT daily forward run"  the existing qdata run, now also started when a start was missed (the PC was
+#                                          asleep or off), which is what stopped qdata after 17 Nov.
+#   22:30 "INDIA QUANT Kotak nightly"      fix plan B13: Kotak 5-minute history for the month's liquid100 and the bhavcopy
+#                                          check, with the stored access token.
+# Each wakes the PC from sleep. Paper only: no task, and no code in this repository, can place a real order.
+# Remove them with: Unregister-ScheduledTask -TaskName "INDIA QUANT*" -Confirm:$false
+
+$ErrorActionPreference = "Stop"
+$repo = Split-Path -Parent $PSScriptRoot
+$py = (Get-Command python).Source
+$qdata = Join-Path (Split-Path -Parent $repo) "qdata"
+$settings = New-ScheduledTaskSettingsSet -WakeToRun -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+    -ExecutionTimeLimit (New-TimeSpan -Hours 9) -MultipleInstances IgnoreNew
+$user = "$env:USERDOMAIN\$env:USERNAME"
+$principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive
+
+function Install($name, $at, $exe, $arguments) {
+    $action = New-ScheduledTaskAction -Execute $exe -Argument $arguments -WorkingDirectory $repo
+    $trigger = New-ScheduledTaskTrigger -Daily -At $at
+    Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Settings $settings -Principal $principal `
+        -Description "INDIA QUANT (paper only). Installed by scripts\install_scheduled_tasks.ps1" -Force | Out-Null
+    Write-Host ("installed: {0} at {1}" -f $name, $at)
+}
+
+Install "INDIA QUANT session" "08:45" "powershell.exe" ("-NoProfile -ExecutionPolicy Bypass -File `"{0}`"" -f (Join-Path $repo "scripts\start_trading_day.ps1"))
+Install "INDIA QUANT daily forward run" "21:30" $py ("-m india_quant.live daily --root `"{0}`"" -f $qdata)
+Install "INDIA QUANT Kotak nightly" "22:30" $py ("-m india_quant.broker.kotak nightly --data-root `"{0}`"" -f $qdata)
+Write-Host "done. The session logs in by itself only if the login is stored: python -m india_quant.broker.kotak autologin-setup"

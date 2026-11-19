@@ -68,6 +68,16 @@ CREDENTIALS = (("access_token", "access token"), ("mobile", "registered mobile (
                ("totp", "TOTP (the 6 digits in the authenticator NOW; the login is sent as soon as you press Enter)"))
 
 
+def _access_token():
+    """The access token: from the stored unattended login when there is one (vault.py), else asked, hidden."""
+    from . import vault as V
+    v = V.load()
+    if v:
+        print("using the access token stored in Windows Credential Manager")
+        return v["access_token"]
+    return _ask("access token")
+
+
 def _ask(label):
     """One credential, read without echo. Never from the environment or the command line."""
     return getpass.getpass("%s (hidden): " % label)
@@ -76,7 +86,8 @@ def _ask(label):
 def _parser():
     ap = argparse.ArgumentParser(prog="python -m india_quant.broker.kotak")
     ap.add_argument("cmd", choices=["record", "report", "resolve", "preflight", "history", "history-probe",
-                                           "nightly", "quality", "chain", "chain-report"])
+                                           "nightly", "quality", "chain", "chain-report",
+                                           "autologin-setup", "autologin-test", "autologin-remove"])
     ap.add_argument("--hold", type=float, default=20.0, help="preflight: seconds to keep receiving after the reconnect")
     ap.add_argument("--symbols")
     ap.add_argument("--symbols-file")
@@ -137,6 +148,29 @@ def main(argv=None):
     if a.cmd in ("chain", "chain-report"):
         return _chain(a, ap, home)
 
+    if a.cmd.startswith("autologin"):
+        from . import vault as V
+        from .session import KotakLoginError, KotakSession
+        if a.cmd == "autologin-setup":
+            V.setup()
+            return 0
+        if a.cmd == "autologin-remove":
+            print("removed" if V.remove() else "nothing was stored")
+            return 0
+        creds = V.login_items()
+        if creds is None:
+            print("nothing stored: run python -m india_quant.broker.kotak autologin-setup")
+            return 1
+        try:
+            s = KotakSession().login(**creds)
+        except KotakLoginError as e:
+            print("login refused: %s" % e)
+            return 1
+        finally:
+            del creds
+        print("ok: logged in with the stored login (%s); nothing else was done" % ("session valid" if s.is_valid() else "?"))
+        return 0
+
     # record
     from .recorder import Recorder
     prepared = _prepare(a, ap, home)
@@ -178,7 +212,7 @@ def _history(a, ap, home):
     store = Path(a.history_home) if a.history_home else H.DEFAULT_HOME
     print("Kotak Neo historical data (market data only). Only the ACCESS TOKEN is needed (the one from the Neo app's "
           "Trade API page); nothing you type is saved or shown.")
-    token = _ask("access token")
+    token = _access_token()
     try:
         client = H.Client(token)
     except H.HistoryError as e:
@@ -256,7 +290,7 @@ def _nightly(a, ap, home):
         return 0
     print("Kotak Neo nightly data run for %s (market data only). Only the ACCESS TOKEN is needed; nothing you type is "
           "saved or shown." % day)
-    token = _ask("access token")
+    token = _access_token()
     try:
         client = H.Client(token)
     except H.HistoryError as e:
@@ -297,7 +331,7 @@ def _chain(a, ap, home):
     until = _dt.time.fromisoformat(a.until if a.until != "15:40" else "15:30")
     print("Kotak Neo option chains (market data only), NIFTY and BANKNIFTY, nearest two expiries, ATM +- 20 strikes, every "
           "5 minutes until %s. Only the ACCESS TOKEN is needed; nothing you type is saved or shown." % until)
-    token = _ask("access token")
+    token = _access_token()
     try:
         client = H.Client(token)
     except H.HistoryError as e:
@@ -410,8 +444,14 @@ def _prepare(a, ap, home, keep=None):
     if not symbols and not tokens:
         ap.error("record needs --symbols, --symbols-file, --top or --tokens")
 
-    print("Kotak Neo login (market data only). Nothing you type is saved or shown.")
-    creds = {name: _ask(label) for name, label in CREDENTIALS}
+    from . import vault as V
+    creds = V.login_items()                   # the user's decision of 20 Nov 2026: unattended login when stored
+    if creds is not None:
+        print("Kotak Neo login (market data only): using the login stored in Windows Credential Manager "
+              "(python -m india_quant.broker.kotak autologin-remove to go back to typing it).")
+    else:
+        print("Kotak Neo login (market data only). Nothing you type is saved or shown.")
+        creds = {name: _ask(label) for name, label in CREDENTIALS}
     try:
         s = KotakSession().login(**creds)
     except KotakLoginError as e:
