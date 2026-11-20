@@ -239,5 +239,37 @@ class PerSessionCounters(unittest.TestCase):
         b.db.close()
 
 
+class ReportTimeout(unittest.TestCase):
+    def test_a_report_that_runs_too_long_is_stopped(self):
+        import sys as _sys
+        sv = SV.Supervisor.__new__(SV.Supervisor)
+        sv.h = SM._homes(Path(tempfile.mkdtemp()))
+        sv.home = sv.h["ops"]
+        sv.events = []
+        sv.event = lambda level, what, **k: sv.events.append(what)
+        real = SV.subprocess.Popen
+
+        def slow(cmd, **k):                                  # a child that would run for a minute
+            return real([_sys.executable, "-c", "import time; time.sleep(60)"], **k)
+        import time as _t
+        t0 = _t.monotonic()
+        with mock.patch.object(SV.subprocess, "Popen", slow):
+            r = sv._session_report(FX.DAY, timeout=2)
+        self.assertLess(_t.monotonic() - t0, 30)
+        self.assertIn("timed out", r)
+        self.assertTrue(any("did not finish" in e for e in sv.events))
+
+    def test_a_finished_report_gives_its_first_line(self):
+        import sys as _sys
+        sv = SV.Supervisor.__new__(SV.Supervisor)
+        sv.h = SM._homes(Path(tempfile.mkdtemp()))
+        sv.home = sv.h["ops"]
+        sv.event = lambda *a, **k: None
+        real = SV.subprocess.Popen
+        with mock.patch.object(SV.subprocess, "Popen",
+                               lambda cmd, **k: real([_sys.executable, "-c", "print('session X: COMPLETE')"], **k)):
+            self.assertEqual(sv._session_report(FX.DAY, timeout=30), ["session X: COMPLETE"])
+
+
 if __name__ == "__main__":
     unittest.main()

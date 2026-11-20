@@ -489,6 +489,31 @@ class Supervisor:
             self.event("info", "READY: every critical check passes", phase=a["phase"])
         self.write_status(a, {"services": done})
 
+    REPORT_TIMEOUT_S = 1800
+
+    def _session_report(self, day, timeout=None):
+        """The intraday session report as a child process, killed after `timeout`. Its output goes to a log file, not
+        a pipe: on 20 Nov 2026 subprocess.run(timeout=1800) with captured pipes let it run 82 minutes and held up the
+        close. -> its first output line, or why it did not finish."""
+        timeout = self.REPORT_TIMEOUT_S if timeout is None else timeout
+        log = self.home / "logs" / ("session_report-%s.log" % day.strftime("%Y%m%d"))
+        try:
+            log.parent.mkdir(parents=True, exist_ok=True)
+            with open(log, "w", encoding="utf-8") as fh:
+                p = subprocess.Popen([sys.executable, "-m", "india_quant.intraday", "session-report", "--date", str(day),
+                                      "--home", str(self.h["intraday"]), "--feed-home", str(self.h["feed"])],
+                                     cwd=str(REPO), stdout=fh, stderr=subprocess.STDOUT)
+                try:
+                    p.wait(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    p.kill()
+                    p.wait(timeout=30)
+                    self.event("warning", "the session report did not finish in %d s: stopped (rerun it by hand)" % timeout)
+                    return "timed out after %d s" % timeout
+            return log.read_text(encoding="utf-8").splitlines()[:1]
+        except Exception as e:
+            return "failed: %s" % e
+
     def close(self, day):
         """After the stop time: wait for the children, then the reports. -> exit code."""
         self.event("info", "closing the session")
@@ -509,13 +534,7 @@ class Supervisor:
         if still:
             self.event("warning", "still running 120 s after the stop time: %s (left running; they stop on their own)" % ", ".join(still))
         out = {}
-        try:
-            r = subprocess.run([sys.executable, "-m", "india_quant.intraday", "session-report", "--date", str(day),
-                                "--home", str(self.h["intraday"]), "--feed-home", str(self.h["feed"])],
-                               cwd=str(REPO), capture_output=True, text=True, timeout=1800)
-            out["intraday_session_report"] = (r.stdout or "").splitlines()[:1]
-        except Exception as e:
-            out["intraday_session_report"] = "failed: %s" % e
+        out["intraday_session_report"] = self._session_report(day)
         try:
             from . import report as RP
             path = RP.write(day, self.h)
