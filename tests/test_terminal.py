@@ -158,7 +158,9 @@ class ApiAgreesWithTheLedger(unittest.TestCase):
         for row in r["strategies"]:
             if row["verdict"] == "APPROVED":
                 self.assertIn(SR.status(row["strategy"]), ("PAPER_APPROVED", "PAPER_ACTIVE"))
-        self.assertIsNone(r["gap_and_go"]["confirmatory_run"])            # the one-time test has not been run
+        run = r["gap_and_go"]["confirmatory_run"]                         # the one-time test (B10), run once on 20 Nov
+        self.assertEqual((run["id"], run["kind"], run["verdict"]), ("E00354", "confirmatory", "FAIL"))
+        self.assertEqual(SR.status("gap_and_go"), "REJECTED")
 
 
 class StartSession(unittest.TestCase):

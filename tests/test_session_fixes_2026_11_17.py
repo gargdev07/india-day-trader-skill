@@ -331,7 +331,14 @@ class PreviousClose(unittest.TestCase):
     def test_a_stale_close_gives_nothing_and_the_record_says_why(self):
         root = self._data(dt.date(2026, 11, 16))
         self.assertEqual(SB.previous_closes(dt.date(2026, 11, 18), root), {})           # 17 Nov not published
-        cfg = SB.shadow_intraday_config(dt.date(2026, 11, 18), root)
+        real = SB.load_intraday_config
+
+        def listed():                                  # gap_and_go is retired (B10, 20 Nov); the rule is tested as if listed
+            c = real()
+            c["shadow"]["strategies"] = list(c["shadow"]["strategies"]) + ["gap_and_go"]
+            return c
+        with mock.patch.object(SB, "load_intraday_config", listed):
+            cfg = SB.shadow_intraday_config(dt.date(2026, 11, 18), root)
         g = next(x for x in cfg["strategies"] if x.get("registry_id") == "gap_and_go")
         self.assertEqual(g["prev_close"], {})
         from india_quant.intraday import strategies as ST

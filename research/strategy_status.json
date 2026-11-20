@@ -252,6 +252,13 @@
    "reason": "Phase 2: defined from the directive's cash strategy list; not yet tested",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-11-20",
+   "evidence": "research/gap_and_go_confirmatory.json",
+   "reason": "fix plan B10: the pre-registered confirmatory test (E00335, amendment 1 E00337) failed, recorded E00354. Sample A: 509 trades, avg net R -0.047, PF 0.875, 2 of 12 gates. Sample B: 315 trades, avg net R +0.047, PF 1.153, failing bootstrap, stress, top-5 and PBO. FAIL is final under the pre-registration: no gap_and_go@2.",
+   "status": "REJECTED",
+   "version": "1"
   }
  ],
  "high52_trend": [

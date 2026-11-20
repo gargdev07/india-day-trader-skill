@@ -29,8 +29,7 @@
  "square_off_note": "The ONE intraday square-off time (fix plan B3): every intraday strategy's time exit, live and in research, at the open of this 5-minute bar, before NSE's 15:15 close of continuous trading. Strategies may not set their own.",
  "shadow": {
   "strategies": [
-   "intraday_orb",
-   "gap_and_go"
+   "intraday_orb"
   ],
   "plumbing_probe": "intraday_orb",
   "retired": {
@@ -38,9 +37,10 @@
    "intraday_vwap_reclaim": "Retired from the books by fix plan B12 (18 Nov 2026): B3's revision (research/reports/intraday_revision_B3.md) gives it no edge over 2021-11-22 to 2026-11-13: avg net R -0.194 on 14,611 trades, 90% range [-0.209, -0.177]. Not deleted: the code, the registry entry and every recorded verdict and ledger stay; it is only no longer evaluated live.",
    "orb_15m": "Retired from the books by fix plan B12 (18 Nov 2026): B3's revision (research/reports/intraday_revision_B3.md) gives it no edge over 2021-11-22 to 2026-11-13: avg net R -0.184 on 24,408 trades, 90% range [-0.198, -0.171]. Not deleted: the code, the registry entry and every recorded verdict and ledger stay; it is only no longer evaluated live.",
    "vwap_reclaim": "Retired from the books by fix plan B12 (18 Nov 2026): B3's revision (research/reports/intraday_revision_B3.md) gives it no edge over 2021-11-22 to 2026-11-13: avg net R -0.172 on 24,966 trades, 90% range [-0.182, -0.162]. Not deleted: the code, the registry entry and every recorded verdict and ledger stay; it is only no longer evaluated live.",
-   "intraday_mean_reversion": "Retired from the books by fix plan B12 (18 Nov 2026): B3's revision (research/reports/intraday_revision_B3.md) gives it no edge over 2021-11-22 to 2026-11-13: avg net R -0.549 on 8,754 trades, 90% range [-0.566, -0.532]. Not deleted: the code, the registry entry and every recorded verdict and ledger stay; it is only no longer evaluated live."
+   "intraday_mean_reversion": "Retired from the books by fix plan B12 (18 Nov 2026): B3's revision (research/reports/intraday_revision_B3.md) gives it no edge over 2021-11-22 to 2026-11-13: avg net R -0.549 on 8,754 trades, 90% range [-0.566, -0.532]. Not deleted: the code, the registry entry and every recorded verdict and ledger stay; it is only no longer evaluated live.",
+   "gap_and_go": "Retired from the books (fix plan B12's rule) by fix plan B10 (20 Nov 2026): its single pre-registered confirmatory run (E00354, research/gap_and_go_confirmatory.json) failed both samples: A avg net R -0.047 on 509 trades, B +0.047 on 315 trades with its bootstrap lower bound -0.070. REJECTED and final. Not deleted: the code, the registry entry, its shadow ledger and every recorded verdict stay; it is only no longer evaluated live."
   },
-  "note": "The intraday shadow book's strategies (fix plan B12): gap_and_go's forward sample (F, pre-registered E00335) and one plumbing probe. A registered intraday strategy runs there only when listed here. A strategy that passes the holdout is added by name, between sessions."
+  "note": "The intraday shadow book's strategies (fix plan B12): one plumbing probe. gap_and_go ran here as its forward sample until its confirmatory test failed (B10, 20 Nov). A registered intraday strategy runs there only when listed here. A strategy that passes the holdout is added by name, between sessions."
  },
  "strategies": [
   {

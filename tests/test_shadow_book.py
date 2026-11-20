@@ -37,15 +37,17 @@ class Gate(unittest.TestCase):
         ok, _ = A.allows(_engine(cfg), SimpleNamespace(role="entry", strategy="breakout_20d"))
         self.assertFalse(ok)                                   # anything not listed: the normal gate
 
-    def test_the_books_carry_gap_and_go_and_one_plumbing_probe(self):
-        """Fix plan B12: the six intraday strategies B3 found no edge in are retired; one stays as the probe."""
+    def test_the_books_carry_only_the_plumbing_probe(self):
+        """Fix plan B12: the intraday strategies B3 found no edge in are retired; one stays as the probe. B10 (20 Nov):
+        gap_and_go failed its confirmatory test and is retired too."""
         from india_quant.intraday.runtime import load_intraday_config
         icfg = load_intraday_config()
         sh = icfg["shadow"]
-        self.assertEqual(set(SB.shadow_strategies()), {"gap_and_go", sh["plumbing_probe"]})
+        self.assertEqual(set(SB.shadow_strategies()), {sh["plumbing_probe"]})
         gone = set(SB.retired())
         self.assertEqual(gone | {sh["plumbing_probe"]}, {"intraday_orb", "intraday_orb_volume", "intraday_vwap_reclaim",
-                                                          "orb_15m", "vwap_reclaim", "intraday_mean_reversion"})
+                                                          "orb_15m", "vwap_reclaim", "intraday_mean_reversion",
+                                                          "gap_and_go"})
         self.assertFalse(gone & set(SB.shadow_strategies()))
         for s in icfg["strategies"]:
             if s["id"] in gone:

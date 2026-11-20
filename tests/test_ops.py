@@ -296,7 +296,7 @@ class EvaluationRecords(unittest.TestCase):
                 self.assertTrue(r[k], (k, r))
             self.assertIn(r["result"], ("signal", "no_signal", "skipped"))
         vers = {r["strategy"]: r["version"] for r in self.rows}
-        self.assertEqual(vers["gap_and_go"], "1")
+        self.assertNotIn("gap_and_go", vers)                           # retired by fix plan B10 (20 Nov): not evaluated
         self.assertEqual(vers["intraday_orb"], "runtime")
         keys = [(r["strategy"], r["instrument"], r["candle"]) for r in self.rows]
         self.assertEqual(len(keys), len(set(keys)))
@@ -308,15 +308,15 @@ class EvaluationRecords(unittest.TestCase):
         self.assertTrue(all(r["reason"].startswith(("data quality", "no fresh quote")) for r in skipped))
         p = self.h["intraday_shadow"] / "evaluations" / ("%s.jsonl" % FX.DAY)
         lines = p.read_text(encoding="utf-8").splitlines()
-        first = next(x for x in lines if '"gap_and_go"' in x)
+        first = next(x for x in lines if '"intraday_orb"' in x)
         keep = [x for x in lines if x != first]
         other = SM._homes(Path(tempfile.mkdtemp()))
         shutil.copytree(self.h["intraday_shadow"], other["intraday_shadow"], dirs_exist_ok=True)
         (other["intraday_shadow"] / "evaluations" / ("%s.jsonl" % FX.DAY)).write_text("\n".join(keep) + "\n", encoding="utf-8")
         f = R.evaluation_frequency(other["intraday_shadow"], FX.DAY)
-        self.assertEqual(f["gap_and_go"]["missed_count"], 1)
+        self.assertEqual(f["intraday_orb"]["missed_count"], 1)
         doc = R.collect(FX.DAY, other)
-        g = next(r for r in doc["strategies"] if r["key"] == "gap_and_go@1")
+        g = next(r for r in doc["strategies"] if r["key"].split("@")[0] == "intraday_orb")
         self.assertTrue(any("MISSED EVALUATIONS" in e for e in g["errors"]))
 
     def test_records_do_not_touch_the_ledger(self):
