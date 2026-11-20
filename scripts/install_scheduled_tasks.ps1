@@ -7,6 +7,8 @@
 #                                          autologin-setup) nobody needs to be at the keyboard.
 #   21:30 "INDIA QUANT daily forward run"  the existing qdata run, now also started when a start was missed (the PC was
 #                                          asleep or off), which is what stopped qdata after 17 Nov.
+#   19:30 "INDIA QUANT SPAN margins"       fix plan B15: NSE Clearing's SPAN file, and the exchange margin of the F&O
+#                                          tracker's structures beside the simulator's (research/SPAN_MARGINS.md).
 #   22:30 "INDIA QUANT Kotak nightly"      fix plan B13: Kotak 5-minute history for the month's liquid100 and the bhavcopy
 #                                          check, with the stored access token.
 # Each wakes the PC from sleep. Paper only: no task, and no code in this repository, can place a real order.
@@ -31,5 +33,6 @@ function Install($name, $at, $exe, $arguments) {
 
 Install "INDIA QUANT session" "08:45" "powershell.exe" ("-NoProfile -ExecutionPolicy Bypass -File `"{0}`"" -f (Join-Path $repo "scripts\start_trading_day.ps1"))
 Install "INDIA QUANT daily forward run" "21:30" $py ("-m india_quant.live daily --root `"{0}`"" -f $qdata)
+Install "INDIA QUANT SPAN margins" "19:30" $py "-m india_quant.research.span report"
 Install "INDIA QUANT Kotak nightly" "22:30" $py ("-m india_quant.broker.kotak nightly --data-root `"{0}`"" -f $qdata)
 Write-Host "done. The session logs in by itself only if the login is stored: python -m india_quant.broker.kotak autologin-setup"

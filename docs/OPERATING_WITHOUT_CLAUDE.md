@@ -6,13 +6,14 @@ has earned it (fix plan Phase 9, B22) and you have decided in writing.
 
 ## 1. What runs by itself
 
-Three Windows scheduled tasks (installed by `scripts\install_scheduled_tasks.ps1`). Each one wakes the PC, and starts
+Four Windows scheduled tasks (installed by `scripts\install_scheduled_tasks.ps1`). Each one wakes the PC, and starts
 late if the PC was off at its time.
 
 | Time | Task | What it does |
 | --- | --- | --- |
 | 08:45 | INDIA QUANT session | `scripts\start_trading_day.ps1`: the supervisor (`python -m india_quant.ops session`). It logs in to Kotak with the stored login, records the live feed, runs the main and shadow paper books, news, the daily engine and (from 20 Nov) the NIFTY / BANKNIFTY option-chain recorder, until 15:40. It stops by itself on an NSE holiday. |
 | 21:30 | INDIA QUANT daily forward run | `python -m india_quant.live daily`: NSE's official end-of-day data into `..\qdata`. |
+| 19:30 | INDIA QUANT SPAN margins | NSE's SPAN file and the exchange margin of the F&O structures: `research\SPAN_MARGINS.md`. |
 | 22:30 | INDIA QUANT Kotak nightly | Kotak 5-minute history for the liquid 100 and its check against the NSE bhavcopy. |
 
 You need to do nothing on a normal day. Keep the PC plugged in, with the lid setting you chose (lid closed = do
@@ -88,7 +89,6 @@ python -m pytest -q
 
 ## 7. What cannot be done from here
 
-- **B15** (a spread's real margin): Kotak's margin API prices one order at a time; it cannot give a spread's margin.
 - **B16**: needs you in Kotak's web tool.
 - **B18** (a cloud server, so the PC need not be on): a paid server and its setup.
 - Time: a month of nightly Kotak data checks, and the forward months of momentum v2.
