@@ -42,19 +42,32 @@ def chain(client, underlying, expiry, count=STRIKES):
                            "option chain %s %s" % (underlying, expiry))
 
 
+def _pick(d, *keys):
+    for k in keys:
+        if d.get(k) is not None:
+            return d[k]
+    return None
+
+
 def rows(body, underlying, expiry, at):
-    """The documented fields of every call and put, one dict each."""
+    """Every call and put, one dict each. Kotak's live response uses short keys (inst / strkPrc / optType, quote o h l pc
+    vol, oi cur prev; seen 20 Nov 2026), the documentation long ones (instrument / strikePrice / optionType ...): both
+    are read. The first live recording kept only ltp and lot because only the long keys were read."""
     common = body.get("common_data") or {}
+    spot = (body.get("spot") or {}).get("ltp")
     out = []
     for side in ("call", "put"):
         for x in body.get(side) or []:
-            ins, q, oi = x.get("instrument") or {}, x.get("quote") or {}, x.get("openInterest") or {}
-            out.append({"at": at, "underlying": underlying, "expiry": expiry, "type": ins.get("optionType"),
-                        "strike": ins.get("strikePrice"), "neo": ins.get("neoSymbol"), "symbol": ins.get("symbol"),
-                        "moneyness": ins.get("moneyness"), "ltp": q.get("ltp"), "open": q.get("open"),
-                        "high": q.get("high"), "low": q.get("low"), "prev_close": q.get("prevClose"),
-                        "volume": q.get("volume"), "oi": oi.get("current"), "oi_prev": oi.get("previous"),
-                        "lot": common.get("mktLot")})
+            ins = x.get("inst") or x.get("instrument") or {}
+            q = x.get("quote") or {}
+            oi = x.get("oi") or x.get("openInterest") or {}
+            out.append({"at": at, "underlying": underlying, "expiry": expiry,
+                        "type": _pick(ins, "optType", "optionType"), "strike": _pick(ins, "strkPrc", "strikePrice"),
+                        "neo": _pick(ins, "neoSymbol"), "symbol": _pick(ins, "symbol"), "moneyness": _pick(ins, "moneyness"),
+                        "ltp": _pick(q, "ltp"), "open": _pick(q, "o", "open"), "high": _pick(q, "h", "high"),
+                        "low": _pick(q, "l", "low"), "prev_close": _pick(q, "pc", "prevClose"),
+                        "volume": _pick(q, "vol", "volume"), "oi": _pick(oi, "cur", "current"),
+                        "oi_prev": _pick(oi, "prev", "previous"), "lot": common.get("mktLot"), "spot": spot})
     return out
 
 

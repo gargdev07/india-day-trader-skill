@@ -152,7 +152,7 @@ def assess(now, h, prev=None, expected_shadow=EXPECTED_SHADOW, mandatory_news=No
         if t is None or str(t.get("at", ""))[:10] != str(day):
             add(name, False, "no telemetry for %s in %s: the book is not running" % (day, home), crit)
             continue
-        age = _age(t.get("at"), now)
+        age = _age(t.get("written") or t.get("at"), now)    # the write's wall clock: a quiet feed is not a dead book
         why = []
         if age is None or age > FRESH["telemetry"]:
             why.append("telemetry is %s s old" % (round(age) if age is not None else "?"))
@@ -311,13 +311,30 @@ class Supervisor:
             return bool(ds and _alive(ds.get("pid")))
         if name == "shadow":
             t = _json(self.h["intraday_shadow"] / "telemetry.json")
-            return bool(t and (_age(t.get("at"), self.clock()) or 1e9) < FRESH["telemetry"] and not self._running("shadow")
+            return bool(t and (_age(t.get("written") or t.get("at"), self.clock()) or 1e9) < FRESH["telemetry"] and not self._running("shadow")
                         and str(t.get("at", ""))[:10] == str(day))
         if name == "news":
             nh = news_health(self.h["news"], self.clock())
             ages = [_age(v.get("at"), self.clock()) for v in nh.values()]
             return bool([a for a in ages if a is not None and a < 150]) and not self._running("news")
         return False
+
+    CHAIN_FROM, CHAIN_UNTIL = _dt.time(9, 15), _dt.time(15, 30)
+
+    def _chain_wanted(self, now):
+        """Fix plan B14: record the option chains during market hours, but only with the stored unattended login: the
+        chain command asks for the access token otherwise, and nobody is at the keyboard. Never critical for READY."""
+        if not (self.CHAIN_FROM <= now.time() < self.CHAIN_UNTIL):
+            return False
+        if getattr(self, "_chain_login", None) is None:
+            try:
+                from ..broker.kotak import vault as V
+                self._chain_login = bool(V.load())
+            except Exception:
+                self._chain_login = False
+            if not self._chain_login:
+                self.event("info", "option chains (B14) not recorded: no stored login (autologin-setup)")
+        return self._chain_login
 
     def commands(self):
         live = ["-m", "india_quant.intraday", "live", "--record-only", "--index", self.index, "--until", self.until_text]
@@ -328,7 +345,9 @@ class Supervisor:
                            "--home", str(self.h["intraday_shadow"]), "--feed-home", str(self.h["feed"])],
                 "daily": ["-m", "india_quant.engine", "start", "--forward", "--data-root", str(self.h["data"])],
                 "main_follow": ["-m", "india_quant.intraday", "follow", "--until", self.until_text,
-                                "--home", str(self.h["intraday"]), "--feed-home", str(self.h["feed"])]}
+                                "--home", str(self.h["intraday"]), "--feed-home", str(self.h["feed"])],
+                # fix plan B14: NIFTY and BANKNIFTY option chains every 5 minutes, market data only (no order endpoint)
+                "chain": ["-m", "india_quant.broker.kotak", "chain", "--until", "15:30"]}
 
     def ensure(self, name, day, now):
         """Start the service if nothing runs it. -> what was done."""
@@ -436,6 +455,8 @@ class Supervisor:
 
     def _iteration(self, day, now):
         done = {name: self.ensure(name, day, now) for name in ("daily", "news", "live", "shadow")}
+        if self._chain_wanted(now):
+            done["chain"] = self.ensure("chain", day, now)
         from ..intraday import shadow_book as SB
         stopped, why = SB.main_book_followable(self.h["feed"], day)
         if stopped is None:

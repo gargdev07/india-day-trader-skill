@@ -605,7 +605,12 @@ class IntradayRuntime:
         # telemetry is a status file, rewritten every few seconds: a write that still fails after the retries is skipped
         # and counted (the next one replaces it). The ledger and the journals are never written this way.
         try:
-            publish_text(self.home / "telemetry.json", json.dumps(self.telemetry(), indent=1, default=str))
+            doc = self.telemetry()
+            # "at" is the newest journal frame (the data's clock, so a replay is reproducible); "written" is the wall
+            # clock of this write: the supervisor's liveness check uses it, so a quiet feed is not a stopped book
+            # (20 Nov 2026: both books "47-54 s old" at 09:10 and 09:18 while the feed was silent)
+            doc["written"] = _dt.datetime.now(cal.ist()).isoformat()
+            publish_text(self.home / "telemetry.json", json.dumps(doc, indent=1, default=str))
         except OSError as err:
             self.telemetry_write_failures = getattr(self, "telemetry_write_failures", 0) + 1
             log.warning("telemetry.json not written (%s); the book continues (%d skipped)", err, self.telemetry_write_failures)

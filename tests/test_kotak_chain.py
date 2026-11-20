@@ -81,6 +81,21 @@ class Chain(unittest.TestCase):
         self.assertNotIn("iv", r)
         self.assertNotIn("bid", r)
 
+    def test_the_live_short_keys_are_read(self):
+        """Kotak's real response (20 Nov 2026) uses short keys; the first live recording kept only ltp and lot."""
+        body = {"common_data": {"mktLot": "65", "expiryDt": "2026-11-23", "unlSymbol": "NIFTY"},
+                "call": [{"inst": {"neoSymbol": "nse_fo|64477", "symbol": "NIFTY26NOV25600CE", "optType": "CE",
+                                   "strkPrc": "25600", "exp": "2026-11-23", "moneyness": "itm"},
+                          "quote": {"ltp": "193.0000", "o": "45.3", "h": "213.95", "l": "38.05", "pc": "101.9",
+                                    "vol": "309067590"},
+                          "oi": {"cur": "5679505", "prev": "5377970"}}],
+                "put": [], "spot": {"ltp": "25710.15"}}
+        r = C.rows(body, "NIFTY", "2026-11-23", "t")[0]
+        self.assertEqual((r["type"], r["strike"], r["oi"], r["oi_prev"], r["open"], r["high"], r["low"]),
+                         ("CE", "25600", "5679505", "5377970", "45.3", "213.95", "38.05"))
+        self.assertEqual((r["prev_close"], r["volume"], r["neo"], r["spot"], r["lot"]),
+                         ("101.9", "309067590", "nse_fo|64477", "25710.15", "65"))
+
     def test_a_failed_snapshot_is_logged_without_the_token_and_the_run_goes_on(self):
         got = C.snapshot(client(Fake(fail_chain=True)), self.home, self.now, underlyings=("NIFTY", "BANKNIFTY"))
         self.assertEqual(got, {"NIFTY": 0, "BANKNIFTY": 0})

@@ -146,5 +146,80 @@ class ClearRefusal(unittest.TestCase):
         self.assertIn("approved strategies only", why[0])
 
 
+class ChainInTheSupervisor(unittest.TestCase):
+    """Fix plan B14: the option-chain recorder runs every session with the stored login, in market hours only."""
+
+    def _sv(self, login):
+        sv = SV.Supervisor.__new__(SV.Supervisor)
+        sv.events = []
+        sv.event = lambda level, what, **k: sv.events.append(what)
+        from india_quant.broker.kotak import vault as V
+        self.p = mock.patch.object(V, "load", return_value={"access_token": "x"} if login else None)
+        self.p.start()
+        self.addCleanup(self.p.stop)
+        return sv
+
+    def test_with_the_stored_login_it_records_in_market_hours_only(self):
+        sv = self._sv(True)
+        self.assertFalse(sv._chain_wanted(FX.at(9, 0)))
+        self.assertTrue(sv._chain_wanted(FX.at(9, 15)))
+        self.assertTrue(sv._chain_wanted(FX.at(15, 29)))
+        self.assertFalse(sv._chain_wanted(FX.at(15, 30)))           # stopped: it is not restarted after its own end
+
+    def test_without_the_stored_login_it_never_starts_and_says_why_once(self):
+        sv = self._sv(False)
+        self.assertFalse(sv._chain_wanted(FX.at(10, 0)))
+        self.assertFalse(sv._chain_wanted(FX.at(10, 5)))
+        self.assertEqual(len([e for e in sv.events if "option chains" in e]), 1)
+
+    def test_the_command_is_the_market_data_chain_recorder(self):
+        sv = SV.Supervisor.__new__(SV.Supervisor)
+        sv.index, sv.until_text, sv.top, sv.symbols = "Nifty 50", "15:40", None, "RELIANCE"
+        sv.h = {"intraday_shadow": Path("s"), "feed": Path("f"), "data": Path("d"), "intraday": Path("i")}
+        self.assertEqual(sv.commands()["chain"], ["-m", "india_quant.broker.kotak", "chain", "--until", "15:30"])
+
+    def test_the_iteration_starts_it_when_wanted(self):
+        sv = SupervisorKeepsTheFollower._sv(self, running=True)
+        sv._chain_wanted = lambda now: True
+        with mock.patch.object(SB, "main_book_followable", return_value=(True, "records only")):
+            sv._iteration(FX.DAY, FX.at(10, 0))
+        self.assertIn("chain", sv.ensured)
+
+
+class QuietFeedIsNotADeadBook(unittest.TestCase):
+    """20 Nov 2026, 09:10 and 09:18: both books were "47-54 s old" because telemetry "at" is the newest frame's time,
+    which stands still while the feed is quiet. Liveness now uses "written", the wall clock of the write."""
+
+    def _check(self, now, at, written):
+        h = SM._homes(Path(tempfile.mkdtemp()))
+        for home in (h["intraday"], h["intraday_shadow"]):
+            home.mkdir(parents=True, exist_ok=True)
+            doc = {"at": at.isoformat(), "paper": {"reconciliation": {"clean": True}}, "errors": [],
+                   "strategy": {"evaluations": 0, "loaded": {"intraday_orb": {}}}, "candles": {"last": {"1m": {}}},
+                   "subscriptions": {"instruments": {}}}
+            if written is not None:
+                doc["written"] = written.isoformat()
+            (home / "telemetry.json").write_text(json.dumps(doc), encoding="utf-8")
+        a = SV.assess(now, h, expected_shadow=["intraday_orb"], mandatory_news=[])
+        return next(c for c in a["checks"] if c["name"] == "main_book")["detail"]
+
+    def test_an_old_frame_with_a_fresh_write_is_alive(self):
+        self.assertNotIn("telemetry is", self._check(FX.at(9, 10), FX.at(9, 9), FX.at(9, 9, 58)))
+
+    def test_a_stale_write_is_still_caught(self):
+        self.assertIn("telemetry is", self._check(FX.at(9, 10), FX.at(9, 9), FX.at(9, 9)))
+
+    def test_old_telemetry_without_written_falls_back_to_at(self):
+        self.assertIn("telemetry is", self._check(FX.at(9, 10), FX.at(9, 9), None))
+
+    def test_the_runtime_stamps_written(self):
+        feed, home = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp())
+        FX.write_recording(feed)
+        SB.run(home, feed, FX.DAY, once=True, main=True)
+        t = json.loads((home / "telemetry.json").read_text(encoding="utf-8"))
+        self.assertTrue(t["written"])
+        self.assertNotEqual(t["written"][:10], t["at"][:10])            # wall clock today, data clock the fixture day
+
+
 if __name__ == "__main__":
     unittest.main()
