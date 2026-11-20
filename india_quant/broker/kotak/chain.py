@@ -30,6 +30,7 @@ STRIKES = 40
 EVERY_MIN = 5
 OPEN, CLOSE = _dt.time(9, 15), _dt.time(15, 30)
 MAX_GAP_MIN = 10
+RETRY_S = 30
 
 
 def expiries(client, underlying):
@@ -121,6 +122,15 @@ def record(client, home, until=CLOSE, clock=None, sleep=time.sleep, log=print, u
         if wait > 0:
             sleep(wait)
         got = snapshot(client, home, clock(), underlyings, expiry_cache=cache)
+        # an underlying that failed (20 Nov 2026: the PC's internet dropped twice for 10-15 minutes) is retried every
+        # RETRY_S until the next slot is near, so a short drop costs one try, not a whole 5-minute slot
+        nxt = t + _dt.timedelta(minutes=EVERY_MIN)
+        missing = [u for u, k in got.items() if not k]
+        while missing and (nxt - clock()).total_seconds() > RETRY_S + 15:
+            sleep(RETRY_S)
+            again = snapshot(client, home, clock(), tuple(missing), expiry_cache=cache)
+            got.update({u: k for u, k in again.items() if k})
+            missing = [u for u, k in again.items() if not k]
         n += 1
         total += sum(got.values())
         log("%s chain snapshot: %s" % (t.strftime("%H:%M"), got))

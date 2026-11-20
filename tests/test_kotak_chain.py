@@ -114,6 +114,29 @@ class Chain(unittest.TestCase):
         g = C.gaps(self.home, DAY)
         self.assertTrue(all(v["ok"] and v["largest_gap_min"] == 5.0 for v in g.values()), g)
 
+    def test_a_failed_snapshot_is_retried_inside_its_slot(self):
+        """20 Nov 2026: the internet dropped for minutes; a failure is retried every 30 s, not left for 5 minutes."""
+        t = [dt.datetime(2026, 11, 19, 15, 24, 50, tzinfo=IST)]
+        clock = lambda: t[0]
+
+        def sleep(s):
+            t[0] = t[0] + dt.timedelta(seconds=s)
+        fake = Fake(fail_chain=True)
+        real = fake.__call__
+        calls = {"n": 0}
+
+        def flaky(req):
+            if "/option-chain" in req.full_url:
+                calls["n"] += 1
+                fake.fail_chain = calls["n"] <= 2                  # the first two chain calls fail, then it is back
+            return real(req)
+        r = C.record(H.Client(TOKEN, opener=flaky, sleep=lambda s: None, retries=0), self.home, until=dt.time(15, 25),
+                     clock=clock, sleep=sleep, log=lambda *a: None, underlyings=("NIFTY",))
+        self.assertEqual(r["snapshots"], 1)
+        self.assertGreater(r["rows"], 0)                           # recovered inside the 15:25 slot
+        rows = (self.home / "chain" / "2026-11-19" / "NIFTY.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertLess(json.loads(rows[0])["at"], "2026-11-19T15:27")
+
     def test_a_gap_above_ten_minutes_fails_the_report(self):
         for hh, mm in ((9, 15), (9, 20), (9, 45)):
             C.snapshot(client(Fake()), self.home, dt.datetime(2026, 11, 19, hh, mm, tzinfo=IST), underlyings=("NIFTY",))
