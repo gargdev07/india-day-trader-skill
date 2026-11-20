@@ -5,6 +5,7 @@ staging leaves only a temporary file, which the next write replaces; a crash aft
 os.replace is atomic on the same volume (POSIX rename; MoveFileEx with replace on Windows).
 """
 
+import json
 import os
 import time
 from pathlib import Path
@@ -53,6 +54,22 @@ def replace(src, dst, tries=None, pause=None, sleep=time.sleep):
         except PermissionError:
             if i == tries - 1:
                 raise
+            sleep(pause)
+
+
+def read_json(path, tries=5, pause=0.05, sleep=time.sleep):
+    """json.loads of a status file another process rewrites with replace(). On Windows a read that meets the replace
+    fails with PermissionError: retried. A file that does not exist is None at once (nothing is being replaced).
+    -> the document, or None (live session 20 Nov 2026: one failed read stopped the main book's follower twice and
+    showed "login needed" for 10 s)."""
+    for i in range(tries):
+        try:
+            return json.loads(Path(path).read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            if i == tries - 1:
+                return None
             sleep(pause)
 
 

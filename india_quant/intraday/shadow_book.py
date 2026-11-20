@@ -164,10 +164,14 @@ def main_runtime_stopped(feed_home, day):
 def main_book_followable(feed_home, day):
     """May a journal follower own the MAIN book now? Fix plan B17: yes when the live recorder records only
     (status.json paper_runtime "none", the supervisor's default), or when its own runtime reported itself stopped.
-    -> (bool, detail). One writer per ledger: never while a recorder still runs its own book."""
-    try:
-        status = json.loads((Path(feed_home) / day.isoformat() / "status.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    -> (bool, detail), or (None, detail) when status.json exists but could not be read. One writer per ledger: never
+    while a recorder still runs its own book."""
+    from ..data.atomic import read_json
+    p = Path(feed_home) / day.isoformat() / "status.json"
+    status = read_json(p)
+    if status is None:
+        if p.exists():                   # there, but unreadable even after retries: undecided, the caller changes nothing
+            return None, "the recorder's status.json could not be read"
         status = {}
     if status.get("paper_runtime") == "none":
         return True, "the recorder records only (fix plan B17)"
@@ -206,6 +210,9 @@ def run(home, feed_home, day, until=None, news_gate=None, poll_seconds=2.0, slee
                     rt.begin_file(f.name, day.isoformat())
                 for n, e in entries:
                     rt.feed(e["k"], e["t"], e["d"], {"file": f.name, "line": n})
+                    if time.monotonic() - last_tel >= 5:     # a long catch-up still reports (20 Nov 2026: a follower
+                        rt.write_telemetry()                 # restarted mid-day replayed the journal for ~50 s silent)
+                        last_tel = time.monotonic()
             if started and time.monotonic() - last_tel >= 5:
                 rt.write_telemetry()
                 last_tel = time.monotonic()

@@ -77,5 +77,7 @@ def allows(engine, order):
         return True, ["SHADOW: unapproved research strategy, simulated only"]
     v = evaluate(engine.cfg, engine.state.disabled, engine.status_fn).get(order.strategy)
     if v is None:
-        return False, ["strategy %s is not registered" % order.strategy]
+        # e.g. intraday_orb, the runtime plumbing probe: it is not a research strategy, so it can never be approved
+        return False, ["strategy %s is not in the research registry: it cannot be approved for paper trading "
+                       "(the main book trades approved strategies only)" % order.strategy]
     return v["active"], v["reasons"]

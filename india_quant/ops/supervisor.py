@@ -51,10 +51,10 @@ FRESH = {"telemetry": 45, "recorder": 45, "tick": 90, "candle_1m": 200, "news": 
 
 
 def _json(path):
-    try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
+    # retried: the books and the recorder rewrite these files every few seconds, and on Windows a read that meets the
+    # rewrite fails (20 Nov 2026: a 10-second "login needed" with the recorder connected)
+    from ..data.atomic import read_json
+    return read_json(path)
 
 
 def _age(ts, now):
@@ -180,7 +180,8 @@ def assess(now, h, prev=None, expected_shadow=EXPECTED_SHADOW, mandatory_news=No
             last = ((t.get("candles") or {}).get("last") or {}).get("1m") or {}
             ages = [_age(v.get("end"), now) for v in last.values()]
             ages = [a for a in ages if a is not None]
-            if not ages or min(ages) > FRESH["candle_1m"]:
+            opened = (now - sess.open).total_seconds()        # the first candles exist only after the open: no
+            if opened > FRESH["candle_1m"] and (not ages or min(ages) > FRESH["candle_1m"]):   # "never" alarm at 09:16
                 why.append("stale candles: the newest 1-minute candle ended %s s ago" % (round(min(ages)) if ages else "never"))
             p = ((prev or {}).get("evaluations") or {}).get(name)
             if p is not None and p["count"] == evals[name] and (now - p["since"]).total_seconds() > FRESH["evaluation_gap"]:
@@ -437,7 +438,12 @@ class Supervisor:
         done = {name: self.ensure(name, day, now) for name in ("daily", "news", "live", "shadow")}
         from ..intraday import shadow_book as SB
         stopped, why = SB.main_book_followable(self.h["feed"], day)
-        if stopped:
+        if stopped is None:
+            # the recorder's status could not be read even after retries: change nothing on one bad read (20 Nov 2026:
+            # a failed read stopped the follower twice). A follower that is running stays; ensure() restarts a dead one.
+            if self._running("main_follow"):
+                done["main_follow"] = self.ensure("main_follow", day, now)
+        elif stopped:
             # fix plan B17: with a record-only recorder the main book is ALWAYS a follower; a follower that dies is
             # restarted by ensure() and catches up from the journal (the ledger refuses what it already has)
             if not self._running("main_follow") and "records only" not in why:
