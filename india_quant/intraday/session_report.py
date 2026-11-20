@@ -40,9 +40,11 @@ NOT_COMPARED = ("engine_started", "engine_recovery", "engine_stopped", "capital_
                 "engine_market_event_done", "engine_event_stage", "engine_strategy_activation")
 
 
-def _trading_events(ledger):
+def _trading_events(ledger, day=None):
+    """The ledger's trading events, of `day` only when given: a book's ledger keeps every session it ran (20 Nov 2026:
+    the check compared 16 and 20 Nov, 1,064 events, with one day's replay, 163)."""
     return [(e["kind"], e["at"], {k: v for k, v in e["payload"].items() if k != "pid"})
-            for e in ledger.events() if e["kind"] not in NOT_COMPARED]
+            for e in ledger.events() if e["kind"] not in NOT_COMPARED and (day is None or str(e["at"])[:10] == str(day))]
 
 
 def session_report(home, feed_home, day, now=None):
@@ -85,7 +87,7 @@ def session_report(home, feed_home, day, now=None):
         try:
             led = Ledger(lp)
             problems = led.verify()
-            live_events = _trading_events(led)
+            live_events = _trading_events(led, day)
             led.db.close()
             checks["ledger"] = (not problems, "hash chain intact (%d trading events)" % len(live_events) if not problems
                                 else "; ".join(problems[:3]))
@@ -106,7 +108,7 @@ def session_report(home, feed_home, day, now=None):
             rt.start(_dt.datetime.fromtimestamp(first[0]["t"] / 1e9, cal.ist()) if first else _dt.datetime.now(cal.ist()))
             rt.replay(files)
             rt.finish(rt.now, upto=rt.builder.market_time)
-            replay_events = _trading_events(rt.engine.broker.ledger)
+            replay_events = _trading_events(rt.engine.broker.ledger, day)
             t = rt.telemetry()
             data_end = rt.builder.market_time
         finally:

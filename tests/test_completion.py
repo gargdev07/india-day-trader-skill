@@ -226,6 +226,24 @@ class SessionReport(unittest.TestCase):
         self.assertFalse(r["checks"]["determinism"]["ok"])
         self.assertEqual(r["verdict"], "INCOMPLETE")
 
+    def test_an_earlier_session_in_the_same_ledger_does_not_break_determinism(self):
+        """20 Nov 2026: the book's ledger also held 16 Nov; only this session's events are compared."""
+        from india_quant.intraday import session_report as SR
+        from india_quant.paper.ledger import Ledger
+        feed = Path(tempfile.mkdtemp())
+        FX.write_full_session(feed, instruments=2, per_frame=2, step_seconds=60)
+        home = Path(tempfile.mkdtemp())
+        led = Ledger(home / "ledger.sqlite")
+        led.append("2026-11-13T10:00:00+05:30", "engine_signal", {"signal_id": "OLD", "instrument_id": "X"})
+        led.db.close()
+        rt = IntradayRuntime(home, InstrumentMaster.from_journal_home(feed, FX.DAY))
+        rt.start(FX.at(9, 0))
+        rt.replay(J.day_files(feed, FX.DAY))
+        rt.finish(rt.now, upto=rt.builder.market_time)
+        rt.close()
+        r = SR.session_report(home, feed, FX.DAY, now=FX.at(16, 0))
+        self.assertTrue(r["checks"]["determinism"]["ok"], r["checks"]["determinism"])
+
     def test_no_recording_is_incomplete(self):
         from india_quant.intraday import session_report as SR
         r = SR.session_report(tempfile.mkdtemp(), tempfile.mkdtemp(), FX.DAY)
