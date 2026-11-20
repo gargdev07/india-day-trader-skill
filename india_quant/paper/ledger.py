@@ -8,6 +8,7 @@ the sha256 of the one before it, so an edit made around the triggers breaks veri
 No credentials or tokens belong here: the paper broker has none.
 """
 
+import contextlib
 import hashlib
 import json
 import sqlite3
@@ -46,13 +47,18 @@ def _digest(seq, at, kind, payload, prev):
 
 
 class Ledger:
+    # False only inside scratch(): a throwaway replay ledger in a temporary folder, deleted afterwards. Every real
+    # ledger (the books, the shadow books) stays synchronous=FULL: each event on disk before the call returns.
+    _durable = True
+
     def __init__(self, path):
         self.path = str(path)
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.path, timeout=5.0, isolation_level=None)
         self.db.execute("PRAGMA journal_mode=WAL" if self.path != ":memory:" else "PRAGMA journal_mode=MEMORY")
-        self.db.execute("PRAGMA synchronous=FULL")
+        self.durable = Ledger._durable
+        self.db.execute("PRAGMA synchronous=%s" % ("FULL" if self.durable else "OFF"))
         self._migrate()
         problems = self.verify()
         if problems:
@@ -123,3 +129,15 @@ class Ledger:
 
     def close(self):
         self.db.close()
+
+
+@contextlib.contextmanager
+def scratch():
+    """Ledgers opened inside are throwaway replays: no fsync per event (20 Nov 2026: the after-close session report
+    replayed the day at ~10 events/s, 3 hours, because each of ~100,000 events was forced to disk)."""
+    old = Ledger._durable
+    Ledger._durable = False
+    try:
+        yield
+    finally:
+        Ledger._durable = old

@@ -343,6 +343,8 @@ class EvaluationRecords(unittest.TestCase):
         r = V.run(FX.DAY, self.h)
         self.assertTrue(r["passed"], [c for c in r["checks"] if not c["match"]])
         self.assertGreater(r["total"], 12)
+        # 20 Nov 2026: the lifetime order counter was compared with one session's records (26 vs 12)
+        self.assertTrue(any("book counter, this session" in c["figure"] for c in r["checks"]))
 
 
 class Freeze(unittest.TestCase):

@@ -723,6 +723,16 @@ class Engine:
                                              "trigger": o.trigger, "condition": o.condition} for o in self.state.open_orders()},
                 "managed_positions": self.exits.view(),
                 "orders_total": len(self.state.orders), "signals_total": len(self.state.signals),
+                # the ledger spans every day the book ran: orders_total is lifetime, orders_by_day per session
+                "orders_by_day": _count_by_day(o.created_at for o in self.state.orders.values()),
                 "events_total": len(self.state.events), "rejected_events": self.state.rejected_events,
                 "errors": len(self.state.errors), "ledger_events": b.ledger.seq, "halted": b.halted,
                 "strategies": {k: ("TEST" if v.test else "registry") for k, v in self.strategies.items()}}
+
+
+def _count_by_day(stamps):
+    out = {}
+    for t in stamps:
+        d = str(t)[:10]
+        out[d] = out.get(d, 0) + 1
+    return dict(sorted(out.items()))

@@ -84,7 +84,10 @@ def run(day=None, h=None):
         cmp("%s: signals" % label, len(p["signals"]), rc["signals"])
         cmp("%s: orders" % label, len(b["orders"]), rc["orders"])
         cmp("%s: orders (paper page)" % label, len(p["orders"]), rc["orders"])
-        cmp("%s: orders (book counter)" % label, b["orders_total"], rc["orders"])
+        # the book's own counter for THIS session (orders_total is lifetime: 20 Nov 2026 it read 26 against 12)
+        by_day = (tel.get("paper") or {}).get("orders_by_day")
+        if by_day is not None:                 # telemetry written before 21 Nov 2026 has no per-day counter
+            cmp("%s: orders (book counter, this session)" % label, by_day.get(str(day), 0), rc["orders"])
         cmp("%s: rejected orders" % label, sum(1 for o in p["orders"] if o["state"] == "REJECTED"), rc["rejected_orders"])
         cmp("%s: fills" % label, b["fills"], rc["fills"])
         cmp("%s: fills (paper page)" % label, len(p["fills"]), rc["fills"])

@@ -99,7 +99,9 @@ def session_report(home, feed_home, day, now=None):
         logging.disable(logging.WARNING)
         try:
             from .runtime import nse_sectors
-            rt = IntradayRuntime(tmp, InstrumentMaster.from_journal_home(feed_home, day, sectors=nse_sectors()))
+            from ..paper.ledger import scratch
+            with scratch():                              # the replay's ledger lives in tmp and is deleted below
+                rt = IntradayRuntime(tmp, InstrumentMaster.from_journal_home(feed_home, day, sectors=nse_sectors()))
             first = J.read(files[0])[0]
             rt.start(_dt.datetime.fromtimestamp(first[0]["t"] / 1e9, cal.ist()) if first else _dt.datetime.now(cal.ist()))
             rt.replay(files)

@@ -464,6 +464,7 @@ class IntradayRuntime:
         doc["paper"] = {"health": m["health"], "health_reasons": m.get("health_reasons"), "kill_switch": snap["kill_switch"],
                         "positions": snap["positions"], "open_orders": snap["open_orders"],
                         "managed_positions": snap["managed_positions"], "orders_total": snap["orders_total"],
+                      "orders_by_day": snap.get("orders_by_day", {}),
                         "fills": len(fills), "last_fills": [f["payload"] for f in fills[-10:]],
                         "pnl": {k: snap[k] for k in ("capital", "cash", "equity", "realized", "unrealized", "costs")},
                         "risk_utilization": m.get("risk_utilization"),

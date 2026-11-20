@@ -221,5 +221,23 @@ class QuietFeedIsNotADeadBook(unittest.TestCase):
         self.assertNotEqual(t["written"][:10], t["at"][:10])            # wall clock today, data clock the fixture day
 
 
+class PerSessionCounters(unittest.TestCase):
+    def test_orders_are_counted_per_day_from_their_creation_time(self):
+        from india_quant.engine.engine import _count_by_day
+        self.assertEqual(_count_by_day(["2026-11-19T10:00:00+05:30", "2026-11-20T09:35:00+05:30",
+                                        "2026-11-20T10:15:00+05:30"]), {"2026-11-19": 1, "2026-11-20": 2})
+
+    def test_a_throwaway_replay_ledger_skips_the_fsync_and_a_real_one_does_not(self):
+        from india_quant.paper.ledger import Ledger, scratch
+        d = Path(tempfile.mkdtemp())
+        with scratch():
+            a = Ledger(d / "replay.sqlite")
+        b = Ledger(d / "book.sqlite")
+        self.assertEqual(a.db.execute("PRAGMA synchronous").fetchone()[0], 0)      # OFF
+        self.assertEqual(b.db.execute("PRAGMA synchronous").fetchone()[0], 2)      # FULL
+        a.db.close()
+        b.db.close()
+
+
 if __name__ == "__main__":
     unittest.main()
