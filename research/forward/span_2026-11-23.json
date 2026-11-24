@@ -1,0 +1,376 @@
+{
+ "date": "2026-11-23",
+ "source": "https://nsearchives.nseindia.com/archives/nsccl/span/nsccl.20261123.s.zip",
+ "exposure_pct": 2.0,
+ "spot": {
+  "NIFTY": 25349.65,
+  "BANKNIFTY": 62585.35
+ },
+ "structures": [
+  {
+   "scan": 154912.55,
+   "spread_charge": 0.0,
+   "span": 154912.55,
+   "exposure": 32954.54,
+   "total": 187867.09,
+   "premium_net": 0.0,
+   "worst_scenario": {
+    "NIFTY": 13
+   },
+   "structure": "NIFTY long future",
+   "legs": [
+    {
+     "underlying": "NIFTY",
+     "kind": "FUT",
+     "expiry": "20261229",
+     "strike": null,
+     "units": 65
+    }
+   ],
+   "simulator": 248670.83,
+   "simulator_error_pct": 32.4
+  },
+  {
+   "scan": 136387.55,
+   "spread_charge": 0.0,
+   "span": 136387.55,
+   "exposure": 32954.54,
+   "total": 169342.09,
+   "premium_net": -15788.5,
+   "worst_scenario": {
+    "NIFTY": 13
+   },
+   "structure": "NIFTY naked short put",
+   "legs": [
+    {
+     "underlying": "NIFTY",
+     "kind": "P",
+     "expiry": "20261201",
+     "strike": 25350.0,
+     "units": -65
+    }
+   ],
+   "simulator": 345333.95,
+   "simulator_error_pct": 103.9
+  },
+  {
+   "scan": 122722.6,
+   "spread_charge": 0.0,
+   "span": 122722.6,
+   "exposure": 65909.09,
+   "total": 188631.69,
+   "premium_net": -32919.25,
+   "worst_scenario": {
+    "NIFTY": 11
+   },
+   "structure": "NIFTY short straddle",
+   "legs": [
+    {
+     "underlying": "NIFTY",
+     "kind": "C",
+     "expiry": "20261201",
+     "strike": 25350.0,
+     "units": -65
+    },
+    {
+     "underlying": "NIFTY",
+     "kind": "P",
+     "expiry": "20261201",
+     "strike": 25350.0,
+     "units": -65
+    }
+   ],
+   "simulator": 692010.15,
+   "simulator_error_pct": 266.9
+  },
+  {
+   "scan": 121081.35,
+   "spread_charge": 0.0,
+   "span": 121081.35,
+   "exposure": 65909.09,
+   "total": 186990.44,
+   "premium_net": -21531.25,
+   "worst_scenario": {
+    "NIFTY": 11
+   },
+   "structure": "NIFTY short strangle",
+   "legs": [
+    {
+     "underlying": "NIFTY",
+     "kind": "C",
+     "expiry": "20261201",
+     "strike": 25550.0,
+     "units": -65
+    },
+    {
+     "underlying": "NIFTY",
+     "kind": "P",
+     "expiry": "20261201",
+     "strike": 25150.0,
+     "units": -65
+    }
+   ],
+   "simulator": 680622.15,
+   "simulator_error_pct": 264.0
+  },
+  {
+   "scan": 7575.75,
+   "spread_charge": 0.0,
+   "span": 7575.75,
+   "exposure": 32954.54,
+   "total": 40530.29,
+   "premium_net": -5814.25,
+   "worst_scenario": {
+    "NIFTY": 14
+   },
+   "structure": "NIFTY bull put spread",
+   "legs": [
+    {
+     "underlying": "NIFTY",
+     "kind": "P",
+     "expiry": "20261201",
+     "strike": 25350.0,
+     "units": -65
+    },
+    {
+     "underlying": "NIFTY",
+     "kind": "P",
+     "expiry": "20261201",
+     "strike": 25150.0,
+     "units": 65
+    }
+   ],
+   "simulator": 28788.5,
+   "simulator_error_pct": -29.0
+  },
+  {
+   "scan": 4780.1,
+   "spread_charge": 0.0,
+   "span": 4780.1,
+   "exposure": 65909.09,
+   "total": 70689.19,
+   "premium_net": -8095.75,
+   "worst_scenario": {
+    "NIFTY": 14
+   },
+   "structure": "NIFTY iron condor",
+   "legs": [
+    {
+     "underlying": "NIFTY",
+     "kind": "C",
+     "expiry": "20261201",
+     "strike": 25550.0,
+     "units": -65
+    },
+    {
+     "underlying": "NIFTY",
+     "kind": "C",
+     "expiry": "20261201",
+     "strike": 25750.0,
+     "units": 65
+    },
+    {
+     "underlying": "NIFTY",
+     "kind": "P",
+     "expiry": "20261201",
+     "strike": 25150.0,
+     "units": -65
+    },
+    {
+     "underlying": "NIFTY",
+     "kind": "P",
+     "expiry": "20261201",
+     "strike": 24950.0,
+     "units": 65
+    }
+   ],
+   "simulator": 47531.25,
+   "simulator_error_pct": -32.8
+  },
+  {
+   "scan": 176520.6,
+   "spread_charge": 0.0,
+   "span": 176520.6,
+   "exposure": 37551.21,
+   "total": 214071.81,
+   "premium_net": 0.0,
+   "worst_scenario": {
+    "BANKNIFTY": 13
+   },
+   "structure": "BANKNIFTY long future",
+   "legs": [
+    {
+     "underlying": "BANKNIFTY",
+     "kind": "FUT",
+     "expiry": "20261229",
+     "strike": null,
+     "units": 30
+    }
+   ],
+   "simulator": 283155.3,
+   "simulator_error_pct": 32.3
+  },
+  {
+   "scan": 128805.6,
+   "spread_charge": 0.0,
+   "span": 128805.6,
+   "exposure": 37551.21,
+   "total": 166356.81,
+   "premium_net": -38628.0,
+   "worst_scenario": {
+    "BANKNIFTY": 13
+   },
+   "structure": "BANKNIFTY naked short put",
+   "legs": [
+    {
+     "underlying": "BANKNIFTY",
+     "kind": "P",
+     "expiry": "20261229",
+     "strike": 62600.0,
+     "units": -30
+    }
+   ],
+   "simulator": 414140.1,
+   "simulator_error_pct": 148.9
+  },
+  {
+   "scan": 106056.6,
+   "spread_charge": 0.0,
+   "span": 106056.6,
+   "exposure": 75102.42,
+   "total": 181159.02,
+   "premium_net": -85063.5,
+   "worst_scenario": {
+    "BANKNIFTY": 11
+   },
+   "structure": "BANKNIFTY short straddle",
+   "legs": [
+    {
+     "underlying": "BANKNIFTY",
+     "kind": "C",
+     "expiry": "20261229",
+     "strike": 62600.0,
+     "units": -30
+    },
+    {
+     "underlying": "BANKNIFTY",
+     "kind": "P",
+     "expiry": "20261229",
+     "strike": 62600.0,
+     "units": -30
+    }
+   ],
+   "simulator": 836087.7,
+   "simulator_error_pct": 361.5
+  },
+  {
+   "scan": 105776.7,
+   "spread_charge": 0.0,
+   "span": 105776.7,
+   "exposure": 75102.42,
+   "total": 180879.12,
+   "premium_net": -73623.0,
+   "worst_scenario": {
+    "BANKNIFTY": 11
+   },
+   "structure": "BANKNIFTY short strangle",
+   "legs": [
+    {
+     "underlying": "BANKNIFTY",
+     "kind": "C",
+     "expiry": "20261229",
+     "strike": 63000.0,
+     "units": -30
+    },
+    {
+     "underlying": "BANKNIFTY",
+     "kind": "P",
+     "expiry": "20261229",
+     "strike": 62200.0,
+     "units": -30
+    }
+   ],
+   "simulator": 824647.2,
+   "simulator_error_pct": 355.9
+  },
+  {
+   "scan": 6182.1,
+   "spread_charge": 0.0,
+   "span": 6182.1,
+   "exposure": 37551.21,
+   "total": 43733.31,
+   "premium_net": -5008.5,
+   "worst_scenario": {
+    "BANKNIFTY": 14
+   },
+   "structure": "BANKNIFTY bull put spread",
+   "legs": [
+    {
+     "underlying": "BANKNIFTY",
+     "kind": "P",
+     "expiry": "20261229",
+     "strike": 62600.0,
+     "units": -30
+    },
+    {
+     "underlying": "BANKNIFTY",
+     "kind": "P",
+     "expiry": "20261229",
+     "strike": 62200.0,
+     "units": 30
+    }
+   ],
+   "simulator": 50628.0,
+   "simulator_error_pct": 15.8
+  },
+  {
+   "scan": 1513.5,
+   "spread_charge": 0.0,
+   "span": 1513.5,
+   "exposure": 75102.42,
+   "total": 76615.92,
+   "premium_net": -9993.0,
+   "worst_scenario": {
+    "BANKNIFTY": 12
+   },
+   "structure": "BANKNIFTY iron condor",
+   "legs": [
+    {
+     "underlying": "BANKNIFTY",
+     "kind": "C",
+     "expiry": "20261229",
+     "strike": 63000.0,
+     "units": -30
+    },
+    {
+     "underlying": "BANKNIFTY",
+     "kind": "C",
+     "expiry": "20261229",
+     "strike": 63400.0,
+     "units": 30
+    },
+    {
+     "underlying": "BANKNIFTY",
+     "kind": "P",
+     "expiry": "20261229",
+     "strike": 62200.0,
+     "units": -30
+    },
+    {
+     "underlying": "BANKNIFTY",
+     "kind": "P",
+     "expiry": "20261229",
+     "strike": 61800.0,
+     "units": 30
+    }
+   ],
+   "simulator": 97623.0,
+   "simulator_error_pct": 27.4
+  }
+ ],
+ "not_included": [
+  "the additional 2 % ELM on short options on expiry day",
+  "broker buffers above the exchange minimum",
+  "intra-day revisions of the SPAN file"
+ ]
+}

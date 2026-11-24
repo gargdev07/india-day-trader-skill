@@ -34,6 +34,22 @@ def default_home():
     return Path(os.environ.get("INDIA_QUANT_FEED_HOME") or REPO.parent / "market_feed" / "kotak")
 
 
+def nightly_day(data_root, today):
+    """The session a nightly run covers: the newest one qdata has published (its bhavcopy is the reference), never
+    after yesterday. "Yesterday" was wrong on Monday nights (Sunday) and for a run caught up after midnight (24 Nov
+    2026 00:11 checked Sunday 22 Nov)."""
+    from ... import calendar as cal
+    from ...ops.alerts import last_nightly_session
+    cap = today - _dt.timedelta(days=1)
+    done = last_nightly_session(data_root) if data_root else None
+    d = min(cap, done) if done else cap
+    for _ in range(15):
+        if cal.session(d) is not None:
+            return d
+        d -= _dt.timedelta(days=1)
+    return cap
+
+
 def _today():
     from ... import calendar as cal
     return _dt.datetime.now(cal.ist()).date()
@@ -277,7 +293,7 @@ def _nightly(a, ap, home):
     data_root = Path(a.data_root) if a.data_root else default_data_root()
     if data_root is None:
         ap.error("needs a readable --data-root (qdata)")
-    day = _dt.date.fromisoformat(a.date) if a.date else _today() - _dt.timedelta(days=1)
+    day = _dt.date.fromisoformat(a.date) if a.date else nightly_day(data_root, _today())
     if a.cmd == "quality":
         syms = [x.strip().upper() for x in (a.symbols or "").split(",") if x.strip()] or             sorted(p.stem for p in (store / "5min").glob("*.parquet") if not p.stem.startswith("NIFTY"))
         start = _dt.date.fromisoformat(a.date_from) if a.date_from else day - _dt.timedelta(days=30)

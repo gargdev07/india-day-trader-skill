@@ -108,5 +108,27 @@ class Store(unittest.TestCase):
         self.assertEqual(doc["days"], {"TESTCO": {DAY.isoformat(): ["volume"]}})
 
 
+class NightlyDay(unittest.TestCase):
+    """24 Nov 2026 00:11: a nightly run caught up after midnight checked Sunday 22 Nov ("yesterday")."""
+
+    def _root(self, through):
+        import json as _j
+        import tempfile as _t
+        from pathlib import Path as _P
+        r = _P(_t.mkdtemp())
+        (r / "processed").mkdir()
+        (r / "processed" / "manifest.json").write_text(_j.dumps({"complete_through": through}), encoding="utf-8")
+        return r
+
+    def test_the_newest_published_session_never_a_weekend(self):
+        import datetime as _d
+        from india_quant.broker.kotak.__main__ import nightly_day
+        r = self._root("2026-11-23")
+        self.assertEqual(nightly_day(r, _d.date(2026, 11, 24)), _d.date(2026, 11, 23))   # after midnight
+        self.assertEqual(nightly_day(r, _d.date(2026, 11, 25)), _d.date(2026, 11, 23))   # 24 Nov: NSE holiday
+        self.assertEqual(nightly_day(None, _d.date(2026, 11, 23)), _d.date(2026, 11, 20))  # Monday night: Friday
+        self.assertEqual(nightly_day(self._root("2026-11-19"), _d.date(2026, 11, 21)), _d.date(2026, 11, 19))
+
+
 if __name__ == "__main__":
     unittest.main()

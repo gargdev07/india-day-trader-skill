@@ -110,6 +110,15 @@ class Span(unittest.TestCase):
         self.assertEqual(len(calls), 1)                         # cached
         with self.assertRaises(S.SpanError):
             S.fetch(dt.date(2026, 11, 20), home, opener=lambda req, timeout: R(b"<html>not found</html>"))
+        n = {"i": 0}
+
+        def flaky(req, timeout):                                # offline twice, as a PC that has just woken
+            n["i"] += 1
+            if n["i"] < 3:
+                raise OSError("getaddrinfo failed")
+            return R(buf.getvalue())
+        self.assertTrue(S.fetch(dt.date(2026, 11, 23), home, opener=flaky, sleep=lambda s: None).exists())
+        self.assertEqual(n["i"], 3)
         self.assertIn(("20261123", "P", 1000.0), S.parse(p, underlyings=("NIFTY",))["NIFTY"]["opt"])
 
     def test_report_writes_the_record_and_the_page(self):

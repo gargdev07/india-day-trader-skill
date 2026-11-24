@@ -1,0 +1,382 @@
+{
+ "generated": "2026-11-24T13:09:43",
+ "forward_from": "2026-11-02",
+ "data_to": "2026-11-23",
+ "protocol": "23",
+ "families": {
+  "mom2_plain": {
+   "status": "SUSPENDED",
+   "trades": 14,
+   "closed": 0,
+   "open": 14,
+   "avg_r_net_marked": -0.0195,
+   "closed_avg_r_net": null,
+   "holdings": [
+    {
+     "symbol": "ACUTAAS",
+     "since": "2026-11-03",
+     "entry": 3893.17,
+     "mark": 3873.84,
+     "r_net_marked": -0.0915,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "ATHERENERG",
+     "since": "2026-11-03",
+     "entry": 1775.13,
+     "mark": 1978.61,
+     "r_net_marked": 1.1056,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "CPPLUS",
+     "since": "2026-11-03",
+     "entry": 3914.87,
+     "mark": 4072.88,
+     "r_net_marked": 0.3614,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "CUPID",
+     "since": "2026-11-03",
+     "entry": 345.0,
+     "mark": 362.04,
+     "r_net_marked": 0.4553,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "KMEW",
+     "since": "2026-11-03",
+     "entry": 644.99,
+     "mark": 709.19,
+     "r_net_marked": 0.9562,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "LAURUSLABS",
+     "since": "2026-11-03",
+     "entry": 2350.81,
+     "mark": 2369.99,
+     "r_net_marked": 0.0429,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "MTARTECH",
+     "since": "2026-11-03",
+     "entry": 6611.98,
+     "mark": 5657.3,
+     "r_net_marked": -1.4878,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "RATNAVEER",
+     "since": "2026-11-03",
+     "entry": 382.11,
+     "mark": 403.18,
+     "r_net_marked": 0.5131,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "RAYMOND",
+     "since": "2026-11-03",
+     "entry": 1136.44,
+     "mark": 1204.84,
+     "r_net_marked": 0.5621,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "RRKABEL",
+     "since": "2026-11-03",
+     "entry": 1970.59,
+     "mark": 1822.15,
+     "r_net_marked": -0.7903,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "SYRMA",
+     "since": "2026-11-03",
+     "entry": 1519.86,
+     "mark": 1490.65,
+     "r_net_marked": -0.2311,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "TDPOWERSYS",
+     "since": "2026-11-03",
+     "entry": 720.22,
+     "mark": 605.12,
+     "r_net_marked": -1.6351,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "TFCILTD",
+     "since": "2026-11-03",
+     "entry": 158.21,
+     "mark": 173.46,
+     "r_net_marked": 0.9253,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "WELCORP",
+     "since": "2026-11-03",
+     "entry": 2370.71,
+     "mark": 2152.15,
+     "r_net_marked": -0.9594,
+     "weight": 0.066667
+    }
+   ]
+  },
+  "mom2_high52": {
+   "status": "SUSPENDED",
+   "trades": 15,
+   "closed": 0,
+   "open": 15,
+   "avg_r_net_marked": 0.4456,
+   "closed_avg_r_net": null,
+   "holdings": [
+    {
+     "symbol": "ADANIPORTS",
+     "since": "2026-11-03",
+     "entry": 1872.56,
+     "mark": 1918.42,
+     "r_net_marked": 0.206,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "ATHERENERG",
+     "since": "2026-11-03",
+     "entry": 1775.13,
+     "mark": 1978.61,
+     "r_net_marked": 1.1056,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "AUROPHARMA",
+     "since": "2026-11-03",
+     "entry": 1689.51,
+     "mark": 1795.96,
+     "r_net_marked": 0.589,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "COFORGE",
+     "since": "2026-11-03",
+     "entry": 2105.53,
+     "mark": 2141.66,
+     "r_net_marked": 0.131,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "DIVISLAB",
+     "since": "2026-11-03",
+     "entry": 9967.99,
+     "mark": 11199.64,
+     "r_net_marked": 1.1967,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "ETERNAL",
+     "since": "2026-11-03",
+     "entry": 345.5,
+     "mark": 361.99,
+     "r_net_marked": 0.4387,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "GLAND",
+     "since": "2026-11-03",
+     "entry": 3121.84,
+     "mark": 3296.41,
+     "r_net_marked": 0.52,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "INDHOTEL",
+     "since": "2026-11-03",
+     "entry": 829.25,
+     "mark": 905.73,
+     "r_net_marked": 0.8837,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "JSWSTEEL",
+     "since": "2026-11-03",
+     "entry": 1310.29,
+     "mark": 1311.51,
+     "r_net_marked": -0.0297,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "KOTAKBANK",
+     "since": "2026-11-03",
+     "entry": 460.14,
+     "mark": 502.7,
+     "r_net_marked": 0.8859,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "NYKAA",
+     "since": "2026-11-03",
+     "entry": 354.51,
+     "mark": 356.89,
+     "r_net_marked": 0.0294,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "RATNAVEER",
+     "since": "2026-11-03",
+     "entry": 382.11,
+     "mark": 403.18,
+     "r_net_marked": 0.5131,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "SONACOMS",
+     "since": "2026-11-03",
+     "entry": 909.97,
+     "mark": 885.73,
+     "r_net_marked": -0.3052,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "TFCILTD",
+     "since": "2026-11-03",
+     "entry": 158.21,
+     "mark": 173.46,
+     "r_net_marked": 0.9253,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "ZYDUSLIFE",
+     "since": "2026-11-03",
+     "entry": 1245.07,
+     "mark": 1199.14,
+     "r_net_marked": -0.4062,
+     "weight": 0.066667
+    }
+   ]
+  },
+  "mom2_lowvol": {
+   "status": "SUSPENDED",
+   "trades": 14,
+   "closed": 0,
+   "open": 14,
+   "avg_r_net_marked": -0.0384,
+   "closed_avg_r_net": null,
+   "holdings": [
+    {
+     "symbol": "ATHERENERG",
+     "since": "2026-11-03",
+     "entry": 1775.13,
+     "mark": 1978.61,
+     "r_net_marked": 1.1056,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "CPPLUS",
+     "since": "2026-11-03",
+     "entry": 3914.87,
+     "mark": 4072.88,
+     "r_net_marked": 0.3614,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "CUPID",
+     "since": "2026-11-03",
+     "entry": 345.0,
+     "mark": 362.04,
+     "r_net_marked": 0.4553,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "KMEW",
+     "since": "2026-11-03",
+     "entry": 644.99,
+     "mark": 709.19,
+     "r_net_marked": 0.9562,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "LAURUSLABS",
+     "since": "2026-11-03",
+     "entry": 2350.81,
+     "mark": 2369.99,
+     "r_net_marked": 0.0429,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "MCX",
+     "since": "2026-11-03",
+     "entry": 3280.98,
+     "mark": 3580.53,
+     "r_net_marked": 0.8742,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "MTARTECH",
+     "since": "2026-11-03",
+     "entry": 6611.98,
+     "mark": 5657.3,
+     "r_net_marked": -1.4878,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "RATNAVEER",
+     "since": "2026-11-03",
+     "entry": 382.11,
+     "mark": 403.18,
+     "r_net_marked": 0.5131,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "RAYMOND",
+     "since": "2026-11-03",
+     "entry": 1136.44,
+     "mark": 1204.84,
+     "r_net_marked": 0.5621,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "RRKABEL",
+     "since": "2026-11-03",
+     "entry": 1970.59,
+     "mark": 1822.15,
+     "r_net_marked": -0.7903,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "SONACOMS",
+     "since": "2026-11-03",
+     "entry": 909.97,
+     "mark": 885.73,
+     "r_net_marked": -0.3052,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "SYRMA",
+     "since": "2026-11-03",
+     "entry": 1519.86,
+     "mark": 1490.65,
+     "r_net_marked": -0.2311,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "TDPOWERSYS",
+     "since": "2026-11-03",
+     "entry": 720.22,
+     "mark": 605.12,
+     "r_net_marked": -1.6351,
+     "weight": 0.066667
+    },
+    {
+     "symbol": "WELCORP",
+     "since": "2026-11-03",
+     "entry": 2370.71,
+     "mark": 2152.15,
+     "r_net_marked": -0.9594,
+     "weight": 0.066667
+    }
+   ]
+  }
+ }
+}

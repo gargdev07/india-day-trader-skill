@@ -47,16 +47,23 @@ def path_for(day, home=HOME):
     return Path(home) / ("nsccl.%s.s.zip" % day.strftime("%Y%m%d"))
 
 
-def fetch(day, home=HOME, opener=None):
-    """Download the day's SPAN file once (kept zipped, ~10 MB). -> its path."""
+def fetch(day, home=HOME, opener=None, tries=4, pause=60, sleep=None):
+    """Download the day's SPAN file once (kept zipped, ~10 MB). Retried: a task that runs as the PC wakes can start
+    before the network is back (23 Nov 2026, 23:27). -> its path."""
+    import time
     p = path_for(day, home)
     if p.exists() and p.stat().st_size > 0:
         return p
     req = urllib.request.Request(URL % day.strftime("%Y%m%d"), headers={"User-Agent": "Mozilla/5.0"})
-    try:
-        body = (opener or urllib.request.urlopen)(req, timeout=120).read()
-    except Exception as e:                                      # no file yet (holiday, before ~17:00), or offline
-        raise SpanError("SPAN file for %s not available: %s" % (day, e))
+    body = None
+    for i in range(tries):
+        try:
+            body = (opener or urllib.request.urlopen)(req, timeout=120).read()
+            break
+        except Exception as e:                                  # no file yet (holiday, before ~17:00), or offline
+            if i == tries - 1:
+                raise SpanError("SPAN file for %s not available after %d tries: %s" % (day, tries, e))
+            (sleep or time.sleep)(pause)
     if not body.startswith(b"PK"):
         raise SpanError("SPAN file for %s is not a zip" % day)
     p.parent.mkdir(parents=True, exist_ok=True)
