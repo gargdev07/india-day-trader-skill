@@ -1,0 +1,14 @@
+{
+ "source": "Kotak Neo Strategy Bot backtest (onetouch.kotaksecurities.com), read from the page on 24 Nov 2026; runs entered by the user, read by Claude",
+ "runs": [
+  {"trade": 4, "name": "expiry-day straddle", "kotak_total_inr": -5252.00, "qty": 65,
+   "legs": [{"contract": "NIFTY 26000 CE 28 OCT 25", "side": "BUY", "entry": ["2025-10-28 09:16", 85.05], "exit": ["2025-10-28 15:29", 0.05], "pnl": -5525.00},
+            {"contract": "NIFTY 26000 PE 28 OCT 25", "side": "BUY", "entry": ["2025-10-28 09:16", 59.40], "exit": ["2025-10-28 15:29", 63.60], "pnl": 273.00}]},
+  {"trade": 2, "name": "weekly iron condor, first run (strikes 100 below ours)", "kotak_total_inr": 1833.00, "qty": 65,
+   "legs": [{"contract": "NIFTY 26100 CE 28 OCT 25", "side": "SELL", "entry": ["2025-10-23 09:16", 124.80], "exit": ["2025-10-27 15:31", 39.15], "pnl": 5567.25},
+            {"contract": "NIFTY 26200 CE 28 OCT 25", "side": "BUY", "entry": ["2025-10-23 09:16", 79.45], "exit": ["2025-10-27 15:31", 17.75], "pnl": -4010.50},
+            {"contract": "NIFTY 25550 PE 28 OCT 25", "side": "SELL", "entry": ["2025-10-23 09:16", 14.70], "exit": ["2025-10-27 15:31", 5.50], "pnl": 598.00},
+            {"contract": "NIFTY 25400 PE 28 OCT 25", "side": "BUY", "entry": ["2025-10-23 09:16", 9.30], "exit": ["2025-10-27 15:31", 4.35], "pnl": -321.75}]},
+  {"trade": 2, "name": "weekly iron condor, rerun with our strikes", "kotak_total_inr": 1940.25, "qty": 65, "legs": "pending"}
+ ]
+}
