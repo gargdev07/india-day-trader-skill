@@ -28,6 +28,8 @@ The market underneath is new:
 Free, MIT, no signup, no API key for the data. Plain Python 3.8+, standard
 library only, nothing to pip install.
 
+For local setup, offline validation and upstream attribution, see [Reproducibility and attribution](docs/REPRODUCIBILITY.md). Optional components have additional dependencies listed in `pyproject.toml`.
+
 ## Install
 
 As a plugin, from your GitHub copy (in the terminal app):
