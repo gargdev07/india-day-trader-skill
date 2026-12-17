@@ -2,6 +2,19 @@
 
 This repository is an India-market port of [Jake Schincariol’s day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill). The original workflow and skill structure are credited in the README. The port adapts exchange calendars, symbols, costs, market data and broker interfaces for NSE workflows. The repository’s MIT license and upstream attribution should accompany redistributions.
 
+## Upstream comparison
+
+The upstream tree at [3d0f4ef](https://github.com/Jakeschincariol/day-trader-skill/tree/3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd) was compared by Git blob hash with the port during the December 2026 review. Of 85 upstream files, 34 shared paths differed and 51 were absent. The port had 670 additional paths. These counts describe the compared trees and do not establish individual authorship.
+
+| Area | Evidence in the port |
+|---|---|
+| Adapted skill interfaces | `trader-scanner/SKILL.md`, `trader-broker/ticket.py` |
+| Exchange and cost configuration | `config/calendar/nse.json`, `config/costs/` |
+| Shared research and risk code | `india_quant/research/`, `india_quant/risk/` |
+| Validation and safeguards | `BACKTEST_VALIDATION.md`, `RISK_MANAGEMENT.md`, `tests/` |
+
+Individual contributions require confirmation from commit history or the contributor. The comparison establishes differences from upstream only.
+
 ## Offline checks
 
 Use Python 3.10 or newer from the repository root. The core uses the standard library. Optional research, dashboard and feed dependencies are listed in `pyproject.toml`.
@@ -10,6 +23,7 @@ Use Python 3.10 or newer from the repository root. The core uses the standard li
 python -m venv .venv
 # Activate the environment for your operating system.
 python -m pip install -e .
+python -m pip install numpy
 python -m unittest discover -s tests -v
 ```
 
