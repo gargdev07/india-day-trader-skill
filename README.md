@@ -25,8 +25,10 @@ The market underneath is new:
 | square-off | flat by 15:55 | flat by 15:15 (brokers square off MIS from ~15:20) |
 | Pelosi tracker | Congress trade disclosures | **trader-flows**: bulk / block deals, FPI flows, FII / DII positioning, SEBI Reg 29 and insider filings |
 
-Free, MIT, no signup, no API key for the data. Plain Python 3.8+, standard
-library only, nothing to pip install.
+Free, MIT, and no API key is required for the basic data workflow. The skill
+interfaces can be used without installing the Python package. For the research
+environment and offline checks, use Python 3.10 or newer and follow the setup
+guide below. Some research checks require NumPy.
 
 For local setup, offline validation and upstream attribution, see [Reproducibility and attribution](docs/REPRODUCIBILITY.md). Optional components have additional dependencies listed in `pyproject.toml`.
 
