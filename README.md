@@ -30,6 +30,21 @@ library only, nothing to pip install.
 
 For local setup, offline validation and upstream attribution, see [Reproducibility and attribution](docs/REPRODUCIBILITY.md). Optional components have additional dependencies listed in `pyproject.toml`.
 
+## Engineering Contributions and Research Infrastructure
+
+This India-market port builds on the upstream skill interfaces credited above. My recorded contributions include the [offline CI and attribution guide](https://github.com/gargdev07/india-day-trader-skill/commit/2e3adcdb) and [momentum validation reports and experiment status](https://github.com/gargdev07/india-day-trader-skill/commit/b3d66b07). The repository also contains NSE calendar and cost configuration, research modules, risk checks and paper-trading components. See the [source comparison](docs/REPRODUCIBILITY.md) for the scope of the port and the limits of attribution.
+
+```mermaid
+flowchart LR
+  Data[Market data and calendars] --> Research[Strategy research]
+  Research --> Validation[Validation gates]
+  Validation --> Risk[Risk checks]
+  Risk --> Paper[Paper workflows]
+  Validation --> Reports[Research reports]
+```
+
+Validation results apply to the documented experiments and assumptions. They do not establish future profitability or authorize live trading.
+
 ## Install
 
 As a plugin, from your GitHub copy (in the terminal app):
