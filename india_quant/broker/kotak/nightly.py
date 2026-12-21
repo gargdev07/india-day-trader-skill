@@ -73,20 +73,29 @@ def check_daily(home, data_root, symbols, start, end):
     return out
 
 
-def run(client, home, data_root, day, resolve, log=print):
+def run(client, home, data_root, day, resolve, log=print, *, qualification_only=False, repair_from=None):
     """One nightly run for `day`. resolve(symbols) -> ([(symbol, neosymbol)], {symbol: why skipped}).
     -> the report dict (also written to <store>/quality/<day>.json and <store>/nightly.jsonl)."""
     from ...data.atomic import publish_text
+    from ...ops.qualification import START, required_symbols
     home = Path(home)
-    members = liquid_members(data_root, day)
+    required = set(required_symbols(day))
+    if qualification_only and not required:
+        raise ValueError("No prospective qualification session in scope")
+    if repair_from is not None and (not qualification_only or not START <= repair_from <= day):
+        raise ValueError("Repair dates must be within the prospective qualification window")
+    members = sorted(required if qualification_only else set(liquid_members(data_root, day)) | required)
     targets, skipped = resolve(members)
-    targets = list(targets) + [(x, "nse_cm|%s" % x) for x in INDICES]
+    indices = INDICES[:1] if qualification_only else INDICES
+    targets = list(targets) + [(x, "nse_cm|%s" % x) for x in indices]
     fetched, errors, first = {}, {}, day
     for sym, neo in targets:
-        for interval in ("5min", "D"):
-            w = window(home, sym, interval, day)
+        for interval in (("5min",) if qualification_only else ("5min", "D")):
+            w = (repair_from, day) if repair_from is not None else window(home, sym, interval, day)
             if w is None:
                 continue
+            if qualification_only:
+                w = max(w[0], START), w[1]
             r = H.fetch(client, home, sym, neo, interval, w[0], w[1], log=log, resume=False)
             fetched.setdefault(sym, {})[interval] = {"from": w[0].isoformat(), "candles": r["candles"]}
             if r["errors"]:
@@ -95,14 +104,14 @@ def run(client, home, data_root, day, resolve, log=print):
                 first = min(first, w[0])
     stocks = [s for s, _ in targets if s not in INDICES]
     rep = Q.run(home, data_root, stocks, first, day)
-    rep.update({"kind": "nightly", "day": day.isoformat(), "members": len(members), "skipped": skipped,
+    rep.update({"kind": "qualification-nightly" if qualification_only else "nightly", "day": day.isoformat(), "members": len(members), "skipped": skipped,
                 "fetched": fetched, "fetch_errors": errors,
-                "daily_candles": check_daily(home, data_root, stocks, first, day), "requests": client.requests})
-    p = home / "quality" / ("%s.json" % day.isoformat())
+                "daily_candles": {"days": 0, "ok": 0, "mismatches": {}} if qualification_only else check_daily(home, data_root, stocks, first, day), "requests": client.requests})
+    p = home / "quality" / (("qualification-" if qualification_only else "") + day.isoformat() + ".json")
     p.parent.mkdir(parents=True, exist_ok=True)
     publish_text(p, json.dumps(rep, indent=1, default=str) + "\n")
     line = {k: rep[k] for k in ("at", "day", "members", "totals", "failed_checks", "requests")}
     line["fetch_errors"] = len(errors)
-    with open(home / "nightly.jsonl", "a", encoding="utf-8") as fh:
+    with open(home / ("qualification_nightly.jsonl" if qualification_only else "nightly.jsonl"), "a", encoding="utf-8") as fh:
         fh.write(json.dumps(line, default=str) + "\n")
     return rep

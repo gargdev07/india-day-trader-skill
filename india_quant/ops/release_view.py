@@ -306,6 +306,10 @@ def build(h=None, now=None):
             reports.append({'strategy':registry.get(sid).definition.key(), 'ready':False,
                             'checks':{'audit_error':{'passed':False,'detail':f'{type(exc).__name__}: {exc}'}}})
     diagnostics=development_reports()
+    try:
+        diagnostics['qualification_collection'] = json.loads((h['ops'] / 'qualification_status.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        diagnostics['qualification_collection'] = {'state': 'MONITOR NOT RUN'}
     confirm=next((r for r in reversed(records) if r.get('kind')=='confirmatory' and str(r.get('strategy','')).split('@')[0]=='gap_and_go'),None)
     diagnostics['gap_and_go_confirmatory']={k:confirm.get(k) for k in ('id','verdict','at','strategy')} if confirm and not errors else None
     from ..live import target_control

@@ -13,7 +13,7 @@ from . import homes
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m india_quant.ops")
     ap.add_argument("cmd", choices=["registry", "session", "dashboard", "report", "simulate", "status", "verify", "freeze",
-                                           "parity", "alert-drill"])
+                                           "parity", "alert-drill", "qualification"])
     ap.add_argument("--date")
     ap.add_argument("--until", help="override the date-effective recorder cutoff (IST HH:MM)")
     ap.add_argument("--symbols")
@@ -24,6 +24,12 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true", help="freeze: compare the code with the manifest instead of writing it")
     a = ap.parse_args(argv)
     day = _dt.date.fromisoformat(a.date) if a.date else _dt.datetime.now(cal.ist()).date()
+
+    if a.cmd == "qualification":
+        from . import REPO, qualification
+        result = qualification.refresh(REPO, homes(), day)
+        print(json.dumps(result, indent=2))
+        return 1 if result['state'] == 'AUDIT ERROR' else 0
 
     if a.cmd == "registry":
         from . import registry as R

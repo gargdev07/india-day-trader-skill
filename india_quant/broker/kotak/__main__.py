@@ -38,14 +38,15 @@ def default_home():
     return Path(os.environ.get("INDIA_QUANT_FEED_HOME") or REPO.parent / "market_feed" / "kotak")
 
 
-def nightly_day(data_root, today):
-    """The session a nightly run covers: the newest one qdata has published (its bhavcopy is the reference), never
-    after yesterday. "Yesterday" was wrong on Monday nights (Sunday) and for a run caught up after midnight (24 Nov
-    2026 00:11 checked Sunday 22 Nov)."""
+def nightly_day(data_root, today, *, now=None):
+    """Newest published session; today's official reference is eligible only after recorder cutoff (IST)."""
     from ... import calendar as cal
     from ...ops.alerts import last_nightly_session
     cap = today - _dt.timedelta(days=1)
     done = last_nightly_session(data_root) if data_root else None
+    if (now is not None and done == today and cal.session(today) is not None
+            and now >= _dt.time.fromisoformat(cal.recorder_cutoff(today))):
+        cap = today
     d = min(cap, done) if done else cap
     for _ in range(15):
         if cal.session(d) is not None:
@@ -95,6 +96,8 @@ def _access_token():
     if v:
         print("using the access token stored in Windows Credential Manager")
         return v["access_token"]
+    if not sys.stdin.isatty():
+        raise V.VaultError("No stored access token; unattended market-data run cannot prompt for credentials")
     return _ask("access token")
 
 
@@ -189,6 +192,7 @@ def _parser():
     ap.add_argument("--years", type=float, default=2.0, help="history: how far back when --from is not given")
     ap.add_argument("--history-home", help="history: the store (default ../market_history/kotak)")
     ap.add_argument("--refetch", action="store_true", help="history: fetch even symbols already stored (fills gaps)")
+    ap.add_argument("--qualification-only", action="store_true", help="nightly: frozen prospective symbols and index, 5-minute candles only")
     ap.add_argument("--ledger", type=Path, help="verify-account: dedicated broker submission ledger")
     ap.add_argument("--expected-positions", type=Path, help="verify-account: JSON mapping segment|symbol|product to net units")
     ap.add_argument("--expected-holdings", type=Path, help="verify-holdings: JSON with total and sellable units")
@@ -199,6 +203,8 @@ def _parser():
 def main(argv=None):
     ap = _parser()
     a = ap.parse_args(argv)
+    if a.qualification_only and a.cmd != "nightly":
+        ap.error("--qualification-only is for nightly only")
     if a.cmd == "verify-holdings":
         if a.expected_holdings is None:
             ap.error("verify-holdings needs --expected-holdings")
@@ -237,14 +243,15 @@ def main(argv=None):
     if a.cmd == "preflight":
         return _preflight(a, ap, home)
 
-    if a.cmd in ("history", "history-probe"):
-        return _history(a, ap, home)
-
-    if a.cmd in ("nightly", "quality"):
-        return _nightly(a, ap, home)
-
-    if a.cmd in ("chain", "chain-report"):
-        return _chain(a, ap, home)
+    if a.cmd in ("history", "history-probe", "nightly", "quality", "chain", "chain-report"):
+        from . import vault as V
+        handler = _history if a.cmd in ("history", "history-probe") else (
+            _nightly if a.cmd in ("nightly", "quality") else _chain)
+        try:
+            return handler(a, ap, home)
+        except V.VaultError as e:
+            print("refused: %s" % e)
+            return 1
 
     if a.cmd.startswith("autologin"):
         from . import vault as V
@@ -379,7 +386,9 @@ def _nightly(a, ap, home):
     data_root = Path(a.data_root) if a.data_root else default_data_root()
     if data_root is None:
         ap.error("needs a readable --data-root (qdata)")
-    day = _dt.date.fromisoformat(a.date) if a.date else nightly_day(data_root, _today())
+    from ... import calendar as cal
+    now = _dt.datetime.now(cal.ist())
+    day = _dt.date.fromisoformat(a.date) if a.date else nightly_day(data_root, now.date(), now=now.time())
     if a.cmd == "quality":
         syms = [x.strip().upper() for x in (a.symbols or "").split(",") if x.strip()] or             sorted(p.stem for p in (store / "5min").glob("*.parquet") if not p.stem.startswith("NIFTY"))
         start = _dt.date.fromisoformat(a.date_from) if a.date_from else day - _dt.timedelta(days=30)
@@ -389,6 +398,23 @@ def _nightly(a, ap, home):
             r["totals"]["days"], r["totals"]["ok"], r["totals"]["quarantined"], r["totals"]["truncated"],
             r["totals"]["no_bhavcopy"], r["failed_checks"], p))
         return 0
+    if a.qualification_only:
+        from ...ops.qualification import START, required_symbols
+        if not required_symbols(day):
+            print("No prospective qualification session in scope for %s" % day)
+            return 0
+        from ...ops.alerts import last_nightly_session
+        published = last_nightly_session(data_root)
+        if published is None or day > published or day > nightly_day(data_root, now.date(), now=now.time()) or cal.session(day) is None:
+            print("Qualification collection requires a completed session and published NSE reference")
+            return 1
+        if a.refetch and not a.date_from:
+            ap.error("qualification gap repair requires --refetch --from YYYY-MM-DD")
+        repair_from = _dt.date.fromisoformat(a.date_from) if a.refetch else None
+        if repair_from is not None and not START <= repair_from <= day:
+            ap.error("qualification repair date must be within the prospective window")
+    else:
+        repair_from = None
     print("Kotak Neo nightly data run for %s (market data only). Only the ACCESS TOKEN is needed; nothing you type is "
           "saved or shown." % day)
     token = _access_token()
@@ -410,12 +436,12 @@ def _nightly(a, ap, home):
         refs, problems = I.resolve(scrip, symbols)
         return [(r.symbol, r.key) for r in refs], problems
 
-    r = N.run(client, store, data_root, day, resolve)
+    r = N.run(client, store, data_root, day, resolve, qualification_only=a.qualification_only, repair_from=repair_from)
     t = r["totals"]
     print("nightly %s: %d members, %d requests; %d stock-days checked, %d quarantined, %d truncated; daily candles %d of "
           "%d match; %d fetch errors" % (day, r["members"], r["requests"], t["days"], t["quarantined"], t["truncated"],
                                          r["daily_candles"]["ok"], r["daily_candles"]["days"], len(r["fetch_errors"])))
-    return 0 if not r["fetch_errors"] else 1
+    return 0 if not r["fetch_errors"] and not (a.qualification_only and r["skipped"]) else 1
 
 
 def _chain(a, ap, home):

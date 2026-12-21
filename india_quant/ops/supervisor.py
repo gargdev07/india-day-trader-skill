@@ -344,10 +344,16 @@ class Supervisor:
         return self._chain_login
 
     def commands(self):
-        live = ["-m", "india_quant.intraday", "live", "--record-only", "--index", self.index, "--until", self.until_text]
+        from .qualification import required_symbols as qualification_symbols
+        frozen = qualification_symbols(self.clock().date())
+        indices = self.index
+        if frozen and "Nifty 50" not in indices.split(","):
+            indices = ",".join(filter(None, (indices, "Nifty 50")))
+        live = ["-m", "india_quant.intraday", "live", "--record-only", "--index", indices, "--until", self.until_text]
         live += ["--top", str(self.top)] if self.top else ["--symbols", self.symbols]
         from ..live.target_daily import required_symbols
         extra, issues = required_symbols(self.h["data"], self.clock().date())
+        extra = sorted(set(extra) | set(frozen))
         if issues:
             log.warning("target quote coverage: %s", ", ".join(issues))
         if extra:
