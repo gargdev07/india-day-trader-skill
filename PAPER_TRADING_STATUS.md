@@ -1,5 +1,22 @@
 # Paper trading status
 
+## Current release check (19 December 2026)
+
+The latest strategy registry has three `PAPER_ACTIVE` momentum research
+candidates and 39 rejected families. `PAPER_ACTIVE` permits evidence capture
+in the paper/shadow execution path. It does not establish a profitable
+strategy or live readiness. All three candidates failed the current release
+assessment. No qualifying prospective sessions or entry-fill sessions are
+recorded for them. Both validated and adjusted cash data end on 17 December
+and the 18 December session is required. The next monthly session requires
+an independently verified calendar. The Kotak route remains dry-run only.
+
+See `research/reports/readiness_recheck_2026-12-19.json` for exact checks and
+`research/VARIANCE_MANAGED_RESULTS_2026-12-19.md` for the latest exploratory
+ETF allocation research. No live order route was enabled.
+
+The following section is the original historical snapshot from November.
+
 As of 2026-11-10. **Live trading is disabled** (`india_quant.safety.LIVE_TRADING_ENABLED = False`), and nothing in this
 repository can reach a broker.
 

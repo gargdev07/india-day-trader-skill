@@ -1,0 +1,348 @@
+{
+  "period": [
+    "2020-07-01",
+    "2025-10-31"
+  ],
+  "engine_version": 6,
+  "evidence_type": "historical_modelled_open",
+  "data": {
+    "cash_eq_adjusted_sha256": "00c3b70c5b9d4c3c50e1af585a887843e50cb6e67f8e9ec899d394b0b9a3e87c",
+    "index": "NSEI_2015-01-01_2026-11-13.json",
+    "industry": "ind_nifty500list_2026-11-23.csv",
+    "bars_to": "2025-10-31",
+    "symbols": 576,
+    "sessions": 2423,
+    "universe_months": 118,
+    "force_end_symbols": 41,
+    "cash_exit_series_sha256": "add0310bec3619d39e84251b9939ecccc40c14a556e3513ad1081bf51886930c",
+    "universe_exclusion_sha256": "acc1256c0e754405806e3a8c5940be9d30c09cc8642a5ae931e6e0933024f99a",
+    "fund_units_excluded": 586
+  },
+  "families": {
+    "mom2_lowvol": {
+      "evidence": "historical_modelled_open",
+      "strategy": "mom2_lowvol@1",
+      "fingerprint": "ad91f8dc82f770df5bbe504f479034e6301db4ff4ca92dbdd0bb44a972c68c51",
+      "data": {
+        "cash_eq_adjusted_sha256": "00c3b70c5b9d4c3c50e1af585a887843e50cb6e67f8e9ec899d394b0b9a3e87c",
+        "index": "NSEI_2015-01-01_2026-11-13.json",
+        "industry": "ind_nifty500list_2026-11-23.csv",
+        "bars_to": "2025-10-31",
+        "symbols": 576,
+        "sessions": 2423,
+        "universe_months": 118,
+        "force_end_symbols": 41,
+        "cash_exit_series_sha256": "add0310bec3619d39e84251b9939ecccc40c14a556e3513ad1081bf51886930c",
+        "universe_exclusion_sha256": "acc1256c0e754405806e3a8c5940be9d30c09cc8642a5ae931e6e0933024f99a",
+        "fund_units_excluded": 586
+      },
+      "requested": [
+        "2020-07-01",
+        "2025-10-31"
+      ],
+      "covered_through": "2021-03-17",
+      "stopped": {
+        "date": "2021-03-18",
+        "reason": "held corporate action requires reconciliation",
+        "symbols": [
+          "DIXON"
+        ]
+      },
+      "missing_sessions": [],
+      "stale_marks": [],
+      "account": {
+        "start": "2020-06-30",
+        "end": "2021-03-17",
+        "final": 122125.98,
+        "total_return_pct": 22.13,
+        "cagr_pct": 32.42,
+        "max_drawdown_pct": 4.37,
+        "max_drawdown_trough": "2020-09-24",
+        "longest_underwater_days": 72,
+        "sharpe": 3.53,
+        "sortino": 6.58,
+        "calmar": 7.42,
+        "volatility_pct": 8.01
+      },
+      "benchmark_price_etf_cash_mix": {
+        "start": "2020-07-01",
+        "end": "2021-03-17",
+        "final": 129528.1,
+        "total_return_pct": 29.53,
+        "cagr_pct": 44.03,
+        "max_drawdown_pct": 5.21,
+        "max_drawdown_trough": "2021-01-29",
+        "longest_underwater_days": 37,
+        "sharpe": 3.05,
+        "sortino": 4.56,
+        "calmar": 8.45,
+        "volatility_pct": 12.11
+      },
+      "targets": 9,
+      "orders_accepted": 5,
+      "orders_rejected": 1235,
+      "fills": 5,
+      "kill_reason": null,
+      "share_adjustments": [],
+      "sector_sources": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "rejections": {
+        "exposure to UNKNOWN in sleeve portfolio": 1235
+      },
+      "target_skips": {
+        "one share cannot fit cash, liquidity and allocation": 97,
+        "entry needs a fresh, buyable quote": 24
+      },
+      "positions": {
+        "DIXON": 1
+      },
+      "costs": 70.37,
+      "replay_complete": false,
+      "valid_for_ranking": false
+    },
+    "mom2_plain": {
+      "evidence": "historical_modelled_open",
+      "strategy": "mom2_plain@1",
+      "fingerprint": "77432ecbda5d8134ad79cd00efb2b0355c36af73c67ec05ba0fdcf1f2819f0c9",
+      "data": {
+        "cash_eq_adjusted_sha256": "00c3b70c5b9d4c3c50e1af585a887843e50cb6e67f8e9ec899d394b0b9a3e87c",
+        "index": "NSEI_2015-01-01_2026-11-13.json",
+        "industry": "ind_nifty500list_2026-11-23.csv",
+        "bars_to": "2025-10-31",
+        "symbols": 576,
+        "sessions": 2423,
+        "universe_months": 118,
+        "force_end_symbols": 41,
+        "cash_exit_series_sha256": "add0310bec3619d39e84251b9939ecccc40c14a556e3513ad1081bf51886930c",
+        "universe_exclusion_sha256": "acc1256c0e754405806e3a8c5940be9d30c09cc8642a5ae931e6e0933024f99a",
+        "fund_units_excluded": 586
+      },
+      "requested": [
+        "2020-07-01",
+        "2025-10-31"
+      ],
+      "covered_through": "2021-03-17",
+      "stopped": {
+        "date": "2021-03-18",
+        "reason": "held corporate action requires reconciliation",
+        "symbols": [
+          "DIXON"
+        ]
+      },
+      "missing_sessions": [],
+      "stale_marks": [],
+      "account": {
+        "start": "2020-06-30",
+        "end": "2021-03-17",
+        "final": 122362.34,
+        "total_return_pct": 22.36,
+        "cagr_pct": 32.78,
+        "max_drawdown_pct": 4.37,
+        "max_drawdown_trough": "2020-09-24",
+        "longest_underwater_days": 71,
+        "sharpe": 3.55,
+        "sortino": 6.63,
+        "calmar": 7.5,
+        "volatility_pct": 8.04
+      },
+      "benchmark_price_etf_cash_mix": {
+        "start": "2020-07-01",
+        "end": "2021-03-17",
+        "final": 129528.1,
+        "total_return_pct": 29.53,
+        "cagr_pct": 44.03,
+        "max_drawdown_pct": 5.21,
+        "max_drawdown_trough": "2021-01-29",
+        "longest_underwater_days": 37,
+        "sharpe": 3.05,
+        "sortino": 4.56,
+        "calmar": 8.45,
+        "volatility_pct": 12.11
+      },
+      "targets": 9,
+      "orders_accepted": 5,
+      "orders_rejected": 1238,
+      "fills": 5,
+      "kill_reason": null,
+      "share_adjustments": [],
+      "sector_sources": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "rejections": {
+        "exposure to UNKNOWN in sleeve portfolio": 1238
+      },
+      "target_skips": {
+        "one share cannot fit cash, liquidity and allocation": 74,
+        "entry needs a fresh, buyable quote": 3
+      },
+      "positions": {
+        "DIXON": 1
+      },
+      "costs": 70.61,
+      "replay_complete": false,
+      "valid_for_ranking": false
+    },
+    "mom2_high52": {
+      "evidence": "historical_modelled_open",
+      "strategy": "mom2_high52@1",
+      "fingerprint": "c0195e3c56c213b0bfb482d96f3bdc05aef4e9cd9b07376cf1779f5493817a7b",
+      "data": {
+        "cash_eq_adjusted_sha256": "00c3b70c5b9d4c3c50e1af585a887843e50cb6e67f8e9ec899d394b0b9a3e87c",
+        "index": "NSEI_2015-01-01_2026-11-13.json",
+        "industry": "ind_nifty500list_2026-11-23.csv",
+        "bars_to": "2025-10-31",
+        "symbols": 576,
+        "sessions": 2423,
+        "universe_months": 118,
+        "force_end_symbols": 41,
+        "cash_exit_series_sha256": "add0310bec3619d39e84251b9939ecccc40c14a556e3513ad1081bf51886930c",
+        "universe_exclusion_sha256": "acc1256c0e754405806e3a8c5940be9d30c09cc8642a5ae931e6e0933024f99a",
+        "fund_units_excluded": 586
+      },
+      "requested": [
+        "2020-07-01",
+        "2025-10-31"
+      ],
+      "covered_through": "2025-10-31",
+      "stopped": null,
+      "missing_sessions": [],
+      "stale_marks": [],
+      "account": {
+        "start": "2020-06-30",
+        "end": "2025-10-31",
+        "final": 115032.64,
+        "total_return_pct": 15.03,
+        "cagr_pct": 2.66,
+        "max_drawdown_pct": 3.36,
+        "max_drawdown_trough": "2021-11-30",
+        "longest_underwater_days": 1473,
+        "sharpe": 1.01,
+        "sortino": 1.59,
+        "calmar": 0.79,
+        "volatility_pct": 2.67
+      },
+      "benchmark_price_etf_cash_mix": {
+        "start": "2020-07-01",
+        "end": "2025-10-31",
+        "final": 213497.84,
+        "total_return_pct": 113.5,
+        "cagr_pct": 15.28,
+        "max_drawdown_pct": 13.1,
+        "max_drawdown_trough": "2025-03-04",
+        "longest_underwater_days": 388,
+        "sharpe": 1.44,
+        "sortino": 2.09,
+        "calmar": 1.17,
+        "volatility_pct": 10.41
+      },
+      "targets": 64,
+      "orders_accepted": 100,
+      "orders_rejected": 10652,
+      "fills": 100,
+      "kill_reason": null,
+      "share_adjustments": [],
+      "sector_sources": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "rejections": {
+        "exposure to UNKNOWN in sleeve portfolio": 2083,
+        "strategy is suspended": 8569
+      },
+      "target_skips": {
+        "entry needs a fresh, buyable quote": 587,
+        "one share cannot fit cash, liquidity and allocation": 908
+      },
+      "positions": {},
+      "costs": 1450.36,
+      "replay_complete": true,
+      "valid_for_ranking": false
+    }
+  },
+  "decision_use": "NOT VALID FOR STRATEGY RANKING OR DEPLOYMENT",
+  "limitations": [
+    "This is a historical modelled-open replay, not a prospective paper record or executable fill simulation.",
+    "Point-in-time sector classifications are not archived for 2020-2025; the live sector cap rejects or suspends orders with UNKNOWN sector.",
+    "The verified share-action ledger is incomplete; replay stops at held corporate actions it cannot reconcile (including DIXON on 2021-03-18 for two families).",
+    "Only validated NSE cash-data dates are used as historical sessions; synthetic regular-session timestamps order events and do not represent verified special-session hours."
+  ]
+}

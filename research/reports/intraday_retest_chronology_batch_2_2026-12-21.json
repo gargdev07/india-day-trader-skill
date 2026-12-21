@@ -1,0 +1,53 @@
+{
+  "evidence": "Candidate-specific chronology pilot, previously researched dates; not a formal holdout or portfolio",
+  "symbols": [
+    "TCS",
+    "SBIN"
+  ],
+  "period": [
+    "2025-01-01",
+    "2025-06-30"
+  ],
+  "coverage": {
+    "TCS": {
+      "daily_reference_sessions": 123,
+      "available": 122,
+      "unavailable": 1
+    },
+    "SBIN": {
+      "daily_reference_sessions": 123,
+      "available": 122,
+      "unavailable": 1
+    }
+  },
+  "scenarios": {
+    "base": {
+      "orb15_control": {
+        "trades": 134,
+        "unresolved": 1,
+        "avg_gross_r": -0.19873917060568894,
+        "avg_net_r": -0.37169398682442173
+      },
+      "cost_aware_retest": {
+        "trades": 1,
+        "unresolved": 0,
+        "avg_gross_r": 0.009748355189998763,
+        "avg_net_r": -0.051777642753170754
+      }
+    },
+    "stress": {
+      "orb15_control": {
+        "trades": 134,
+        "unresolved": 1,
+        "avg_gross_r": -0.417885415363468,
+        "avg_net_r": -0.566730124455162
+      },
+      "cost_aware_retest": {
+        "trades": 1,
+        "unresolved": 0,
+        "avg_gross_r": -0.06852046169989161,
+        "avg_net_r": -0.12764268753850705
+      }
+    }
+  }
+}

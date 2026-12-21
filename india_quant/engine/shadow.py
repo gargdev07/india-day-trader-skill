@@ -114,7 +114,7 @@ class ShadowEvaluator:
         self.cfg = cfg
         self.scfg = cfg["shadow"]
         self.exec = __import__("india_quant.config", fromlist=["load"]).load("paper/execution.json")
-        self.status_fn = status_fn or registry.status
+        self.status_fn = status_fn or registry.execution_status
         self.ledger = Ledger(self.dir / "shadow_ledger.sqlite")
         self.state = ShadowState()
         for e in self.ledger.events():

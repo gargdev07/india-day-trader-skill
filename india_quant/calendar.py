@@ -106,6 +106,37 @@ def session(d, segment="cash"):
     return Session(d, _dt.datetime.combine(d, hm(s["open"]), tz), _dt.datetime.combine(d, hm(s["close"]), tz))
 
 
+def primary_session(d):
+    """Whether the exchange calendar confirms a session, or None for unverified dates."""
+    year = _cal()["years"].get(str(d.year))
+    if not year or year.get("verified") != "primary":
+        return None
+    return session(d) is not None
+
+
+def _market_phases(d):
+    effective = [entry for entry in _cal().get("market_phases", []) if entry["from"] <= d.isoformat()]
+    return max(effective, key=lambda entry: entry["from"]) if effective else {}
+
+
+def cash_auction_start(s):
+    """Start of the auction for eligible securities on a regular session."""
+    value = _market_phases(s.date).get("cash_auction_start") if not s.special else None
+    return _dt.datetime.combine(s.date, _dt.time.fromisoformat(value), ist()) if value else None
+
+
+def cash_final_close(s):
+    """End of all cash closing-price discovery, including the closing auction."""
+    value = _market_phases(s.date).get("cash_final_close") if not s.special else None
+    return _dt.datetime.combine(s.date, _dt.time.fromisoformat(value), ist()) if value else s.close
+
+
+def recorder_cutoff(d, *, derivatives_only=False):
+    phase = _market_phases(d)
+    key = "fo_record_until" if derivatives_only else "record_until"
+    return phase.get(key, "15:30" if derivatives_only else "15:40")
+
+
 def trading_days(start, end):
     """Trading days from start to end inclusive."""
     out, d = [], start

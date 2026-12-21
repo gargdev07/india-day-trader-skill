@@ -1,0 +1,283 @@
+{
+  "evidence": "historical_modelled_open",
+  "strategy": "mom2_high52@1",
+  "public_event_guards": true,
+  "event_guard_profile": 3,
+  "monthly_portfolio_streak": true,
+  "portfolio_cycles": [
+    {
+      "month": "2020-07",
+      "return": 0.015415483000000174,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2020-08",
+      "return": -0.0026461286487983182,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2020-09",
+      "return": 0.007789891870562338,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2020-10",
+      "return": 0.004046541979661589,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2020-11",
+      "return": 0.005498565797541488,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2020-12",
+      "return": 0.010057856947324195,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2021-01",
+      "return": 0.0030496548023077885,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2021-02",
+      "return": 0.01516925860883478,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2021-03",
+      "return": 0.000967205572042884,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2021-04",
+      "return": 0.013308227129932515,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2021-05",
+      "return": 0.0063853466451231355,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2021-06",
+      "return": 0.0003959147140628616,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2021-07",
+      "return": -0.002909147924839872,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2021-08",
+      "return": -0.003377933463705185,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2021-09",
+      "return": 0.0005212666505103325,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2021-10",
+      "return": 0.0026637156624202962,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2021-11",
+      "return": -0.006990737755061316,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2021-12",
+      "return": 0.004452859983312241,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2022-01",
+      "return": -0.007076963079031384,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2022-02",
+      "return": -0.00875119872317176,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2022-03",
+      "return": 0.0031834184750891836,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2022-04",
+      "return": 0.0012750951069357974,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2022-05",
+      "return": -0.003380309831299999,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2022-06",
+      "return": -0.008039786702395246,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2022-07",
+      "return": 0.003959932080040529,
+      "strategy": "mom2_high52"
+    },
+    {
+      "month": "2022-08",
+      "return": 0.008578711835502517,
+      "strategy": "mom2_high52"
+    }
+  ],
+  "event_exit_attempts": [
+    {
+      "date": "2020-10-20",
+      "symbol": "HEXAWARE",
+      "source": "https://archives.nseindia.com/content/circulars/CML46072.pdf"
+    },
+    {
+      "date": "2022-05-18",
+      "symbol": "VBL",
+      "source": "https://nsearchives.nseindia.com/corporate/VBL_17052022191229_rcorddate.pdf"
+    }
+  ],
+  "diagnostic_sector_cap_pct": null,
+  "diagnostic_position_cap_pct": 2.5,
+  "benchmark_max_equity_weight_pct": 17.5,
+  "production_equivalent": false,
+  "fingerprint": "c0195e3c56c213b0bfb482d96f3bdc05aef4e9cd9b07376cf1779f5493817a7b",
+  "data": {
+    "cash_eq_adjusted_sha256": "abc960bca58ed5c8e90216b700f0093f6cf97aa9e4576acd831c9e5deeae6a21",
+    "index": "NSEI_2015-01-01_2026-11-13.json",
+    "industry": "ind_nifty500list_2026-11-23.csv",
+    "bars_to": "2025-10-31",
+    "symbols": 576,
+    "sessions": 2423,
+    "universe_months": 118,
+    "force_end_symbols": 41,
+    "cash_exit_series_sha256": "134fb4d1e20fb3eed567123cfa2c1a86182adf48b25a345fe814f46fbd32996c",
+    "universe_exclusion_sha256": "acc1256c0e754405806e3a8c5940be9d30c09cc8642a5ae931e6e0933024f99a",
+    "fund_units_excluded": 586
+  },
+  "requested": [
+    "2020-07-01",
+    "2025-10-31"
+  ],
+  "covered_through": "2022-09-14",
+  "stopped": {
+    "date": "2022-09-15",
+    "reason": "held corporate action requires reconciliation",
+    "symbols": [
+      "BEL"
+    ]
+  },
+  "missing_sessions": [],
+  "stale_marks": [],
+  "account": {
+    "start": "2020-06-30",
+    "end": "2022-09-14",
+    "final": 106490.55,
+    "total_return_pct": 6.49,
+    "cagr_pct": 2.89,
+    "max_drawdown_pct": 3.55,
+    "max_drawdown_trough": "2022-06-20",
+    "longest_underwater_days": 462,
+    "sharpe": 1.27,
+    "sortino": 1.83,
+    "calmar": 0.81,
+    "volatility_pct": 2.28
+  },
+  "benchmark_price_etf_cash_mix": {
+    "start": "2020-07-01",
+    "end": "2022-09-14",
+    "final": 113432.32,
+    "total_return_pct": 13.43,
+    "cagr_pct": 5.89,
+    "max_drawdown_pct": 4.44,
+    "max_drawdown_trough": "2022-06-17",
+    "longest_underwater_days": 330,
+    "sharpe": 1.59,
+    "sortino": 2.26,
+    "calmar": 1.33,
+    "volatility_pct": 3.68
+  },
+  "targets": 27,
+  "orders_accepted": 283,
+  "orders_rejected": 0,
+  "fills": 283,
+  "first_fill_at": "2020-07-02T09:15:01.500000+05:30",
+  "last_fill_at": "2022-09-05T09:15:01.500000+05:30",
+  "risk_events": [],
+  "corporate_action_assumptions": [],
+  "kill_reason": null,
+  "share_adjustments": [
+    {
+      "action": {
+        "ex_date": "2022-08-25",
+        "ex_date_source": "https://nsearchives.nseindia.com/corporate/RAMASTEEL_12082022143345_splitintimation.pdf",
+        "isin": "INE230R01035",
+        "kind": "split",
+        "listing_source": "https://archives.nseindia.com/content/circulars/CML53365.pdf",
+        "new_shares": 5,
+        "old_isin": "INE230R01027",
+        "per_shares": 1,
+        "symbol": "RAMASTEEL",
+        "tradable_from": "2022-08-26"
+      },
+      "additional_qty": 12,
+      "symbol": "RAMASTEEL"
+    }
+  ],
+  "sector_sources": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "rejections": {},
+  "target_skips": {
+    "entry needs a fresh, buyable quote": 492,
+    "one share cannot fit cash, liquidity and allocation": 1645,
+    "no position slot": 73
+  },
+  "positions": {
+    "BEL": 5,
+    "BANKBARODA": 12,
+    "INDHOTEL": 5,
+    "M&M": 1,
+    "ASHOKLEY": 10,
+    "FEDERALBNK": 14,
+    "PCJEWELLER": 23
+  },
+  "costs": 2590.73
+}

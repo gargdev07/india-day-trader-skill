@@ -1,0 +1,40 @@
+{
+  "notices": [
+    {
+      "symbol": "HEXAWARE",
+      "isin": "INE093A01033",
+      "announced": "2020-10-19",
+      "last_trading_day": "2020-10-30",
+      "source": "https://archives.nseindia.com/content/circulars/CML46072.pdf"
+    }
+  ],
+  "unresolved_action_notices": [
+    {
+      "symbol": "NDL",
+      "announced": "2022-02-23",
+      "resume_from": null,
+      "source": "https://nsearchives.nseindia.com/corporate/NDL_23022022200829_NDLrecorddateintimation.pdf"
+    },
+    {
+      "symbol": "APLAPOLLO",
+      "announced": "2021-08-23",
+      "resume_from": null,
+      "profile": 2,
+      "source": "https://aplapollo.com/wp-content/uploads/2020/06/Record-Date-for-Bonus.pdf"
+    },
+    {
+      "symbol": "VBL",
+      "announced": "2022-05-17",
+      "resume_from": null,
+      "profile": 3,
+      "source": "https://nsearchives.nseindia.com/corporate/VBL_17052022191229_rcorddate.pdf"
+    },
+    {
+      "symbol": "BEL",
+      "announced": "2022-09-05",
+      "resume_from": null,
+      "profile": 4,
+      "source": "https://bel-india.in/stock-exchange-disclosures/"
+    }
+  ]
+}

@@ -13,7 +13,7 @@ The rules every adapter follows:
 """
 
 import hashlib
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Dict, List, Optional
 
 ACCEPTED, REJECTED, UNKNOWN, DRY_RUN = "accepted", "rejected", "unknown", "dry_run"
@@ -95,10 +95,9 @@ class PortfolioProvider:
 
 
 def resolve_unknown(tag, order_book):
-    """An order whose submit result was unknown: its fate from the broker's order book. -> the BrokerOrderEvent with this
-    tag, or None ("not at the broker": only then may it be sent again, as the same tag)."""
+    """Return an unambiguous tagged match. Use lookup_unknown for resend decisions."""
     hits = [o for o in order_book if o.tag == tag]
-    return hits[-1] if hits else None
+    return hits[-1] if hits and len({o.broker_order_id for o in hits}) == 1 else None
 
 
 FOUND, ABSENT, AMBIGUOUS = "found", "absent", "ambiguous"
@@ -107,23 +106,30 @@ FOUND, ABSENT, AMBIGUOUS = "found", "absent", "ambiguous"
 def lookup_unknown(req, order_book, tag_verified=False):
     """The decision after a timeout / 5xx / dropped connection on submit, from an order book fetched AFTER it.
 
-    -> (FOUND, event)   the order is at the broker: its state comes from the book (and the stream), never a resend
-       (ABSENT, None)   provably not there: only then may the same request (same tag) be sent again
-       (AMBIGUOUS, [candidates])   cannot tell: no resend, the instrument is blocked for new risk, a person decides
+    -> (FOUND, event) when a single broker order carries the tag
+       (AMBIGUOUS, candidates) when the order is missing or has conflicting matches
 
-    Kotak echoes the tag (ig) as GuiOrdId, but does not document that it is preserved, unique or length-safe. Until that
-    is verified (tag_verified=True), "absent by tag" is not proof: any untagged or differently tagged order on the same
-    symbol and side with the same quantity is a candidate, and a candidate makes the outcome AMBIGUOUS."""
+    An empty snapshot cannot prove a timed-out request failed. It may be stale or predate the broker's acceptance.
+    An unverified tag also requires surfacing orders that match the symbol, side and quantity."""
     if order_book is None:
         return AMBIGUOUS, []                                            # no book: nothing is known
-    hit = resolve_unknown(req.tag, order_book)
-    if hit is not None:
-        return FOUND, hit
+    tagged = [o for o in order_book if o.tag == req.tag]
+    if len({o.broker_order_id for o in tagged}) > 1:
+        return AMBIGUOUS, tagged
+    if tagged:
+        if any(not o.broker_order_id or o.broker_order_id == "None"
+               or o.symbol not in (None, req.symbol) or o.side not in (None, req.side)
+               or o.qty not in (None, req.qty) for o in tagged):
+            return AMBIGUOUS, tagged
+        known = {}
+        for event in tagged:
+            _, latest = apply_update(known, event)
+        return FOUND, latest
     if tag_verified:
-        return ABSENT, None
+        return AMBIGUOUS, []
     cands = [o for o in order_book if o.tag != req.tag and (o.symbol in (None, req.symbol))
              and (o.side in (None, req.side)) and (o.qty in (None, req.qty))]
-    return (AMBIGUOUS, cands) if cands else (ABSENT, None)
+    return AMBIGUOUS, cands
 
 
 def apply_update(known, ev):
@@ -135,6 +141,15 @@ def apply_update(known, ev):
     add = max(0, ev.filled_qty - (prev.filled_qty if prev else 0))
     if prev is not None and ev.filled_qty < prev.filled_qty:            # an older update arriving late
         return 0, prev
+    if prev is not None and prev.status in (FILLED, CANCELLED, REJECTED):
+        if ev.status in (WORKING, PARTIALLY_FILLED, UNKNOWN):
+            if not add:
+                return 0, prev
+            qty = ev.qty if ev.qty is not None else prev.qty
+            terminal = FILLED if qty is not None and ev.filled_qty == qty else prev.status
+            ev = replace(ev, status=terminal)
+        elif not add and prev.status == FILLED and ev.status != FILLED:
+            return 0, prev
     known[ev.broker_order_id] = ev
     return add, ev
 

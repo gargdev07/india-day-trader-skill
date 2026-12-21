@@ -13,6 +13,7 @@ import gzip
 import json
 import os
 import sqlite3
+from pathlib import Path
 import sys
 
 import pandas as pd
@@ -51,7 +52,7 @@ def leaderboard(recs):
         val = [r for r in mine if r["kind"] in ("validation", "revision_validation")]
         hold = [r for r in mine if r["kind"] == "holdout"]
         m = (dev[-1].get("metrics") or {}) if dev else {}
-        rows.append({"strategy": key, "kind": registry.get(sid).definition.kind, "status": registry.status(sid),
+        rows.append({"strategy": key, "kind": registry.REGISTRY[key]().definition.kind, "status": registry.status_for(registry.REGISTRY[key]().definition) or "UNREVIEWED_VERSION",
                      "BACKTEST trades": m.get("trades"), "BACKTEST avg net R": m.get("avg_r_net"), "profit factor": m.get("profit_factor"),
                      "development": dev[-1].get("verdict") if dev else None, "VALIDATION": val[-1].get("verdict") if val else None,
                      "failed validation checks": ", ".join(c["name"] for c in (val[-1].get("checks") or []) if not c["pass"]) if val else "",
@@ -75,7 +76,7 @@ def paper_equity():
     db = os.path.join(ROOT, "live", "paper.sqlite")
     if not os.path.exists(db):
         return None
-    con = sqlite3.connect("file:%s?mode=ro" % db, uri=True)
+    con = sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True)
     try:
         rows = con.execute("SELECT payload FROM events WHERE kind = 'eod_snapshot' ORDER BY seq").fetchall()
     except sqlite3.Error:
@@ -88,6 +89,8 @@ def paper_equity():
 
 
 st.title("INDIA QUANT")
+st.info("Legacy research viewer. The redesigned INDIA QUANT terminal is separate.")
+st.link_button("Open INDIA QUANT terminal", "http://127.0.0.1:8765", type="primary")
 st.caption("Research and paper trading for NSE. Live trading: **%s**. Data root: `%s`." %
            ("ENABLED" if safety.LIVE_TRADING_ENABLED else "disabled", ROOT))
 tabs = st.tabs(["Strategies", "Tester validation", "Forward and paper", "Data"])
@@ -99,7 +102,7 @@ with tabs[0]:
     st.write("BACKTEST = development period 2020-07 to 2025-10, net of modelled costs. A strategy reaches paper trading only by "
              "passing development, validation and its single holdout look.")
     st.dataframe(lb.drop(columns=["trades file"]), use_container_width=True, hide_index=True)
-    st.metric("Strategies passing every gate", int((lb["HOLDOUT"] == "PASS").sum()), help="none has, so far")
+    st.metric("Historical passing holdouts", int((lb["HOLDOUT"] == "PASS").sum()), help="Historical holdout verdicts, not current release eligibility")
     pick = st.selectbox("BACKTEST cumulative net R", [k for k, f in zip(lb["strategy"], lb["trades file"]) if f])
     if pick:
         curve = trades_curve(lb.set_index("strategy").loc[pick, "trades file"])

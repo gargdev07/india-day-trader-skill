@@ -64,10 +64,12 @@ class Rules(unittest.TestCase):
 
     def test_the_regime_filter_sells_everything_and_buys_nothing_in_a_down_market(self):
         firsts = M._first_sessions(self.cal)
-        down_from = firsts[len(firsts) // 2]
+        down_from = next(d for d in firsts if d > self.cal[275])
         ctx = {"market_up": {d: d < down_from for d in self.cal}}
         on = self.trades(strat(top=1, regime_filter=True), ctx)
-        self.assertTrue(all(x["exit_date"] <= down_from for x in on))
+        self.assertTrue(on)
+        next_session = self.cal[self.cal.index(down_from) + 1]
+        self.assertEqual(max(x["exit_date"] for x in on), next_session)
         self.assertTrue(all(x["signal_date"] < down_from for x in on))
         off = self.trades(strat(top=1, regime_filter=False), ctx)                 # the base ignores the market
         self.assertTrue(any(x["exit_date"] > down_from for x in off))
@@ -100,7 +102,12 @@ class Registered(unittest.TestCase):
             v = RN.variants_for(s, protocol["grids"][sid])
             self.assertEqual(len(v), 12)
             self.assertFalse(RN.pbo_gated(s, protocol))                        # registered after v22's date: reported
-            self.assertIn(registry.status(sid), ("SUSPENDED", "REJECTED"))     # 20 Nov: holdout pass (secondary) / fail
+            status = registry.status_for(s.definition)
+            self.assertIn(status, ("SUSPENDED", "REJECTED", "PAPER_ACTIVE"))
+            if status == "PAPER_ACTIVE":
+                record = registry.history(sid)[-1]
+                self.assertEqual(record["fingerprint"], s.definition.fingerprint())
+                self.assertTrue(record.get("evidence"))
 
     def test_the_daily_shadow_book_does_not_trade_them(self):
         from india_quant.engine import shadow as SH
@@ -132,6 +139,24 @@ class AccountReplay(unittest.TestCase):
         r = PF.simulate([t], closes, cal, lim, capital=100000.0)
         self.assertEqual(r["fills"][0]["shares"], 250)                         # 25 % of Rs 1,00,000 at Rs 100
         self.assertEqual(r["fills"][0]["binding"], "weight")
+
+
+class WalkForwardChronology(unittest.TestCase):
+    def test_variant_choice_uses_only_completed_outcomes(self):
+        start = dt.date(2020, 1, 1)
+        cutoff = dt.date(2021, 1, 1)
+        closed = {"signal_date": start, "exit_date": cutoff - dt.timedelta(days=1), "r_net": 0.1}
+        overlapping = dict(closed, exit_date=cutoff, r_net=99.0)
+        terminal_mark = dict(closed, exit_why="data ended", r_net=99.0)
+        base = [closed] * 30
+        candidate = [dict(closed, r_net=0.2)] * 29
+        selected = []
+        for future_r in (99.0, -99.0):
+            variants = {"base": base, "candidate": candidate + [dict(overlapping, r_net=future_r), terminal_mark]}
+            _, _, chosen, counts = RN._walk_forward(variants, base, start, [2021])
+            self.assertEqual(counts[2021], {"base": 30, "candidate": 29})
+            selected.append(chosen[2021])
+        self.assertEqual(selected, ["base", "base"])
 
 
 class Forward(unittest.TestCase):

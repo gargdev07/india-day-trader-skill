@@ -6,7 +6,7 @@ Shared rules (the pre-registration's sections "The rules, frozen" and "The unit 
   * rebalance on the first NSE session of each month; scores use closes up to that session's signal bar;
   * every liquid200 member with enough history is ranked (the research runner passes members only); none is filled in;
   * the top N are held; a name still in the top N at the next rebalance is KEPT (one trade, no round trip), a name
-    that left is sold at the rebalance open, new names are bought at the open;
+    that left is sold at the first tradable open after the rebalance decision, and new names are bought after that decision;
   * regime filter (a variant): when the Nifty 50 closes at or below its 200-day average on the rebalance session, no
     name is bought that month and every held name is sold at the open;
   * NO per-name stop: nothing is sold between rebalances by the rules;

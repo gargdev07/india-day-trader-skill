@@ -336,7 +336,10 @@ MIT. Original by [Jake Schincariol](https://opusjake.ai); India port by gargdev0
 
 ```
 python -m india_quant.live daily --root ../qdata          # fetch NSE EOD data, forward tracker, paper run, report
-streamlit run dashboard/app.py -- --root ../qdata          # dashboard on http://127.0.0.1:8501
+python -m india_quant.ops dashboard --port 8765           # primary operations terminal: http://127.0.0.1:8765
+streamlit run dashboard/app.py -- --root ../qdata          # optional legacy research viewer: http://127.0.0.1:8501
 ```
+
+The primary INDIA QUANT operations terminal opens on the Command desk. It uses recorded market candles, an index watchlist, current release blockers, monthly paper candidates, session and paper-book activity, and actual system status. Strategy Centre lists every registered version and runtime candidate; select any strategy card (or table row) to inspect exact Python implementation, parameters and rules, full experiment history, exact-version evidence, gate results, developmental comparisons, and paper activity. Release readiness also summarizes current-engine failure causes. No fictional execution, order-flow or market data are displayed. The older Streamlit viewer is optional and is not a release authority. Keep the terminal local; live execution remains locked. The dashboard kill switch controls the three original paper engines only, not the isolated monthly shadow coordinator. Its separate monthly entry control pauses only new simulated BUY orders and preserves exits and accounting.
 
 Status: `WORK_PROGRESS.md` (gates), `STRATEGY_STATUS.md`, `BACKTEST_VALIDATION.md`, `PAPER_TRADING_STATUS.md`. Live trading is disabled.

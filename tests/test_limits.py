@@ -193,7 +193,7 @@ class BrokerSleeves(unittest.TestCase):
 
 
 class SimulatorSleeves(unittest.TestCase):
-    def test_portfolio_replay_is_equal_weight_and_pauses(self):
+    def test_portfolio_replay_reserves_fees_and_pauses(self):
         D = [dt.date(2024, 1, 1) + dt.timedelta(days=i) for i in range(12)]
         live = P.live_limits(strategy="momentum_12_1")
         trades = [{"n": 0, "symbol": "AAA", "entry_date": D[0], "exit_date": D[2], "entry": 100.0, "stop": 90.0,
@@ -207,10 +207,12 @@ class SimulatorSleeves(unittest.TestCase):
         closes = {t["symbol"]: (list(D), [100.0] * len(D)) for t in trades}
         sim = P.simulate(trades, closes, D, live, capital=70000.0)
         first = [f for f in sim["fills"] if f["entry_date"] == D[0].isoformat()]
-        self.assertEqual(len(first), 10)
+        self.assertEqual(len(first), 9)
         self.assertTrue(all(f["shares"] == 70 for f in first))          # 10 % of Rs 70,000 at Rs 100
-        self.assertEqual([r["symbol"] for r in sim["refused"]], ["ZZZ"])  # the sleeve fell over 20 %: paused
-        self.assertIn("sleeve paused", sim["refused"][0]["reason"])
+        opening_refusals = [r for r in sim["refused"] if r["date"] == D[0].isoformat()]
+        self.assertEqual([r["reason"] for r in opening_refusals], ["insufficient cash in sleeve after fees"])
+        self.assertEqual(sim["refused"][-1]["symbol"], "ZZZ")
+        self.assertIn("sleeve paused", sim["refused"][-1]["reason"])
 
 
 if __name__ == "__main__":

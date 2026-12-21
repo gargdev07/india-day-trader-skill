@@ -1,0 +1,45 @@
+{
+  "evidence": "historical_modelled_open",
+  "strategy": "mom2_lowvol@1",
+  "fingerprint": "ad91f8dc82f770df5bbe504f479034e6301db4ff4ca92dbdd0bb44a972c68c51",
+  "requested": ["2020-07-01", "2025-10-31"],
+  "covered_through": "2025-10-31",
+  "stopped": null,
+  "data": {
+    "cash_eq_adjusted_sha256": "abc960bca58ed5c8e90216b700f0093f6cf97aa9e4576acd831c9e5deeae6a21",
+    "cash_exit_series_sha256": "134fb4d1e20fb3eed567123cfa2c1a86182adf48b25a345fe814f46fbd32996c",
+    "universe_exclusion_sha256": "acc1256c0e754405806e3a8c5940be9d30c09cc8642a5ae931e6e0933024f99a",
+    "bars_to": "2025-10-31",
+    "sessions": 2423,
+    "symbols": 576
+  },
+  "account": {
+    "final": 136299.07,
+    "total_return_pct": 36.3,
+    "cagr_pct": 5.98,
+    "max_drawdown_pct": 5.08,
+    "sharpe": 1.22,
+    "volatility_pct": 4.95
+  },
+  "benchmark_price_etf_cash_mix": {
+    "total_return_pct": 113.5,
+    "cagr_pct": 15.28,
+    "max_drawdown_pct": 13.1,
+    "sharpe": 1.44,
+    "volatility_pct": 10.41
+  },
+  "orders_accepted": 40,
+  "orders_rejected": 10150,
+  "fills": 40,
+  "costs": 600.18,
+  "kill_reason": "today's loss 2385.90 reached the limit 2.0%",
+  "share_adjustments_reconciled": ["DIXON 5:1 split 2021-03-18", "SALASAR 1:1 bonus 2021-07-13", "RAMASTEEL 5:1 split 2022-08-25", "KPIGREEN 1:1 bonus 2023-01-18"],
+  "sector_sources": [],
+  "invalid_for_ranking_or_release": true,
+  "limitations": [
+    "Historical sector classifications are absent; all 64 rebalance decisions have UNKNOWN sector labels, producing 4311 sector-cap rejections.",
+    "Risk-kill and strategy-suspension rules rejected further orders; only 40 orders filled across the full replay.",
+    "This is synthetic opening execution with assumed opening liquidity, not historical tick-level execution.",
+    "The portfolio underperformed the stated price ETF/cash mix over the observed window; this is not evidence to deploy."
+  ]
+}

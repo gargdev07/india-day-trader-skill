@@ -32,8 +32,11 @@ import csv
 import datetime as _dt
 import functools
 import io
+import re
+import socket
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 
@@ -48,6 +51,10 @@ INSTRUMENTS = {"IDF": "FUTIDX", "STF": "FUTSTK", "IDO": "OPTIDX", "STO": "OPTSTK
 
 class NSEDataError(RuntimeError):
     pass
+
+
+class NSEHostUnavailable(NSEDataError):
+    """DNS failed for this host during the current fetch run."""
 
 
 def url_for(segment, d, fmt=None):
@@ -75,6 +82,7 @@ class Fetcher:
         self.opener = opener or (lambda req: urllib.request.urlopen(req, timeout=60))
         self.sleep = sleep
         self._last = 0.0
+        self._dns_failures = {}
 
     @staticmethod
     def retry_after(e):
@@ -95,6 +103,9 @@ class Fetcher:
 
     def get(self, url):
         """-> (status, bytes): (200, data) or (404, b""). Raises NSEDataError after the retries."""
+        host = urllib.parse.urlsplit(url).hostname
+        if host in self._dns_failures:
+            raise NSEHostUnavailable("%s for %s; retry in a new run" % (self._dns_failures[host], url))
         last, code, body = None, None, b""
         for attempt in range(self.retries + 1):
             gap = time.time() - self._last
@@ -118,6 +129,10 @@ class Fetcher:
                 if e.code == 429 and self.retry_after(e) is not None:
                     wait = self.retry_after(e)
             except (urllib.error.URLError, OSError) as e:
+                reason = getattr(e, "reason", e)
+                if isinstance(reason, socket.gaierror):
+                    self._dns_failures[host] = str(reason)
+                    raise NSEHostUnavailable("DNS lookup failed: %s for %s" % (reason, url)) from e
                 last, code = str(getattr(e, "reason", e)), None
             if attempt < self.retries:
                 self.sleep(min(wait, self.max_wait))
@@ -140,11 +155,34 @@ def fetch(store, fetcher, segment, d, refetch=False):
         status, data = fetcher.get(url2)
         url = url2 if status == 200 else url
     if status == 200:
-        validate(segment, data)              # a truncated or invalid file is never stored: the next run retries it
+        validate(segment, data, expected_date=d)
     return store.put("nse", segment, key, data, url, STATUS_OK if status == 200 else STATUS_NOT_PUBLISHED)
 
 
-def validate(segment, data):
+def import_udiff(store, path):
+    """Import an official UDiFF ZIP using its NSE filename and the dates in its rows."""
+    match = re.fullmatch(r"BhavCopy_NSE_(CM|FO)_0_0_0_(\d{8})_F_0000\.csv(?: \(\d+\))?\.zip", path.name)
+    if not match:
+        raise NSEDataError("unrecognised NSE UDiFF filename: %s" % path.name)
+    segment, date_text = match.groups()
+    segment = segment.lower()
+    try:
+        d = _dt.datetime.strptime(date_text, "%Y%m%d").date()
+    except ValueError as exc:
+        raise NSEDataError("invalid session in NSE filename: %s" % path.name) from exc
+    payload = path.read_bytes()
+    fmt, rows = validate(segment, payload, expected_date=d)
+    if fmt != "udiff":
+        raise NSEDataError("expected UDiFF in %s, got %s" % (path.name, fmt))
+    archive = "all-reports" if segment == "cm" else "all-reports-derivatives"
+    key = "%s.csv.zip" % d.isoformat()
+    _, url = url_for(segment, d, fmt)
+    meta = store.put("nse", segment, key, payload, url,
+                     extra={"retrieved_via": "https://www.nseindia.in/" + archive})
+    return segment, d, len(rows), meta
+
+
+def validate(segment, data, expected_date=None):
     """A downloaded bhavcopy must open, hold one CSV and parse into at least one row. -> (format, rows)."""
     try:
         fmt, rows = (parse_cm if segment == "cm" else parse_fo)(data)
@@ -154,6 +192,11 @@ def validate(segment, data):
         raise NSEDataError("invalid %s file: %s" % (segment, e)) from e
     if not rows:
         raise NSEDataError("invalid %s file: no rows" % segment)
+    if expected_date is not None:
+        dates = {row["date"] for row in rows}
+        if dates != {expected_date}:
+            raise NSEDataError("expected %s %s, file contains sessions %s" %
+                               (segment, expected_date, ", ".join(sorted(map(str, dates)))))
     return fmt, rows
 
 

@@ -1,0 +1,58 @@
+{
+  "symbols": [
+    "INFY",
+    "ITC",
+    "ITI",
+    "JPL",
+    "KALYANKJIL",
+    "KOTAKBANK",
+    "LAURUSLABS",
+    "LT"
+  ],
+  "evidence": "exploratory cache only",
+  "scenarios": {
+    "base": {
+      "vwap_trend_pullback": {
+        "trades": 0,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": null,
+        "avg_net_r": null,
+        "avg_fee_r": null,
+        "win_rate": null
+      },
+      "failed_breakdown": {
+        "trades": 0,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": null,
+        "avg_net_r": null,
+        "avg_fee_r": null,
+        "win_rate": null
+      }
+    },
+    "stress": {
+      "vwap_trend_pullback": {
+        "trades": 0,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": null,
+        "avg_net_r": null,
+        "avg_fee_r": null,
+        "win_rate": null
+      },
+      "failed_breakdown": {
+        "trades": 0,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": null,
+        "avg_net_r": null,
+        "avg_fee_r": null,
+        "win_rate": null
+      }
+    }
+  },
+  "sessions": 60,
+  "first": "2026-08-18",
+  "last": "2026-11-13"
+}

@@ -21,12 +21,11 @@ TRADABLE_KINDS = ("per_stock",)
 
 def evaluate(cfg, disabled=None, status_fn=None):
     """-> {strategy id: {status, approved, paper_enabled, kind, disabled, active, reasons}} for every registered strategy."""
-    status_fn = status_fn or registry.status
     disabled = disabled or {}
     out = {}
-    for key in registry.keys():
-        d = registry.REGISTRY[key]().definition
-        st = status_fn(d.id)
+    for strategy in registry.latest():
+        d = strategy.definition
+        st = status_fn(d.id) if status_fn is not None else registry.status_for(d)
         approved = st in cfg["registry_statuses"]
         enabled = d.id in cfg.get("paper_enabled", [])
         reasons = []

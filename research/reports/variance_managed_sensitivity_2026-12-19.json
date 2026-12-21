@@ -1,0 +1,810 @@
+{
+  "evidence": "exploratory_development",
+  "window": [
+    "2020-07-01",
+    "2025-10-31"
+  ],
+  "production_equivalent": false,
+  "slippage_bps": 5,
+  "managed": {
+    "metrics": {
+      "start": "2020-06-30",
+      "end": "2025-10-31",
+      "final": 118507.34,
+      "total_return_pct": 18.51,
+      "cagr_pct": 3.23,
+      "max_drawdown_pct": 2.8,
+      "max_drawdown_trough": "2025-03-04",
+      "longest_underwater_days": 396,
+      "sharpe": 1.54,
+      "sortino": 2.27,
+      "calmar": 1.15,
+      "volatility_pct": 2.11
+    },
+    "fees": 671.37,
+    "turnover_inr": 134100.67,
+    "fills": [
+      {
+        "date": "2020-07-01",
+        "side": "buy",
+        "units": 122,
+        "price": 110.97546,
+        "fee": 16.137021980394024
+      },
+      {
+        "date": "2020-08-03",
+        "side": "buy",
+        "units": 27,
+        "price": 118.07900999999998,
+        "fee": 3.7999079251775583
+      },
+      {
+        "date": "2020-09-01",
+        "side": "sell",
+        "units": 3,
+        "price": 134.81256,
+        "fee": 15.761380051651662
+      },
+      {
+        "date": "2020-10-01",
+        "side": "sell",
+        "units": 38,
+        "price": 120.43975,
+        "fee": 20.108434303363392
+      },
+      {
+        "date": "2020-11-02",
+        "side": "buy",
+        "units": 34,
+        "price": 127.75384499999998,
+        "fee": 5.177135156263962
+      },
+      {
+        "date": "2020-12-01",
+        "side": "sell",
+        "units": 12,
+        "price": 149.62515,
+        "fee": 17.210717489094122
+      },
+      {
+        "date": "2021-01-01",
+        "side": "sell",
+        "units": 7,
+        "price": 159.60016000000002,
+        "fee": 16.50400199321412
+      },
+      {
+        "date": "2021-02-01",
+        "side": "sell",
+        "units": 6,
+        "price": 149.925,
+        "fee": 16.277233210969
+      },
+      {
+        "date": "2021-03-01",
+        "side": "sell",
+        "units": 76,
+        "price": 161.909005,
+        "fee": 28.16055888467777
+      },
+      {
+        "date": "2021-04-01",
+        "side": "buy",
+        "units": 42,
+        "price": 137.118525,
+        "fee": 6.864075143608599
+      },
+      {
+        "date": "2021-05-03",
+        "side": "sell",
+        "units": 2,
+        "price": 156.41175500000003,
+        "fee": 15.665928055965642
+      },
+      {
+        "date": "2021-06-01",
+        "side": "buy",
+        "units": 32,
+        "price": 179.0895,
+        "fee": 6.83056625537952
+      },
+      {
+        "date": "2021-07-01",
+        "side": "sell",
+        "units": 2,
+        "price": 173.363275,
+        "fee": 15.70125133431683
+      },
+      {
+        "date": "2021-09-01",
+        "side": "sell",
+        "units": 8,
+        "price": 187.60614999999999,
+        "fee": 16.903721543990056
+      },
+      {
+        "date": "2021-10-01",
+        "side": "sell",
+        "units": 2,
+        "price": 193.40325,
+        "fee": 15.74301028071667
+      },
+      {
+        "date": "2021-11-01",
+        "side": "sell",
+        "units": 1,
+        "price": 208.77556,
+        "fee": 15.55752141456356
+      },
+      {
+        "date": "2022-01-03",
+        "side": "sell",
+        "units": 9,
+        "price": 189.905,
+        "fee": 17.1207431008411
+      },
+      {
+        "date": "2022-02-01",
+        "side": "sell",
+        "units": 1,
+        "price": 190.70460000000003,
+        "fee": 15.538693440725428
+      },
+      {
+        "date": "2022-03-02",
+        "side": "sell",
+        "units": 48,
+        "price": 184.9075,
+        "fee": 24.5873676815608
+      },
+      {
+        "date": "2022-04-01",
+        "side": "buy",
+        "units": 25,
+        "price": 190.03497,
+        "fee": 5.662525115864114
+      },
+      {
+        "date": "2022-05-02",
+        "side": "buy",
+        "units": 9,
+        "price": 176.338125,
+        "fee": 1.8915827029671375
+      },
+      {
+        "date": "2022-06-01",
+        "side": "sell",
+        "units": 25,
+        "price": 180.099905,
+        "fee": 20.031112563458446
+      },
+      {
+        "date": "2022-07-01",
+        "side": "buy",
+        "units": 36,
+        "price": 172.46618999999998,
+        "fee": 7.400193505531352
+      },
+      {
+        "date": "2022-08-01",
+        "side": "buy",
+        "units": 16,
+        "price": 186.63326999999998,
+        "fee": 3.5591447745209375
+      },
+      {
+        "date": "2022-09-01",
+        "side": "sell",
+        "units": 4,
+        "price": 193.60315,
+        "fee": 16.146853657620866
+      },
+      {
+        "date": "2022-10-03",
+        "side": "buy",
+        "units": 4,
+        "price": 184.6923,
+        "fee": 0.880532493535656
+      },
+      {
+        "date": "2022-11-01",
+        "side": "sell",
+        "units": 5,
+        "price": 197.70110000000003,
+        "fee": 16.36991516183149
+      },
+      {
+        "date": "2022-12-01",
+        "side": "sell",
+        "units": 3,
+        "price": 207.38625500000003,
+        "fee": 15.988221729813192
+      },
+      {
+        "date": "2023-01-02",
+        "side": "buy",
+        "units": 3,
+        "price": 201.090495,
+        "fee": 0.7190339621170023
+      },
+      {
+        "date": "2023-02-01",
+        "side": "buy",
+        "units": 2,
+        "price": 197.088495,
+        "fee": 0.4698160777399482
+      },
+      {
+        "date": "2023-03-01",
+        "side": "buy",
+        "units": 1,
+        "price": 191.985945,
+        "fee": 0.2288263545294651
+      },
+      {
+        "date": "2023-05-02",
+        "side": "sell",
+        "units": 3,
+        "price": 198.40075000000002,
+        "fee": 15.9594329335975
+      },
+      {
+        "date": "2023-06-01",
+        "side": "sell",
+        "units": 3,
+        "price": 205.287305,
+        "fee": 15.98093365355965
+      },
+      {
+        "date": "2023-07-03",
+        "side": "sell",
+        "units": 2,
+        "price": 213.343275,
+        "fee": 15.7840569594505
+      },
+      {
+        "date": "2023-08-01",
+        "side": "sell",
+        "units": 3,
+        "price": 217.89100000000002,
+        "fee": 16.020284027829998
+      },
+      {
+        "date": "2023-09-01",
+        "side": "buy",
+        "units": 2,
+        "price": 216.978435,
+        "fee": 0.5167167846777
+      },
+      {
+        "date": "2023-10-03",
+        "side": "sell",
+        "units": 1,
+        "price": 223.13837500000002,
+        "fee": 15.57222233824625
+      },
+      {
+        "date": "2023-11-01",
+        "side": "buy",
+        "units": 2,
+        "price": 214.05697499999997,
+        "fee": 0.5097595614045
+      },
+      {
+        "date": "2023-12-01",
+        "side": "sell",
+        "units": 4,
+        "price": 223.87800500000003,
+        "fee": 16.2719683143342
+      },
+      {
+        "date": "2024-01-01",
+        "side": "sell",
+        "units": 6,
+        "price": 240.86950500000003,
+        "fee": 16.8440518152913
+      },
+      {
+        "date": "2024-03-01",
+        "side": "sell",
+        "units": 1,
+        "price": 244.45771000000002,
+        "fee": 15.5944095833741
+      },
+      {
+        "date": "2024-04-01",
+        "side": "sell",
+        "units": 1,
+        "price": 254.222825,
+        "fee": 15.6044822413257
+      },
+      {
+        "date": "2024-05-02",
+        "side": "sell",
+        "units": 1,
+        "price": 250.86450500000004,
+        "fee": 15.60098839296378
+      },
+      {
+        "date": "2024-07-01",
+        "side": "sell",
+        "units": 21,
+        "price": 267.85600500000004,
+        "fee": 21.19197764069338
+      },
+      {
+        "date": "2024-08-01",
+        "side": "buy",
+        "units": 15,
+        "price": 273.146505,
+        "fee": 4.8771237165867
+      },
+      {
+        "date": "2024-09-02",
+        "side": "sell",
+        "units": 1,
+        "price": 279.869995,
+        "fee": 15.63116442851822
+      },
+      {
+        "date": "2024-10-01",
+        "side": "sell",
+        "units": 2,
+        "price": 288.63561,
+        "fee": 15.93886462725532
+      },
+      {
+        "date": "2024-11-01",
+        "side": "buy",
+        "units": 4,
+        "price": 272.125995,
+        "fee": 1.29249615687588
+      },
+      {
+        "date": "2024-12-02",
+        "side": "sell",
+        "units": 6,
+        "price": 271.85400500000003,
+        "fee": 17.03213785546618
+      },
+      {
+        "date": "2025-01-01",
+        "side": "buy",
+        "units": 8,
+        "price": 264.602235,
+        "fee": 2.51352225161928
+      },
+      {
+        "date": "2025-03-03",
+        "side": "buy",
+        "units": 4,
+        "price": 256.02795,
+        "fee": 1.2160364959908
+      },
+      {
+        "date": "2025-04-01",
+        "side": "sell",
+        "units": 4,
+        "price": 262.24881,
+        "fee": 16.42823395594744
+      },
+      {
+        "date": "2025-05-02",
+        "side": "sell",
+        "units": 35,
+        "price": 273.863,
+        "fee": 25.28374917823
+      },
+      {
+        "date": "2025-06-02",
+        "side": "buy",
+        "units": 15,
+        "price": 276.138,
+        "fee": 4.91831877042
+      },
+      {
+        "date": "2025-07-01",
+        "side": "buy",
+        "units": 15,
+        "price": 288.02394,
+        "fee": 5.1300203174946
+      },
+      {
+        "date": "2025-08-01",
+        "side": "buy",
+        "units": 1,
+        "price": 281.130495,
+        "fee": 0.33381603654597003
+      },
+      {
+        "date": "2025-09-01",
+        "side": "buy",
+        "units": 1,
+        "price": 277.028445,
+        "fee": 0.32894523776366996
+      }
+    ],
+    "decisions": [
+      {
+        "date": "2020-07-01",
+        "weight": 0.1345834551456091,
+        "desired_units": 122
+      },
+      {
+        "date": "2020-08-03",
+        "weight": 0.175,
+        "desired_units": 149
+      },
+      {
+        "date": "2020-09-01",
+        "weight": 0.175,
+        "desired_units": 146
+      },
+      {
+        "date": "2020-10-01",
+        "weight": 0.1282297501962979,
+        "desired_units": 108
+      },
+      {
+        "date": "2020-11-02",
+        "weight": 0.175,
+        "desired_units": 142
+      },
+      {
+        "date": "2020-12-01",
+        "weight": 0.175,
+        "desired_units": 130
+      },
+      {
+        "date": "2021-01-01",
+        "weight": 0.175,
+        "desired_units": 123
+      },
+      {
+        "date": "2021-02-01",
+        "weight": 0.16344087616774264,
+        "desired_units": 117
+      },
+      {
+        "date": "2021-03-01",
+        "weight": 0.061490004183255155,
+        "desired_units": 41
+      },
+      {
+        "date": "2021-04-01",
+        "weight": 0.12366919521719856,
+        "desired_units": 83
+      },
+      {
+        "date": "2021-05-03",
+        "weight": 0.11915688314954925,
+        "desired_units": 81
+      },
+      {
+        "date": "2021-06-01",
+        "weight": 0.175,
+        "desired_units": 113
+      },
+      {
+        "date": "2021-07-01",
+        "weight": 0.175,
+        "desired_units": 111
+      },
+      {
+        "date": "2021-08-02",
+        "weight": 0.175,
+        "desired_units": 111
+      },
+      {
+        "date": "2021-09-01",
+        "weight": 0.175,
+        "desired_units": 103
+      },
+      {
+        "date": "2021-10-01",
+        "weight": 0.175,
+        "desired_units": 101
+      },
+      {
+        "date": "2021-11-01",
+        "weight": 0.175,
+        "desired_units": 100
+      },
+      {
+        "date": "2021-12-01",
+        "weight": 0.16817371131924508,
+        "desired_units": 100
+      },
+      {
+        "date": "2022-01-03",
+        "weight": 0.15611150988046124,
+        "desired_units": 91
+      },
+      {
+        "date": "2022-02-01",
+        "weight": 0.1545084268888164,
+        "desired_units": 90
+      },
+      {
+        "date": "2022-03-02",
+        "weight": 0.07128353311671494,
+        "desired_units": 42
+      },
+      {
+        "date": "2022-04-01",
+        "weight": 0.11703705265036343,
+        "desired_units": 67
+      },
+      {
+        "date": "2022-05-02",
+        "weight": 0.12970677709986744,
+        "desired_units": 76
+      },
+      {
+        "date": "2022-06-01",
+        "weight": 0.08565207383016119,
+        "desired_units": 51
+      },
+      {
+        "date": "2022-07-01",
+        "weight": 0.13833830857136897,
+        "desired_units": 87
+      },
+      {
+        "date": "2022-08-01",
+        "weight": 0.175,
+        "desired_units": 103
+      },
+      {
+        "date": "2022-09-01",
+        "weight": 0.175,
+        "desired_units": 99
+      },
+      {
+        "date": "2022-10-03",
+        "weight": 0.175,
+        "desired_units": 103
+      },
+      {
+        "date": "2022-11-01",
+        "weight": 0.175,
+        "desired_units": 98
+      },
+      {
+        "date": "2022-12-01",
+        "weight": 0.175,
+        "desired_units": 95
+      },
+      {
+        "date": "2023-01-02",
+        "weight": 0.175,
+        "desired_units": 98
+      },
+      {
+        "date": "2023-02-01",
+        "weight": 0.175,
+        "desired_units": 100
+      },
+      {
+        "date": "2023-03-01",
+        "weight": 0.175,
+        "desired_units": 101
+      },
+      {
+        "date": "2023-04-03",
+        "weight": 0.175,
+        "desired_units": 101
+      },
+      {
+        "date": "2023-05-02",
+        "weight": 0.175,
+        "desired_units": 98
+      },
+      {
+        "date": "2023-06-01",
+        "weight": 0.175,
+        "desired_units": 95
+      },
+      {
+        "date": "2023-07-03",
+        "weight": 0.175,
+        "desired_units": 93
+      },
+      {
+        "date": "2023-08-01",
+        "weight": 0.175,
+        "desired_units": 90
+      },
+      {
+        "date": "2023-09-01",
+        "weight": 0.175,
+        "desired_units": 92
+      },
+      {
+        "date": "2023-10-03",
+        "weight": 0.175,
+        "desired_units": 91
+      },
+      {
+        "date": "2023-11-01",
+        "weight": 0.175,
+        "desired_units": 93
+      },
+      {
+        "date": "2023-12-01",
+        "weight": 0.175,
+        "desired_units": 89
+      },
+      {
+        "date": "2024-01-01",
+        "weight": 0.175,
+        "desired_units": 83
+      },
+      {
+        "date": "2024-02-01",
+        "weight": 0.175,
+        "desired_units": 83
+      },
+      {
+        "date": "2024-03-01",
+        "weight": 0.175,
+        "desired_units": 82
+      },
+      {
+        "date": "2024-04-01",
+        "weight": 0.175,
+        "desired_units": 81
+      },
+      {
+        "date": "2024-05-02",
+        "weight": 0.175,
+        "desired_units": 80
+      },
+      {
+        "date": "2024-06-03",
+        "weight": 0.175,
+        "desired_units": 80
+      },
+      {
+        "date": "2024-07-01",
+        "weight": 0.13644453106950424,
+        "desired_units": 59
+      },
+      {
+        "date": "2024-08-01",
+        "weight": 0.175,
+        "desired_units": 74
+      },
+      {
+        "date": "2024-09-02",
+        "weight": 0.175,
+        "desired_units": 73
+      },
+      {
+        "date": "2024-10-01",
+        "weight": 0.175,
+        "desired_units": 71
+      },
+      {
+        "date": "2024-11-01",
+        "weight": 0.175,
+        "desired_units": 75
+      },
+      {
+        "date": "2024-12-02",
+        "weight": 0.1609799614860023,
+        "desired_units": 69
+      },
+      {
+        "date": "2025-01-01",
+        "weight": 0.175,
+        "desired_units": 77
+      },
+      {
+        "date": "2025-02-01",
+        "weight": 0.175,
+        "desired_units": 77
+      },
+      {
+        "date": "2025-03-03",
+        "weight": 0.175,
+        "desired_units": 81
+      },
+      {
+        "date": "2025-04-01",
+        "weight": 0.175,
+        "desired_units": 77
+      },
+      {
+        "date": "2025-05-02",
+        "weight": 0.09960958372532648,
+        "desired_units": 42
+      },
+      {
+        "date": "2025-06-02",
+        "weight": 0.13671159874984215,
+        "desired_units": 57
+      },
+      {
+        "date": "2025-07-01",
+        "weight": 0.175,
+        "desired_units": 72
+      },
+      {
+        "date": "2025-08-01",
+        "weight": 0.175,
+        "desired_units": 73
+      },
+      {
+        "date": "2025-09-01",
+        "weight": 0.175,
+        "desired_units": 74
+      },
+      {
+        "date": "2025-10-01",
+        "weight": 0.175,
+        "desired_units": 74
+      }
+    ],
+    "open_units": 74,
+    "entry_paused": false
+  },
+  "passive": {
+    "metrics": {
+      "start": "2020-06-30",
+      "end": "2025-10-31",
+      "final": 128615.59,
+      "total_return_pct": 28.62,
+      "cagr_pct": 4.83,
+      "max_drawdown_pct": 5.49,
+      "max_drawdown_trough": "2025-03-04",
+      "longest_underwater_days": 388,
+      "sharpe": 1.34,
+      "sortino": 1.95,
+      "calmar": 0.88,
+      "volatility_pct": 3.61
+    },
+    "fees": 21.03,
+    "turnover_inr": 17645.1,
+    "fills": [
+      {
+        "date": "2020-07-01",
+        "side": "buy",
+        "units": 159,
+        "price": 110.97546,
+        "fee": 21.031036843300406
+      }
+    ],
+    "decisions": [
+      {
+        "date": "2020-07-01",
+        "weight": 0.175,
+        "desired_units": 159
+      }
+    ],
+    "open_units": 159,
+    "entry_paused": false
+  },
+  "volatility_sensitivity": {
+    "initial_weight": 0.09570312499999999,
+    "volatility_pct": 2.11,
+    "metrics": {
+      "start": "2020-06-30",
+      "end": "2025-10-31",
+      "final": 115657.59,
+      "total_return_pct": 15.66,
+      "cagr_pct": 2.76,
+      "max_drawdown_pct": 3.34,
+      "max_drawdown_trough": "2025-03-04",
+      "longest_underwater_days": 388,
+      "sharpe": 1.32,
+      "sortino": 1.92,
+      "calmar": 0.83,
+      "volatility_pct": 2.11
+    },
+    "fees": 11.51,
+    "matched": true,
+    "target_volatility_pct": 2.11,
+    "evidence": "ex_post_diagnostic_only"
+  }
+}

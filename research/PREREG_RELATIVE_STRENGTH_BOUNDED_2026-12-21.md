@@ -1,0 +1,3 @@
+# Relative-strength bounded diagnostic
+
+The frozen full 2021–2025 experiment remains uncompleted. Following the successful local chronological retest runner, perform a separate, explicitly partial development diagnostic on 1 January–30 June 2025, fixed before inspecting relative-strength results. Same eight stocks, Nifty 50, morning selection and afternoon execution as the previously frozen experiment. Evaluate the normal and stressed costs and both controls. A six-month slice cannot meet the three-positive-calendar-years check; do not interpret this slice as a completed full evaluation, validation, holdout or approval. No parameter change, data download, or broker connection.

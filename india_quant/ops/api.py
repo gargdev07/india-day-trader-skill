@@ -56,6 +56,7 @@ def _previous_closes(h, day):
                 last = max(t["date"])
                 out.update({s: c for d, s, c in zip(t["date"], t["symbol"], t["close_raw"]) if d == last and c})
                 out["__date__"] = str(last)
+                out["__cash_date__"] = str(last)
         p = h["data"] / "processed" / "index_eod.parquet"
         if p.exists():
             t = pq.read_table(p, columns=["date", "index", "close"]).to_pylist()
@@ -63,6 +64,7 @@ def _previous_closes(h, day):
             if rows:
                 last = max(r["date"] for r in rows)
                 out.update({r["index"]: r["close"] for r in rows if r["date"] == last})
+                out["__index_date__"] = str(last)
     except Exception:
         pass
     return out
@@ -91,22 +93,31 @@ def markets(day, h=None):
             x["last"] = c
             x["high"] = c["high"] if x["high"] is None else max(x["high"], c["high"])
             x["low"] = c["low"] if x["low"] is None else min(x["low"], c["low"])
+    from .supervisor import DEFAULT_SYMBOLS
+    watched = set(DEFAULT_SYMBOLS.split(",")) | set(INDEX_NAMES)
+    fallback = watched & set(prev)
     out = []
-    for sym in sorted(set(inst) | set(by_sym) - {None}):
+    for sym in sorted((set(inst) | set(by_sym) | fallback) - {None}):
         x = inst.get(sym) or {"counts": {}, "quality": {}, "first": None, "last": None, "high": None, "low": None}
         s, t = by_sym.get(sym) or {}, per.get(sym) or {}
         last_px = t.get("ltp") if t.get("ltp") is not None else (x["last"] or {}).get("close")
         pc = prev.get(sym)
+        price_source = "recorded_tick" if t.get("ltp") is not None else "recorded_candle" if last_px is not None else None
+        close_date = prev.get("__index_date__" if sym in INDEX_NAMES else "__cash_date__") or prev.get("__date__")
+        if last_px is None and pc is not None:
+            last_px, price_source = pc, "previous_close"
+        observed = price_source != "previous_close"
+        price_date = str(day) if observed and price_source else close_date
         out.append({"symbol": sym, "is_index": sym in INDEX_NAMES, "class": s.get("class"), "last": last_px,
-                    "prev_close": pc, "change": round(last_px - pc, 2) if last_px is not None and pc else None,
-                    "change_pct": round(100 * (last_px / pc - 1), 2) if last_px is not None and pc else None,
+                    "price_source": price_source, "price_date": price_date, "prev_close": pc, "change": round(last_px - pc, 2) if observed and last_px is not None and pc else None,
+                    "change_pct": round(100 * (last_px / pc - 1), 2) if observed and last_px is not None and pc else None,
                     "day_open": (x["first"] or {}).get("open"), "day_high": x["high"], "day_low": x["low"],
                     "first_candle": ((x["first"] or {}).get("start") or "")[11:16] or None,
                     "last_candle": ((x["last"] or {}).get("start") or "")[11:16] or None,
                     "candles_5m": x["counts"].get("5m", 0), "candles_1m": x["counts"].get("1m", 0),
                     "candles_15m": x["counts"].get("15m", 0), "quality_flags": x["quality"],
                     # an index's ticks are counted by the validator, not by the subscription tracker: its state comes from them
-                    "status": ("live" if t.get("fresh") else "silent") if sym in INDEX_NAMES and t.get("accepted") else s.get("status"),
+                    "status": "previous_close" if not observed else (("live" if t.get("fresh") else "silent") if sym in INDEX_NAMES and t.get("accepted") else s.get("status")),
                     "tick_age_seconds": s.get("tick_age_seconds"), "last_tick": s.get("last_tick") or t.get("recv"),
                     "last_exchange_time": s.get("last_exchange_time"), "acknowledged": s.get("acknowledged"),
                     "accepted": t.get("accepted") if sym in INDEX_NAMES and t.get("accepted") else s.get("accepted"),
@@ -114,7 +125,7 @@ def markets(day, h=None):
                     "lag_seconds": t.get("lag_seconds"), "last_rejection": s.get("last_rejection")})
     feed = (tel.get("feed") or {}) if same else {}
     expected_5m = 75
-    return {"day": str(day), "available": bool(rows or subs), "previous_close_date": prev.get("__date__"),
+    return {"day": str(day), "available": bool(rows or subs), "has_prices": any(x["last"] is not None for x in out), "market_observed": any(x["price_source"] in ("recorded_tick", "recorded_candle") for x in out), "previous_close_date": prev.get("__date__"),
             "instruments": out, "expected_5m_candles_full_session": expected_5m,
             "feed": {"state": feed.get("state"), "connections": feed.get("connections"), "disconnects": feed.get("disconnects"),
                      "last_frame": feed.get("last_frame"), "frames": feed.get("frames"), "outages": feed.get("outages") or []},
@@ -315,6 +326,29 @@ def strategy(key, day=None, h=None):
         for dte in sorted(by_day):
             cum += by_day[dte]
             series.append({"date": dte, "net": round(by_day[dte], 2), "cumulative": round(cum, 2)})
+    elif e["venue"] == R.MONTHLY_SHADOW:
+        # Monthly CNC shadow is an isolated ledger, never the intraday book.
+        from ..paper.ledger import Ledger
+        path = h["data"] / "live" / "target_shadow" / key / "shadow.sqlite"
+        if path.is_file():
+            try:
+                ledger = Ledger(path, read_only=True)
+                try:
+                    days = sorted({x["payload"].get("date") for x in ledger.events()
+                                   if x["payload"].get("date")})
+                finally:
+                    ledger.close()
+                for session in days:
+                    try:
+                        date = _dt.date.fromisoformat(session)
+                    except (ValueError, TypeError):
+                        continue
+                    record = R._monthly_shadow(e, date, h)
+                    history.append({"session": session, "evaluated": record["evaluated"],
+                                    "cycles": record["evaluation_cycles"], "signals": record["signals"],
+                                    "note": record["reason"]})
+            except Exception:
+                history = []
     elif e["venue"] == "forward_tracker":
         rep_dir = h["data"] / "live" / "reports"
         latest = None
@@ -342,7 +376,7 @@ def strategy(key, day=None, h=None):
             if r:
                 history.append({"session": p.stem, "evaluated": r.get("evaluated"), "cycles": r.get("evaluation_cycles"),
                                 "signals": r.get("signals"), "rejected": r.get("rejections"), "note": r.get("reason")})
-        if day:
+        if day and e["kind"] == "intraday" and e["version"] == "runtime":
             lc = _book_lifecycle(h["intraday_shadow"], day, "")
             for c in lc["closed"]:
                 if c.get("strategy") == e["id"]:
@@ -350,16 +384,22 @@ def strategy(key, day=None, h=None):
                                    "price": c.get("exit"), "qty": c.get("qty"), "net": c.get("net"), "costs": c.get("costs"),
                                    "reason": c.get("reason")})
     exits = [t for t in trades if t.get("net") is not None]
+    r_values = [t["r_net"] for t in exits if t.get("r_net") is not None]
     wins = [t for t in exits if t["net"] > 0]
     perf = {"closed_trades": len(exits), "win_rate": round(len(wins) / len(exits), 4) if exits else None,
             "net_inr": round(sum(t["net"] for t in exits), 2) if exits else None,
             "costs_inr": round(sum(t.get("costs") or 0 for t in exits), 2) if exits else None,
-            "avg_r_net": round(sum(t["r_net"] for t in exits if t.get("r_net") is not None) /
-                               max(1, sum(1 for t in exits if t.get("r_net") is not None)), 4) if exits else None,
-            "note": "hypothetical forward record; a short record is not evidence of an edge"}
+            "avg_r_net": round(sum(r_values) / len(r_values), 4) if r_values else None,
+            "note": ("Monthly portfolio valuation and evidence are on Release readiness; individual trade metrics are not attributed here." if e["venue"] == R.MONTHLY_SHADOW else "hypothetical forward record; a short record is not evidence of an edge")}
     intr = (_json(REPO / "docs" / "completion" / "intraday_kotak_backtest_2026-11-16.json") or {}).get(e["id"]) \
         if e["venue"] == "intraday_shadow" else None
-    return {"entry": e, "research": res, "intraday_backtest": intr, "status_history": status_hist, "history": history,
+    from .release_view import strategy_evidence, strategy_diagnostics
+    try:
+        evidence = strategy_evidence(key)
+    except Exception as exc:
+        evidence = {"registered":e["version"]!="runtime","chain_ok":False,"runs":[],"stages":{},"error":type(exc).__name__}
+    from .strategy_code import describe
+    return {"entry": e, "implementation": describe(key), "experiment_evidence": evidence, "diagnostic": strategy_diagnostics(key), "research": res, "intraday_backtest": intr, "status_history": status_hist, "history": history,
             "trades": trades[-800:], "series": series, "performance": perf,
             "today": next((r for r in R.collect(day, h)["strategies"] if r["key"] == key), None) if day else None}
 

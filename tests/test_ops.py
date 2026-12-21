@@ -37,7 +37,7 @@ class RegistryCompleteness(unittest.TestCase):
         for k in SR.keys():
             self.assertIn(k, keys)
         for e in cat:
-            self.assertIn(e["venue"], ("daily_shadow", "forward_tracker", "intraday_shadow", "retired", "research_only"))
+            self.assertIn(e["venue"], ("daily_shadow", "forward_tracker", "intraday_shadow", "retired", "research_only", "monthly_shadow"))
             if e["venue"] == "retired":                                 # fix plan B12: said why, never silent
                 self.assertIn("B12", e["retired"])
             for f in ("entry", "exit", "stop", "universe", "data_source", "cadence", "gate"):
@@ -53,7 +53,7 @@ class RegistryCompleteness(unittest.TestCase):
                 self.assertIn(e["venue"], ("intraday_shadow", "retired"))
                 self.assertEqual(e["timeframe"], "5m")
             if e["kind"] in ("per_stock", "cross_sectional"):
-                self.assertIn(e["venue"], ("daily_shadow", "research_only"))                   # momentum v2: research only
+                self.assertIn(e["venue"], ("daily_shadow", "research_only", "monthly_shadow"))                   # momentum v2: research only
                 self.assertEqual(e["timeframe"], "daily")
 
     def test_every_fo_strategy_shows_the_research_only_policy(self):
@@ -229,6 +229,16 @@ class DashboardServer(unittest.TestCase):
         self.assertFalse(s["main_book"]["ran"])                          # an empty home is shown as empty, not invented
         self.assertFalse(s["kotak"]["connected"])
         self.assertIn("PAPER ONLY", s["mode"])
+
+    def test_release_endpoint_read_only(self):
+        code, body = self._req("/api/release")
+        self.assertEqual(code, 200)
+        result = json.loads(body)
+        self.assertEqual(len(result["monthly"]), 3)
+        self.assertFalse(any(r["ready"] for r in result["monthly"]))
+        self.assertEqual(len(result["research"]), len(SR.keys()))
+        self.assertFalse(result["live_enabled"])
+        self.assertEqual(self._req("/api/release", "POST", {"X-Ops-Token": D.TOKEN}, {})[0], 404)
 
     def test_controls_need_the_token_and_a_local_origin(self):
         self.assertEqual(self._req("/api/kill", "POST", body={"reason": "x"})[0], 403)

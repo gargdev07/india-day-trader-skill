@@ -231,3 +231,28 @@ Only the new check caught those two.
 
 **Forward evidence, not more backtests.** Schedule the daily run so forward data accumulates on the near-miss strategies. Any new
 strategy idea is registered after 2026-11-11, so it is judged with the distribution PBO and the execution-liquidity policy from the start.
+
+
+### 2026-12-21 - INDIA QUANT terminal v3
+
+- Rebuilt the primary operations terminal around a chart workspace, watchlist, release panel and strategy gallery; restored INDIA QUANT branding. The optional Streamlit research page links to the terminal.
+- All 51 registered research versions and three runtime candidates now expose exact source implementation, parameters and source fingerprints in the strategy inspector.
+- Added a persistent, fail-closed monthly simulated entry pause, separate from the original paper kill switch. Exits and accounting stay enabled; paused sessions are excluded from release evidence.
+- Focused regression suite: 45 passed. No live orders, broker login, synthetic evidence, or new bulk data download. No strategy promotion or new performance claims in this pass.
+- Run `python -m india_quant.ops dashboard --port 8765` from the repository and open http://127.0.0.1:8765. Restart an older terminal process to load the API changes.
+- Outstanding: prospective paper evidence, independent validation and authenticated broker account/route checks; real-money execution stays locked.
+
+
+### 2026-12-21 - Readiness and benchmark audit
+
+- Added explicit start confirmation, read-only refresh, dated last-close fallback, superseded version display, and release workstream/strategy failure triage. 16 focused tests passed.
+- Audit: 20/24 latest development failures are nonpositive; six legacy validation failures are solely PBO. Existing protocol v22 already calibrates PBO for newly registered versions. No approval gate improperly lowered.
+- New fixed intraday relative-strength rule implemented and preregistered; full historical report absent after execution review blocked unexpected external telemetry. No promotion. See `research/reports/readiness_gate_comparison_2026-12-21.md`.
+
+
+### 2026-12-21 - Account replay and broker stream reducer
+
+- Current corrected trade artifacts for the five PBO candidates are identified (E00477, E00495, E00508, E00530, E00538), with a frozen development-window portfolio replay and matched ETF comparator. Entry-date raw-unit sizing distinguishes adjusted prices from actual whole-share sizing. This remains a development diagnostic: corporate-action entitlement and real fills are not verified.
+- Portfolio replay tests: 30 passed. Full replay was blocked by execution review for unsolicited external Visual Studio telemetry; no new result exists. No permission was granted for telemetry.
+- Offline Kotak order update reducer implemented; refuses unknown and contradictory messages and requires stable account snapshots after reconnect. Actual authenticated order transport is still absent. No real orders or research promotion.
+- Combined focused regression: 97 passed before the journal addition; broker/account/recovery suite after the field-filtered replay journal addition: 56 passed. No authenticated broker connection used. No new portfolio or intraday report produced.

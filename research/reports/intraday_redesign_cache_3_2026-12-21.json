@@ -1,0 +1,58 @@
+{
+  "symbols": [
+    "MANAPPURAM",
+    "MARUTI",
+    "MCX",
+    "MONEYVIEW",
+    "M_M",
+    "NETWEB",
+    "PAGEIND",
+    "PAYTM"
+  ],
+  "evidence": "exploratory cache only",
+  "scenarios": {
+    "base": {
+      "vwap_trend_pullback": {
+        "trades": 1,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": -1.0137475563994909,
+        "avg_net_r": -1.0628637043411853,
+        "avg_fee_r": 0.04911614794169439,
+        "win_rate": 0.0
+      },
+      "failed_breakdown": {
+        "trades": 1,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": 2.006013340109462,
+        "avg_net_r": 1.9478039569068284,
+        "avg_fee_r": 0.0582093832026338,
+        "win_rate": 1.0
+      }
+    },
+    "stress": {
+      "vwap_trend_pullback": {
+        "trades": 1,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": -1.0443712400236205,
+        "avg_net_r": -1.0919224723960266,
+        "avg_fee_r": 0.047551232372406105,
+        "win_rate": 0.0
+      },
+      "failed_breakdown": {
+        "trades": 1,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": 1.8599173968866436,
+        "avg_net_r": 1.8038197032779397,
+        "avg_fee_r": 0.05609769360870387,
+        "win_rate": 1.0
+      }
+    }
+  },
+  "sessions": 60,
+  "first": "2026-08-18",
+  "last": "2026-11-13"
+}

@@ -1,13 +1,12 @@
-"""Momentum v2's forward paper test (fix plan B9, pre-registration E00336, procedure step 5): the three families that
-passed the holdout, each at its frozen base variant, run on data after the holdout, never tuned.
+"""Retrospective replay of three frozen momentum v2 variants on post-holdout data.
 
     python -m india_quant.research.mom2_forward [--root ../qdata]
 
 Every run replays the whole forward period from the protocol's forward_paper_from (2 Nov 2026) through the newest
 session qdata has published: the same rules, simulator, costs and fills as research (research.runner.run). A name still
 held is marked at the last close and reported OPEN, not closed. The holdings for the next rebalance are listed. It
-writes research/forward/mom2_<last session>.json and research/MOMENTUM_V2_FORWARD.md, records nothing in the
-experiment registry, and changes no status: paper approval needs this record AND the user's decision.
+writes versioned JSON in research/forward/ and research/MOMENTUM_V2_REPLAY.md. It records nothing in the
+experiment registry and changes no status. This is retrospective and cannot establish paper approval.
 """
 
 import argparse
@@ -31,7 +30,8 @@ def run(root=QDATA):
     lo = D.periods(protocol)["forward"][0]
     last = max(b["d"] for bl in ds.bars.values() for b in bl)
     out = {"generated": _dt.datetime.now().isoformat(timespec="seconds"), "forward_from": str(lo), "data_to": str(last),
-           "protocol": protocol["version"], "families": {}}
+           "protocol": protocol["version"], "engine_version": R.sim.ENGINE_VERSION,
+           "evidence_type": "retrospective_replay", "families": {}}
     for sid in FAMILIES:
         s = registry.get(sid, "1")
         trades = R.run(s, ds, protocol)
@@ -49,11 +49,12 @@ def run(root=QDATA):
 
 
 def render(doc):
-    L = ["# Momentum v2: forward paper test (fix plan B9)", "",
+    L = ["# Momentum v2: post-holdout historical replay", "",
          "From %s through %s (the newest session in qdata), protocol v%s, each family's frozen base variant (top 15, "
          "equal weight, no regime filter). Generated %s by `python -m india_quant.research.mom2_forward`. "
-         "Hypothetical: no order exists. A holding is marked at its last close. Nothing here approves a strategy; that "
-         "needs this record and the user's decision." % (doc["forward_from"], doc["data_to"], doc["protocol"],
+         "The replay start precedes the 18 November 2026 strategy freeze. This is reconstructed evidence. A holding "
+         "is marked at its last close. Nothing here approves a strategy. Prospective evidence requires recording "
+         "decisions before execution prices arrive." % (doc["forward_from"], doc["data_to"], doc["protocol"],
                                                          doc["generated"]), "",
          "| family | status | trades | closed | open | avg net R (open marked) | closed avg net R |",
          "| --- | --- | --- | --- | --- | --- | --- |"]
@@ -76,9 +77,9 @@ def main(argv=None):
     doc = run(Path(a.root))
     d = REPO / "research" / "forward"
     d.mkdir(parents=True, exist_ok=True)
-    (d / ("mom2_%s.json" % doc["data_to"])).write_text(json.dumps(doc, indent=1, default=str) + "\n", encoding="utf-8",
+    (d / ("mom2_replay_v%s_%s.json" % (doc["engine_version"], doc["data_to"]))).write_text(json.dumps(doc, indent=1, default=str) + "\n", encoding="utf-8",
                                                        newline="\n")
-    (REPO / "research" / "MOMENTUM_V2_FORWARD.md").write_text(render(doc), encoding="utf-8", newline="\n")
+    (REPO / "research" / "MOMENTUM_V2_REPLAY.md").write_text(render(doc), encoding="utf-8", newline="\n")
     print(render(doc))
     return 0
 

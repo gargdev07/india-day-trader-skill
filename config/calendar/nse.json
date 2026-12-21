@@ -4,6 +4,12 @@
  "utc_offset_minutes": 330,
  "note": "India has no daylight saving: IST is UTC+05:30 all year.",
  "last_verified": "2026-11-01",
+ "market_phases": [
+  {"from": "2026-08-03", "cash_auction_start": "15:15", "cash_final_close": "15:35", "fo_record_until": "15:30",
+   "record_until": "15:40", "source": "https://www.nseindia.in/market-data/closing-auction-session"},
+  {"from": "2026-12-07", "cash_auction_start": "15:30", "cash_final_close": "15:45", "fo_record_until": "15:45",
+   "record_until": "15:50", "source": "https://nsearchives.nseindia.in/content/circulars/CMTR77754.pdf"}
+ ],
  "sessions": {
   "cash": {
    "pre_open_start": "09:00",

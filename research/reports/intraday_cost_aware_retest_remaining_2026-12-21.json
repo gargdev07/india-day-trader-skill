@@ -1,0 +1,91 @@
+{
+  "evidence": "exploratory_only; cached Yahoo data, not a holdout or portfolio result",
+  "symbols": [
+    "HINDALCO",
+    "ITC",
+    "ITI",
+    "JPL",
+    "KALYANKJIL",
+    "KOTAKBANK",
+    "LAURUSLABS",
+    "MANAPPURAM",
+    "MARUTI",
+    "MCX",
+    "MONEYVIEW",
+    "M_M",
+    "NETWEB",
+    "PAGEIND",
+    "PAYTM",
+    "PNB",
+    "POLICYBZR",
+    "POWERINDIA",
+    "SHRIRAMFIN",
+    "TDPOWERSYS",
+    "V2RETAIL"
+  ],
+  "sessions": 60,
+  "first": "2026-08-18",
+  "last": "2026-11-13",
+  "scenarios": {
+    "base": {
+      "orb15_control": {
+        "trades": 644,
+        "unresolved": 7,
+        "skipped": 8,
+        "avg_gross_r": -0.0017,
+        "avg_net_r": -0.1266,
+        "avg_fee_r": 0.125,
+        "win_rate": 0.4084,
+        "exits": {
+          "target": 125,
+          "stop": 271,
+          "time": 248
+        }
+      },
+      "cost_aware_retest": {
+        "trades": 40,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": 0.0899,
+        "avg_net_r": 0.04,
+        "avg_fee_r": 0.0498,
+        "win_rate": 0.5,
+        "exits": {
+          "target": 2,
+          "stop": 8,
+          "time": 30
+        }
+      }
+    },
+    "stress": {
+      "orb15_control": {
+        "trades": 644,
+        "unresolved": 7,
+        "skipped": 8,
+        "avg_gross_r": -0.1763,
+        "avg_net_r": -0.288,
+        "avg_fee_r": 0.1116,
+        "win_rate": 0.3727,
+        "exits": {
+          "target": 125,
+          "stop": 271,
+          "time": 248
+        }
+      },
+      "cost_aware_retest": {
+        "trades": 40,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": 0.0239,
+        "avg_net_r": -0.0243,
+        "avg_fee_r": 0.0481,
+        "win_rate": 0.45,
+        "exits": {
+          "target": 2,
+          "stop": 8,
+          "time": 30
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "evidence": "historical_modelled_open",
+  "requested": ["2020-07-01", "2025-10-31"],
+  "covered_through": "2025-10-31",
+  "benchmark_price_etf_cash_mix": {
+    "total_return_pct": 113.5,
+    "cagr_pct": 15.28,
+    "max_drawdown_pct": 13.1
+  },
+  "results": [
+    {
+      "strategy": "mom2_plain@1",
+      "fingerprint": "77432ecbda5d8134ad79cd00efb2b0355c36af73c67ec05ba0fdcf1f2819f0c9",
+      "total_return_pct": 25.32,
+      "cagr_pct": 4.32,
+      "max_drawdown_pct": 4.37,
+      "fills": 18,
+      "orders_rejected": 11186,
+      "total_costs": 289.52,
+      "unresolved_held_action": false
+    },
+    {
+      "strategy": "mom2_high52@1",
+      "fingerprint": "c0195e3c56c213b0bfb482d96f3bdc05aef4e9cd9b07376cf1779f5493817a7b",
+      "total_return_pct": 15.03,
+      "cagr_pct": 2.66,
+      "max_drawdown_pct": 3.36,
+      "fills": 100,
+      "orders_rejected": 10653,
+      "total_costs": 1450.36,
+      "unresolved_held_action": false
+    },
+    {
+      "strategy": "mom2_lowvol@1",
+      "fingerprint": "ad91f8dc82f770df5bbe504f479034e6301db4ff4ca92dbdd0bb44a972c68c51",
+      "total_return_pct": 36.3,
+      "cagr_pct": 5.98,
+      "max_drawdown_pct": 5.08,
+      "fills": 40,
+      "orders_rejected": 10150,
+      "total_costs": 600.18,
+      "unresolved_held_action": false
+    }
+  ],
+  "sector_sources": [],
+  "ranking_valid": false,
+  "limitations": [
+    "All sector classifications are UNKNOWN because point-in-time historical classification files are absent.",
+    "The UNKNOWN sector cap and the broker risk limits rejected or suspended many orders.",
+    "Execution is synthetic at daily opens with assumed opening liquidity, not tick-level historical execution.",
+    "ETF benchmark excludes execution fees and dividends."
+  ]
+}

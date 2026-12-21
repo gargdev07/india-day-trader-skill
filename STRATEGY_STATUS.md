@@ -1,5 +1,58 @@
 # Strategy status
 
+## Current registry snapshot (19 December 2026)
+
+Three strategy families are active only for isolated prospective paper comparison. The remaining 39 are rejected. None has a passing live release assessment. The table is taken from the latest recorded status for every family. Reasons refer to the underlying research records; subsequent revision results remain in the experiment ledger.
+
+| Strategy | Version | Current status | Recorded reason |
+| --- | --- | --- | --- |
+| breakout_20d | 2 | REJECTED | development stage FAIL (E00267) |
+| bull_flag | 2 | REJECTED | development stage FAIL (E00268) |
+| frog_in_pan | 1 | REJECTED | validation stage FAIL (E00231) |
+| fut_basis_carry | 1 | REJECTED | development stage FAIL (E00057) |
+| fut_basis_reversion | 1 | REJECTED | validation stage FAIL (E00059) |
+| fut_donchian | 1 | REJECTED | development stage FAIL (E00021) |
+| fut_rsi2 | 1 | REJECTED | development stage FAIL (E00022) |
+| fut_tsmom | 1 | REJECTED | development stage FAIL (E00023) |
+| fut_turn_of_month | 1 | REJECTED | validation stage FAIL (E00025) |
+| fut_vol_breakout | 1 | REJECTED | validation stage FAIL (E00061) |
+| fut_weekly_momentum | 1 | REJECTED | development stage FAIL (E00062) |
+| gap_and_go | 1 | REJECTED | fix plan B10: the pre-registered confirmatory test (E00335, amendment 1 E00337) failed, recorded E00354. Sample A: 509 trades, avg net R -0.047, PF 0.875, 2 of 12 gates. Sample B: 315 trades, avg net R +0.047, PF 1.153, failing bootstrap, stress, top-5 and PBO. FAIL is final under the pre-registration: no gap_and_go@2. |
+| high52_trend | 2 | REJECTED | validation stage FAIL (E00329) |
+| intraday_mean_reversion | 1 | REJECTED | Dedicated 1,229-session intraday revision: 8,754 trades, avg net R -0.549, 90% range [-0.566,-0.532]; no edge after costs. Kept out of paper shadow. |
+| low_volatility | 1 | REJECTED | development stage FAIL (E00232) |
+| lowvol_momentum | 1 | REJECTED | validation stage FAIL (E00234) |
+| mom2_high52 | 1 | PAPER_ACTIVE | User authorized isolated prospective paper comparison; shadow account initialized with 100000 INR virtual capital and zero orders. Live trading remains disabled. |
+| mom2_lowvol | 1 | PAPER_ACTIVE | User authorized isolated prospective paper comparison; shadow account initialized with 100000 INR virtual capital and zero orders. Live trading remains disabled. |
+| mom2_plain | 1 | PAPER_ACTIVE | User authorized isolated prospective paper comparison; shadow account initialized with 100000 INR virtual capital and zero orders. Live trading remains disabled. |
+| mom2_residual | 1 | REJECTED | holdout FAIL (E00353) |
+| momentum_12_1 | 3 | REJECTED | validation stage FAIL (E00333) |
+| opt_breakout_long_weekly | 1 | REJECTED | development stage FAIL (E00063) |
+| opt_bull_put_spread | 2 | REJECTED | holdout FAIL (E00327) |
+| opt_expiry_day_condor | 1 | REJECTED | development stage FAIL (E00064) |
+| opt_expiry_straddle | 1 | REJECTED | development stage FAIL (E00065) |
+| opt_monthly_condor | 1 | REJECTED | development stage FAIL (E00028) |
+| opt_straddle_low_iv | 1 | REJECTED | development stage FAIL (E00029) |
+| opt_tsmom_debit_spread | 1 | REJECTED | development stage FAIL (E00066) |
+| opt_tsmom_long_option | 1 | REJECTED | development stage FAIL (E00067) |
+| opt_weekly_condor | 1 | REJECTED | development stage FAIL (E00030) |
+| orb_15m | 1 | REJECTED | failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c |
+| oversold | 2 | REJECTED | development stage FAIL (E00270) |
+| oversold_bounce | 2 | REJECTED | development stage FAIL (E00271) |
+| reclaim_ma20 | 2 | REJECTED | development stage FAIL (E00269) |
+| residual_momentum | 1 | REJECTED | validation stage FAIL (E00236) |
+| rs_momentum | 1 | REJECTED | validation stage FAIL (E00014) |
+| rsi2_trend | 1 | REJECTED | failed the go-live test (negative or unstable after costs); confirmed on NSE official data in Phase 1c |
+| rvol_breakout | 1 | REJECTED | development stage FAIL (E00015) |
+| sector_momentum | 1 | REJECTED | validation stage FAIL (E00017) |
+| trend_pullback | 1 | REJECTED | validation stage FAIL (E00019) |
+| volatility_expansion | 1 | REJECTED | development stage FAIL (E00020) |
+| vwap_reclaim | 1 | REJECTED | Dedicated 1,229-session intraday revision: 24,966 trades, avg net R -0.172, 90% range [-0.182,-0.162]; no edge after costs. Kept out of paper shadow. |
+
+For the current operational checks, see `research/reports/readiness_recheck_2026-12-19.json`. The variance-managed ETF work remains exploratory and is not a registered or approved execution strategy.
+
+## Historical snapshot (10 November 2026)
+
 Generated 2026-11-10 from `research/strategy_status.json` and `research/experiments.jsonl`; the live view is the dashboard and
 `research/LEADERBOARD.md`. Figures are from each strategy's original development run: development period, net of modelled costs,
 in R. **No strategy has passed every gate, so none is approved for paper trading.** Corrected figures after the EQ-series fix (protocol v15) are in `research/tester_validation/eq_series_revision.json` and `research/LEADERBOARD.md`; no verdict changed.

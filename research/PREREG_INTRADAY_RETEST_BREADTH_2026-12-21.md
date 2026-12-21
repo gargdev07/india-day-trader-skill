@@ -1,0 +1,5 @@
+# Breadth diagnostic for opening-range retest
+
+The initial eight-name cache test generated only three resolved candidate trades. Before observing further results, select the first twelve alphabetically sorted cached Yahoo `*-None-60d5m.json` symbols excluding the original eight. Use the exact same frozen retest and baseline code, cutoff date, cost budget and two slippage scenarios. No threshold change. This is an exploratory instrument-breadth check; the same calendar dates are potentially correlated and previously studied. It is not an independent chronological holdout. Report all selected names and unresolved results, including negative outcomes. No approval.
+
+After the first twelve-name report, extend the unchanged breadth diagnostic to every remaining matching cache file, excluding the twenty already evaluated. No instrument selection based on P&L; this completes the available cache universe. Report the group separately, and aggregate only trade-weighted metrics (not portfolio P&L).

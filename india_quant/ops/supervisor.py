@@ -103,10 +103,15 @@ CONTINUOUS_END = _dt.time(15, 15)   # NSE cash: continuous trading ends 15:15; c
 def phase(now, sess):
     if sess is None:
         return "no_session"
+    if sess.open is None or sess.close is None:
+        return "unverified_session"
     if now < sess.open:
         return "pre_open"
-    if now <= sess.close:
-        return "closing_auction" if now.time() >= CONTINUOUS_END else "market_hours"
+    auction = cal.cash_auction_start(sess)
+    if auction and auction <= now < cal.cash_final_close(sess):
+        return "closing_auction"
+    if now < sess.close:
+        return "market_hours"
     return "after_close"
 
 
@@ -123,8 +128,9 @@ def assess(now, h, prev=None, expected_shadow=EXPECTED_SHADOW, mandatory_news=No
     def add(name, ok, detail, critical=True, **extra):
         checks.append(dict({"name": name, "ok": bool(ok), "critical": critical, "detail": detail}, **extra))
 
-    add("calendar", sess is not None, "NSE session %s-%s" % (sess.open.strftime("%H:%M"), sess.close.strftime("%H:%M"))
-        if sess else "NSE has no session on %s" % day)
+    add("calendar", sess is not None and sess.open is not None and sess.close is not None,
+        "NSE session %s-%s" % (sess.open.strftime("%H:%M"), cal.cash_final_close(sess).strftime("%H:%M"))
+        if sess and sess.open and sess.close else "No verified NSE session hours for %s" % day)
 
     # the recorder (the only process that holds the Kotak session)
     rec = _json(h["feed"] / str(day) / "status.json")
@@ -255,14 +261,15 @@ def assess(now, h, prev=None, expected_shadow=EXPECTED_SHADOW, mandatory_news=No
 # ---------------------------------------------------------------- processes
 
 class Supervisor:
-    def __init__(self, h=None, until="15:40", symbols=DEFAULT_SYMBOLS, index="Nifty 50,Nifty Bank", top=None,
+    def __init__(self, h=None, until=None, symbols=DEFAULT_SYMBOLS, index="Nifty 50,Nifty Bank", top=None,
                  login_window=True, poll=10.0, clock=None, sleep=time.sleep, spawn=None, max_restarts=5):
         self.h = h or homes()
         self.home = self.h["ops"]
         (self.home / "logs").mkdir(parents=True, exist_ok=True)
-        self.until_text, self.symbols, self.index, self.top = until, symbols, index, top
+        self.symbols, self.index, self.top = symbols, index, top
         self.login_window, self.poll, self.sleep = login_window, poll, sleep
         self.clock = clock or (lambda: _dt.datetime.now(cal.ist()))
+        self.until_text = until or cal.recorder_cutoff(self.clock().date())
         self.spawn = spawn or self._spawn
         self.children, self.restarts, self.last_start = {}, {}, {}
         self.max_restarts = max_restarts
@@ -319,12 +326,12 @@ class Supervisor:
             return bool([a for a in ages if a is not None and a < 150]) and not self._running("news")
         return False
 
-    CHAIN_FROM, CHAIN_UNTIL = _dt.time(9, 15), _dt.time(15, 30)
-
     def _chain_wanted(self, now):
         """Fix plan B14: record the option chains during market hours, but only with the stored unattended login: the
         chain command asks for the access token otherwise, and nobody is at the keyboard. Never critical for READY."""
-        if not (self.CHAIN_FROM <= now.time() < self.CHAIN_UNTIL):
+        session = cal.session(now.date(), "fo")
+        cutoff = _dt.time.fromisoformat(cal.recorder_cutoff(now.date(), derivatives_only=True))
+        if not session or session.open is None or not (session.open <= now and now.time() < cutoff):
             return False
         if getattr(self, "_chain_login", None) is None:
             try:
@@ -339,6 +346,15 @@ class Supervisor:
     def commands(self):
         live = ["-m", "india_quant.intraday", "live", "--record-only", "--index", self.index, "--until", self.until_text]
         live += ["--top", str(self.top)] if self.top else ["--symbols", self.symbols]
+        from ..live.target_daily import required_symbols
+        extra, issues = required_symbols(self.h["data"], self.clock().date())
+        if issues:
+            log.warning("target quote coverage: %s", ", ".join(issues))
+        if extra:
+            if self.top:
+                live += ["--symbols", ",".join(extra)]
+            else:
+                live[-1] = ",".join(sorted(set(self.symbols.split(",")) | set(extra)))
         return {"news": ["-m", "india_quant.news", "run", "--until", self.until_text],
                 "live": live,
                 "shadow": ["-m", "india_quant.intraday", "shadow", "--until", self.until_text,
@@ -347,7 +363,9 @@ class Supervisor:
                 "main_follow": ["-m", "india_quant.intraday", "follow", "--until", self.until_text,
                                 "--home", str(self.h["intraday"]), "--feed-home", str(self.h["feed"])],
                 # fix plan B14: NIFTY and BANKNIFTY option chains every 5 minutes, market data only (no order endpoint)
-                "chain": ["-m", "india_quant.broker.kotak", "chain", "--until", "15:30"]}
+                "chain": ["-m", "india_quant.broker.kotak", "chain", "--until",
+                          cal.recorder_cutoff(getattr(self, "clock", lambda: _dt.datetime.now(cal.ist()))().date(),
+                                              derivatives_only=True)]}
 
     def ensure(self, name, day, now):
         """Start the service if nothing runs it. -> what was done."""
@@ -421,10 +439,10 @@ class Supervisor:
         now = self.clock()
         day = now.date()
         sess = cal.session(day)
-        if sess is None:
-            self.event("info", "no NSE session on %s: nothing started" % day)
+        if sess is None or sess.open is None or sess.close is None:
+            self.event("info", "no verified NSE session hours for %s: nothing started" % day)
             self.write_status(assess(now, self.h))
-            print("NSE has no session on %s. Nothing started." % day)
+            print("No verified NSE session hours for %s. Nothing started." % day)
             return 1
         hh, mm = map(int, self.until_text.split(":"))
         until = _dt.datetime.combine(day, _dt.time(hh, mm), cal.ist())

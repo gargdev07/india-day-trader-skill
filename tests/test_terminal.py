@@ -429,9 +429,9 @@ class Page(unittest.TestCase):
     def setUpClass(cls):
         cls.html = (ROOT / "india_quant" / "ops" / "dashboard.html").read_text(encoding="utf-8")
 
-    def test_ten_pages_each_with_a_view(self):
+    def test_eleven_pages_each_with_a_view(self):
         pages = re.findall(r'\["(\w+)","([^"]+)"\]', self.html.split("const PAGES=")[1].split(";")[0])
-        self.assertEqual([p[1] for p in pages], ["Overview", "Live Markets", "Strategy Centre", "Paper Trading", "Portfolio and Risk",
+        self.assertEqual([p[1] for p in pages], ["Command desk", "Release readiness", "Live Markets", "Strategy Centre", "Paper Trading", "Portfolio and Risk",
                                                  "News Intelligence", "Research and Backtesting", "Session History", "System Health",
                                                  "Settings and Controls"])
         view = self.html.split("const VIEW={")[1].split("}")[0]
@@ -454,7 +454,7 @@ class Page(unittest.TestCase):
         self.assertIn("IQ.selftest", self.html.replace("window.IQ={", "IQ.selftest"))
 
     def test_offline_and_empty_states_exist(self):
-        for text in ("DASHBOARD BACKEND NOT ANSWERING", "No market record for", "No paper order on", "No hypothetical trade dated",
+        for text in ("DASHBOARD BACKEND NOT ANSWERING", "No recorded market feed for this session", "No paper order on", "No hypothetical trade dated",
                      "could not be drawn", "Asia" if False else "IST"):
             self.assertIn(text, self.html)
 

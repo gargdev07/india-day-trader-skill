@@ -34,15 +34,38 @@ INTRADAY_KOTAK = ("intraday_orb", "intraday_orb_volume", "intraday_vwap_reclaim"
 
 def off_chain(root=ROOT):
     out = []
-    news = root / "batch3" / "news_aware_results.json"
-    if news.exists():
-        s = json.loads(news.read_text(encoding="utf-8"))["strategies"]
-        n = sum(1 for v in s.values() for k in v if k in NEWS_VARIANTS)
+    name = "intraday_relative_strength_2026-12-21.json"
+    if (root / "reports" / name).is_file():
+        out.append({"label": "intraday relative-strength continuation (fixed rule)", "trials": 1, "source": "research/reports/" + name})
+    for name, label in (("index_trend_2026-12-17.json", "index trend"),
+                        ("dual_momentum_2026-12-17.json", "equity and gold rotation")):
+        if (root / "reports" / name).is_file():
+            out.append({"label": label, "trials": 1, "source": "research/reports/" + name})
+    news_files = sorted((root / "batch3").glob("news_aware_results*.json"))
+    if news_files:
+        seen = set()
+        for news in news_files:
+            strategies = json.loads(news.read_text(encoding="utf-8"))["strategies"]
+            seen.update((sid, variant) for sid, rows in strategies.items() for variant in rows
+                        if variant in NEWS_VARIANTS)
+        n = len(seen)
         out.append({"label": "news-aware filter variants (A is the baseline, already counted)", "trials": n,
-                    "source": "research/batch3/news_aware_results.json"})
+                    "source": "research/batch3/news_aware_results_legacy_git_head.json" if len(news_files) > 1
+                              else "research/batch3/news_aware_results.json"})
     out.append({"label": "intraday strategies on Kotak 5-minute bars, 2024-11 to 2026-11 (gap_and_go is E00334)",
                 "trials": len(INTRADAY_KOTAK),
                 "source": "docs/completion/INTRADAY_KOTAK_BACKTEST_2026-11-16.md"})
+    for sid in ("mom2_plain", "mom2_high52", "mom2_lowvol"):
+        for suffix, label in (("_sector_sensitivity_2026-12-16.json", "sector cap sensitivity"),
+                              ("_position_cap_2_5_research.json", "position cap sensitivity"),
+                              ("_public_event_guards_2026-12-17.json", "public event guards"),
+                              ("_public_event_guards_v2_2026-12-17.json", "public event guards v2"),
+                              ("_public_event_guards_v2_monthly_streak_2026-12-17.json", "monthly portfolio streak"),
+                              ("_public_event_guards_v3_monthly_streak_2026-12-17.json", "monthly streak and event guards v3"),
+                              ("_public_event_guards_v4_monthly_streak_2026-12-17.json", "monthly streak and event guards v4")):
+            name = sid + suffix
+            if (root / "reports" / name).is_file():
+                out.append({"label": sid + " " + label, "trials": 1, "source": "research/reports/" + name})
     return out
 
 

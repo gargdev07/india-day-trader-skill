@@ -79,7 +79,8 @@ def _tick(px):
 # The execution gap_and_go@1's confirmatory test was pre-registered with (research/PREREGISTRATION_GAP_AND_GO.md, E00335:
 # "simulate_day, unchanged"): no slippage on a target exit, no protection band, the Zerodha schedule, 15:10. The fixed
 # simulator keeps it reproducible: research/gap_and_go_confirm.py passes exactly these.
-PREREG_E00335 = {"slip_target": False, "protection": False, "schedule": "zerodha_nse", "square_off": "15:10"}
+PREREG_E00335 = {"slip_target": False, "protection": False, "schedule": "zerodha_nse", "square_off": "15:10",
+                 "legacy_execution": True}
 
 
 def candles(day, bars):
@@ -96,13 +97,16 @@ def candles(day, bars):
     return out
 
 
-def trade_path(rule, params, bars, slip_bps=3.0, square_off=None, slip_target=True, protection=True):
+def trade_path(rule, params, bars, slip_bps=3.0, square_off=None, slip_target=True, protection=True,
+               legacy_execution=False):
     """THE intraday execution model (fix plan B3), unsized: the rule over the completed candles, at most one trade.
-    -> None (no signal), {"skipped": why, ...}, or the trade's prices. Every intraday backtest goes through it
+    -> None (no signal), {"skipped": why, ...}, or the trade's prices. An entered trade with a missing bar is
+    explicitly unresolved, never closed at an invented price. Historical replay alone can opt into legacy_execution.
+    Every intraday backtest goes through it
     (simulate_day here; india_quant.strategy.sim.run_intraday_strategy for the registry's intraday strategies), and it
     mirrors the live runtime: the rule sees only completed candles, entry at the NEXT bar's open plus slippage, a BUY at
     market is protected by the broker's band from the signal close (india_quant.protection: an open beyond it is a
-    MISSED trade), slippage on EVERY exit (target included), the stop first when a bar touches both, a gap through the
+    MISSED trade; a marketable protected fill is capped at the limit), slippage on EVERY exit (target included), the stop first when a bar touches both, a gap through the
     stop exits at the open, and the time exit at the open of the square-off bar (config/intraday/intraday.json)."""
     from .strategies import square_off as _square_off
     square_off = square_off or _square_off()
@@ -110,6 +114,8 @@ def trade_path(rule, params, bars, slip_bps=3.0, square_off=None, slip_target=Tr
     so_k = (hh * 60 + mm - (9 * 60 + 15)) // 5
     prior = []
     for k, c in enumerate(bars):
+        if k + 1 >= so_k:
+            return None
         if c is None:
             continue
         d = rule(c, list(prior), params)
@@ -118,7 +124,7 @@ def trade_path(rule, params, bars, slip_bps=3.0, square_off=None, slip_target=Tr
             continue
         if k + 1 >= so_k:
             return None
-        nxt = bars[k + 1]
+        nxt = bars[k + 1] if k + 1 < len(bars) else None
         if nxt is None:
             return {"skipped": "no bar after the signal", "signal_at": c["start"]}
         if protection:
@@ -128,6 +134,11 @@ def trade_path(rule, params, bars, slip_bps=3.0, square_off=None, slip_target=Tr
                         % (nxt["o"], c["c"]), "missed": True, "signal_at": c["start"]}
         slip = slip_bps / 10000
         entry = nxt["o"] * (1 + slip)
+        if protection and not legacy_execution:
+            # A marketable protected LIMIT is capped at its limit by the paper matcher.
+            limit = PR.limit("cash", "BUY", c["c"])
+            if limit is not None:
+                entry = min(entry, limit)
         stop, target = d["stop"], d["target"]
         if entry <= stop:
             return {"skipped": "opened at or below the stop", "signal_at": c["start"]}
@@ -135,6 +146,9 @@ def trade_path(rule, params, bars, slip_bps=3.0, square_off=None, slip_target=Tr
         for j in range(k + 1, so_k + 1):
             b = bars[j] if j < len(bars) else None
             if b is None:
+                if not legacy_execution:
+                    return {"skipped": "missing bar while position open; exit unknown", "unresolved": True,
+                            "signal_at": c["start"], "entry": entry, "missing_index": j}
                 continue
             if j == so_k:
                 exit_px, why, exit_at, xk = b["o"] * (1 - slip), "time", b["start"], j
@@ -157,10 +171,10 @@ def trade_path(rule, params, bars, slip_bps=3.0, square_off=None, slip_target=Tr
 
 
 def simulate_day(rule, params, bars, risk_rupees=1000.0, capital=100000.0, slip_bps=3.0, square_off=None,
-                 slip_target=True, protection=True, schedule=None):
+                 slip_target=True, protection=True, schedule=None, legacy_execution=False):
     """One instrument, one day (trade_path), sized to risk `risk_rupees` capped by `capital`, with NSE intraday charges
     on both orders (`schedule`, india_quant.costs). -> trade dict, {"skipped": ...} or None."""
-    t = trade_path(rule, params, bars, slip_bps, square_off, slip_target, protection)
+    t = trade_path(rule, params, bars, slip_bps, square_off, slip_target, protection, legacy_execution)
     if t is None or "skipped" in t:
         return t
     c, d = bars[t["signal_index"]], t["decision"]
@@ -212,7 +226,11 @@ def summary(trades, skipped, sessions, symbols):
                "worth forward paper testing only: a positive in-sample net mean on %d trades over a short window "
                "(NOT approval evidence)" % n)
     missed = sum(1 for t in skipped if t.get("missed"))
+    unresolved = sum(1 for t in skipped if t.get("unresolved"))
+    if unresolved:
+        verdict = "incomplete evidence: %d entered trades with unknown exits; repair data before evaluation" % unresolved
     return {"trades": n, "skipped": len(skipped), "symbols": symbols, "sessions": sessions,
+            "unresolved_trades": unresolved,
             "missed_beyond_protection_band": missed,
             "missed_rate": round(missed / (n + missed), 4) if n + missed else None,
             "win_rate": round(sum(1 for x in net if x > 0) / n, 3) if n else None,

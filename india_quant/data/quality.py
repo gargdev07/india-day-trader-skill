@@ -131,7 +131,7 @@ def _combined(splits):
     return out
 
 
-def confirm(candidates, splits_by_symbol, tolerance=0.25):
+def confirm(candidates, splits_by_symbol, tolerance=0.25, *, exchange_actions=None):
     """Match candidates with a second source's split list ({symbol: [(date, factor)]}, factor =
     new price / old, e.g. 0.1 for 10:1; same-day events are also tried combined). A match needs the
     date within one calendar day and NSE's price ratio within `tolerance` of the factor (ex-dates of
@@ -141,8 +141,16 @@ def confirm(candidates, splits_by_symbol, tolerance=0.25):
     (NSE's later switch to the new ISIN) or "isin_change_no_price_effect" (an ISIN change with a
     continuous price: recorded, nothing to adjust). unconfirmed: unexplained price jumps, never
     adjusted; processed data marks them suspect."""
+    exchange_actions = exchange_actions or {}
     events, pending = [], []
     for c in candidates:
+        official = exchange_actions.get((c["symbol"], c["date"]))
+        if official is not None:
+            factor, source_url = official
+            if abs(c["ratio"] / factor - 1) > tolerance:
+                raise ValueError("NSE cash adjustment conflicts with observed prices: %s on %s" % (c["symbol"], c["date"]))
+            events.append(dict(c, factor=factor, kind="split_bonus", confirmed_by=source_url))
+            continue
         hit = None
         for d, f in _combined(splits_by_symbol.get(c["symbol"], [])):
             if abs((d - c["date"]).days) <= 1 and abs(c["ratio"] / f - 1) <= tolerance:

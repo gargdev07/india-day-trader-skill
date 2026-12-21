@@ -1,0 +1,196 @@
+{
+  "window": [
+    "2020-07-01",
+    "2025-10-31"
+  ],
+  "production_equivalent": false,
+  "costs": "equity delivery proxy plus 5 bps adverse slippage per side",
+  "rotation": {
+    "metrics": {
+      "start": "2020-06-30",
+      "end": "2025-10-31",
+      "final": 115578.65,
+      "total_return_pct": 15.58,
+      "cagr_pct": 2.75,
+      "max_drawdown_pct": 4.81,
+      "max_drawdown_trough": "2022-10-21",
+      "longest_underwater_days": 771,
+      "sharpe": 1.0,
+      "sortino": 1.43,
+      "calmar": 0.57,
+      "volatility_pct": 2.79
+    },
+    "fills": [
+      {
+        "date": "2020-07-01",
+        "side": "buy",
+        "symbol": "GOLDBEES",
+        "units": 404,
+        "price": 43.2716,
+        "fee": 20.8363
+      },
+      {
+        "date": "2021-03-01",
+        "side": "sell",
+        "symbol": "GOLDBEES",
+        "units": 404,
+        "price": 41.959,
+        "fee": 33.0016
+      },
+      {
+        "date": "2021-03-02",
+        "side": "buy",
+        "symbol": "NIFTYBEES",
+        "units": 109,
+        "price": 159.4897,
+        "fee": 20.7203
+      },
+      {
+        "date": "2022-07-01",
+        "side": "sell",
+        "symbol": "NIFTYBEES",
+        "units": 109,
+        "price": 172.2938,
+        "fee": 34.9067
+      },
+      {
+        "date": "2022-07-04",
+        "side": "buy",
+        "symbol": "GOLDBEES",
+        "units": 391,
+        "price": 45.0725,
+        "fee": 21.0051
+      },
+      {
+        "date": "2022-08-01",
+        "side": "sell",
+        "symbol": "GOLDBEES",
+        "units": 391,
+        "price": 44.4178,
+        "fee": 33.4349
+      },
+      {
+        "date": "2022-08-02",
+        "side": "buy",
+        "symbol": "NIFTYBEES",
+        "units": 87,
+        "price": 200.09,
+        "fee": 20.7482
+      },
+      {
+        "date": "2022-10-03",
+        "side": "sell",
+        "symbol": "NIFTYBEES",
+        "units": 87,
+        "price": 184.5077,
+        "fee": 32.0646
+      },
+      {
+        "date": "2022-10-04",
+        "side": "buy",
+        "symbol": "GOLDBEES",
+        "units": 398,
+        "price": 43.5117,
+        "fee": 20.6408
+      },
+      {
+        "date": "2023-06-01",
+        "side": "sell",
+        "symbol": "GOLDBEES",
+        "units": 398,
+        "price": 51.4143,
+        "fee": 36.6359
+      },
+      {
+        "date": "2023-06-02",
+        "side": "buy",
+        "symbol": "NIFTYBEES",
+        "units": 87,
+        "price": 205.0024,
+        "fee": 21.2366
+      },
+      {
+        "date": "2023-09-01",
+        "side": "sell",
+        "symbol": "NIFTYBEES",
+        "units": 87,
+        "price": 216.7616,
+        "fee": 34.966
+      },
+      {
+        "date": "2023-09-04",
+        "side": "buy",
+        "symbol": "GOLDBEES",
+        "units": 356,
+        "price": 50.5753,
+        "fee": 21.4385
+      },
+      {
+        "date": "2024-01-01",
+        "side": "sell",
+        "symbol": "GOLDBEES",
+        "units": 356,
+        "price": 53.7231,
+        "fee": 35.244
+      },
+      {
+        "date": "2024-01-02",
+        "side": "buy",
+        "symbol": "NIFTYBEES",
+        "units": 75,
+        "price": 241.1205,
+        "fee": 21.5328
+      },
+      {
+        "date": "2024-11-01",
+        "side": "sell",
+        "symbol": "NIFTYBEES",
+        "units": 75,
+        "price": 271.854,
+        "fee": 36.4917
+      },
+      {
+        "date": "2024-11-04",
+        "side": "buy",
+        "symbol": "GOLDBEES",
+        "units": 278,
+        "price": 66.9335,
+        "fee": 22.0947
+      }
+    ],
+    "fees": 467.0,
+    "held": "GOLDBEES",
+    "units": 278,
+    "entry_paused": false
+  },
+  "passive": {
+    "metrics": {
+      "start": "2020-06-30",
+      "end": "2025-10-31",
+      "final": 128255.65,
+      "total_return_pct": 28.26,
+      "cagr_pct": 4.77,
+      "max_drawdown_pct": 5.44,
+      "max_drawdown_trough": "2025-03-04",
+      "longest_underwater_days": 388,
+      "sharpe": 1.34,
+      "sortino": 1.95,
+      "calmar": 0.88,
+      "volatility_pct": 3.57
+    },
+    "fills": [
+      {
+        "date": "2020-07-01",
+        "side": "buy",
+        "symbol": "NIFTYBEES",
+        "units": 157,
+        "price": 110.9755,
+        "fee": 20.7665
+      }
+    ],
+    "fees": 20.77,
+    "held": "NIFTYBEES",
+    "units": 157,
+    "entry_paused": false
+  }
+}

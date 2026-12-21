@@ -1,0 +1,137 @@
+{
+  "evidence": "development_only",
+  "scenarios": {
+    "5": {
+      "managed_audit": {
+        "final": 118507.34,
+        "fees": 671.37,
+        "units": 74,
+        "fills": 57
+      },
+      "passive_audit": {
+        "final": 128615.59,
+        "fees": 21.03,
+        "units": 159,
+        "fills": 1
+      },
+      "managed_metrics": {
+        "start": "2020-06-30",
+        "end": "2025-10-31",
+        "final": 118507.34,
+        "total_return_pct": 18.51,
+        "cagr_pct": 3.23,
+        "max_drawdown_pct": 2.8,
+        "max_drawdown_trough": "2025-03-04",
+        "longest_underwater_days": 396,
+        "sharpe": 1.54,
+        "sortino": 2.27,
+        "calmar": 1.15,
+        "volatility_pct": 2.11
+      },
+      "passive_metrics": {
+        "start": "2020-06-30",
+        "end": "2025-10-31",
+        "final": 128615.59,
+        "total_return_pct": 28.62,
+        "cagr_pct": 4.83,
+        "max_drawdown_pct": 5.49,
+        "max_drawdown_trough": "2025-03-04",
+        "longest_underwater_days": 388,
+        "sharpe": 1.34,
+        "sortino": 1.95,
+        "calmar": 0.88,
+        "volatility_pct": 3.61
+      },
+      "managed_fees": 671.37,
+      "passive_fees": 21.03
+    },
+    "10": {
+      "managed_audit": {
+        "final": 118427.89,
+        "fees": 670.95,
+        "units": 74,
+        "fills": 57
+      },
+      "passive_audit": {
+        "final": 128606.76,
+        "fees": 21.04,
+        "units": 159,
+        "fills": 1
+      },
+      "managed_metrics": {
+        "start": "2020-06-30",
+        "end": "2025-10-31",
+        "final": 118427.89,
+        "total_return_pct": 18.43,
+        "cagr_pct": 3.22,
+        "max_drawdown_pct": 2.8,
+        "max_drawdown_trough": "2025-03-04",
+        "longest_underwater_days": 396,
+        "sharpe": 1.53,
+        "sortino": 2.26,
+        "calmar": 1.15,
+        "volatility_pct": 2.11
+      },
+      "passive_metrics": {
+        "start": "2020-06-30",
+        "end": "2025-10-31",
+        "final": 128606.76,
+        "total_return_pct": 28.61,
+        "cagr_pct": 4.83,
+        "max_drawdown_pct": 5.49,
+        "max_drawdown_trough": "2025-03-04",
+        "longest_underwater_days": 388,
+        "sharpe": 1.34,
+        "sortino": 1.95,
+        "calmar": 0.88,
+        "volatility_pct": 3.61
+      },
+      "managed_fees": 670.95,
+      "passive_fees": 21.04
+    },
+    "20": {
+      "managed_audit": {
+        "final": 118276.62,
+        "fees": 687.07,
+        "units": 73,
+        "fills": 58
+      },
+      "passive_audit": {
+        "final": 128589.1,
+        "fees": 21.06,
+        "units": 159,
+        "fills": 1
+      },
+      "managed_metrics": {
+        "start": "2020-06-30",
+        "end": "2025-10-31",
+        "final": 118276.62,
+        "total_return_pct": 18.28,
+        "cagr_pct": 3.2,
+        "max_drawdown_pct": 2.81,
+        "max_drawdown_trough": "2025-03-04",
+        "longest_underwater_days": 396,
+        "sharpe": 1.52,
+        "sortino": 2.24,
+        "calmar": 1.14,
+        "volatility_pct": 2.11
+      },
+      "passive_metrics": {
+        "start": "2020-06-30",
+        "end": "2025-10-31",
+        "final": 128589.1,
+        "total_return_pct": 28.59,
+        "cagr_pct": 4.83,
+        "max_drawdown_pct": 5.49,
+        "max_drawdown_trough": "2025-03-04",
+        "longest_underwater_days": 388,
+        "sharpe": 1.34,
+        "sortino": 1.95,
+        "calmar": 0.88,
+        "volatility_pct": 3.61
+      },
+      "managed_fees": 687.07,
+      "passive_fees": 21.06
+    }
+  }
+}

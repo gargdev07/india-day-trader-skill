@@ -1,0 +1,2549 @@
+{
+  "evidence": "development_diagnostic_only",
+  "limitations": "Paired monthly resampling of previously inspected data; not a predictive confidence interval, independent validation, or stress test of stock execution. Stock paths retain their original costs while only control costs vary. Serial regime shifts and permanent risk suspensions make stationary resampling assumptions weak.",
+  "inputs_sha256": {
+    "etf_risk_balance_2026-12-19.json": "aa97af78a484263a30f7996d3504710173b91eea22a1497e8a028d079b4967db",
+    "exposure_benchmark_plain_high52_2026-12-20.json": "5a78c766a9f581c5d43d0becbe3d063205ffd6aa39d73aa91a0d39d27f0c12de",
+    "exposure_benchmark_lowvol_2026-12-20.json": "d28f0ac9eb45aea2585a8fc0d5ccda2a3b94ed7762a0b2eba6c825121f05247b"
+  },
+  "candidates": {
+    "mom2_plain": {
+      "base": {
+        "months": 64,
+        "outperforming_months": 28,
+        "underperforming_months": 36,
+        "relative_total_pct": -5.833221226539906,
+        "relative_annualized_pct": -1.1206002257837309,
+        "monthly": [
+          {
+            "month": "2020-07",
+            "stock_return": 0.01893883400000007,
+            "control_return": 0.010990508231566887,
+            "relative_log_return": 0.007831175424499579
+          },
+          {
+            "month": "2020-08",
+            "stock_return": 0.019689307474171747,
+            "control_return": 0.00426641863931887,
+            "relative_log_return": 0.015240637101485283
+          },
+          {
+            "month": "2020-09",
+            "stock_return": 0.027174127913331736,
+            "control_return": -0.0013297861959511437,
+            "relative_log_return": 0.028142137782332093
+          },
+          {
+            "month": "2020-10",
+            "stock_return": 0.00045866187738852204,
+            "control_return": 0.006719301569230618,
+            "relative_log_return": -0.006238270954654923
+          },
+          {
+            "month": "2020-11",
+            "stock_return": 0.020788092241934564,
+            "control_return": 0.019310804824133054,
+            "relative_log_return": 0.0014482510412951871
+          },
+          {
+            "month": "2020-12",
+            "stock_return": -0.007190556063671805,
+            "control_return": 0.01459060406863677,
+            "relative_log_return": -0.02170171809397889
+          },
+          {
+            "month": "2021-01",
+            "stock_return": -0.00657516106832956,
+            "control_return": -0.002820406858463076,
+            "relative_log_return": -0.0037724809634550483
+          },
+          {
+            "month": "2021-02",
+            "stock_return": 0.007428481411309917,
+            "control_return": 0.011910889689060289,
+            "relative_log_return": -0.004439487194571821
+          },
+          {
+            "month": "2021-03",
+            "stock_return": 0.012295433877381745,
+            "control_return": 0.0013516652865113166,
+            "relative_log_return": 0.010869706361352871
+          },
+          {
+            "month": "2021-04",
+            "stock_return": 0.007037481304773996,
+            "control_return": -0.0005113270808060344,
+            "relative_log_return": 0.007524291656285741
+          },
+          {
+            "month": "2021-05",
+            "stock_return": 0.02692748111804022,
+            "control_return": 0.010835789787437156,
+            "relative_log_return": 0.015793812811977087
+          },
+          {
+            "month": "2021-06",
+            "stock_return": 0.00570822729818099,
+            "control_return": 0.0028649885747014103,
+            "relative_log_return": 0.002831104786316498
+          },
+          {
+            "month": "2021-07",
+            "stock_return": 0.0007267007802556069,
+            "control_return": 0.0005082123555124607,
+            "relative_log_return": 0.00021835360174572347
+          },
+          {
+            "month": "2021-08",
+            "stock_return": -0.010599275664071706,
+            "control_return": 0.01525435758168947,
+            "relative_log_return": -0.025795027794464763
+          },
+          {
+            "month": "2021-09",
+            "stock_return": -0.0043357123121743335,
+            "control_return": 0.005309942274684065,
+            "relative_log_return": -0.009641033008374465
+          },
+          {
+            "month": "2021-10",
+            "stock_return": -0.0023694956141924184,
+            "control_return": 0.000905968638963417,
+            "relative_log_return": -0.0032778658084138797
+          },
+          {
+            "month": "2021-11",
+            "stock_return": -0.0028816129842158533,
+            "control_return": -0.006820939802505532,
+            "relative_log_return": 0.003958535914227731
+          },
+          {
+            "month": "2021-12",
+            "stock_return": 0.003704250487083449,
+            "control_return": 0.003764565863487279,
+            "relative_log_return": -6.009097220411935e-05
+          },
+          {
+            "month": "2022-01",
+            "stock_return": 0.0013620016290600834,
+            "control_return": -0.00025268008943146736,
+            "relative_log_return": 0.0016137869645988607
+          },
+          {
+            "month": "2022-02",
+            "stock_return": -0.0027380344776662957,
+            "control_return": -0.005364300364763985,
+            "relative_log_return": 0.0026369501353903464
+          },
+          {
+            "month": "2022-03",
+            "stock_return": 0.002405892235967544,
+            "control_return": 0.006645703899490707,
+            "relative_log_return": -0.0042207158500394346
+          },
+          {
+            "month": "2022-04",
+            "stock_return": 0.0036713843942781654,
+            "control_return": -0.0033011234138847767,
+            "relative_log_return": 0.006971245455699046
+          },
+          {
+            "month": "2022-05",
+            "stock_return": -0.00420117132115283,
+            "control_return": -0.005131607822672413,
+            "relative_log_return": 0.0009347987041997512
+          },
+          {
+            "month": "2022-06",
+            "stock_return": -0.00239845596720778,
+            "control_return": -0.008037172897609968,
+            "relative_log_return": 0.005668308208302771
+          },
+          {
+            "month": "2022-07",
+            "stock_return": -7.860726962738429e-05,
+            "control_return": 0.015117415812266444,
+            "relative_log_return": -0.015082896765824534
+          },
+          {
+            "month": "2022-08",
+            "stock_return": 0.0,
+            "control_return": 0.006748649319391564,
+            "relative_log_return": -0.006725979123884415
+          },
+          {
+            "month": "2022-09",
+            "stock_return": 0.0,
+            "control_return": -0.006491664016677667,
+            "relative_log_return": 0.006512826503752274
+          },
+          {
+            "month": "2022-10",
+            "stock_return": 0.0,
+            "control_return": 0.008901876766567618,
+            "relative_log_return": -0.008862488641158822
+          },
+          {
+            "month": "2022-11",
+            "stock_return": 0.0,
+            "control_return": 0.007420050404274958,
+            "relative_log_return": -0.007392657252526836
+          },
+          {
+            "month": "2022-12",
+            "stock_return": 0.0,
+            "control_return": -0.005703341557845243,
+            "relative_log_return": 0.00571966771567092
+          },
+          {
+            "month": "2023-01",
+            "stock_return": 0.0,
+            "control_return": -0.004140709237367535,
+            "relative_log_return": 0.004149305712403973
+          },
+          {
+            "month": "2023-02",
+            "stock_return": 0.0,
+            "control_return": -0.0034457558354071827,
+            "relative_log_return": 0.003451706124807603
+          },
+          {
+            "month": "2023-03",
+            "stock_return": 0.0,
+            "control_return": 0.00012358512749077732,
+            "relative_log_return": -0.00012357749147803412
+          },
+          {
+            "month": "2023-04",
+            "stock_return": 0.0,
+            "control_return": 0.006795820687086174,
+            "relative_log_return": -0.006772833184875765
+          },
+          {
+            "month": "2023-05",
+            "stock_return": 0.0,
+            "control_return": 0.0055014997670364,
+            "relative_log_return": -0.005486421792894799
+          },
+          {
+            "month": "2023-06",
+            "stock_return": 0.0,
+            "control_return": 0.005856545571358174,
+            "relative_log_return": -0.005839462673738786
+          },
+          {
+            "month": "2023-07",
+            "stock_return": 0.0,
+            "control_return": 0.0056954154585291406,
+            "relative_log_return": -0.0056792579002154005
+          },
+          {
+            "month": "2023-08",
+            "stock_return": 0.0,
+            "control_return": -0.003961601312675533,
+            "relative_log_return": 0.0039694692417625785
+          },
+          {
+            "month": "2023-09",
+            "stock_return": 0.0,
+            "control_return": 0.0031715572963999517,
+            "relative_log_return": -0.003166538517321517
+          },
+          {
+            "month": "2023-10",
+            "stock_return": 0.0,
+            "control_return": -0.004728261056388794,
+            "relative_log_return": 0.004739474643839493
+          },
+          {
+            "month": "2023-11",
+            "stock_return": 0.0,
+            "control_return": 0.009161572801110962,
+            "relative_log_return": -0.009119860168335039
+          },
+          {
+            "month": "2023-12",
+            "stock_return": 0.0,
+            "control_return": 0.013657874691048733,
+            "relative_log_return": -0.013565446550880001
+          },
+          {
+            "month": "2024-01",
+            "stock_return": 0.0,
+            "control_return": 0.0003541809989284772,
+            "relative_log_return": -0.00035411829164452494
+          },
+          {
+            "month": "2024-02",
+            "stock_return": 0.0,
+            "control_return": 0.002035024026307175,
+            "relative_log_return": -0.002032956169863139
+          },
+          {
+            "month": "2024-03",
+            "stock_return": 0.0,
+            "control_return": 0.0025134578209693448,
+            "relative_log_return": -0.002510304368801171
+          },
+          {
+            "month": "2024-04",
+            "stock_return": 0.0,
+            "control_return": 0.002099941865749466,
+            "relative_log_return": -0.002097740069720004
+          },
+          {
+            "month": "2024-05",
+            "stock_return": 0.0,
+            "control_return": 0.0007621379506630444,
+            "relative_log_return": -0.0007618476710145181
+          },
+          {
+            "month": "2024-06",
+            "stock_return": 0.0,
+            "control_return": 0.011197903100642836,
+            "relative_log_return": -0.011135670734099804
+          },
+          {
+            "month": "2024-07",
+            "stock_return": 0.0,
+            "control_return": 0.006530397040131142,
+            "relative_log_return": -0.006509166377027455
+          },
+          {
+            "month": "2024-08",
+            "stock_return": 0.0,
+            "control_return": 0.0018708845909789495,
+            "relative_log_return": -0.0018691366661734024
+          },
+          {
+            "month": "2024-09",
+            "stock_return": 0.0,
+            "control_return": 0.00436531519929706,
+            "relative_log_return": -0.004355814848884148
+          },
+          {
+            "month": "2024-10",
+            "stock_return": 0.0,
+            "control_return": -0.010887051610825038,
+            "relative_log_return": 0.01094674924006104
+          },
+          {
+            "month": "2024-11",
+            "stock_return": 0.0,
+            "control_return": -0.0005315617829240171,
+            "relative_log_return": 0.0005317031119741835
+          },
+          {
+            "month": "2024-12",
+            "stock_return": 0.0,
+            "control_return": -0.003524729588765818,
+            "relative_log_return": 0.0035309560835487075
+          },
+          {
+            "month": "2025-01",
+            "stock_return": 0.0,
+            "control_return": -0.0009715401522435441,
+            "relative_log_return": 0.000972012403275925
+          },
+          {
+            "month": "2025-02",
+            "stock_return": 0.0,
+            "control_return": -0.00958780182251695,
+            "relative_log_return": 0.009634060712584113
+          },
+          {
+            "month": "2025-03",
+            "stock_return": 0.0,
+            "control_return": 0.010058062503740306,
+            "relative_log_return": -0.010007816828283403
+          },
+          {
+            "month": "2025-04",
+            "stock_return": 0.0,
+            "control_return": 0.005610038183059496,
+            "relative_log_return": -0.005594360526356702
+          },
+          {
+            "month": "2025-05",
+            "stock_return": 0.0,
+            "control_return": 0.003711899708221944,
+            "relative_log_return": -0.0037050276089456297
+          },
+          {
+            "month": "2025-06",
+            "stock_return": 0.0,
+            "control_return": 0.0052058590485790646,
+            "relative_log_return": -0.005192355409448586
+          },
+          {
+            "month": "2025-07",
+            "stock_return": 0.0,
+            "control_return": -0.004514987339611531,
+            "relative_log_return": 0.004525210678720343
+          },
+          {
+            "month": "2025-08",
+            "stock_return": 0.0,
+            "control_return": -0.001997221996224763,
+            "relative_log_return": 0.0019992191036301322
+          },
+          {
+            "month": "2025-09",
+            "stock_return": 0.0,
+            "control_return": 0.0009059008482037445,
+            "relative_log_return": -0.0009054907676732027
+          },
+          {
+            "month": "2025-10",
+            "stock_return": 0.0,
+            "control_return": 0.008508265022333816,
+            "relative_log_return": -0.008472273740306483
+          }
+        ],
+        "block_resampling": [
+          {
+            "block_months": 3,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.936829886041631,
+            "relative_annualized_pct_median": -1.2966022047897168,
+            "relative_annualized_pct_p975": 1.640318725831271,
+            "resamples_positive_fraction": 0.199
+          },
+          {
+            "block_months": 6,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.502271311785431,
+            "relative_annualized_pct_median": -1.7243940676023881,
+            "relative_annualized_pct_p975": 0.3086339066400011,
+            "resamples_positive_fraction": 0.0545
+          },
+          {
+            "block_months": 12,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.3448190160181017,
+            "relative_annualized_pct_median": -1.8342826600399562,
+            "relative_annualized_pct_p975": 0.3471448374343926,
+            "resamples_positive_fraction": 0.042
+          }
+        ]
+      },
+      "stress": {
+        "months": 64,
+        "outperforming_months": 28,
+        "underperforming_months": 36,
+        "relative_total_pct": -5.264691269372217,
+        "relative_annualized_pct": -1.00893958971515,
+        "monthly": [
+          {
+            "month": "2020-07",
+            "stock_return": 0.01893883400000007,
+            "control_return": 0.010515023047336536,
+            "relative_log_return": 0.008301602228326654
+          },
+          {
+            "month": "2020-08",
+            "stock_return": 0.019689307474171747,
+            "control_return": 0.0040869777212533265,
+            "relative_log_return": 0.015419331666762695
+          },
+          {
+            "month": "2020-09",
+            "stock_return": 0.027174127913331736,
+            "control_return": -0.0014919580641108432,
+            "relative_log_return": 0.028304538777886735
+          },
+          {
+            "month": "2020-10",
+            "stock_return": 0.00045866187738852204,
+            "control_return": 0.006721549997255716,
+            "relative_log_return": -0.006240504373156736
+          },
+          {
+            "month": "2020-11",
+            "stock_return": 0.020788092241934564,
+            "control_return": 0.01916332744026361,
+            "relative_log_return": 0.0015929449393363888
+          },
+          {
+            "month": "2020-12",
+            "stock_return": -0.007190556063671805,
+            "control_return": 0.014413092069476496,
+            "relative_log_return": -0.021526743548638205
+          },
+          {
+            "month": "2021-01",
+            "stock_return": -0.00657516106832956,
+            "control_return": -0.0029998185460814453,
+            "relative_log_return": -0.003592545643291821
+          },
+          {
+            "month": "2021-02",
+            "stock_return": 0.007428481411309917,
+            "control_return": 0.011862712639610251,
+            "relative_log_return": -0.004391876088859499
+          },
+          {
+            "month": "2021-03",
+            "stock_return": 0.012295433877381745,
+            "control_return": 0.001133554162126904,
+            "relative_log_return": 0.011087546795957423
+          },
+          {
+            "month": "2021-04",
+            "stock_return": 0.007037481304773996,
+            "control_return": -0.0006594390329844879,
+            "relative_log_return": 0.007672490361746505
+          },
+          {
+            "month": "2021-05",
+            "stock_return": 0.02692748111804022,
+            "control_return": 0.010854470985766751,
+            "relative_log_return": 0.015775332040028386
+          },
+          {
+            "month": "2021-06",
+            "stock_return": 0.00570822729818099,
+            "control_return": 0.002791126726302995,
+            "relative_log_return": 0.0029047583382572515
+          },
+          {
+            "month": "2021-07",
+            "stock_return": 0.0007267007802556069,
+            "control_return": 0.0003252803297790763,
+            "relative_log_return": 0.0004012094234938763
+          },
+          {
+            "month": "2021-08",
+            "stock_return": -0.010599275664071706,
+            "control_return": 0.015284294178118385,
+            "relative_log_return": -0.02582451415406214
+          },
+          {
+            "month": "2021-09",
+            "stock_return": -0.0043357123121743335,
+            "control_return": 0.005120779964130628,
+            "relative_log_return": -0.009452852128507085
+          },
+          {
+            "month": "2021-10",
+            "stock_return": -0.0023694956141924184,
+            "control_return": 0.0007316063278215434,
+            "relative_log_return": -0.0031036461457101612
+          },
+          {
+            "month": "2021-11",
+            "stock_return": -0.0028816129842158533,
+            "control_return": -0.006894238408977071,
+            "relative_log_return": 0.004032340643238156
+          },
+          {
+            "month": "2021-12",
+            "stock_return": 0.003704250487083449,
+            "control_return": 0.0037173951111870718,
+            "relative_log_return": -1.3096027067988243e-05
+          },
+          {
+            "month": "2022-01",
+            "stock_return": 0.0013620016290600834,
+            "control_return": -0.0004017071249499127,
+            "relative_log_return": 0.0017628627770461184
+          },
+          {
+            "month": "2022-02",
+            "stock_return": -0.0027380344776662957,
+            "control_return": -0.005378068643324352,
+            "relative_log_return": 0.0026507927652700373
+          },
+          {
+            "month": "2022-03",
+            "stock_return": 0.002405892235967544,
+            "control_return": 0.006649153575037703,
+            "relative_log_return": -0.004224142745542786
+          },
+          {
+            "month": "2022-04",
+            "stock_return": 0.0036713843942781654,
+            "control_return": -0.003428333988171217,
+            "relative_log_return": 0.007098885504293101
+          },
+          {
+            "month": "2022-05",
+            "stock_return": -0.00420117132115283,
+            "control_return": -0.005073104054665878,
+            "relative_log_return": 0.0008759948982277402
+          },
+          {
+            "month": "2022-06",
+            "stock_return": -0.00239845596720778,
+            "control_return": -0.008071808963544425,
+            "relative_log_return": 0.005703225515373871
+          },
+          {
+            "month": "2022-07",
+            "stock_return": -7.860726962738429e-05,
+            "control_return": 0.015140756106092113,
+            "relative_log_return": -0.015105889205061602
+          },
+          {
+            "month": "2022-08",
+            "stock_return": 0.0,
+            "control_return": 0.006522488952746874,
+            "relative_log_return": -0.00650130956666809
+          },
+          {
+            "month": "2022-09",
+            "stock_return": 0.0,
+            "control_return": -0.00665787558000186,
+            "relative_log_return": 0.0066801381027119505
+          },
+          {
+            "month": "2022-10",
+            "stock_return": 0.0,
+            "control_return": 0.008811951073770974,
+            "relative_log_return": -0.008773352420139376
+          },
+          {
+            "month": "2022-11",
+            "stock_return": 0.0,
+            "control_return": 0.00721053043485953,
+            "relative_log_return": -0.007184658851069496
+          },
+          {
+            "month": "2022-12",
+            "stock_return": 0.0,
+            "control_return": -0.005896317163533782,
+            "relative_log_return": 0.005913769076738196
+          },
+          {
+            "month": "2023-01",
+            "stock_return": 0.0,
+            "control_return": -0.004093988172294338,
+            "relative_log_return": 0.004102391485089135
+          },
+          {
+            "month": "2023-02",
+            "stock_return": 0.0,
+            "control_return": -0.0034335515526005,
+            "relative_log_return": 0.003439459718604433
+          },
+          {
+            "month": "2023-03",
+            "stock_return": 0.0,
+            "control_return": 9.175616300538536e-05,
+            "relative_log_return": -9.17519536661472e-05
+          },
+          {
+            "month": "2023-04",
+            "stock_return": 0.0,
+            "control_return": 0.006819718794385254,
+            "relative_log_return": -0.006796569699450296
+          },
+          {
+            "month": "2023-05",
+            "stock_return": 0.0,
+            "control_return": 0.005368616465724507,
+            "relative_log_return": -0.005354256815721365
+          },
+          {
+            "month": "2023-06",
+            "stock_return": 0.0,
+            "control_return": 0.0056763153156427215,
+            "relative_log_return": -0.005660265744171085
+          },
+          {
+            "month": "2023-07",
+            "stock_return": 0.0,
+            "control_return": 0.005548055328746804,
+            "relative_log_return": -0.005532721558706889
+          },
+          {
+            "month": "2023-08",
+            "stock_return": 0.0,
+            "control_return": -0.0041281793661507304,
+            "relative_log_return": 0.0041367238220621745
+          },
+          {
+            "month": "2023-09",
+            "stock_return": 0.0,
+            "control_return": 0.0031742046965050896,
+            "relative_log_return": -0.0031691775441087143
+          },
+          {
+            "month": "2023-10",
+            "stock_return": 0.0,
+            "control_return": -0.00478813488725871,
+            "relative_log_return": 0.004799634728319424
+          },
+          {
+            "month": "2023-11",
+            "stock_return": 0.0,
+            "control_return": 0.009089990629760347,
+            "relative_log_return": -0.009048925332779708
+          },
+          {
+            "month": "2023-12",
+            "stock_return": 0.0,
+            "control_return": 0.013551675424067433,
+            "relative_log_return": -0.01346067270836094
+          },
+          {
+            "month": "2024-01",
+            "stock_return": 0.0,
+            "control_return": 0.00019289982506465186,
+            "relative_log_return": -0.00019288122228567364
+          },
+          {
+            "month": "2024-02",
+            "stock_return": 0.0,
+            "control_return": 0.0021662698949656,
+            "relative_log_return": -0.0021639269154106063
+          },
+          {
+            "month": "2024-03",
+            "stock_return": 0.0,
+            "control_return": 0.0023854613222835663,
+            "relative_log_return": -0.00238262062610718
+          },
+          {
+            "month": "2024-04",
+            "stock_return": 0.0,
+            "control_return": 0.001970517681888495,
+            "relative_log_return": -0.0019685787586250702
+          },
+          {
+            "month": "2024-05",
+            "stock_return": 0.0,
+            "control_return": 0.0004893498128306639,
+            "relative_log_return": -0.0004892301202571056
+          },
+          {
+            "month": "2024-06",
+            "stock_return": 0.0,
+            "control_return": 0.01132393849783031,
+            "relative_log_return": -0.011260302661190397
+          },
+          {
+            "month": "2024-07",
+            "stock_return": 0.0,
+            "control_return": 0.006406902403776726,
+            "relative_log_return": -0.006386465449836656
+          },
+          {
+            "month": "2024-08",
+            "stock_return": 0.0,
+            "control_return": 0.0016594359049388885,
+            "relative_log_return": -0.001658060562495789
+          },
+          {
+            "month": "2024-09",
+            "stock_return": 0.0,
+            "control_return": 0.004530885319069089,
+            "relative_log_return": -0.004520651757933209
+          },
+          {
+            "month": "2024-10",
+            "stock_return": 0.0,
+            "control_return": -0.010933509923528262,
+            "relative_log_return": 0.010993720017138572
+          },
+          {
+            "month": "2024-11",
+            "stock_return": 0.0,
+            "control_return": -0.0005747648686611484,
+            "relative_log_return": 0.0005749301093076512
+          },
+          {
+            "month": "2024-12",
+            "stock_return": 0.0,
+            "control_return": -0.003474215751530174,
+            "relative_log_return": 0.003480264853728876
+          },
+          {
+            "month": "2025-01",
+            "stock_return": 0.0,
+            "control_return": -0.0009924673672389028,
+            "relative_log_return": 0.0009929601890764632
+          },
+          {
+            "month": "2025-02",
+            "stock_return": 0.0,
+            "control_return": -0.009635952975473816,
+            "relative_log_return": 0.00968267918030149
+          },
+          {
+            "month": "2025-03",
+            "stock_return": 0.0,
+            "control_return": 0.010085140254401992,
+            "relative_log_return": -0.010034624581938033
+          },
+          {
+            "month": "2025-04",
+            "stock_return": 0.0,
+            "control_return": 0.0054835812743656565,
+            "relative_log_return": -0.005468601180658394
+          },
+          {
+            "month": "2025-05",
+            "stock_return": 0.0,
+            "control_return": 0.0035880476628600277,
+            "relative_log_return": -0.0035816259761390426
+          },
+          {
+            "month": "2025-06",
+            "stock_return": 0.0,
+            "control_return": 0.004997639183421887,
+            "relative_log_return": -0.004985192437057999
+          },
+          {
+            "month": "2025-07",
+            "stock_return": 0.0,
+            "control_return": -0.004683932470602947,
+            "relative_log_return": 0.0046949364570295195
+          },
+          {
+            "month": "2025-08",
+            "stock_return": 0.0,
+            "control_return": -0.002014995228852068,
+            "relative_log_return": 0.0020170280629646085
+          },
+          {
+            "month": "2025-09",
+            "stock_return": 0.0,
+            "control_return": 0.0009046957480405293,
+            "relative_log_return": -0.0009042867574983496
+          },
+          {
+            "month": "2025-10",
+            "stock_return": 0.0,
+            "control_return": 0.00816251135685886,
+            "relative_log_return": -0.008129378238559323
+          }
+        ],
+        "block_resampling": [
+          {
+            "block_months": 3,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.836075752560484,
+            "relative_annualized_pct_median": -1.2012810951526767,
+            "relative_annualized_pct_p975": 1.7339323468914485,
+            "resamples_positive_fraction": 0.2165
+          },
+          {
+            "block_months": 6,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.395006591219226,
+            "relative_annualized_pct_median": -1.6270225649314562,
+            "relative_annualized_pct_p975": 0.4093498235254251,
+            "resamples_positive_fraction": 0.0665
+          },
+          {
+            "block_months": 12,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.262441399416093,
+            "relative_annualized_pct_median": -1.7426710402246546,
+            "relative_annualized_pct_p975": 0.4524877705098515,
+            "resamples_positive_fraction": 0.0505
+          }
+        ]
+      }
+    },
+    "mom2_high52": {
+      "base": {
+        "months": 64,
+        "outperforming_months": 22,
+        "underperforming_months": 42,
+        "relative_total_pct": -12.172331058778443,
+        "relative_annualized_pct": -2.4042559739296006,
+        "monthly": [
+          {
+            "month": "2020-07",
+            "stock_return": 0.015415483000000174,
+            "control_return": 0.010990508231566887,
+            "relative_log_return": 0.004367320093688771
+          },
+          {
+            "month": "2020-08",
+            "stock_return": -0.0026461286487983182,
+            "control_return": 0.00426641863931887,
+            "relative_log_return": -0.006906979114572702
+          },
+          {
+            "month": "2020-09",
+            "stock_return": 0.007789891870562338,
+            "control_return": -0.0013297861959511437,
+            "relative_log_return": 0.009090378464045375
+          },
+          {
+            "month": "2020-10",
+            "stock_return": 0.004046541979661589,
+            "control_return": 0.006719301569230618,
+            "relative_log_return": -0.0026584509302830786
+          },
+          {
+            "month": "2020-11",
+            "stock_return": 0.005498565797541488,
+            "control_return": 0.019310804824133054,
+            "relative_log_return": -0.013643213503498276
+          },
+          {
+            "month": "2020-12",
+            "stock_return": 0.010057856947324195,
+            "control_return": 0.01459060406863677,
+            "relative_log_return": -0.004477572064032461
+          },
+          {
+            "month": "2021-01",
+            "stock_return": 0.0030496548023077885,
+            "control_return": -0.002820406858463076,
+            "relative_log_return": 0.005869405738094034
+          },
+          {
+            "month": "2021-02",
+            "stock_return": 0.01516925860883478,
+            "control_return": 0.011910889689060289,
+            "relative_log_return": 0.0032148425200038775
+          },
+          {
+            "month": "2021-03",
+            "stock_return": 0.000967205572042884,
+            "control_return": 0.0013516652865113166,
+            "relative_log_return": -0.0003840144792004893
+          },
+          {
+            "month": "2021-04",
+            "stock_return": 0.013308227129932515,
+            "control_return": -0.0005113270808060344,
+            "relative_log_return": 0.013731908437552742
+          },
+          {
+            "month": "2021-05",
+            "stock_return": 0.0063853466451231355,
+            "control_return": 0.010835789787437156,
+            "relative_log_return": -0.004412456604477366
+          },
+          {
+            "month": "2021-06",
+            "stock_return": 0.0003959147140628616,
+            "control_return": 0.0028649885747014103,
+            "relative_log_return": -0.002465055956378306
+          },
+          {
+            "month": "2021-07",
+            "stock_return": -0.002909147924839872,
+            "control_return": 0.0005082123555124607,
+            "relative_log_return": -0.0034214709798060976
+          },
+          {
+            "month": "2021-08",
+            "stock_return": -0.003377933463705185,
+            "control_return": 0.01525435758168947,
+            "relative_log_return": -0.01852283126329707
+          },
+          {
+            "month": "2021-09",
+            "stock_return": 0.0005212666505103325,
+            "control_return": 0.005309942274684065,
+            "relative_log_return": -0.004774763400523305
+          },
+          {
+            "month": "2021-10",
+            "stock_return": 0.0026637156624202962,
+            "control_return": 0.000905968638963417,
+            "relative_log_return": 0.0017546157622473292
+          },
+          {
+            "month": "2021-11",
+            "stock_return": -0.006990737755061316,
+            "control_return": -0.006820939802505532,
+            "relative_log_return": -0.00017097870433618705
+          },
+          {
+            "month": "2021-12",
+            "stock_return": 0.004452859983312241,
+            "control_return": 0.003764565863487279,
+            "relative_log_return": 0.0006854777156273468
+          },
+          {
+            "month": "2022-01",
+            "stock_return": -0.007076963079031384,
+            "control_return": -0.00025268008943146736,
+            "relative_log_return": -0.006849411540616081
+          },
+          {
+            "month": "2022-02",
+            "stock_return": -0.00875119872317176,
+            "control_return": -0.005364300364763985,
+            "relative_log_return": -0.003410975452663296
+          },
+          {
+            "month": "2022-03",
+            "stock_return": 0.0031834184750891836,
+            "control_return": 0.006645703899490707,
+            "relative_log_return": -0.003445356434308514
+          },
+          {
+            "month": "2022-04",
+            "stock_return": 0.0012750951069357974,
+            "control_return": -0.0033011234138847767,
+            "relative_log_return": 0.004580867006341795
+          },
+          {
+            "month": "2022-05",
+            "stock_return": -0.003380309831299999,
+            "control_return": -0.005131607822672413,
+            "relative_log_return": 0.0017587837540590395
+          },
+          {
+            "month": "2022-06",
+            "stock_return": -0.008039786702395246,
+            "control_return": -0.008037172897609968,
+            "relative_log_return": -2.6349860675588255e-06
+          },
+          {
+            "month": "2022-07",
+            "stock_return": 0.003959932080040529,
+            "control_return": 0.015117415812266444,
+            "relative_log_return": -0.011052174220115448
+          },
+          {
+            "month": "2022-08",
+            "stock_return": 0.008578711835502517,
+            "control_return": 0.006748649319391564,
+            "relative_log_return": 0.0018161446665246016
+          },
+          {
+            "month": "2022-09",
+            "stock_return": -7.003754452428179e-05,
+            "control_return": -0.006491664016677667,
+            "relative_log_return": 0.006442786506484647
+          },
+          {
+            "month": "2022-10",
+            "stock_return": 0.0012932826038194456,
+            "control_return": 0.008901876766567618,
+            "relative_log_return": -0.007570041606945212
+          },
+          {
+            "month": "2022-11",
+            "stock_return": -0.0031223959864787876,
+            "control_return": 0.007420050404274958,
+            "relative_log_return": -0.01051993808829322
+          },
+          {
+            "month": "2022-12",
+            "stock_return": -0.0036551726830660325,
+            "control_return": -0.005703341557845243,
+            "relative_log_return": 0.0020577985661257214
+          },
+          {
+            "month": "2023-01",
+            "stock_return": -0.006710206295174381,
+            "control_return": -0.004140709237367535,
+            "relative_log_return": -0.002583515239815418
+          },
+          {
+            "month": "2023-02",
+            "stock_return": -0.005195578205319018,
+            "control_return": -0.0034457558354071827,
+            "relative_log_return": -0.0017574160297547823
+          },
+          {
+            "month": "2023-03",
+            "stock_return": 0.0014017036953481998,
+            "control_return": 0.00012358512749077732,
+            "relative_log_return": 0.0012771447342913615
+          },
+          {
+            "month": "2023-04",
+            "stock_return": -0.0031218934308130386,
+            "control_return": 0.006795820687086174,
+            "relative_log_return": -0.009899609891010738
+          },
+          {
+            "month": "2023-05",
+            "stock_return": 0.0,
+            "control_return": 0.0055014997670364,
+            "relative_log_return": -0.005486421792894799
+          },
+          {
+            "month": "2023-06",
+            "stock_return": 0.0,
+            "control_return": 0.005856545571358174,
+            "relative_log_return": -0.005839462673738786
+          },
+          {
+            "month": "2023-07",
+            "stock_return": 0.0,
+            "control_return": 0.0056954154585291406,
+            "relative_log_return": -0.0056792579002154005
+          },
+          {
+            "month": "2023-08",
+            "stock_return": 0.0,
+            "control_return": -0.003961601312675533,
+            "relative_log_return": 0.0039694692417625785
+          },
+          {
+            "month": "2023-09",
+            "stock_return": 0.0,
+            "control_return": 0.0031715572963999517,
+            "relative_log_return": -0.003166538517321517
+          },
+          {
+            "month": "2023-10",
+            "stock_return": 0.0,
+            "control_return": -0.004728261056388794,
+            "relative_log_return": 0.004739474643839493
+          },
+          {
+            "month": "2023-11",
+            "stock_return": 0.0,
+            "control_return": 0.009161572801110962,
+            "relative_log_return": -0.009119860168335039
+          },
+          {
+            "month": "2023-12",
+            "stock_return": 0.0,
+            "control_return": 0.013657874691048733,
+            "relative_log_return": -0.013565446550880001
+          },
+          {
+            "month": "2024-01",
+            "stock_return": 0.0,
+            "control_return": 0.0003541809989284772,
+            "relative_log_return": -0.00035411829164452494
+          },
+          {
+            "month": "2024-02",
+            "stock_return": 0.0,
+            "control_return": 0.002035024026307175,
+            "relative_log_return": -0.002032956169863139
+          },
+          {
+            "month": "2024-03",
+            "stock_return": 0.0,
+            "control_return": 0.0025134578209693448,
+            "relative_log_return": -0.002510304368801171
+          },
+          {
+            "month": "2024-04",
+            "stock_return": 0.0,
+            "control_return": 0.002099941865749466,
+            "relative_log_return": -0.002097740069720004
+          },
+          {
+            "month": "2024-05",
+            "stock_return": 0.0,
+            "control_return": 0.0007621379506630444,
+            "relative_log_return": -0.0007618476710145181
+          },
+          {
+            "month": "2024-06",
+            "stock_return": 0.0,
+            "control_return": 0.011197903100642836,
+            "relative_log_return": -0.011135670734099804
+          },
+          {
+            "month": "2024-07",
+            "stock_return": 0.0,
+            "control_return": 0.006530397040131142,
+            "relative_log_return": -0.006509166377027455
+          },
+          {
+            "month": "2024-08",
+            "stock_return": 0.0,
+            "control_return": 0.0018708845909789495,
+            "relative_log_return": -0.0018691366661734024
+          },
+          {
+            "month": "2024-09",
+            "stock_return": 0.0,
+            "control_return": 0.00436531519929706,
+            "relative_log_return": -0.004355814848884148
+          },
+          {
+            "month": "2024-10",
+            "stock_return": 0.0,
+            "control_return": -0.010887051610825038,
+            "relative_log_return": 0.01094674924006104
+          },
+          {
+            "month": "2024-11",
+            "stock_return": 0.0,
+            "control_return": -0.0005315617829240171,
+            "relative_log_return": 0.0005317031119741835
+          },
+          {
+            "month": "2024-12",
+            "stock_return": 0.0,
+            "control_return": -0.003524729588765818,
+            "relative_log_return": 0.0035309560835487075
+          },
+          {
+            "month": "2025-01",
+            "stock_return": 0.0,
+            "control_return": -0.0009715401522435441,
+            "relative_log_return": 0.000972012403275925
+          },
+          {
+            "month": "2025-02",
+            "stock_return": 0.0,
+            "control_return": -0.00958780182251695,
+            "relative_log_return": 0.009634060712584113
+          },
+          {
+            "month": "2025-03",
+            "stock_return": 0.0,
+            "control_return": 0.010058062503740306,
+            "relative_log_return": -0.010007816828283403
+          },
+          {
+            "month": "2025-04",
+            "stock_return": 0.0,
+            "control_return": 0.005610038183059496,
+            "relative_log_return": -0.005594360526356702
+          },
+          {
+            "month": "2025-05",
+            "stock_return": 0.0,
+            "control_return": 0.003711899708221944,
+            "relative_log_return": -0.0037050276089456297
+          },
+          {
+            "month": "2025-06",
+            "stock_return": 0.0,
+            "control_return": 0.0052058590485790646,
+            "relative_log_return": -0.005192355409448586
+          },
+          {
+            "month": "2025-07",
+            "stock_return": 0.0,
+            "control_return": -0.004514987339611531,
+            "relative_log_return": 0.004525210678720343
+          },
+          {
+            "month": "2025-08",
+            "stock_return": 0.0,
+            "control_return": -0.001997221996224763,
+            "relative_log_return": 0.0019992191036301322
+          },
+          {
+            "month": "2025-09",
+            "stock_return": 0.0,
+            "control_return": 0.0009059008482037445,
+            "relative_log_return": -0.0009054907676732027
+          },
+          {
+            "month": "2025-10",
+            "stock_return": 0.0,
+            "control_return": 0.008508265022333816,
+            "relative_log_return": -0.008472273740306483
+          }
+        ],
+        "block_resampling": [
+          {
+            "block_months": 3,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -4.129355150516012,
+            "relative_annualized_pct_median": -2.386413658903346,
+            "relative_annualized_pct_p975": -0.684218705401384,
+            "resamples_positive_fraction": 0.002
+          },
+          {
+            "block_months": 6,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.86843313485908,
+            "relative_annualized_pct_median": -2.5212068941751684,
+            "relative_annualized_pct_p975": -0.9594026664760908,
+            "resamples_positive_fraction": 0.0005
+          },
+          {
+            "block_months": 12,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.8777638266071035,
+            "relative_annualized_pct_median": -2.6354873237709424,
+            "relative_annualized_pct_p975": -1.2507411262661365,
+            "resamples_positive_fraction": 0.0005
+          }
+        ]
+      },
+      "stress": {
+        "months": 64,
+        "outperforming_months": 23,
+        "underperforming_months": 41,
+        "relative_total_pct": -11.642073344628368,
+        "relative_annualized_pct": -2.2940449200556765,
+        "monthly": [
+          {
+            "month": "2020-07",
+            "stock_return": 0.015415483000000174,
+            "control_return": 0.010515023047336536,
+            "relative_log_return": 0.004837746897515847
+          },
+          {
+            "month": "2020-08",
+            "stock_return": -0.0026461286487983182,
+            "control_return": 0.0040869777212533265,
+            "relative_log_return": -0.006728284549295291
+          },
+          {
+            "month": "2020-09",
+            "stock_return": 0.007789891870562338,
+            "control_return": -0.0014919580641108432,
+            "relative_log_return": 0.00925277945960002
+          },
+          {
+            "month": "2020-10",
+            "stock_return": 0.004046541979661589,
+            "control_return": 0.006721549997255716,
+            "relative_log_return": -0.0026606843487848924
+          },
+          {
+            "month": "2020-11",
+            "stock_return": 0.005498565797541488,
+            "control_return": 0.01916332744026361,
+            "relative_log_return": -0.013498519605457074
+          },
+          {
+            "month": "2020-12",
+            "stock_return": 0.010057856947324195,
+            "control_return": 0.014413092069476496,
+            "relative_log_return": -0.004302597518691777
+          },
+          {
+            "month": "2021-01",
+            "stock_return": 0.0030496548023077885,
+            "control_return": -0.0029998185460814453,
+            "relative_log_return": 0.006049341058257262
+          },
+          {
+            "month": "2021-02",
+            "stock_return": 0.01516925860883478,
+            "control_return": 0.011862712639610251,
+            "relative_log_return": 0.0032624536257161996
+          },
+          {
+            "month": "2021-03",
+            "stock_return": 0.000967205572042884,
+            "control_return": 0.001133554162126904,
+            "relative_log_return": -0.00016617404459593756
+          },
+          {
+            "month": "2021-04",
+            "stock_return": 0.013308227129932515,
+            "control_return": -0.0006594390329844879,
+            "relative_log_return": 0.013880107143013506
+          },
+          {
+            "month": "2021-05",
+            "stock_return": 0.0063853466451231355,
+            "control_return": 0.010854470985766751,
+            "relative_log_return": -0.004430937376426063
+          },
+          {
+            "month": "2021-06",
+            "stock_return": 0.0003959147140628616,
+            "control_return": 0.002791126726302995,
+            "relative_log_return": -0.0023914024044375524
+          },
+          {
+            "month": "2021-07",
+            "stock_return": -0.002909147924839872,
+            "control_return": 0.0003252803297790763,
+            "relative_log_return": -0.0032386151580579446
+          },
+          {
+            "month": "2021-08",
+            "stock_return": -0.003377933463705185,
+            "control_return": 0.015284294178118385,
+            "relative_log_return": -0.01855231762289445
+          },
+          {
+            "month": "2021-09",
+            "stock_return": 0.0005212666505103325,
+            "control_return": 0.005120779964130628,
+            "relative_log_return": -0.004586582520655926
+          },
+          {
+            "month": "2021-10",
+            "stock_return": 0.0026637156624202962,
+            "control_return": 0.0007316063278215434,
+            "relative_log_return": 0.0019288354249510477
+          },
+          {
+            "month": "2021-11",
+            "stock_return": -0.006990737755061316,
+            "control_return": -0.006894238408977071,
+            "relative_log_return": -9.7173975325761e-05
+          },
+          {
+            "month": "2021-12",
+            "stock_return": 0.004452859983312241,
+            "control_return": 0.0037173951111870718,
+            "relative_log_return": 0.0007324726607634779
+          },
+          {
+            "month": "2022-01",
+            "stock_return": -0.007076963079031384,
+            "control_return": -0.0004017071249499127,
+            "relative_log_return": -0.006700335728168823
+          },
+          {
+            "month": "2022-02",
+            "stock_return": -0.00875119872317176,
+            "control_return": -0.005378068643324352,
+            "relative_log_return": -0.003397132822783605
+          },
+          {
+            "month": "2022-03",
+            "stock_return": 0.0031834184750891836,
+            "control_return": 0.006649153575037703,
+            "relative_log_return": -0.0034487833298118653
+          },
+          {
+            "month": "2022-04",
+            "stock_return": 0.0012750951069357974,
+            "control_return": -0.003428333988171217,
+            "relative_log_return": 0.00470850705493585
+          },
+          {
+            "month": "2022-05",
+            "stock_return": -0.003380309831299999,
+            "control_return": -0.005073104054665878,
+            "relative_log_return": 0.0016999799480870285
+          },
+          {
+            "month": "2022-06",
+            "stock_return": -0.008039786702395246,
+            "control_return": -0.008071808963544425,
+            "relative_log_return": 3.228232100354125e-05
+          },
+          {
+            "month": "2022-07",
+            "stock_return": 0.003959932080040529,
+            "control_return": 0.015140756106092113,
+            "relative_log_return": -0.011075166659352518
+          },
+          {
+            "month": "2022-08",
+            "stock_return": 0.008578711835502517,
+            "control_return": 0.006522488952746874,
+            "relative_log_return": 0.002040814223740926
+          },
+          {
+            "month": "2022-09",
+            "stock_return": -7.003754452428179e-05,
+            "control_return": -0.00665787558000186,
+            "relative_log_return": 0.006610098105444323
+          },
+          {
+            "month": "2022-10",
+            "stock_return": 0.0012932826038194456,
+            "control_return": 0.008811951073770974,
+            "relative_log_return": -0.0074809053859257665
+          },
+          {
+            "month": "2022-11",
+            "stock_return": -0.0031223959864787876,
+            "control_return": 0.00721053043485953,
+            "relative_log_return": -0.01031193968683588
+          },
+          {
+            "month": "2022-12",
+            "stock_return": -0.0036551726830660325,
+            "control_return": -0.005896317163533782,
+            "relative_log_return": 0.0022518999271929968
+          },
+          {
+            "month": "2023-01",
+            "stock_return": -0.006710206295174381,
+            "control_return": -0.004093988172294338,
+            "relative_log_return": -0.0026304294671302565
+          },
+          {
+            "month": "2023-02",
+            "stock_return": -0.005195578205319018,
+            "control_return": -0.0034335515526005,
+            "relative_log_return": -0.0017696624359579524
+          },
+          {
+            "month": "2023-03",
+            "stock_return": 0.0014017036953481998,
+            "control_return": 9.175616300538536e-05,
+            "relative_log_return": 0.0013089702721032484
+          },
+          {
+            "month": "2023-04",
+            "stock_return": -0.0031218934308130386,
+            "control_return": 0.006819718794385254,
+            "relative_log_return": -0.00992334640558527
+          },
+          {
+            "month": "2023-05",
+            "stock_return": 0.0,
+            "control_return": 0.005368616465724507,
+            "relative_log_return": -0.005354256815721365
+          },
+          {
+            "month": "2023-06",
+            "stock_return": 0.0,
+            "control_return": 0.0056763153156427215,
+            "relative_log_return": -0.005660265744171085
+          },
+          {
+            "month": "2023-07",
+            "stock_return": 0.0,
+            "control_return": 0.005548055328746804,
+            "relative_log_return": -0.005532721558706889
+          },
+          {
+            "month": "2023-08",
+            "stock_return": 0.0,
+            "control_return": -0.0041281793661507304,
+            "relative_log_return": 0.0041367238220621745
+          },
+          {
+            "month": "2023-09",
+            "stock_return": 0.0,
+            "control_return": 0.0031742046965050896,
+            "relative_log_return": -0.0031691775441087143
+          },
+          {
+            "month": "2023-10",
+            "stock_return": 0.0,
+            "control_return": -0.00478813488725871,
+            "relative_log_return": 0.004799634728319424
+          },
+          {
+            "month": "2023-11",
+            "stock_return": 0.0,
+            "control_return": 0.009089990629760347,
+            "relative_log_return": -0.009048925332779708
+          },
+          {
+            "month": "2023-12",
+            "stock_return": 0.0,
+            "control_return": 0.013551675424067433,
+            "relative_log_return": -0.01346067270836094
+          },
+          {
+            "month": "2024-01",
+            "stock_return": 0.0,
+            "control_return": 0.00019289982506465186,
+            "relative_log_return": -0.00019288122228567364
+          },
+          {
+            "month": "2024-02",
+            "stock_return": 0.0,
+            "control_return": 0.0021662698949656,
+            "relative_log_return": -0.0021639269154106063
+          },
+          {
+            "month": "2024-03",
+            "stock_return": 0.0,
+            "control_return": 0.0023854613222835663,
+            "relative_log_return": -0.00238262062610718
+          },
+          {
+            "month": "2024-04",
+            "stock_return": 0.0,
+            "control_return": 0.001970517681888495,
+            "relative_log_return": -0.0019685787586250702
+          },
+          {
+            "month": "2024-05",
+            "stock_return": 0.0,
+            "control_return": 0.0004893498128306639,
+            "relative_log_return": -0.0004892301202571056
+          },
+          {
+            "month": "2024-06",
+            "stock_return": 0.0,
+            "control_return": 0.01132393849783031,
+            "relative_log_return": -0.011260302661190397
+          },
+          {
+            "month": "2024-07",
+            "stock_return": 0.0,
+            "control_return": 0.006406902403776726,
+            "relative_log_return": -0.006386465449836656
+          },
+          {
+            "month": "2024-08",
+            "stock_return": 0.0,
+            "control_return": 0.0016594359049388885,
+            "relative_log_return": -0.001658060562495789
+          },
+          {
+            "month": "2024-09",
+            "stock_return": 0.0,
+            "control_return": 0.004530885319069089,
+            "relative_log_return": -0.004520651757933209
+          },
+          {
+            "month": "2024-10",
+            "stock_return": 0.0,
+            "control_return": -0.010933509923528262,
+            "relative_log_return": 0.010993720017138572
+          },
+          {
+            "month": "2024-11",
+            "stock_return": 0.0,
+            "control_return": -0.0005747648686611484,
+            "relative_log_return": 0.0005749301093076512
+          },
+          {
+            "month": "2024-12",
+            "stock_return": 0.0,
+            "control_return": -0.003474215751530174,
+            "relative_log_return": 0.003480264853728876
+          },
+          {
+            "month": "2025-01",
+            "stock_return": 0.0,
+            "control_return": -0.0009924673672389028,
+            "relative_log_return": 0.0009929601890764632
+          },
+          {
+            "month": "2025-02",
+            "stock_return": 0.0,
+            "control_return": -0.009635952975473816,
+            "relative_log_return": 0.00968267918030149
+          },
+          {
+            "month": "2025-03",
+            "stock_return": 0.0,
+            "control_return": 0.010085140254401992,
+            "relative_log_return": -0.010034624581938033
+          },
+          {
+            "month": "2025-04",
+            "stock_return": 0.0,
+            "control_return": 0.0054835812743656565,
+            "relative_log_return": -0.005468601180658394
+          },
+          {
+            "month": "2025-05",
+            "stock_return": 0.0,
+            "control_return": 0.0035880476628600277,
+            "relative_log_return": -0.0035816259761390426
+          },
+          {
+            "month": "2025-06",
+            "stock_return": 0.0,
+            "control_return": 0.004997639183421887,
+            "relative_log_return": -0.004985192437057999
+          },
+          {
+            "month": "2025-07",
+            "stock_return": 0.0,
+            "control_return": -0.004683932470602947,
+            "relative_log_return": 0.0046949364570295195
+          },
+          {
+            "month": "2025-08",
+            "stock_return": 0.0,
+            "control_return": -0.002014995228852068,
+            "relative_log_return": 0.0020170280629646085
+          },
+          {
+            "month": "2025-09",
+            "stock_return": 0.0,
+            "control_return": 0.0009046957480405293,
+            "relative_log_return": -0.0009042867574983496
+          },
+          {
+            "month": "2025-10",
+            "stock_return": 0.0,
+            "control_return": 0.00816251135685886,
+            "relative_log_return": -0.008129378238559323
+          }
+        ],
+        "block_resampling": [
+          {
+            "block_months": 3,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -4.023697512707391,
+            "relative_annualized_pct_median": -2.2852431784417733,
+            "relative_annualized_pct_p975": -0.580864225341594,
+            "resamples_positive_fraction": 0.004
+          },
+          {
+            "block_months": 6,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.7669674668662614,
+            "relative_annualized_pct_median": -2.4231293940029817,
+            "relative_annualized_pct_p975": -0.8652060440332686,
+            "resamples_positive_fraction": 0.0005
+          },
+          {
+            "block_months": 12,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.7861262963570854,
+            "relative_annualized_pct_median": -2.5379064572574106,
+            "relative_annualized_pct_p975": -1.1658626880145617,
+            "resamples_positive_fraction": 0.0005
+          }
+        ]
+      }
+    },
+    "mom2_lowvol": {
+      "base": {
+        "months": 64,
+        "outperforming_months": 26,
+        "underperforming_months": 38,
+        "relative_total_pct": -8.62036868411868,
+        "relative_annualized_pct": -1.6760623389660019,
+        "monthly": [
+          {
+            "month": "2020-07",
+            "stock_return": 0.008198249999999963,
+            "control_return": 0.010990508231566887,
+            "relative_log_return": -0.0027657246010999465
+          },
+          {
+            "month": "2020-08",
+            "stock_return": 0.006663104205943737,
+            "control_return": 0.00426641863931887,
+            "relative_log_return": 0.0023836605651220318
+          },
+          {
+            "month": "2020-09",
+            "stock_return": 0.01986317330425713,
+            "control_return": -0.0013297861959511437,
+            "relative_log_return": 0.020999145624968515
+          },
+          {
+            "month": "2020-10",
+            "stock_return": 0.0031782920338891962,
+            "control_return": 0.006719301569230618,
+            "relative_log_return": -0.0035235757386376035
+          },
+          {
+            "month": "2020-11",
+            "stock_return": 0.020393065867796434,
+            "control_return": 0.019310804824133054,
+            "relative_log_return": 0.0010611943829477999
+          },
+          {
+            "month": "2020-12",
+            "stock_return": -0.005811141815800336,
+            "control_return": 0.01459060406863677,
+            "relative_log_return": -0.02031327758248126
+          },
+          {
+            "month": "2021-01",
+            "stock_return": -0.007196334389562464,
+            "control_return": -0.002820406858463076,
+            "relative_log_return": -0.004397961204085949
+          },
+          {
+            "month": "2021-02",
+            "stock_return": 0.0036748488503350885,
+            "control_return": 0.011910889689060289,
+            "relative_log_return": -0.008172400231196933
+          },
+          {
+            "month": "2021-03",
+            "stock_return": 0.01015251538365769,
+            "control_return": 0.0013516652865113166,
+            "relative_log_return": 0.00875057217404689
+          },
+          {
+            "month": "2021-04",
+            "stock_return": 0.012354776262812894,
+            "control_return": -0.0005113270808060344,
+            "relative_log_return": 0.012790536712904053
+          },
+          {
+            "month": "2021-05",
+            "stock_return": 0.026911844449690747,
+            "control_return": 0.010835789787437156,
+            "relative_log_return": 0.015778586043110485
+          },
+          {
+            "month": "2021-06",
+            "stock_return": 0.006311642507978554,
+            "control_return": 0.0028649885747014103,
+            "relative_log_return": 0.003430915192708474
+          },
+          {
+            "month": "2021-07",
+            "stock_return": -0.002504157247987804,
+            "control_return": 0.0005082123555124607,
+            "relative_log_return": -0.0030153811533092764
+          },
+          {
+            "month": "2021-08",
+            "stock_return": -0.0063482393666580705,
+            "control_return": 0.01525435758168947,
+            "relative_log_return": -0.021507654826418268
+          },
+          {
+            "month": "2021-09",
+            "stock_return": -0.004614976830681794,
+            "control_return": 0.005309942274684065,
+            "relative_log_return": -0.009921552952120657
+          },
+          {
+            "month": "2021-10",
+            "stock_return": -0.00622392989946019,
+            "control_return": 0.000905968638963417,
+            "relative_log_return": -0.0071489377913405905
+          },
+          {
+            "month": "2021-11",
+            "stock_return": -0.00047523908081614774,
+            "control_return": -0.006820939802505532,
+            "relative_log_return": 0.00636895669572808
+          },
+          {
+            "month": "2021-12",
+            "stock_return": 0.00037746984752096147,
+            "control_return": 0.003764565863487279,
+            "relative_log_return": -0.0033800989954100406
+          },
+          {
+            "month": "2022-01",
+            "stock_return": 5.057687784559839e-05,
+            "control_return": -0.00025268008943146736,
+            "relative_log_return": 0.0003032876173023613
+          },
+          {
+            "month": "2022-02",
+            "stock_return": -0.000648270828506825,
+            "control_return": -0.005364300364763985,
+            "relative_log_return": 0.004730258838836539
+          },
+          {
+            "month": "2022-03",
+            "stock_return": 6.506696347940988e-05,
+            "control_return": 0.006645703899490707,
+            "relative_log_return": -0.006558653714227678
+          },
+          {
+            "month": "2022-04",
+            "stock_return": 0.0,
+            "control_return": -0.0033011234138847767,
+            "relative_log_return": 0.0033065841427868062
+          },
+          {
+            "month": "2022-05",
+            "stock_return": 0.0,
+            "control_return": -0.005131607822672413,
+            "relative_log_return": 0.005144819740397172
+          },
+          {
+            "month": "2022-06",
+            "stock_return": 0.0,
+            "control_return": -0.008037172897609968,
+            "relative_log_return": 0.008069645078424942
+          },
+          {
+            "month": "2022-07",
+            "stock_return": 0.0,
+            "control_return": 0.015117415812266444,
+            "relative_log_return": -0.015004286406483814
+          },
+          {
+            "month": "2022-08",
+            "stock_return": 0.0,
+            "control_return": 0.006748649319391564,
+            "relative_log_return": -0.006725979123884415
+          },
+          {
+            "month": "2022-09",
+            "stock_return": 0.0,
+            "control_return": -0.006491664016677667,
+            "relative_log_return": 0.006512826503752274
+          },
+          {
+            "month": "2022-10",
+            "stock_return": 0.0,
+            "control_return": 0.008901876766567618,
+            "relative_log_return": -0.008862488641158822
+          },
+          {
+            "month": "2022-11",
+            "stock_return": 0.0,
+            "control_return": 0.007420050404274958,
+            "relative_log_return": -0.007392657252526836
+          },
+          {
+            "month": "2022-12",
+            "stock_return": 0.0,
+            "control_return": -0.005703341557845243,
+            "relative_log_return": 0.00571966771567092
+          },
+          {
+            "month": "2023-01",
+            "stock_return": 0.0,
+            "control_return": -0.004140709237367535,
+            "relative_log_return": 0.004149305712403973
+          },
+          {
+            "month": "2023-02",
+            "stock_return": 0.0,
+            "control_return": -0.0034457558354071827,
+            "relative_log_return": 0.003451706124807603
+          },
+          {
+            "month": "2023-03",
+            "stock_return": 0.0,
+            "control_return": 0.00012358512749077732,
+            "relative_log_return": -0.00012357749147803412
+          },
+          {
+            "month": "2023-04",
+            "stock_return": 0.0,
+            "control_return": 0.006795820687086174,
+            "relative_log_return": -0.006772833184875765
+          },
+          {
+            "month": "2023-05",
+            "stock_return": 0.0,
+            "control_return": 0.0055014997670364,
+            "relative_log_return": -0.005486421792894799
+          },
+          {
+            "month": "2023-06",
+            "stock_return": 0.0,
+            "control_return": 0.005856545571358174,
+            "relative_log_return": -0.005839462673738786
+          },
+          {
+            "month": "2023-07",
+            "stock_return": 0.0,
+            "control_return": 0.0056954154585291406,
+            "relative_log_return": -0.0056792579002154005
+          },
+          {
+            "month": "2023-08",
+            "stock_return": 0.0,
+            "control_return": -0.003961601312675533,
+            "relative_log_return": 0.0039694692417625785
+          },
+          {
+            "month": "2023-09",
+            "stock_return": 0.0,
+            "control_return": 0.0031715572963999517,
+            "relative_log_return": -0.003166538517321517
+          },
+          {
+            "month": "2023-10",
+            "stock_return": 0.0,
+            "control_return": -0.004728261056388794,
+            "relative_log_return": 0.004739474643839493
+          },
+          {
+            "month": "2023-11",
+            "stock_return": 0.0,
+            "control_return": 0.009161572801110962,
+            "relative_log_return": -0.009119860168335039
+          },
+          {
+            "month": "2023-12",
+            "stock_return": 0.0,
+            "control_return": 0.013657874691048733,
+            "relative_log_return": -0.013565446550880001
+          },
+          {
+            "month": "2024-01",
+            "stock_return": 0.0,
+            "control_return": 0.0003541809989284772,
+            "relative_log_return": -0.00035411829164452494
+          },
+          {
+            "month": "2024-02",
+            "stock_return": 0.0,
+            "control_return": 0.002035024026307175,
+            "relative_log_return": -0.002032956169863139
+          },
+          {
+            "month": "2024-03",
+            "stock_return": 0.0,
+            "control_return": 0.0025134578209693448,
+            "relative_log_return": -0.002510304368801171
+          },
+          {
+            "month": "2024-04",
+            "stock_return": 0.0,
+            "control_return": 0.002099941865749466,
+            "relative_log_return": -0.002097740069720004
+          },
+          {
+            "month": "2024-05",
+            "stock_return": 0.0,
+            "control_return": 0.0007621379506630444,
+            "relative_log_return": -0.0007618476710145181
+          },
+          {
+            "month": "2024-06",
+            "stock_return": 0.0,
+            "control_return": 0.011197903100642836,
+            "relative_log_return": -0.011135670734099804
+          },
+          {
+            "month": "2024-07",
+            "stock_return": 0.0,
+            "control_return": 0.006530397040131142,
+            "relative_log_return": -0.006509166377027455
+          },
+          {
+            "month": "2024-08",
+            "stock_return": 0.0,
+            "control_return": 0.0018708845909789495,
+            "relative_log_return": -0.0018691366661734024
+          },
+          {
+            "month": "2024-09",
+            "stock_return": 0.0,
+            "control_return": 0.00436531519929706,
+            "relative_log_return": -0.004355814848884148
+          },
+          {
+            "month": "2024-10",
+            "stock_return": 0.0,
+            "control_return": -0.010887051610825038,
+            "relative_log_return": 0.01094674924006104
+          },
+          {
+            "month": "2024-11",
+            "stock_return": 0.0,
+            "control_return": -0.0005315617829240171,
+            "relative_log_return": 0.0005317031119741835
+          },
+          {
+            "month": "2024-12",
+            "stock_return": 0.0,
+            "control_return": -0.003524729588765818,
+            "relative_log_return": 0.0035309560835487075
+          },
+          {
+            "month": "2025-01",
+            "stock_return": 0.0,
+            "control_return": -0.0009715401522435441,
+            "relative_log_return": 0.000972012403275925
+          },
+          {
+            "month": "2025-02",
+            "stock_return": 0.0,
+            "control_return": -0.00958780182251695,
+            "relative_log_return": 0.009634060712584113
+          },
+          {
+            "month": "2025-03",
+            "stock_return": 0.0,
+            "control_return": 0.010058062503740306,
+            "relative_log_return": -0.010007816828283403
+          },
+          {
+            "month": "2025-04",
+            "stock_return": 0.0,
+            "control_return": 0.005610038183059496,
+            "relative_log_return": -0.005594360526356702
+          },
+          {
+            "month": "2025-05",
+            "stock_return": 0.0,
+            "control_return": 0.003711899708221944,
+            "relative_log_return": -0.0037050276089456297
+          },
+          {
+            "month": "2025-06",
+            "stock_return": 0.0,
+            "control_return": 0.0052058590485790646,
+            "relative_log_return": -0.005192355409448586
+          },
+          {
+            "month": "2025-07",
+            "stock_return": 0.0,
+            "control_return": -0.004514987339611531,
+            "relative_log_return": 0.004525210678720343
+          },
+          {
+            "month": "2025-08",
+            "stock_return": 0.0,
+            "control_return": -0.001997221996224763,
+            "relative_log_return": 0.0019992191036301322
+          },
+          {
+            "month": "2025-09",
+            "stock_return": 0.0,
+            "control_return": 0.0009059008482037445,
+            "relative_log_return": -0.0009054907676732027
+          },
+          {
+            "month": "2025-10",
+            "stock_return": 0.0,
+            "control_return": 0.008508265022333816,
+            "relative_log_return": -0.008472273740306483
+          }
+        ],
+        "block_resampling": [
+          {
+            "block_months": 3,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -4.064182878845273,
+            "relative_annualized_pct_median": -1.610189130935703,
+            "relative_annualized_pct_p975": 0.884667227297826,
+            "resamples_positive_fraction": 0.105
+          },
+          {
+            "block_months": 6,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.6269055034453253,
+            "relative_annualized_pct_median": -1.9158612736721536,
+            "relative_annualized_pct_p975": 0.06574627823033453,
+            "resamples_positive_fraction": 0.027
+          },
+          {
+            "block_months": 12,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.3608896878865995,
+            "relative_annualized_pct_median": -1.9415751521660414,
+            "relative_annualized_pct_p975": -0.24429151144362699,
+            "resamples_positive_fraction": 0.014
+          }
+        ]
+      },
+      "stress": {
+        "months": 64,
+        "outperforming_months": 26,
+        "underperforming_months": 38,
+        "relative_total_pct": -8.068666071427641,
+        "relative_annualized_pct": -1.5650289645212943,
+        "monthly": [
+          {
+            "month": "2020-07",
+            "stock_return": 0.008198249999999963,
+            "control_return": 0.010515023047336536,
+            "relative_log_return": -0.002295297797272871
+          },
+          {
+            "month": "2020-08",
+            "stock_return": 0.006663104205943737,
+            "control_return": 0.0040869777212533265,
+            "relative_log_return": 0.0025623551303994426
+          },
+          {
+            "month": "2020-09",
+            "stock_return": 0.01986317330425713,
+            "control_return": -0.0014919580641108432,
+            "relative_log_return": 0.021161546620523157
+          },
+          {
+            "month": "2020-10",
+            "stock_return": 0.0031782920338891962,
+            "control_return": 0.006721549997255716,
+            "relative_log_return": -0.0035258091571394173
+          },
+          {
+            "month": "2020-11",
+            "stock_return": 0.020393065867796434,
+            "control_return": 0.01916332744026361,
+            "relative_log_return": 0.0012058882809890016
+          },
+          {
+            "month": "2020-12",
+            "stock_return": -0.005811141815800336,
+            "control_return": 0.014413092069476496,
+            "relative_log_return": -0.020138303037140575
+          },
+          {
+            "month": "2021-01",
+            "stock_return": -0.007196334389562464,
+            "control_return": -0.0029998185460814453,
+            "relative_log_return": -0.004218025883922722
+          },
+          {
+            "month": "2021-02",
+            "stock_return": 0.0036748488503350885,
+            "control_return": 0.011862712639610251,
+            "relative_log_return": -0.008124789125484613
+          },
+          {
+            "month": "2021-03",
+            "stock_return": 0.01015251538365769,
+            "control_return": 0.001133554162126904,
+            "relative_log_return": 0.00896841260865144
+          },
+          {
+            "month": "2021-04",
+            "stock_return": 0.012354776262812894,
+            "control_return": -0.0006594390329844879,
+            "relative_log_return": 0.012938735418364818
+          },
+          {
+            "month": "2021-05",
+            "stock_return": 0.026911844449690747,
+            "control_return": 0.010854470985766751,
+            "relative_log_return": 0.01576010527116179
+          },
+          {
+            "month": "2021-06",
+            "stock_return": 0.006311642507978554,
+            "control_return": 0.002791126726302995,
+            "relative_log_return": 0.0035045687446492273
+          },
+          {
+            "month": "2021-07",
+            "stock_return": -0.002504157247987804,
+            "control_return": 0.0003252803297790763,
+            "relative_log_return": -0.002832525331561124
+          },
+          {
+            "month": "2021-08",
+            "stock_return": -0.0063482393666580705,
+            "control_return": 0.015284294178118385,
+            "relative_log_return": -0.021537141186015647
+          },
+          {
+            "month": "2021-09",
+            "stock_return": -0.004614976830681794,
+            "control_return": 0.005120779964130628,
+            "relative_log_return": -0.009733372072253279
+          },
+          {
+            "month": "2021-10",
+            "stock_return": -0.00622392989946019,
+            "control_return": 0.0007316063278215434,
+            "relative_log_return": -0.006974718128636872
+          },
+          {
+            "month": "2021-11",
+            "stock_return": -0.00047523908081614774,
+            "control_return": -0.006894238408977071,
+            "relative_log_return": 0.006442761424738506
+          },
+          {
+            "month": "2021-12",
+            "stock_return": 0.00037746984752096147,
+            "control_return": 0.0037173951111870718,
+            "relative_log_return": -0.0033331040502739095
+          },
+          {
+            "month": "2022-01",
+            "stock_return": 5.057687784559839e-05,
+            "control_return": -0.0004017071249499127,
+            "relative_log_return": 0.0004523634297496192
+          },
+          {
+            "month": "2022-02",
+            "stock_return": -0.000648270828506825,
+            "control_return": -0.005378068643324352,
+            "relative_log_return": 0.00474410146871623
+          },
+          {
+            "month": "2022-03",
+            "stock_return": 6.506696347940988e-05,
+            "control_return": 0.006649153575037703,
+            "relative_log_return": -0.006562080609731029
+          },
+          {
+            "month": "2022-04",
+            "stock_return": 0.0,
+            "control_return": -0.003428333988171217,
+            "relative_log_return": 0.0034342241913808613
+          },
+          {
+            "month": "2022-05",
+            "stock_return": 0.0,
+            "control_return": -0.005073104054665878,
+            "relative_log_return": 0.005086015934425161
+          },
+          {
+            "month": "2022-06",
+            "stock_return": 0.0,
+            "control_return": -0.008071808963544425,
+            "relative_log_return": 0.008104562385496042
+          },
+          {
+            "month": "2022-07",
+            "stock_return": 0.0,
+            "control_return": 0.015140756106092113,
+            "relative_log_return": -0.015027278845720882
+          },
+          {
+            "month": "2022-08",
+            "stock_return": 0.0,
+            "control_return": 0.006522488952746874,
+            "relative_log_return": -0.00650130956666809
+          },
+          {
+            "month": "2022-09",
+            "stock_return": 0.0,
+            "control_return": -0.00665787558000186,
+            "relative_log_return": 0.0066801381027119505
+          },
+          {
+            "month": "2022-10",
+            "stock_return": 0.0,
+            "control_return": 0.008811951073770974,
+            "relative_log_return": -0.008773352420139376
+          },
+          {
+            "month": "2022-11",
+            "stock_return": 0.0,
+            "control_return": 0.00721053043485953,
+            "relative_log_return": -0.007184658851069496
+          },
+          {
+            "month": "2022-12",
+            "stock_return": 0.0,
+            "control_return": -0.005896317163533782,
+            "relative_log_return": 0.005913769076738196
+          },
+          {
+            "month": "2023-01",
+            "stock_return": 0.0,
+            "control_return": -0.004093988172294338,
+            "relative_log_return": 0.004102391485089135
+          },
+          {
+            "month": "2023-02",
+            "stock_return": 0.0,
+            "control_return": -0.0034335515526005,
+            "relative_log_return": 0.003439459718604433
+          },
+          {
+            "month": "2023-03",
+            "stock_return": 0.0,
+            "control_return": 9.175616300538536e-05,
+            "relative_log_return": -9.17519536661472e-05
+          },
+          {
+            "month": "2023-04",
+            "stock_return": 0.0,
+            "control_return": 0.006819718794385254,
+            "relative_log_return": -0.006796569699450296
+          },
+          {
+            "month": "2023-05",
+            "stock_return": 0.0,
+            "control_return": 0.005368616465724507,
+            "relative_log_return": -0.005354256815721365
+          },
+          {
+            "month": "2023-06",
+            "stock_return": 0.0,
+            "control_return": 0.0056763153156427215,
+            "relative_log_return": -0.005660265744171085
+          },
+          {
+            "month": "2023-07",
+            "stock_return": 0.0,
+            "control_return": 0.005548055328746804,
+            "relative_log_return": -0.005532721558706889
+          },
+          {
+            "month": "2023-08",
+            "stock_return": 0.0,
+            "control_return": -0.0041281793661507304,
+            "relative_log_return": 0.0041367238220621745
+          },
+          {
+            "month": "2023-09",
+            "stock_return": 0.0,
+            "control_return": 0.0031742046965050896,
+            "relative_log_return": -0.0031691775441087143
+          },
+          {
+            "month": "2023-10",
+            "stock_return": 0.0,
+            "control_return": -0.00478813488725871,
+            "relative_log_return": 0.004799634728319424
+          },
+          {
+            "month": "2023-11",
+            "stock_return": 0.0,
+            "control_return": 0.009089990629760347,
+            "relative_log_return": -0.009048925332779708
+          },
+          {
+            "month": "2023-12",
+            "stock_return": 0.0,
+            "control_return": 0.013551675424067433,
+            "relative_log_return": -0.01346067270836094
+          },
+          {
+            "month": "2024-01",
+            "stock_return": 0.0,
+            "control_return": 0.00019289982506465186,
+            "relative_log_return": -0.00019288122228567364
+          },
+          {
+            "month": "2024-02",
+            "stock_return": 0.0,
+            "control_return": 0.0021662698949656,
+            "relative_log_return": -0.0021639269154106063
+          },
+          {
+            "month": "2024-03",
+            "stock_return": 0.0,
+            "control_return": 0.0023854613222835663,
+            "relative_log_return": -0.00238262062610718
+          },
+          {
+            "month": "2024-04",
+            "stock_return": 0.0,
+            "control_return": 0.001970517681888495,
+            "relative_log_return": -0.0019685787586250702
+          },
+          {
+            "month": "2024-05",
+            "stock_return": 0.0,
+            "control_return": 0.0004893498128306639,
+            "relative_log_return": -0.0004892301202571056
+          },
+          {
+            "month": "2024-06",
+            "stock_return": 0.0,
+            "control_return": 0.01132393849783031,
+            "relative_log_return": -0.011260302661190397
+          },
+          {
+            "month": "2024-07",
+            "stock_return": 0.0,
+            "control_return": 0.006406902403776726,
+            "relative_log_return": -0.006386465449836656
+          },
+          {
+            "month": "2024-08",
+            "stock_return": 0.0,
+            "control_return": 0.0016594359049388885,
+            "relative_log_return": -0.001658060562495789
+          },
+          {
+            "month": "2024-09",
+            "stock_return": 0.0,
+            "control_return": 0.004530885319069089,
+            "relative_log_return": -0.004520651757933209
+          },
+          {
+            "month": "2024-10",
+            "stock_return": 0.0,
+            "control_return": -0.010933509923528262,
+            "relative_log_return": 0.010993720017138572
+          },
+          {
+            "month": "2024-11",
+            "stock_return": 0.0,
+            "control_return": -0.0005747648686611484,
+            "relative_log_return": 0.0005749301093076512
+          },
+          {
+            "month": "2024-12",
+            "stock_return": 0.0,
+            "control_return": -0.003474215751530174,
+            "relative_log_return": 0.003480264853728876
+          },
+          {
+            "month": "2025-01",
+            "stock_return": 0.0,
+            "control_return": -0.0009924673672389028,
+            "relative_log_return": 0.0009929601890764632
+          },
+          {
+            "month": "2025-02",
+            "stock_return": 0.0,
+            "control_return": -0.009635952975473816,
+            "relative_log_return": 0.00968267918030149
+          },
+          {
+            "month": "2025-03",
+            "stock_return": 0.0,
+            "control_return": 0.010085140254401992,
+            "relative_log_return": -0.010034624581938033
+          },
+          {
+            "month": "2025-04",
+            "stock_return": 0.0,
+            "control_return": 0.0054835812743656565,
+            "relative_log_return": -0.005468601180658394
+          },
+          {
+            "month": "2025-05",
+            "stock_return": 0.0,
+            "control_return": 0.0035880476628600277,
+            "relative_log_return": -0.0035816259761390426
+          },
+          {
+            "month": "2025-06",
+            "stock_return": 0.0,
+            "control_return": 0.004997639183421887,
+            "relative_log_return": -0.004985192437057999
+          },
+          {
+            "month": "2025-07",
+            "stock_return": 0.0,
+            "control_return": -0.004683932470602947,
+            "relative_log_return": 0.0046949364570295195
+          },
+          {
+            "month": "2025-08",
+            "stock_return": 0.0,
+            "control_return": -0.002014995228852068,
+            "relative_log_return": 0.0020170280629646085
+          },
+          {
+            "month": "2025-09",
+            "stock_return": 0.0,
+            "control_return": 0.0009046957480405293,
+            "relative_log_return": -0.0009042867574983496
+          },
+          {
+            "month": "2025-10",
+            "stock_return": 0.0,
+            "control_return": 0.00816251135685886,
+            "relative_log_return": -0.008129378238559323
+          }
+        ],
+        "block_resampling": [
+          {
+            "block_months": 3,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.958330346401788,
+            "relative_annualized_pct_median": -1.50698534218559,
+            "relative_annualized_pct_p975": 0.9988630362043825,
+            "resamples_positive_fraction": 0.1225
+          },
+          {
+            "block_months": 6,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.5202275869883226,
+            "relative_annualized_pct_median": -1.816504664177824,
+            "relative_annualized_pct_p975": 0.14744827389480497,
+            "resamples_positive_fraction": 0.0315
+          },
+          {
+            "block_months": 12,
+            "draws": 2000,
+            "seed": 20261220,
+            "relative_annualized_pct_p025": -3.270000390186375,
+            "relative_annualized_pct_median": -1.8435593778570132,
+            "relative_annualized_pct_p975": -0.1432590667568214,
+            "resamples_positive_fraction": 0.018
+          }
+        ]
+      }
+    }
+  }
+}

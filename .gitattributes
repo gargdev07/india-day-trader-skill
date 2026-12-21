@@ -1,2 +1,6 @@
 * text=auto eol=lf
 *.gz binary
+# These two frozen qualification inputs were captured with CRLF bytes.
+# Keep checkout bytes stable across platforms; Git blobs remain normalized.
+india_quant/research/afternoon_direction.py text eol=crlf
+india_quant/data/candle_quality.py text eol=crlf

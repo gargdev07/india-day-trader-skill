@@ -1,6 +1,9 @@
 # Data source status
 
-As of 2026-11-13. Nothing here is paid for. No paid source is used or planned without the owner's decision.
+Updated 2026-12-11. No paid source is used. The downloaded NSE history in
+`../qdata` supports research and local instrument classification. Normal
+paper sessions use Kotak's live feed for current quotes. See
+`docs/DATA.md` for when each source is used.
 
 | need | source | grade | state |
 | --- | --- | --- | --- |
@@ -13,7 +16,7 @@ As of 2026-11-13. Nothing here is paid for. No paid source is used or planned wi
 | Industry labels | NSE Nifty 500 list | official, current only | not point in time |
 | Intraday bars | Yahoo 5-minute, about 60 sessions | unofficial | intraday strategies are NOT TESTABLE in development |
 | Bid/ask history | none free | - | spreads are modelled, never assumed zero |
-| Live quotes | none connected | - | the paper broker replays EOD bars; live quotes need Kite Connect (paid) or a vendor |
+| Live quotes | Kotak Neo Trade API WebSocket | live broker feed | authenticated connection confirmed; order and position reports returned Kotak's documented No Data response in the tested session. `python -m india_quant.intraday live` records live quotes and simulates paper orders |
 
 **Execution-cost evidence.** No historical bid/ask, depth or order-level data is held, so every slippage figure is an
 **estimate** (`config/execution/liquidity.json` scenarios). Empirical calibration would need licensed data. NSE licenses tick-by-tick

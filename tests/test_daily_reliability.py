@@ -134,15 +134,16 @@ class Downloads(unittest.TestCase):
 
     def test_truncated_or_invalid_file_is_refused_and_retried(self):
         good = fx("cm_u_20240705.zip")
+        session = D(2024, 7, 5)
         for bad in (good[: len(good) // 2], b"<html>rate limited</html>"):
             with tempfile.TemporaryDirectory() as tmp:
                 s = RawStore(tmp)
                 f = nse.Fetcher(pause=0, backoff=0, opener=lambda req, b=bad: _Resp(b), sleep=lambda x: None)
-                n, failed = pipeline.ingest(s, f, D(2026, 11, 9), D(2026, 11, 9), segments=("cm",), today=TODAY)
-                self.assertEqual((n, list(failed)), (0, ["cm/2026-11-09"]))
-                self.assertIsNone(s.meta("nse", "cm", "2026-11-09.csv.zip"))
+                n, failed = pipeline.ingest(s, f, session, session, segments=("cm",), today=TODAY)
+                self.assertEqual((n, list(failed)), (0, ["cm/2024-07-05"]))
+                self.assertIsNone(s.meta("nse", "cm", "2024-07-05.csv.zip"))
                 f2 = nse.Fetcher(pause=0, backoff=0, opener=lambda req: _Resp(good), sleep=lambda x: None)
-                self.assertEqual(pipeline.ingest(s, f2, D(2026, 11, 9), D(2026, 11, 9), segments=("cm",), today=TODAY), (1, {}))
+                self.assertEqual(pipeline.ingest(s, f2, session, session, segments=("cm",), today=TODAY), (1, {}))
 
 
 class _Resp:
@@ -203,13 +204,22 @@ class Watermark(unittest.TestCase):
         self.assertEqual(last, D(2026, 11, 5))
         self.assertEqual(problems[0]["date"], "2026-11-06")
 
+    def test_calendar_distinguishes_closed_days_from_missing_reports(self):
+        from india_quant import calendar
+        store = self.store([("2026-11-23", "ok", "ok"), ("2026-11-25", "np", "np")])
+        last, problems = pipeline.settled_through(store, D(2026, 11, 23), D(2026, 11, 25),
+                                                 scheduled=calendar.primary_session)
+        self.assertEqual(last, D(2026, 11, 23))
+        self.assertEqual(problems[0]["date"], "2026-11-25")
+
     def test_today_is_fetched_when_asked(self):
         s = RawStore(tempfile.mkdtemp())
         calls = []
         f = nse.Fetcher(pause=0, backoff=0, opener=lambda req: (calls.append(req.full_url), _Resp(fx("cm_u_20240705.zip")))[1],
                         sleep=lambda x: None)
-        pipeline.ingest(s, f, TODAY, TODAY, segments=("cm",), today=TODAY, include_today=True)
-        self.assertIsNotNone(s.meta("nse", "cm", "%s.csv.zip" % TODAY))
+        session = D(2024, 7, 5)
+        pipeline.ingest(s, f, session, session, segments=("cm",), today=session, include_today=True)
+        self.assertIsNotNone(s.meta("nse", "cm", "%s.csv.zip" % session))
 
     def test_unpublished_today_is_not_assumed(self):
         # The raw store stamps each answer with the clock (retrieved_at) and needs_fetch judges a "not published" answer

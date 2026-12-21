@@ -1,0 +1,222 @@
+{
+  "mode": "diagnostic",
+  "start": "2026-11-16",
+  "end": "2026-11-20",
+  "window_complete": false,
+  "approved": false,
+  "forward_paper_verified": false,
+  "independent_review_verified": false,
+  "candidates": {
+    "cost_aware_retest": {
+      "base": {
+        "trades": 0,
+        "trade_dates": 0,
+        "unresolved": 0,
+        "avg_net_r": null,
+        "day_cluster_90pct": null,
+        "regime_trades": {
+          "up": 0,
+          "down": 0,
+          "flat": 0
+        },
+        "checks": {
+          "fixed_window_complete": false,
+          "coverage_complete": false,
+          "minimum_200_trades": false,
+          "minimum_20_trade_dates": false,
+          "two_regimes": false,
+          "positive_net_mean": false,
+          "positive_day_cluster_lower": false,
+          "not_single_symbol": false,
+          "not_single_month": false,
+          "zero_unresolved": true
+        },
+        "historical_pass": false
+      },
+      "stress": {
+        "trades": 0,
+        "trade_dates": 0,
+        "unresolved": 0,
+        "avg_net_r": null,
+        "day_cluster_90pct": null,
+        "regime_trades": {
+          "up": 0,
+          "down": 0,
+          "flat": 0
+        },
+        "checks": {
+          "fixed_window_complete": false,
+          "coverage_complete": false,
+          "minimum_200_trades": false,
+          "minimum_20_trade_dates": false,
+          "two_regimes": false,
+          "positive_net_mean": false,
+          "positive_day_cluster_lower": false,
+          "not_single_symbol": false,
+          "not_single_month": false,
+          "zero_unresolved": true
+        },
+        "historical_pass": false
+      },
+      "historical_pass": false,
+      "status": "INSUFFICIENT / FAILED QUALIFICATION",
+      "approved": false
+    },
+    "vwap_trend_pullback": {
+      "base": {
+        "trades": 0,
+        "trade_dates": 0,
+        "unresolved": 0,
+        "avg_net_r": null,
+        "day_cluster_90pct": null,
+        "regime_trades": {
+          "up": 0,
+          "down": 0,
+          "flat": 0
+        },
+        "checks": {
+          "fixed_window_complete": false,
+          "coverage_complete": false,
+          "minimum_200_trades": false,
+          "minimum_20_trade_dates": false,
+          "two_regimes": false,
+          "positive_net_mean": false,
+          "positive_day_cluster_lower": false,
+          "not_single_symbol": false,
+          "not_single_month": false,
+          "zero_unresolved": true
+        },
+        "historical_pass": false
+      },
+      "stress": {
+        "trades": 0,
+        "trade_dates": 0,
+        "unresolved": 0,
+        "avg_net_r": null,
+        "day_cluster_90pct": null,
+        "regime_trades": {
+          "up": 0,
+          "down": 0,
+          "flat": 0
+        },
+        "checks": {
+          "fixed_window_complete": false,
+          "coverage_complete": false,
+          "minimum_200_trades": false,
+          "minimum_20_trade_dates": false,
+          "two_regimes": false,
+          "positive_net_mean": false,
+          "positive_day_cluster_lower": false,
+          "not_single_symbol": false,
+          "not_single_month": false,
+          "zero_unresolved": true
+        },
+        "historical_pass": false
+      },
+      "historical_pass": false,
+      "status": "INSUFFICIENT / FAILED QUALIFICATION",
+      "approved": false
+    },
+    "failed_breakdown": {
+      "base": {
+        "trades": 0,
+        "trade_dates": 0,
+        "unresolved": 0,
+        "avg_net_r": null,
+        "day_cluster_90pct": null,
+        "regime_trades": {
+          "up": 0,
+          "down": 0,
+          "flat": 0
+        },
+        "checks": {
+          "fixed_window_complete": false,
+          "coverage_complete": false,
+          "minimum_200_trades": false,
+          "minimum_20_trade_dates": false,
+          "two_regimes": false,
+          "positive_net_mean": false,
+          "positive_day_cluster_lower": false,
+          "not_single_symbol": false,
+          "not_single_month": false,
+          "zero_unresolved": true
+        },
+        "historical_pass": false
+      },
+      "stress": {
+        "trades": 0,
+        "trade_dates": 0,
+        "unresolved": 0,
+        "avg_net_r": null,
+        "day_cluster_90pct": null,
+        "regime_trades": {
+          "up": 0,
+          "down": 0,
+          "flat": 0
+        },
+        "checks": {
+          "fixed_window_complete": false,
+          "coverage_complete": false,
+          "minimum_200_trades": false,
+          "minimum_20_trade_dates": false,
+          "two_regimes": false,
+          "positive_net_mean": false,
+          "positive_day_cluster_lower": false,
+          "not_single_symbol": false,
+          "not_single_month": false,
+          "zero_unresolved": true
+        },
+        "historical_pass": false
+      },
+      "historical_pass": false,
+      "status": "INSUFFICIENT / FAILED QUALIFICATION",
+      "approved": false
+    }
+  },
+  "coverage": {
+    "RELIANCE": {
+      "expected": 5,
+      "usable": 3,
+      "unavailable": 2
+    },
+    "HDFCBANK": {
+      "expected": 5,
+      "usable": 3,
+      "unavailable": 2
+    },
+    "ICICIBANK": {
+      "expected": 5,
+      "usable": 3,
+      "unavailable": 2
+    },
+    "INFY": {
+      "expected": 5,
+      "usable": 3,
+      "unavailable": 2
+    },
+    "TCS": {
+      "expected": 5,
+      "usable": 4,
+      "unavailable": 1
+    },
+    "SBIN": {
+      "expected": 5,
+      "usable": 3,
+      "unavailable": 2
+    },
+    "AXISBANK": {
+      "expected": 5,
+      "usable": 5,
+      "unavailable": 0
+    },
+    "LT": {
+      "expected": 5,
+      "usable": 4,
+      "unavailable": 1
+    }
+  },
+  "expected_sessions": 5,
+  "regime_dates": 5,
+  "lock_sha256": "8190c92b2da200f537b681fe99dc60e7edcf262468e33c53c585f0e3e7fced54",
+  "execution_slots": 72
+}

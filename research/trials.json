@@ -6,19 +6,19 @@
     "cost_reconciliation": 1,
     "fill_audit": 1,
     "reference": 1,
-    "revision_development": 5,
+    "revision_development": 9,
     "survivorship_check": 1
    },
-   "revision_reruns": 5,
+   "revision_reruns": 9,
    "strategy": "breakout_20d@1",
    "trials": 1
   },
   {
    "records": {
     "development": 1,
-    "revision_development": 1
+    "revision_development": 4
    },
-   "revision_reruns": 1,
+   "revision_reruns": 4,
    "strategy": "breakout_20d@2",
    "trials": 1
   },
@@ -28,30 +28,30 @@
     "cost_reconciliation": 1,
     "fill_audit": 1,
     "reference": 1,
-    "revision_development": 5,
+    "revision_development": 8,
     "survivorship_check": 1
    },
-   "revision_reruns": 5,
+   "revision_reruns": 8,
    "strategy": "bull_flag@1",
    "trials": 1
   },
   {
    "records": {
     "development": 1,
-    "revision_development": 1
+    "revision_development": 4
    },
-   "revision_reruns": 1,
+   "revision_reruns": 4,
    "strategy": "bull_flag@2",
    "trials": 1
   },
   {
    "records": {
     "development": 1,
-    "revision_development": 2,
-    "revision_validation": 2,
+    "revision_development": 5,
+    "revision_validation": 5,
     "validation": 1
    },
-   "revision_reruns": 4,
+   "revision_reruns": 10,
    "strategy": "frog_in_pan@1",
    "trials": 9
   },
@@ -61,9 +61,9 @@
     "cost_reconciliation": 1,
     "development": 1,
     "fill_audit": 1,
-    "revision_development": 3
+    "revision_development": 6
    },
-   "revision_reruns": 3,
+   "revision_reruns": 6,
    "strategy": "fut_basis_carry@1",
    "trials": 1
   },
@@ -73,11 +73,11 @@
     "cost_reconciliation": 1,
     "development": 1,
     "fill_audit": 1,
-    "revision_development": 3,
-    "revision_validation": 3,
+    "revision_development": 6,
+    "revision_validation": 6,
     "validation": 1
    },
-   "revision_reruns": 6,
+   "revision_reruns": 12,
    "strategy": "fut_basis_reversion@1",
    "trials": 9
   },
@@ -87,9 +87,9 @@
     "cost_reconciliation": 1,
     "development": 1,
     "fill_audit": 1,
-    "revision_development": 4
+    "revision_development": 7
    },
-   "revision_reruns": 4,
+   "revision_reruns": 7,
    "strategy": "fut_donchian@1",
    "trials": 1
   },
@@ -99,9 +99,9 @@
     "cost_reconciliation": 1,
     "development": 1,
     "fill_audit": 1,
-    "revision_development": 4
+    "revision_development": 7
    },
-   "revision_reruns": 4,
+   "revision_reruns": 7,
    "strategy": "fut_rsi2@1",
    "trials": 1
   },
@@ -111,9 +111,9 @@
     "cost_reconciliation": 1,
     "development": 1,
     "fill_audit": 1,
-    "revision_development": 4
+    "revision_development": 7
    },
-   "revision_reruns": 4,
+   "revision_reruns": 7,
    "strategy": "fut_tsmom@1",
    "trials": 1
   },
@@ -123,11 +123,11 @@
     "cost_reconciliation": 1,
     "development": 1,
     "fill_audit": 1,
-    "revision_development": 4,
-    "revision_validation": 4,
+    "revision_development": 7,
+    "revision_validation": 7,
     "validation": 1
    },
-   "revision_reruns": 8,
+   "revision_reruns": 14,
    "strategy": "fut_turn_of_month@1",
    "trials": 9
   },
@@ -137,11 +137,11 @@
     "cost_reconciliation": 1,
     "development": 1,
     "fill_audit": 1,
-    "revision_development": 3,
-    "revision_validation": 3,
+    "revision_development": 6,
+    "revision_validation": 6,
     "validation": 1
    },
-   "revision_reruns": 6,
+   "revision_reruns": 12,
    "strategy": "fut_vol_breakout@1",
    "trials": 9
   },
@@ -151,9 +151,9 @@
     "cost_reconciliation": 1,
     "development": 1,
     "fill_audit": 1,
-    "revision_development": 3
+    "revision_development": 6
    },
-   "revision_reruns": 3,
+   "revision_reruns": 6,
    "strategy": "fut_weekly_momentum@1",
    "trials": 1
   },
@@ -182,19 +182,21 @@
     "cost_reconciliation": 1,
     "fill_audit": 1,
     "reference": 1,
-    "revision_development": 5,
+    "revision_development": 8,
     "survivorship_check": 1
    },
-   "revision_reruns": 5,
+   "revision_reruns": 8,
    "strategy": "high52_trend@1",
    "trials": 1
   },
   {
    "records": {
     "development": 1,
+    "revision_development": 3,
+    "revision_validation": 3,
     "validation": 1
    },
-   "revision_reruns": 0,
+   "revision_reruns": 6,
    "strategy": "high52_trend@2",
    "trials": 1
   },
@@ -210,21 +212,21 @@
   {
    "records": {
     "development": 1,
-    "revision_development": 2,
-    "revision_validation": 1
+    "revision_development": 5,
+    "revision_validation": 4
    },
-   "revision_reruns": 3,
+   "revision_reruns": 9,
    "strategy": "low_volatility@1",
    "trials": 1
   },
   {
    "records": {
     "development": 1,
-    "revision_development": 2,
-    "revision_validation": 2,
+    "revision_development": 5,
+    "revision_validation": 5,
     "validation": 1
    },
-   "revision_reruns": 4,
+   "revision_reruns": 10,
    "strategy": "lowvol_momentum@1",
    "trials": 9
   },
@@ -233,9 +235,11 @@
     "development": 1,
     "holdout": 1,
     "holdout_opened": 1,
+    "revision_development": 3,
+    "revision_validation": 3,
     "validation": 1
    },
-   "revision_reruns": 0,
+   "revision_reruns": 6,
    "strategy": "mom2_high52@1",
    "trials": 12
   },
@@ -244,9 +248,11 @@
     "development": 1,
     "holdout": 1,
     "holdout_opened": 1,
+    "revision_development": 3,
+    "revision_validation": 3,
     "validation": 1
    },
-   "revision_reruns": 0,
+   "revision_reruns": 6,
    "strategy": "mom2_lowvol@1",
    "trials": 12
   },
@@ -255,9 +261,11 @@
     "development": 1,
     "holdout": 1,
     "holdout_opened": 1,
+    "revision_development": 3,
+    "revision_validation": 3,
     "validation": 1
    },
-   "revision_reruns": 0,
+   "revision_reruns": 6,
    "strategy": "mom2_plain@1",
    "trials": 12
   },
@@ -266,9 +274,11 @@
     "development": 1,
     "holdout": 1,
     "holdout_opened": 1,
+    "revision_development": 3,
+    "revision_validation": 3,
     "validation": 1
    },
-   "revision_reruns": 0,
+   "revision_reruns": 6,
    "strategy": "mom2_residual@1",
    "trials": 12
   },
@@ -278,28 +288,32 @@
     "cost_reconciliation": 1,
     "fill_audit": 1,
     "reference": 1,
-    "revision_development": 5,
+    "revision_development": 8,
     "survivorship_check": 1
    },
-   "revision_reruns": 5,
+   "revision_reruns": 8,
    "strategy": "momentum_12_1@1",
    "trials": 1
   },
   {
    "records": {
     "development": 1,
+    "revision_development": 3,
+    "revision_validation": 3,
     "validation": 1
    },
-   "revision_reruns": 0,
+   "revision_reruns": 6,
    "strategy": "momentum_12_1@2",
    "trials": 1
   },
   {
    "records": {
     "development": 1,
+    "revision_development": 3,
+    "revision_validation": 3,
     "validation": 1
    },
-   "revision_reruns": 0,
+   "revision_reruns": 6,
    "strategy": "momentum_12_1@3",
    "trials": 9
   },
@@ -315,9 +329,9 @@
    "records": {
     "causality_audit": 1,
     "development": 1,
-    "revision_development": 3
+    "revision_development": 6
    },
-   "revision_reruns": 3,
+   "revision_reruns": 6,
    "strategy": "opt_breakout_long_weekly@1",
    "trials": 1
   },
@@ -325,11 +339,11 @@
    "records": {
     "causality_audit": 1,
     "development": 1,
-    "revision_development": 5,
-    "revision_validation": 4,
+    "revision_development": 8,
+    "revision_validation": 7,
     "validation": 1
    },
-   "revision_reruns": 9,
+   "revision_reruns": 15,
    "strategy": "opt_bull_put_spread@1",
    "trials": 9
   },
@@ -338,9 +352,11 @@
     "development": 1,
     "holdout": 1,
     "holdout_opened": 1,
+    "revision_development": 3,
+    "revision_validation": 3,
     "validation": 1
    },
-   "revision_reruns": 0,
+   "revision_reruns": 6,
    "strategy": "opt_bull_put_spread@2",
    "trials": 9
   },
@@ -348,9 +364,9 @@
    "records": {
     "causality_audit": 1,
     "development": 1,
-    "revision_development": 3
+    "revision_development": 6
    },
-   "revision_reruns": 3,
+   "revision_reruns": 6,
    "strategy": "opt_expiry_day_condor@1",
    "trials": 1
   },
@@ -358,9 +374,9 @@
    "records": {
     "causality_audit": 1,
     "development": 1,
-    "revision_development": 3
+    "revision_development": 6
    },
-   "revision_reruns": 3,
+   "revision_reruns": 6,
    "strategy": "opt_expiry_straddle@1",
    "trials": 1
   },
@@ -368,9 +384,9 @@
    "records": {
     "causality_audit": 1,
     "development": 1,
-    "revision_development": 5
+    "revision_development": 8
    },
-   "revision_reruns": 5,
+   "revision_reruns": 8,
    "strategy": "opt_monthly_condor@1",
    "trials": 1
   },
@@ -378,9 +394,9 @@
    "records": {
     "causality_audit": 1,
     "development": 1,
-    "revision_development": 5
+    "revision_development": 8
    },
-   "revision_reruns": 5,
+   "revision_reruns": 8,
    "strategy": "opt_straddle_low_iv@1",
    "trials": 1
   },
@@ -388,9 +404,9 @@
    "records": {
     "causality_audit": 1,
     "development": 1,
-    "revision_development": 4
+    "revision_development": 7
    },
-   "revision_reruns": 4,
+   "revision_reruns": 7,
    "strategy": "opt_tsmom_debit_spread@1",
    "trials": 1
   },
@@ -398,9 +414,9 @@
    "records": {
     "causality_audit": 1,
     "development": 1,
-    "revision_development": 4
+    "revision_development": 7
    },
-   "revision_reruns": 4,
+   "revision_reruns": 7,
    "strategy": "opt_tsmom_long_option@1",
    "trials": 1
   },
@@ -408,9 +424,9 @@
    "records": {
     "causality_audit": 1,
     "development": 1,
-    "revision_development": 4
+    "revision_development": 7
    },
-   "revision_reruns": 4,
+   "revision_reruns": 7,
    "strategy": "opt_weekly_condor@1",
    "trials": 1
   },
@@ -429,20 +445,20 @@
     "cost_reconciliation": 1,
     "fill_audit": 1,
     "reference": 1,
-    "revision_development": 5,
+    "revision_development": 7,
     "survivorship_check": 1
    },
-   "revision_reruns": 5,
+   "revision_reruns": 7,
    "strategy": "oversold@1",
    "trials": 1
   },
   {
    "records": {
     "development": 1,
-    "revision_development": 1,
-    "revision_validation": 1
+    "revision_development": 3,
+    "revision_validation": 3
    },
-   "revision_reruns": 2,
+   "revision_reruns": 6,
    "strategy": "oversold@2",
    "trials": 1
   },
@@ -452,20 +468,20 @@
     "cost_reconciliation": 1,
     "fill_audit": 1,
     "reference": 1,
-    "revision_development": 5,
+    "revision_development": 7,
     "survivorship_check": 1
    },
-   "revision_reruns": 5,
+   "revision_reruns": 7,
    "strategy": "oversold_bounce@1",
    "trials": 1
   },
   {
    "records": {
     "development": 1,
-    "revision_development": 1,
-    "revision_validation": 1
+    "revision_development": 3,
+    "revision_validation": 3
    },
-   "revision_reruns": 2,
+   "revision_reruns": 6,
    "strategy": "oversold_bounce@2",
    "trials": 1
   },
@@ -475,30 +491,30 @@
     "cost_reconciliation": 1,
     "fill_audit": 1,
     "reference": 1,
-    "revision_development": 5,
+    "revision_development": 7,
     "survivorship_check": 1
    },
-   "revision_reruns": 5,
+   "revision_reruns": 7,
    "strategy": "reclaim_ma20@1",
    "trials": 1
   },
   {
    "records": {
     "development": 1,
-    "revision_development": 1
+    "revision_development": 3
    },
-   "revision_reruns": 1,
+   "revision_reruns": 3,
    "strategy": "reclaim_ma20@2",
    "trials": 1
   },
   {
    "records": {
     "development": 1,
-    "revision_development": 2,
-    "revision_validation": 2,
+    "revision_development": 4,
+    "revision_validation": 4,
     "validation": 1
    },
-   "revision_reruns": 4,
+   "revision_reruns": 8,
    "strategy": "residual_momentum@1",
    "trials": 9
   },
@@ -508,12 +524,12 @@
     "cost_reconciliation": 1,
     "development": 1,
     "fill_audit": 1,
-    "revision_development": 5,
-    "revision_validation": 5,
+    "revision_development": 7,
+    "revision_validation": 7,
     "survivorship_check": 1,
     "validation": 1
    },
-   "revision_reruns": 10,
+   "revision_reruns": 14,
    "strategy": "rs_momentum@1",
    "trials": 9
   },
@@ -523,10 +539,10 @@
     "cost_reconciliation": 1,
     "fill_audit": 1,
     "reference": 1,
-    "revision_development": 5,
+    "revision_development": 7,
     "survivorship_check": 1
    },
-   "revision_reruns": 5,
+   "revision_reruns": 7,
    "strategy": "rsi2_trend@1",
    "trials": 1
   },
@@ -536,10 +552,10 @@
     "cost_reconciliation": 1,
     "development": 1,
     "fill_audit": 1,
-    "revision_development": 5,
+    "revision_development": 7,
     "survivorship_check": 1
    },
-   "revision_reruns": 5,
+   "revision_reruns": 7,
    "strategy": "rvol_breakout@1",
    "trials": 1
   },
@@ -549,12 +565,12 @@
     "cost_reconciliation": 1,
     "development": 1,
     "fill_audit": 1,
-    "revision_development": 5,
-    "revision_validation": 5,
+    "revision_development": 7,
+    "revision_validation": 7,
     "survivorship_check": 1,
     "validation": 1
    },
-   "revision_reruns": 10,
+   "revision_reruns": 14,
    "strategy": "sector_momentum@1",
    "trials": 9
   },
@@ -564,12 +580,12 @@
     "cost_reconciliation": 1,
     "development": 1,
     "fill_audit": 1,
-    "revision_development": 5,
-    "revision_validation": 5,
+    "revision_development": 7,
+    "revision_validation": 7,
     "survivorship_check": 1,
     "validation": 1
    },
-   "revision_reruns": 10,
+   "revision_reruns": 14,
    "strategy": "trend_pullback@1",
    "trials": 9
   },
@@ -579,10 +595,10 @@
     "cost_reconciliation": 1,
     "development": 1,
     "fill_audit": 1,
-    "revision_development": 6,
+    "revision_development": 8,
     "survivorship_check": 1
    },
-   "revision_reruns": 6,
+   "revision_reruns": 8,
    "strategy": "volatility_expansion@1",
    "trials": 1
   },
@@ -638,22 +654,137 @@
   "trend_pullback",
   "volatility_expansion"
  ],
- "last_record": "E00354",
+ "last_record": "E00540",
  "off_chain": [
   {
+   "label": "index trend",
+   "source": "research/reports/index_trend_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "equity and gold rotation",
+   "source": "research/reports/dual_momentum_2026-12-17.json",
+   "trials": 1
+  },
+  {
    "label": "news-aware filter variants (A is the baseline, already counted)",
-   "source": "research/batch3/news_aware_results.json",
+   "source": "research/batch3/news_aware_results_legacy_git_head.json",
    "trials": 119
   },
   {
    "label": "intraday strategies on Kotak 5-minute bars, 2024-11 to 2026-11 (gap_and_go is E00334)",
    "source": "docs/completion/INTRADAY_KOTAK_BACKTEST_2026-11-16.md",
    "trials": 6
+  },
+  {
+   "label": "mom2_plain sector cap sensitivity",
+   "source": "research/reports/mom2_plain_sector_sensitivity_2026-12-16.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_plain position cap sensitivity",
+   "source": "research/reports/mom2_plain_position_cap_2_5_research.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_plain public event guards",
+   "source": "research/reports/mom2_plain_public_event_guards_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_plain public event guards v2",
+   "source": "research/reports/mom2_plain_public_event_guards_v2_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_plain monthly portfolio streak",
+   "source": "research/reports/mom2_plain_public_event_guards_v2_monthly_streak_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_plain monthly streak and event guards v3",
+   "source": "research/reports/mom2_plain_public_event_guards_v3_monthly_streak_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_plain monthly streak and event guards v4",
+   "source": "research/reports/mom2_plain_public_event_guards_v4_monthly_streak_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_high52 sector cap sensitivity",
+   "source": "research/reports/mom2_high52_sector_sensitivity_2026-12-16.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_high52 position cap sensitivity",
+   "source": "research/reports/mom2_high52_position_cap_2_5_research.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_high52 public event guards",
+   "source": "research/reports/mom2_high52_public_event_guards_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_high52 public event guards v2",
+   "source": "research/reports/mom2_high52_public_event_guards_v2_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_high52 monthly portfolio streak",
+   "source": "research/reports/mom2_high52_public_event_guards_v2_monthly_streak_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_high52 monthly streak and event guards v3",
+   "source": "research/reports/mom2_high52_public_event_guards_v3_monthly_streak_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_high52 monthly streak and event guards v4",
+   "source": "research/reports/mom2_high52_public_event_guards_v4_monthly_streak_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_lowvol sector cap sensitivity",
+   "source": "research/reports/mom2_lowvol_sector_sensitivity_2026-12-16.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_lowvol position cap sensitivity",
+   "source": "research/reports/mom2_lowvol_position_cap_2_5_research.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_lowvol public event guards",
+   "source": "research/reports/mom2_lowvol_public_event_guards_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_lowvol public event guards v2",
+   "source": "research/reports/mom2_lowvol_public_event_guards_v2_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_lowvol monthly portfolio streak",
+   "source": "research/reports/mom2_lowvol_public_event_guards_v2_monthly_streak_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_lowvol monthly streak and event guards v3",
+   "source": "research/reports/mom2_lowvol_public_event_guards_v3_monthly_streak_2026-12-17.json",
+   "trials": 1
+  },
+  {
+   "label": "mom2_lowvol monthly streak and event guards v4",
+   "source": "research/reports/mom2_lowvol_public_event_guards_v4_monthly_streak_2026-12-17.json",
+   "trials": 1
   }
  ],
- "off_chain_trials": 125,
- "records": 354,
+ "off_chain_trials": 148,
+ "records": 540,
  "strategy_families": 39,
  "strategy_keys_looked_at": 48,
- "total_trials": 313
+ "total_trials": 336
 }

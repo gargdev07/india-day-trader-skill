@@ -168,31 +168,49 @@ def undo_splits(xs):
 
 # ---------------------------------------------------------------- the simulation
 
-def simulate(trades, closes, calendar, limits, capital=100000.0, schedule=None, protection=False, slip_bps=3.0):
+def _evaluation_window(trades, window):
+    if window is None:
+        if not trades:
+            raise ValueError("an explicit evaluation window is required for a portfolio with no trades")
+        return min(t["entry_date"] for t in trades), max(t["exit_date"] for t in trades)
+    start, end = window
+    if start > end:
+        raise ValueError("evaluation window starts after it ends")
+    if any(t["entry_date"] < start or t["exit_date"] > end for t in trades):
+        raise ValueError("trades must be generated within the evaluation window")
+    return start, end
+
+
+def simulate(trades, closes, calendar, limits, capital=100000.0, schedule=None, protection=False, slip_bps=3.0,
+             *, window=None):
     """-> dict(equity=[(date, equity)], fills=[...], refused=[...], positions=[(date, n)]).
     protection: the broker's band on an algo market order (fix plan B6): a next-open entry whose open (the recorded
     entry less its slippage) is beyond the band from the signal day's close is refused as MISSED."""
     entries, exits = {}, {}
     for t in trades:
         entries.setdefault(t["entry_date"], []).append(t)
-    start, end = min(t["entry_date"] for t in trades), max(t["exit_date"] for t in trades)
+    start, end = _evaluation_window(trades, window)
     days = [d for d in calendar if start <= d <= end]
     cash = float(capital)
     open_pos = {}                         # trade n -> position dict
     held = {}                             # symbol -> trade n
-    last_close = {}
     equity_series, fills, refused, counts = [], [], [], []
     equity_prev = float(capital)
     costs_total = 0.0
     traded_value = 0.0
     realized, realized_peak = 0.0, 0.0           # the sleeve's closed round trips, net (the broker's pause measure)
 
-    def mark(sym, d):
+    def mark(sym, d, *, include_session=True):
         ds, cs = closes.get(sym, ((), ()))
-        i = bisect.bisect_right(ds, d) - 1
-        if i >= 0:
-            last_close[sym] = cs[i]
-        return last_close.get(sym)
+        search = bisect.bisect_right if include_session else bisect.bisect_left
+        i = search(ds, d) - 1
+        return cs[i] if i >= 0 else None
+
+    def opening_mark(position, d):
+        if position["trade"]["entry_date"] == d:
+            return position["entry"]
+        prior = mark(position["symbol"], d, include_session=False)
+        return prior / position["trade"].get("unit_factor", 1.0) if prior else position["entry"]
 
     for d in days:
         # 1. entries, in file order, sized on the previous close's equity
@@ -203,9 +221,10 @@ def simulate(trades, closes, calendar, limits, capital=100000.0, schedule=None, 
             # to its pre-registered weight of the account (equal or inverse volatility)
             risk_ps = float(t["risk"]) if weighted else t["entry"] - t["stop"]
             open_risk = sum(p["risk"] for p in open_pos.values())
-            gross = sum(p["shares"] * (mark(p["symbol"], d) or p["entry"]) for p in open_pos.values())
+            gross = sum(p["shares"] * opening_mark(p, d) for p in open_pos.values())
             if protection and t.get("signal_date") and t["signal_date"] < d:
                 ref = mark(t["symbol"], t["signal_date"])
+                if ref is not None: ref /= t.get("unit_factor", 1.0)
                 if ref and PR.missed("cash", ref, t["entry"] / (1 + slip_bps / 1e4)):
                     refused.append({"date": d.isoformat(), "symbol": t["symbol"],
                                     "reason": "missed: opened beyond the protection band"})
@@ -217,7 +236,7 @@ def simulate(trades, closes, calendar, limits, capital=100000.0, schedule=None, 
             elif limits["max_positions"] is not None and len(open_pos) >= limits["max_positions"]:
                 why = "position count full (%d)" % limits["max_positions"]
             if why is None and limits.get("engine_parity"):
-                unreal = sum(p["shares"] * ((mark(p["symbol"], d) or p["entry"]) - p["entry"]) - p["cost_in"]
+                unreal = sum(p["shares"] * (opening_mark(p, d) - p["entry"]) - p["cost_in"]
                              for p in open_pos.values())
                 dd = max(0.0, realized_peak - (realized + unreal))
                 shares, binding, why = _engine_size(t, risk_ps, limits, capital, cash, open_risk, gross, dd)
@@ -242,16 +261,23 @@ def simulate(trades, closes, calendar, limits, capital=100000.0, schedule=None, 
                 refused.append({"date": d.isoformat(), "symbol": t["symbol"], "reason": why})
                 continue
             value = shares * t["entry"]
-            seg = "cash_intraday" if t["entry_date"] == t["exit_date"] else "cash_delivery"
+            same_day_exit = t["entry_date"] == t["exit_date"] and t.get("exit_why") != "data ended"
+            seg = "cash_intraday" if same_day_exit else "cash_delivery"
             cost = C.order_costs(seg, d, "buy", value, schedule).total
+            if value + cost > cash:
+                refused.append({"date": d.isoformat(), "symbol": t["symbol"],
+                                "reason": "insufficient cash in sleeve after fees"})
+                continue
             cash -= value + cost
             costs_total += cost
             traded_value += value
             open_pos[t["n"]] = {"symbol": t["symbol"], "shares": shares, "entry": t["entry"], "seg": seg,
                                 "risk": shares * risk_ps, "trade": t, "cost_in": cost, "binding": binding}
             held[t["symbol"]] = t["n"]
-            k = bisect.bisect_left(days, t["exit_date"])       # a non-session exit date closes at the next session
-            exits.setdefault(days[min(k, len(days) - 1)], []).append(t["n"])
+            if t.get("exit_why") != "data ended":
+                k = bisect.bisect_left(days, t["exit_date"])
+                if k < len(days):
+                    exits.setdefault(days[k], []).append(t["n"])
         # 2. exits at their recorded prices
         for n in exits.pop(d, []):
             p = open_pos.pop(n)
@@ -268,7 +294,7 @@ def simulate(trades, closes, calendar, limits, capital=100000.0, schedule=None, 
                           "exit": p["trade"]["exit"], "binding": p["binding"],
                           "net": round(value - p["shares"] * p["entry"] - p["cost_in"] - cost, 2)})
         # 3. mark to market at the close
-        mtm = sum(p["shares"] * (mark(p["symbol"], d) or p["entry"]) for p in open_pos.values())
+        mtm = sum(p["shares"] * ((mark(p["symbol"], d) / p["trade"].get("unit_factor", 1.0)) if mark(p["symbol"], d) else p["entry"]) for p in open_pos.values())
         equity_prev = cash + mtm
         equity_series.append((d, equity_prev, mtm))
         counts.append(len(open_pos))
@@ -285,18 +311,23 @@ def _engine_size(t, risk_ps, L_, capital, cash, open_risk, gross, drawdown=0.0):
     share = L_.get("capital_share", 1.0)
     if L_.get("drawdown_pause_pct") and 100.0 * drawdown / capital > L_["drawdown_pause_pct"]:
         return 0, None, "sleeve paused at its drawdown limit (%s %%)" % L_["drawdown_pause_pct"]
-    if t.get("stop") is None and t.get("weight") is not None:
-        shares = int(math.floor(capital * float(t["weight"]) / t["entry"]))    # momentum v2: sized to its weight
-    else:
-        shares = L.position_size(capital, t["entry"], t["stop"], L_, L_.get("max_order_qty"))
-    if shares < 1:
-        return 0, None, "no whole share fits (sizing)"
-    value, risk = shares * t["entry"], shares * risk_ps
     caps = {"position cap": capital * L_["max_position_pct"] / 100.0 / t["entry"],
             "largest order": L_["max_order_value"] / t["entry"]}
     if L_.get("sizing") == "risk":
         caps["risk"] = capital * L_["sizing_risk_pct"] / 100.0 / risk_ps
-    binding = min(caps, key=caps.get)
+    weighted = t.get("stop") is None and t.get("weight") is not None
+    if weighted:
+        caps["weight"] = capital * float(t["weight"]) / t["entry"]
+        if L_.get("max_order_qty") is not None:
+            caps["quantity"] = L_["max_order_qty"]
+        binding = min(caps, key=caps.get)
+        shares = math.floor(caps[binding])
+    else:
+        binding = min(caps, key=caps.get)
+        shares = L.position_size(capital, t["entry"], t["stop"], L_, L_.get("max_order_qty"))
+    if shares < 1:
+        return 0, None, "no whole share fits (%s)" % binding
+    value, risk = shares * t["entry"], shares * risk_ps
 
     def pct(x):
         return 100.0 * x / capital
@@ -374,18 +405,21 @@ def beta_corr(series, bench):
     return round(cov / vb, 2), round(cov / math.sqrt(va * vb), 2)
 
 
-def evaluate(trades, limits, data_root=QDATA, capital=100000.0, schedule=None, benches=None, protection=False):
+def evaluate(trades, limits, data_root=QDATA, capital=100000.0, schedule=None, benches=None, protection=False,
+             *, window=None):
     """Simulate one strategy's trades and score it against the benchmarks. -> report dict. With a sleeve profile the
     account is the sleeve: `capital` x its share (the rest of the account is the other sleeves')."""
     capital = capital * limits.get("capital_share", 1.0)
-    start, end = min(t["entry_date"] for t in trades), max(t["exit_date"] for t in trades)
+    start, end = _evaluation_window(trades, window)
     closes, cal = read_closes({t["symbol"] for t in trades}, start, end, data_root)
-    sim = simulate(trades, closes, cal, limits, capital, schedule, protection)
+    sim = simulate(trades, closes, cal, limits, capital, schedule, protection, window=(start, end))
     eq = [(d, v) for d, v, _ in sim["equity"]]
+    if not eq:
+        raise ValueError("no market sessions in the evaluation window")
     # the account starts at `capital` the session before its first entry
     first = eq[0][0]
     eq_full = [(first - _dt.timedelta(days=1), capital)] + eq
-    out = {"limits": limits, "capital": capital, "trades_offered": len(trades), "trades_taken": len(sim["fills"]),
+    out = {"limits": limits, "capital": capital, "trades_offered": len(trades), "trades_taken": len(sim["fills"]) + sim["open_at_end"], "trades_closed": len(sim["fills"]),
            "trades_refused": len(sim["refused"]), "open_at_end": sim["open_at_end"],
            "refused_by_reason": {}, "binding_limit": {}, "account": metrics(eq_full, capital),
            "avg_positions": round(sum(sim["positions"]) / len(sim["positions"]), 2) if sim["positions"] else 0,

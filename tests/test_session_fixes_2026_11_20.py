@@ -176,7 +176,13 @@ class ChainInTheSupervisor(unittest.TestCase):
         sv = SV.Supervisor.__new__(SV.Supervisor)
         sv.index, sv.until_text, sv.top, sv.symbols = "Nifty 50", "15:40", None, "RELIANCE"
         sv.h = {"intraday_shadow": Path("s"), "feed": Path("f"), "data": Path("d"), "intraday": Path("i")}
+        sv.clock = lambda: FX.at(10, 0)
         self.assertEqual(sv.commands()["chain"], ["-m", "india_quant.broker.kotak", "chain", "--until", "15:30"])
+        sv.clock = lambda: FX.at(10, 0).replace(month=12, day=7)
+        self.assertEqual(sv.commands()["chain"][-1], "15:45")
+        sv._chain_login = True
+        self.assertTrue(sv._chain_wanted(sv.clock().replace(hour=15, minute=44)))
+        self.assertFalse(sv._chain_wanted(sv.clock().replace(hour=15, minute=45)))
 
     def test_the_iteration_starts_it_when_wanted(self):
         sv = SupervisorKeepsTheFollower._sv(self, running=True)

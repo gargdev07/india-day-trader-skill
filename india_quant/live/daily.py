@@ -2,6 +2,7 @@
 
     python -m india_quant.live daily --root ../qdata               # fetch, process, track forward, report
     python -m india_quant.live daily --root ../qdata --no-fetch    # the same on data already processed
+    python -m india_quant.live daily --root ../qdata --refresh-from-cache  # rebuild from imported bhavcopies
     python -m india_quant.live status --root ../qdata
 
 Exit codes: 0 OK; 1 FAILED (a required dataset failed or is incomplete); 2 DEGRADED (optional reference data failed or a
@@ -29,6 +30,7 @@ import datetime as _dt
 import json
 import sys
 import time
+from functools import partial
 from pathlib import Path
 
 from .. import calendar as cal
@@ -101,24 +103,40 @@ def index_status(root, dates):
 
 # ---------------------------------------------------------------- default steps
 
-def step_nse(root, today, warnings):
+def step_nse(root, today, warnings, *, from_cache=False, quarantine_unresolved=False):
     from ..data import nse
     from ..data import pipeline as P
-    from ..data.store import RawStore
-    store, f = RawStore(root), nse.Fetcher(pause=0.6)
+    from ..data.store import RawStore, STATUS_OK
+    store = RawStore(root)
+    fetcher = None if from_cache else nse.Fetcher(pause=0.6)
     man = _manifest(root)
     prev = man.get("complete_through") or (str(_max_date(Path(root) / "processed" / "cash_eq_adjusted.parquet") or "") or None)
     start = (_dt.date.fromisoformat(prev) + _dt.timedelta(days=1)) if prev else _dt.date(2019, 7, 1)
-    n, failed = P.ingest(store, f, start, today, include_today=True)
-    try:
-        P.fetch_symbol_changes(store, f)
-    except Exception as e:
-        warnings.append("optional: NSE symbol-change list not refreshed (%s); the stored one is used" % e)
+    n, failed = 0, {}
+    if fetcher is not None:
+        n, failed = P.ingest(store, fetcher, start, today, include_today=True, scheduled=cal.primary_session)
+        if failed:
+            raise nse.NSEDataError("NSE fetch failed; processing skipped: %s" %
+                                   "; ".join("%s: %s" % item for item in sorted(failed.items())))
+        try:
+            P.fetch_symbol_changes(store, fetcher)
+        except Exception as e:
+            warnings.append("optional: NSE symbol-change list not refreshed (%s); the stored one is used" % e)
+    last, problems = P.settled_through(store, start, today, scheduled=cal.primary_session)
+    if problems and problems[0]["date"] == today.isoformat():
+        statuses = problems[0]["segments"].values()
+        if STATUS_OK not in statuses:
+            problems = []  # today's report is polled again. Any overdue earlier session still fails.
+    if from_cache and problems:
+        first = problems[0]
+        raise nse.NSEDataError("local NSE reports incomplete for %s: %s" % (first["date"], first["segments"]))
     built = P.build(store, root, start, today)
-    proc = P.process_cash(root, store=store, fetcher=f)
+    proc = P.process_cash(root, store=store, fetcher=fetcher, cached_splits=from_cache,
+                          quarantine_unresolved=from_cache and quarantine_unresolved)
+    if proc.get("quarantined_symbols"):
+        warnings.append("cash symbols excluded pending split verification: %s" % ", ".join(proc["quarantined_symbols"]))
     proc.update(P.process_exit_series(root, store=store))
     proc.update(P.process_fo_master(root))
-    last, problems = P.settled_through(store, start, today)
     past_failed = {k: v for k, v in failed.items() if k.split("/")[1] < today.isoformat()}
     return {"from": str(start), "to": str(today), "files_fetched": n, "fetch_failed": failed, "fetch_failed_past_days": past_failed,
             "build": built, "process": proc, "previous_watermark": prev, "settled_through": str(last) if last else prev,
@@ -155,16 +173,17 @@ def step_paper(root, cfg, protocol):
     from ..paper.broker import PaperBroker
     from .bridge import Bridge
     wanted = cfg["paper"]["strategies_from_status"]
-    strategies = [registry.REGISTRY[k]() for k in sorted(registry.keys())
-                  if registry.REGISTRY[k]().definition.kind in ("per_stock", "cross_sectional")
-                  and registry.status(registry.REGISTRY[k]().definition.id) in wanted]
+    strategies = [strategy for strategy in registry.latest() if strategy.definition.kind in ("per_stock", "cross_sectional")
+                  and registry.status_for(strategy.definition) in wanted]
+    target_strategies = [s.definition.key() for s in strategies if getattr(s, "HOLD_WHILE_SELECTED", False)]
+    strategies = [s for s in strategies if not getattr(s, "HOLD_WHILE_SELECTED", False)]
     folder = Path(root) / "live"
     folder.mkdir(parents=True, exist_ok=True)
     b = PaperBroker(str(folder / "paper.sqlite"))
     if b.state.capital is None:
         start = R.D.periods(protocol)["forward"][0]
         b.set_capital(cfg["paper"]["capital"], _dt.datetime(start.year, start.month, start.day, 8, 0, tzinfo=cal.ist()))
-    br = Bridge(b, folder / "plans.json", strategies, registry.status)
+    br = Bridge(b, folder / "plans.json", strategies, registry.execution_status)
     done = []
     if strategies:
         ds = R.dataset("per_stock", root, protocol, "forward")
@@ -176,6 +195,7 @@ def step_paper(root, cfg, protocol):
                 done.append(str(d))
     st = b.status()
     out = {"strategies": [s.definition.key() for s in strategies], "sessions_replayed": done,
+           "requires_separate_target_book": target_strategies,
            "status": {k: st.get(k) for k in ("capital", "cash", "equity", "realized", "costs", "kill_reason")},
            "open_positions": {k: v["qty"] for k, v in b.state.positions.items() if v["qty"]},
            "ledger_ok": not b.ledger.verify()}
@@ -272,7 +292,7 @@ def _md(doc):
 
 # ---------------------------------------------------------------- the run
 
-def daily(root, do_fetch=True, steps=None, today=None, argv=None):
+def daily(root, do_fetch=True, steps=None, today=None, argv=None, *, refresh_from_cache=False, quarantine_unresolved=False):
     """-> (exit code, report document or None)."""
     root = Path(root)
     live = root / "live"
@@ -282,7 +302,10 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
     except RT.LockHeld as e:
         print("LOCKED: %s. Nothing was touched." % e)
         return LOCKED, None
-    S = dict(DEFAULT_STEPS, **(steps or {}))
+    S = dict(DEFAULT_STEPS)
+    if refresh_from_cache:
+        S["nse"] = partial(step_nse, from_cache=True, quarantine_unresolved=quarantine_unresolved)
+    S.update(steps or {})
     t0 = time.time()
     started = _dt.datetime.now(_dt.timezone.utc)
     run_id = RT.new_run_id(started)
@@ -301,8 +324,10 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
             protocol, _ = R.load_protocol()
             cfg = config.load("live/forward.json")
             nse_ok = True
-            if do_fetch:
+            if do_fetch or refresh_from_cache:
                 for name, required in (("nse", True), ("futures", True), ("options", False), ("index", True), ("reference", False)):
+                    if refresh_from_cache and name == "reference":
+                        continue
                     if name in ("futures", "options", "index") and not nse_ok:
                         continue
                     ts = time.time()
@@ -328,13 +353,13 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None):
                     _publish_manifest(root, run_id, n["settled_through"])   # the watermark advances only here
             dates = dataset_dates(root)
             forward = None
-            if not any(e.startswith("required: nse") for e in errors):
+            if not errors:
                 ts = time.time()
                 forward = S["track"](root, cfg["track"], protocol)
                 timings["track"] = round(time.time() - ts, 1)
                 print("step track ok (%.0f s)" % timings["track"])
             stale = staleness(dates, forward, warnings, errors)
-            paper = S["paper"](root, cfg, protocol) if forward is not None else None
+            paper = S["paper"](root, cfg, protocol) if forward is not None and not errors else None
             code = FAILED if errors else (DEGRADED if warnings else OK)
             now = _dt.datetime.now(_dt.timezone.utc)
             doc = {"status": STATUS[code], "exit_code": code, "run_id": run_id, "generated_at": now.isoformat(),
@@ -404,12 +429,31 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m india_quant.live")
     ap.add_argument("cmd", choices=["daily", "status"])
     ap.add_argument("--root", default="data")
-    ap.add_argument("--no-fetch", action="store_true")
+    ap.add_argument("--no-target-shadow", action="store_true", help="skip prospective paper target coordination")
+    offline = ap.add_mutually_exclusive_group()
+    offline.add_argument("--no-fetch", action="store_true")
+    offline.add_argument("--refresh-from-cache", action="store_true")
+    ap.add_argument("--quarantine-unresolved", action="store_true",
+                    help="with --refresh-from-cache, exclude symbols lacking cached split verification")
     a = ap.parse_args(argv)
+    if a.quarantine_unresolved and not a.refresh_from_cache:
+        ap.error("--quarantine-unresolved requires --refresh-from-cache")
     if a.cmd == "daily":
-        code, doc = daily(a.root, not a.no_fetch, argv=["python", "-m", "india_quant.live"] + list(argv or sys.argv[1:]))
+        code, doc = daily(a.root, not (a.no_fetch or a.refresh_from_cache),
+                          argv=["python", "-m", "india_quant.live"] + list(argv or sys.argv[1:]),
+                          refresh_from_cache=a.refresh_from_cache, quarantine_unresolved=a.quarantine_unresolved)
         if doc:
             print(_md(doc))
+        # The scheduled CLI run coordinates the existing paper-only target
+        # books after publishing today's data. Other roots and direct library
+        # calls remain isolated. No quote download or live order route.
+        from ..ops import homes
+        if code != FAILED and not a.no_target_shadow and Path(a.root).resolve() == homes()["data"].resolve():
+            from . import target_daily
+            try:
+                target_daily.main(["--root", a.root, "--execute"])
+            except (Exception, SystemExit) as exc:
+                print("target shadow coordinator failed: %s" % exc)
         return code
     p = Path(a.root) / "live" / "reports" / "latest.md"
     print(p.read_text(encoding="utf-8") if p.exists() else "no report yet: run daily first")

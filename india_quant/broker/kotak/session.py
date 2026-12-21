@@ -1,5 +1,4 @@
-"""Kotak Neo Trade API login (docs/getting-started.md, read 2026-11-14). Market data only: this module logs in and
-hands the session to the feed. It knows no order endpoint.
+"""Kotak Neo Trade API login and authenticated read-only account reports.
 
     POST https://mis.kotaksecurities.com/login/1.0/tradeApiLogin     (access token; mobile, UCC, TOTP) -> view token, sid
     POST https://mis.kotaksecurities.com/login/1.0/tradeApiValidate  (+ view token, view sid; MPIN)    -> trade token, sid,
@@ -17,6 +16,7 @@ import datetime as _dt
 import json
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from ... import calendar as cal
@@ -25,10 +25,19 @@ LOGIN_URL = "https://mis.kotaksecurities.com/login/1.0/tradeApiLogin"
 VALIDATE_URL = "https://mis.kotaksecurities.com/login/1.0/tradeApiValidate"
 DEFAULT_FEED_URL = "wss://sfeed.kotaksecurities.com/apifeed"     # the SDK guide's default; the login's feedUrl wins
 NEO_FIN_KEY = "neotradeapi"
+REPORT_HOSTS = {f"e{centre}.kotaksecurities.com" for centre in (21, 22, 41, 43)}
 
 
 class KotakLoginError(RuntimeError):
     """A refused or failed login. The message never contains a secret."""
+
+
+class KotakReportError(ValueError):
+    """The broker report cannot be used as reconciliation evidence."""
+
+
+class KotakNoDataError(KotakReportError):
+    """Kotak returned its documented No Data response."""
 
 
 def mask(value):
@@ -177,6 +186,81 @@ class KotakSession:
 
     def invalidate(self, reason):
         self.invalid_reason = reason
+
+    def account_report(self, kind):
+        """Read orders, positions, holdings or consolidated limits, rejecting redirects and withholding credentials from them."""
+        from .dryrun import PATHS, request as describe_request
+
+        if kind not in ("orders", "positions", "holdings", "limits") or not self.is_valid():
+            raise KotakReportError("a supported report and valid Kotak session are required")
+        try:
+            base = urllib.parse.urlsplit(self.base_url or "")
+        except (ValueError, TypeError):
+            raise KotakReportError("unrecognized Kotak report base URL") from None
+        if (base.scheme != "https" or base.netloc not in REPORT_HOSTS or
+                base.path not in ("", "/") or base.query or base.fragment):
+            raise KotakReportError("unrecognized Kotak report base URL")
+        # Limits uses a POST, but the fixed payload only queries balances.
+        # No caller-controlled path or parameters are allowed.
+        form = (urllib.parse.urlencode(describe_request("limits", {"seg": "ALL", "exch": "ALL", "prod": "ALL"})["form"]).encode("ascii")
+                if kind == "limits" else None)
+        req = urllib.request.Request(self.base_url.rstrip("/") + PATHS[kind], data=form,
+                                     method="POST" if kind == "limits" else "GET", headers={
+            "Accept": "application/json",
+            "Content-Type": "application/x-www-form-urlencoded",
+        })
+        # urllib does not copy these headers to redirected requests.
+        for key, value in (("Auth", self._token), ("Sid", self._sid), ("neo-fin-key", NEO_FIN_KEY)):
+            req.add_unredirected_header(key, value)
+        try:
+            with self._open(req) as resp:
+                if resp.geturl() != req.full_url:
+                    raise KotakReportError("Kotak report request was redirected")
+                doc = json.loads(resp.read())
+        except urllib.error.HTTPError as exc:
+            if exc.code in (401, 403):
+                self.invalidate("Kotak rejected report authentication")
+            raise KotakReportError(f"Kotak {kind} report returned HTTP {exc.code}") from None
+        except KotakReportError:
+            raise
+        except (OSError, ValueError):
+            raise KotakReportError(f"Kotak {kind} report could not be read") from None
+        if not isinstance(doc, dict):
+            raise KotakReportError(f"Kotak {kind} report did not confirm success (unexpected response structure)")
+        status, code = doc.get("stat"), doc.get("stCode")
+        # Holdings has a separate, documented data-only success envelope.
+        # Never interpret the orders/positions No Data response as holdings.
+        if kind == "holdings" and set(doc) == {"data"}:
+            if not isinstance(doc["data"], list) or any(not isinstance(row, dict) for row in doc["data"]):
+                raise KotakReportError("Kotak holdings report has invalid rows")
+            return doc["data"]
+        if kind == "holdings":
+            if code in (1003, "1003"):
+                self.invalidate("Kotak rejected report authentication")
+            raise KotakReportError("Kotak holdings report did not confirm success")
+        if kind == "limits":
+            if code in (1003, "1003"):
+                self.invalidate("Kotak rejected report authentication")
+            if status != "Ok" or code not in (200, "200") or any(doc.get(k) for k in ("error", "errMsg", "emsg")):
+                raise KotakReportError("Kotak limits report did not confirm success")
+            # Never pass account identifiers or other unneeded response fields onward.
+            return {name: doc.get(name) for name in ("Net", "NotionalCash", "CollateralValue", "MarginUsed")}
+        if status == "Not_Ok" and code in (5203, "5203") and doc.get("errMsg") == "No Data" and doc.get(
+                "desc") == "data not found" and doc.get("data") in (None, []) and not doc.get("error"):
+            raise KotakNoDataError(f"Kotak {kind} report returned No Data (5203)")
+        if status != "Ok" or code not in (200, "200"):
+            if code in (1003, "1003"):
+                self.invalidate("Kotak rejected report authentication")
+            label = status if status in ("Ok", "Not_Ok") else "missing or unrecognized"
+            numeric_code = str(code) if type(code) in (str, int) else ""
+            if not (numeric_code.isascii() and numeric_code.isdecimal() and 3 <= len(numeric_code) <= 5):
+                numeric_code = "missing or unrecognized"
+            raise KotakReportError(
+                f"Kotak {kind} report did not confirm success (status {label}, broker code {numeric_code})"
+            )
+        if not isinstance(doc.get("data"), list) or any(not isinstance(row, dict) for row in doc["data"]):
+            raise KotakReportError(f"Kotak {kind} report has invalid rows")
+        return doc["data"]
 
     def feed_credentials(self):
         """(ucc, sid) for the market-data socket's first message. Only the feed calls this."""

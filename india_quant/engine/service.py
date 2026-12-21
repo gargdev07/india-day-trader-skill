@@ -214,26 +214,39 @@ class Service:
         rt = ForwardRuntime(self.engine, data_root, shadow)
         poll = poll_seconds or self.cfg["forward"]["poll_seconds"]
         reason, done = "stopped", []
+        beat_every = self.cfg["service"]["heartbeat_seconds"]
+
+        def progress(report):
+            self.last_event = {"session": report["session"], "skipped": report.get("skipped", False)}
+            self.heartbeat()
+            self._controls()
+            return not self.stop_requested
+
         try:
             while True:
                 self._controls()
                 if self.stop_requested:
                     reason = self.stop_requested
                     break
-                reports, notes = rt.run_pending(through)
+                reports, notes = rt.run_pending(through, on_report=progress)
                 done += reports
-                for r in reports:
-                    self.last_event = {"session": r["session"], "skipped": r.get("skipped", False)}
                 if notes:
                     log.info("forward: %s", "; ".join(notes))
                 self.heartbeat()
                 self.write_monitor()
+                if self.stop_requested:
+                    reason = self.stop_requested
+                    break
                 if once:
                     reason = "sessions processed"
                     break
-                t0 = time.time()
-                while time.time() - t0 < poll and not self.stop_requested:
+                t0 = last_beat = time.monotonic()
+                while time.monotonic() - t0 < poll and not self.stop_requested:
                     self._controls()
+                    now = time.monotonic()
+                    if now - last_beat >= beat_every:
+                        self.heartbeat()
+                        last_beat = now
                     time.sleep(min(1.0, poll))
         except LedgerUnavailable as err:
             reason = "halted: %s" % err

@@ -1,0 +1,58 @@
+{
+  "symbols": [
+    "PNB",
+    "POLICYBZR",
+    "POWERINDIA",
+    "RELIANCE",
+    "SBIN",
+    "SHRIRAMFIN",
+    "TCS",
+    "TDPOWERSYS"
+  ],
+  "evidence": "exploratory cache only",
+  "scenarios": {
+    "base": {
+      "vwap_trend_pullback": {
+        "trades": 0,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": null,
+        "avg_net_r": null,
+        "avg_fee_r": null,
+        "win_rate": null
+      },
+      "failed_breakdown": {
+        "trades": 1,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": -1.0164352803052472,
+        "avg_net_r": -1.0750715217238067,
+        "avg_fee_r": 0.0586362414185595,
+        "win_rate": 0.0
+      }
+    },
+    "stress": {
+      "vwap_trend_pullback": {
+        "trades": 0,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": null,
+        "avg_net_r": null,
+        "avg_fee_r": null,
+        "win_rate": null
+      },
+      "failed_breakdown": {
+        "trades": 1,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": -1.0527259887005616,
+        "avg_net_r": -1.1091513894378786,
+        "avg_fee_r": 0.056425400737317055,
+        "win_rate": 0.0
+      }
+    }
+  },
+  "sessions": 60,
+  "first": "2026-08-18",
+  "last": "2026-11-13"
+}

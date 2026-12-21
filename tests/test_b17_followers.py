@@ -80,6 +80,7 @@ class FollowerRecovery(unittest.TestCase):
         sv = SV.Supervisor.__new__(SV.Supervisor)
         sv.index, sv.until_text, sv.top, sv.symbols = "Nifty 50", "15:40", None, "RELIANCE"
         sv.h = {"intraday_shadow": Path("s"), "feed": Path("f"), "data": Path("d"), "intraday": Path("i")}
+        sv.clock = lambda: FX.at(10, 0)
         cmd = sv.commands()
         self.assertIn("--record-only", cmd["live"])
         self.assertEqual(cmd["main_follow"][:3], ["-m", "india_quant.intraday", "follow"])

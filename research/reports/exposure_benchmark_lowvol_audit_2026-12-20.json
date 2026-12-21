@@ -1,0 +1,1863 @@
+{
+  "source": "exposure_benchmark_lowvol_2026-12-20.json",
+  "base_audit": {
+    "fills": 223,
+    "final": 104059.31
+  },
+  "stress_audit": {
+    "fills": 213,
+    "final": 102368.84
+  },
+  "frictionless_diagnostic": {
+    "metrics": {
+      "start": "2020-06-30",
+      "end": "2025-10-31",
+      "final": 105938.04,
+      "total_return_pct": 5.94,
+      "cagr_pct": 1.09,
+      "max_drawdown_pct": 1.16,
+      "max_drawdown_trough": "2021-04-20",
+      "longest_underwater_days": 1473,
+      "sharpe": 1.21,
+      "sortino": 1.8,
+      "calmar": 0.94,
+      "volatility_pct": 0.9
+    },
+    "fees": 0.0,
+    "turnover": 87100.04,
+    "mean_target_exposure_pct": 3.0162414554279913,
+    "cash_only_target_sessions": 911,
+    "fills": [
+      {
+        "date": "2020-07-03",
+        "side": "buy",
+        "units": 39,
+        "price": 112.65,
+        "fee": 0.0,
+        "target_weight": 0.04422438364285115
+      },
+      {
+        "date": "2020-07-06",
+        "side": "buy",
+        "units": 1,
+        "price": 113.88,
+        "fee": 0.0,
+        "target_weight": 0.04556607272877142
+      },
+      {
+        "date": "2020-07-09",
+        "side": "buy",
+        "units": 1,
+        "price": 113.85,
+        "fee": 0.0,
+        "target_weight": 0.047574407139476166
+      },
+      {
+        "date": "2020-07-10",
+        "side": "buy",
+        "units": 1,
+        "price": 114.1,
+        "fee": 0.0,
+        "target_weight": 0.04861496862189035
+      },
+      {
+        "date": "2020-07-13",
+        "side": "buy",
+        "units": 2,
+        "price": 117.0,
+        "fee": 0.0,
+        "target_weight": 0.050447244528880476
+      },
+      {
+        "date": "2020-07-14",
+        "side": "buy",
+        "units": 1,
+        "price": 114.79,
+        "fee": 0.0,
+        "target_weight": 0.051715053983593356
+      },
+      {
+        "date": "2020-07-15",
+        "side": "sell",
+        "units": 1,
+        "price": 113.99,
+        "fee": 0.0,
+        "target_weight": 0.049716127052324685
+      },
+      {
+        "date": "2020-07-16",
+        "side": "sell",
+        "units": 2,
+        "price": 113.99,
+        "fee": 0.0,
+        "target_weight": 0.04787628086082518
+      },
+      {
+        "date": "2020-07-17",
+        "side": "sell",
+        "units": 1,
+        "price": 114.9,
+        "fee": 0.0,
+        "target_weight": 0.04693918323845745
+      },
+      {
+        "date": "2020-07-20",
+        "side": "buy",
+        "units": 1,
+        "price": 116.1,
+        "fee": 0.0,
+        "target_weight": 0.04900092459740192
+      },
+      {
+        "date": "2020-07-21",
+        "side": "buy",
+        "units": 1,
+        "price": 117.16,
+        "fee": 0.0,
+        "target_weight": 0.05078833078170307
+      },
+      {
+        "date": "2020-07-22",
+        "side": "buy",
+        "units": 1,
+        "price": 119.0,
+        "fee": 0.0,
+        "target_weight": 0.05214082393287483
+      },
+      {
+        "date": "2020-07-23",
+        "side": "sell",
+        "units": 1,
+        "price": 118.98,
+        "fee": 0.0,
+        "target_weight": 0.0518425898515809
+      },
+      {
+        "date": "2020-07-27",
+        "side": "buy",
+        "units": 1,
+        "price": 118.99,
+        "fee": 0.0,
+        "target_weight": 0.05250325020946895
+      },
+      {
+        "date": "2020-07-31",
+        "side": "sell",
+        "units": 1,
+        "price": 116.01,
+        "fee": 0.0,
+        "target_weight": 0.05143397750548561
+      },
+      {
+        "date": "2020-08-03",
+        "side": "buy",
+        "units": 1,
+        "price": 118.02,
+        "fee": 0.0,
+        "target_weight": 0.05249761145687369
+      },
+      {
+        "date": "2020-08-05",
+        "side": "buy",
+        "units": 30,
+        "price": 118.02,
+        "fee": 0.0,
+        "target_weight": 0.08715080809533975
+      },
+      {
+        "date": "2020-08-06",
+        "side": "buy",
+        "units": 1,
+        "price": 118.95,
+        "fee": 0.0,
+        "target_weight": 0.08865865792561832
+      },
+      {
+        "date": "2020-08-10",
+        "side": "buy",
+        "units": 1,
+        "price": 119.1,
+        "fee": 0.0,
+        "target_weight": 0.09075014547740794
+      },
+      {
+        "date": "2020-08-11",
+        "side": "buy",
+        "units": 3,
+        "price": 120.9,
+        "fee": 0.0,
+        "target_weight": 0.0956199934888987
+      },
+      {
+        "date": "2020-08-12",
+        "side": "sell",
+        "units": 2,
+        "price": 120.25,
+        "fee": 0.0,
+        "target_weight": 0.09292784441407315
+      },
+      {
+        "date": "2020-08-13",
+        "side": "sell",
+        "units": 1,
+        "price": 121.27,
+        "fee": 0.0,
+        "target_weight": 0.09146508290609565
+      },
+      {
+        "date": "2020-08-14",
+        "side": "sell",
+        "units": 1,
+        "price": 121.0,
+        "fee": 0.0,
+        "target_weight": 0.09108371320190396
+      },
+      {
+        "date": "2020-08-17",
+        "side": "buy",
+        "units": 1,
+        "price": 120.45,
+        "fee": 0.0,
+        "target_weight": 0.09065344600229115
+      },
+      {
+        "date": "2020-08-19",
+        "side": "buy",
+        "units": 1,
+        "price": 122.5,
+        "fee": 0.0,
+        "target_weight": 0.0927711694101389
+      },
+      {
+        "date": "2020-08-24",
+        "side": "buy",
+        "units": 1,
+        "price": 122.49,
+        "fee": 0.0,
+        "target_weight": 0.09455406230651447
+      },
+      {
+        "date": "2020-08-25",
+        "side": "buy",
+        "units": 1,
+        "price": 122.98,
+        "fee": 0.0,
+        "target_weight": 0.09688577595545163
+      },
+      {
+        "date": "2020-08-26",
+        "side": "buy",
+        "units": 2,
+        "price": 135.0,
+        "fee": 0.0,
+        "target_weight": 0.0987789245769306
+      },
+      {
+        "date": "2020-08-27",
+        "side": "sell",
+        "units": 1,
+        "price": 139.0,
+        "fee": 0.0,
+        "target_weight": 0.09813341977068865
+      },
+      {
+        "date": "2020-09-01",
+        "side": "sell",
+        "units": 2,
+        "price": 134.88,
+        "fee": 0.0,
+        "target_weight": 0.0943363804361421
+      },
+      {
+        "date": "2020-09-02",
+        "side": "buy",
+        "units": 1,
+        "price": 125.0,
+        "fee": 0.0,
+        "target_weight": 0.0968019148687128
+      },
+      {
+        "date": "2020-09-03",
+        "side": "sell",
+        "units": 4,
+        "price": 129.88,
+        "fee": 0.0,
+        "target_weight": 0.09165160563642319
+      },
+      {
+        "date": "2020-09-04",
+        "side": "buy",
+        "units": 1,
+        "price": 121.25,
+        "fee": 0.0,
+        "target_weight": 0.09313848819100892
+      },
+      {
+        "date": "2020-09-08",
+        "side": "buy",
+        "units": 1,
+        "price": 133.88,
+        "fee": 0.0,
+        "target_weight": 0.09306133286148824
+      },
+      {
+        "date": "2020-09-10",
+        "side": "buy",
+        "units": 1,
+        "price": 129.0,
+        "fee": 0.0,
+        "target_weight": 0.09354621780548009
+      },
+      {
+        "date": "2020-09-11",
+        "side": "sell",
+        "units": 1,
+        "price": 134.88,
+        "fee": 0.0,
+        "target_weight": 0.09373754697787744
+      },
+      {
+        "date": "2020-09-14",
+        "side": "buy",
+        "units": 1,
+        "price": 127.0,
+        "fee": 0.0,
+        "target_weight": 0.09520304906695244
+      },
+      {
+        "date": "2020-09-15",
+        "side": "buy",
+        "units": 3,
+        "price": 127.0,
+        "fee": 0.0,
+        "target_weight": 0.0995131144028051
+      },
+      {
+        "date": "2020-09-16",
+        "side": "buy",
+        "units": 2,
+        "price": 141.3,
+        "fee": 0.0,
+        "target_weight": 0.10149699338511939
+      },
+      {
+        "date": "2020-09-18",
+        "side": "buy",
+        "units": 1,
+        "price": 130.0,
+        "fee": 0.0,
+        "target_weight": 0.10321337352597099
+      },
+      {
+        "date": "2020-09-21",
+        "side": "buy",
+        "units": 1,
+        "price": 127.4,
+        "fee": 0.0,
+        "target_weight": 0.10393687928287566
+      },
+      {
+        "date": "2020-09-22",
+        "side": "sell",
+        "units": 1,
+        "price": 115.0,
+        "fee": 0.0,
+        "target_weight": 0.10095521829492257
+      },
+      {
+        "date": "2020-09-23",
+        "side": "sell",
+        "units": 2,
+        "price": 130.0,
+        "fee": 0.0,
+        "target_weight": 0.09829437965597508
+      },
+      {
+        "date": "2020-09-24",
+        "side": "sell",
+        "units": 1,
+        "price": 120.0,
+        "fee": 0.0,
+        "target_weight": 0.09690616279706392
+      },
+      {
+        "date": "2020-09-25",
+        "side": "buy",
+        "units": 2,
+        "price": 116.85,
+        "fee": 0.0,
+        "target_weight": 0.09678786607372757
+      },
+      {
+        "date": "2020-09-28",
+        "side": "buy",
+        "units": 1,
+        "price": 120.0,
+        "fee": 0.0,
+        "target_weight": 0.09966609869217682
+      },
+      {
+        "date": "2020-09-29",
+        "side": "buy",
+        "units": 2,
+        "price": 130.0,
+        "fee": 0.0,
+        "target_weight": 0.10376282472351409
+      },
+      {
+        "date": "2020-09-30",
+        "side": "buy",
+        "units": 1,
+        "price": 122.0,
+        "fee": 0.0,
+        "target_weight": 0.10403296999236007
+      },
+      {
+        "date": "2020-10-01",
+        "side": "sell",
+        "units": 1,
+        "price": 120.5,
+        "fee": 0.0,
+        "target_weight": 0.1040160906842971
+      },
+      {
+        "date": "2020-10-05",
+        "side": "buy",
+        "units": 13,
+        "price": 125.0,
+        "fee": 0.0,
+        "target_weight": 0.12025825718517813
+      },
+      {
+        "date": "2020-10-06",
+        "side": "sell",
+        "units": 12,
+        "price": 124.0,
+        "fee": 0.0,
+        "target_weight": 0.10717333442824332
+      },
+      {
+        "date": "2020-10-07",
+        "side": "buy",
+        "units": 1,
+        "price": 127.45,
+        "fee": 0.0,
+        "target_weight": 0.10846754786017405
+      },
+      {
+        "date": "2020-10-08",
+        "side": "sell",
+        "units": 2,
+        "price": 127.0,
+        "fee": 0.0,
+        "target_weight": 0.10748284434445758
+      },
+      {
+        "date": "2020-10-12",
+        "side": "sell",
+        "units": 1,
+        "price": 124.0,
+        "fee": 0.0,
+        "target_weight": 0.10701892912947024
+      },
+      {
+        "date": "2020-10-13",
+        "side": "sell",
+        "units": 1,
+        "price": 129.0,
+        "fee": 0.0,
+        "target_weight": 0.10572266049474444
+      },
+      {
+        "date": "2020-10-14",
+        "side": "sell",
+        "units": 1,
+        "price": 127.55,
+        "fee": 0.0,
+        "target_weight": 0.1055496265955718
+      },
+      {
+        "date": "2020-10-15",
+        "side": "buy",
+        "units": 1,
+        "price": 128.0,
+        "fee": 0.0,
+        "target_weight": 0.10617671773601513
+      },
+      {
+        "date": "2020-10-16",
+        "side": "sell",
+        "units": 1,
+        "price": 125.44,
+        "fee": 0.0,
+        "target_weight": 0.1040126896177355
+      },
+      {
+        "date": "2020-10-20",
+        "side": "sell",
+        "units": 1,
+        "price": 130.0,
+        "fee": 0.0,
+        "target_weight": 0.10348316048036009
+      },
+      {
+        "date": "2020-10-22",
+        "side": "sell",
+        "units": 1,
+        "price": 128.0,
+        "fee": 0.0,
+        "target_weight": 0.1029460594316546
+      },
+      {
+        "date": "2020-10-23",
+        "side": "buy",
+        "units": 1,
+        "price": 128.0,
+        "fee": 0.0,
+        "target_weight": 0.10425774243456941
+      },
+      {
+        "date": "2020-10-27",
+        "side": "sell",
+        "units": 1,
+        "price": 109.5,
+        "fee": 0.0,
+        "target_weight": 0.10117794171353804
+      },
+      {
+        "date": "2020-10-29",
+        "side": "buy",
+        "units": 1,
+        "price": 129.5,
+        "fee": 0.0,
+        "target_weight": 0.10316913426126507
+      },
+      {
+        "date": "2020-10-30",
+        "side": "buy",
+        "units": 3,
+        "price": 130.0,
+        "fee": 0.0,
+        "target_weight": 0.10595470557731645
+      },
+      {
+        "date": "2020-11-02",
+        "side": "buy",
+        "units": 1,
+        "price": 127.69,
+        "fee": 0.0,
+        "target_weight": 0.10739044371906745
+      },
+      {
+        "date": "2020-11-03",
+        "side": "sell",
+        "units": 1,
+        "price": 126.0,
+        "fee": 0.0,
+        "target_weight": 0.10543783095012922
+      },
+      {
+        "date": "2020-11-04",
+        "side": "buy",
+        "units": 18,
+        "price": 139.0,
+        "fee": 0.0,
+        "target_weight": 0.12889856609002834
+      },
+      {
+        "date": "2020-11-05",
+        "side": "sell",
+        "units": 1,
+        "price": 133.0,
+        "fee": 0.0,
+        "target_weight": 0.12879915059624253
+      },
+      {
+        "date": "2020-11-09",
+        "side": "sell",
+        "units": 1,
+        "price": 132.0,
+        "fee": 0.0,
+        "target_weight": 0.13101082442635145
+      },
+      {
+        "date": "2020-11-10",
+        "side": "sell",
+        "units": 1,
+        "price": 144.7,
+        "fee": 0.0,
+        "target_weight": 0.13232166515270674
+      },
+      {
+        "date": "2020-11-11",
+        "side": "sell",
+        "units": 4,
+        "price": 154.9,
+        "fee": 0.0,
+        "target_weight": 0.12783161467892143
+      },
+      {
+        "date": "2020-11-12",
+        "side": "buy",
+        "units": 2,
+        "price": 144.7,
+        "fee": 0.0,
+        "target_weight": 0.1311252410813745
+      },
+      {
+        "date": "2020-11-13",
+        "side": "buy",
+        "units": 2,
+        "price": 140.0,
+        "fee": 0.0,
+        "target_weight": 0.13424766142136585
+      },
+      {
+        "date": "2020-11-14",
+        "side": "buy",
+        "units": 2,
+        "price": 123.6,
+        "fee": 0.0,
+        "target_weight": 0.1364748414108783
+      },
+      {
+        "date": "2020-11-17",
+        "side": "buy",
+        "units": 1,
+        "price": 154.88,
+        "fee": 0.0,
+        "target_weight": 0.13841419354069312
+      },
+      {
+        "date": "2020-11-23",
+        "side": "buy",
+        "units": 2,
+        "price": 149.0,
+        "fee": 0.0,
+        "target_weight": 0.14265058264718686
+      },
+      {
+        "date": "2020-11-24",
+        "side": "buy",
+        "units": 4,
+        "price": 147.88,
+        "fee": 0.0,
+        "target_weight": 0.1478031951166584
+      },
+      {
+        "date": "2020-11-26",
+        "side": "sell",
+        "units": 1,
+        "price": 144.0,
+        "fee": 0.0,
+        "target_weight": 0.146175516703053
+      },
+      {
+        "date": "2020-11-27",
+        "side": "sell",
+        "units": 2,
+        "price": 150.0,
+        "fee": 0.0,
+        "target_weight": 0.14503487181970923
+      },
+      {
+        "date": "2020-12-01",
+        "side": "buy",
+        "units": 4,
+        "price": 149.7,
+        "fee": 0.0,
+        "target_weight": 0.14984653906446518
+      },
+      {
+        "date": "2020-12-02",
+        "side": "sell",
+        "units": 1,
+        "price": 154.0,
+        "fee": 0.0,
+        "target_weight": 0.15033971605833643
+      },
+      {
+        "date": "2020-12-03",
+        "side": "sell",
+        "units": 8,
+        "price": 141.23,
+        "fee": 0.0,
+        "target_weight": 0.13864098068412345
+      },
+      {
+        "date": "2020-12-08",
+        "side": "sell",
+        "units": 2,
+        "price": 154.0,
+        "fee": 0.0,
+        "target_weight": 0.13867266638079645
+      },
+      {
+        "date": "2020-12-09",
+        "side": "sell",
+        "units": 1,
+        "price": 146.0,
+        "fee": 0.0,
+        "target_weight": 0.13769502447842139
+      },
+      {
+        "date": "2020-12-10",
+        "side": "sell",
+        "units": 2,
+        "price": 154.0,
+        "fee": 0.0,
+        "target_weight": 0.13648168705262062
+      },
+      {
+        "date": "2020-12-11",
+        "side": "sell",
+        "units": 1,
+        "price": 148.0,
+        "fee": 0.0,
+        "target_weight": 0.13467617511755892
+      },
+      {
+        "date": "2020-12-14",
+        "side": "buy",
+        "units": 1,
+        "price": 144.99,
+        "fee": 0.0,
+        "target_weight": 0.13488767838604504
+      },
+      {
+        "date": "2020-12-15",
+        "side": "sell",
+        "units": 2,
+        "price": 146.0,
+        "fee": 0.0,
+        "target_weight": 0.13298906215142084
+      },
+      {
+        "date": "2020-12-17",
+        "side": "sell",
+        "units": 1,
+        "price": 154.8,
+        "fee": 0.0,
+        "target_weight": 0.1335365432190841
+      },
+      {
+        "date": "2020-12-18",
+        "side": "buy",
+        "units": 1,
+        "price": 159.0,
+        "fee": 0.0,
+        "target_weight": 0.1343730861884477
+      },
+      {
+        "date": "2020-12-21",
+        "side": "sell",
+        "units": 2,
+        "price": 146.94,
+        "fee": 0.0,
+        "target_weight": 0.1328054538995919
+      },
+      {
+        "date": "2020-12-24",
+        "side": "buy",
+        "units": 1,
+        "price": 154.7,
+        "fee": 0.0,
+        "target_weight": 0.13211024967502338
+      },
+      {
+        "date": "2020-12-28",
+        "side": "sell",
+        "units": 1,
+        "price": 159.0,
+        "fee": 0.0,
+        "target_weight": 0.1320615807557885
+      },
+      {
+        "date": "2021-01-01",
+        "side": "sell",
+        "units": 1,
+        "price": 159.68,
+        "fee": 0.0,
+        "target_weight": 0.13310346922052116
+      },
+      {
+        "date": "2021-01-04",
+        "side": "buy",
+        "units": 1,
+        "price": 150.59,
+        "fee": 0.0,
+        "target_weight": 0.13468396486247697
+      },
+      {
+        "date": "2021-01-08",
+        "side": "sell",
+        "units": 1,
+        "price": 168.88,
+        "fee": 0.0,
+        "target_weight": 0.1345904786660681
+      },
+      {
+        "date": "2021-01-11",
+        "side": "sell",
+        "units": 2,
+        "price": 158.0,
+        "fee": 0.0,
+        "target_weight": 0.1327420374714465
+      },
+      {
+        "date": "2021-01-12",
+        "side": "sell",
+        "units": 2,
+        "price": 154.44,
+        "fee": 0.0,
+        "target_weight": 0.13026236989796028
+      },
+      {
+        "date": "2021-01-13",
+        "side": "sell",
+        "units": 2,
+        "price": 156.15,
+        "fee": 0.0,
+        "target_weight": 0.1285367782435612
+      },
+      {
+        "date": "2021-01-15",
+        "side": "buy",
+        "units": 1,
+        "price": 155.95,
+        "fee": 0.0,
+        "target_weight": 0.13072600807762177
+      },
+      {
+        "date": "2021-01-19",
+        "side": "sell",
+        "units": 1,
+        "price": 153.9,
+        "fee": 0.0,
+        "target_weight": 0.12690033636147222
+      },
+      {
+        "date": "2021-01-20",
+        "side": "buy",
+        "units": 1,
+        "price": 155.42,
+        "fee": 0.0,
+        "target_weight": 0.12992302129709188
+      },
+      {
+        "date": "2021-01-22",
+        "side": "buy",
+        "units": 1,
+        "price": 156.98,
+        "fee": 0.0,
+        "target_weight": 0.1316542802437696
+      },
+      {
+        "date": "2021-01-25",
+        "side": "buy",
+        "units": 1,
+        "price": 174.88,
+        "fee": 0.0,
+        "target_weight": 0.13103785761974407
+      },
+      {
+        "date": "2021-01-28",
+        "side": "buy",
+        "units": 2,
+        "price": 149.0,
+        "fee": 0.0,
+        "target_weight": 0.13075786504300901
+      },
+      {
+        "date": "2021-02-01",
+        "side": "sell",
+        "units": 1,
+        "price": 150.0,
+        "fee": 0.0,
+        "target_weight": 0.12681977231978006
+      },
+      {
+        "date": "2021-02-02",
+        "side": "sell",
+        "units": 3,
+        "price": 154.33,
+        "fee": 0.0,
+        "target_weight": 0.1278605324266087
+      },
+      {
+        "date": "2021-02-03",
+        "side": "sell",
+        "units": 1,
+        "price": 164.4,
+        "fee": 0.0,
+        "target_weight": 0.128516145635876
+      },
+      {
+        "date": "2021-02-05",
+        "side": "buy",
+        "units": 1,
+        "price": 159.27,
+        "fee": 0.0,
+        "target_weight": 0.13206131499812554
+      },
+      {
+        "date": "2021-02-12",
+        "side": "sell",
+        "units": 1,
+        "price": 162.35,
+        "fee": 0.0,
+        "target_weight": 0.13348605004703265
+      },
+      {
+        "date": "2021-02-16",
+        "side": "sell",
+        "units": 1,
+        "price": 169.88,
+        "fee": 0.0,
+        "target_weight": 0.1325712460453925
+      },
+      {
+        "date": "2021-02-23",
+        "side": "buy",
+        "units": 1,
+        "price": 158.69,
+        "fee": 0.0,
+        "target_weight": 0.12995668187205678
+      },
+      {
+        "date": "2021-02-24",
+        "side": "buy",
+        "units": 2,
+        "price": 157.59,
+        "fee": 0.0,
+        "target_weight": 0.13341280505221503
+      },
+      {
+        "date": "2021-02-25",
+        "side": "sell",
+        "units": 1,
+        "price": 161.46,
+        "fee": 0.0,
+        "target_weight": 0.13253867129078614
+      },
+      {
+        "date": "2021-02-26",
+        "side": "sell",
+        "units": 3,
+        "price": 157.0,
+        "fee": 0.0,
+        "target_weight": 0.13044795717277308
+      },
+      {
+        "date": "2021-03-01",
+        "side": "buy",
+        "units": 3,
+        "price": 161.99,
+        "fee": 0.0,
+        "target_weight": 0.13072547919840424
+      },
+      {
+        "date": "2021-03-02",
+        "side": "sell",
+        "units": 1,
+        "price": 159.41,
+        "fee": 0.0,
+        "target_weight": 0.13037999941025277
+      },
+      {
+        "date": "2021-03-03",
+        "side": "buy",
+        "units": 12,
+        "price": 161.14,
+        "fee": 0.0,
+        "target_weight": 0.14954957169213992
+      },
+      {
+        "date": "2021-03-05",
+        "side": "buy",
+        "units": 1,
+        "price": 160.33,
+        "fee": 0.0,
+        "target_weight": 0.15301082921492248
+      },
+      {
+        "date": "2021-03-12",
+        "side": "buy",
+        "units": 1,
+        "price": 163.99,
+        "fee": 0.0,
+        "target_weight": 0.15425081165219007
+      },
+      {
+        "date": "2021-03-16",
+        "side": "buy",
+        "units": 1,
+        "price": 163.19,
+        "fee": 0.0,
+        "target_weight": 0.15428083403736864
+      },
+      {
+        "date": "2021-03-17",
+        "side": "buy",
+        "units": 1,
+        "price": 183.48,
+        "fee": 0.0,
+        "target_weight": 0.1553849757477276
+      },
+      {
+        "date": "2021-03-18",
+        "side": "sell",
+        "units": 1,
+        "price": 159.49,
+        "fee": 0.0,
+        "target_weight": 0.1526031233813712
+      },
+      {
+        "date": "2021-03-22",
+        "side": "buy",
+        "units": 2,
+        "price": 178.88,
+        "fee": 0.0,
+        "target_weight": 0.15600135101569385
+      },
+      {
+        "date": "2021-03-23",
+        "side": "buy",
+        "units": 2,
+        "price": 178.48,
+        "fee": 0.0,
+        "target_weight": 0.15947524435668298
+      },
+      {
+        "date": "2021-03-24",
+        "side": "buy",
+        "units": 3,
+        "price": 174.88,
+        "fee": 0.0,
+        "target_weight": 0.16383688683877803
+      },
+      {
+        "date": "2021-03-26",
+        "side": "sell",
+        "units": 2,
+        "price": 183.48,
+        "fee": 0.0,
+        "target_weight": 0.15781889349687836
+      },
+      {
+        "date": "2021-03-31",
+        "side": "sell",
+        "units": 2,
+        "price": 177.48,
+        "fee": 0.0,
+        "target_weight": 0.15767120514365984
+      },
+      {
+        "date": "2021-04-05",
+        "side": "buy",
+        "units": 3,
+        "price": 156.01,
+        "fee": 0.0,
+        "target_weight": 0.16260211295437463
+      },
+      {
+        "date": "2021-04-06",
+        "side": "sell",
+        "units": 3,
+        "price": 152.3,
+        "fee": 0.0,
+        "target_weight": 0.1576238398441745
+      },
+      {
+        "date": "2021-04-07",
+        "side": "buy",
+        "units": 3,
+        "price": 159.4,
+        "fee": 0.0,
+        "target_weight": 0.1618839437487206
+      },
+      {
+        "date": "2021-04-08",
+        "side": "sell",
+        "units": 2,
+        "price": 159.8,
+        "fee": 0.0,
+        "target_weight": 0.16078791141851279
+      },
+      {
+        "date": "2021-04-09",
+        "side": "sell",
+        "units": 2,
+        "price": 159.6,
+        "fee": 0.0,
+        "target_weight": 0.15727859210714837
+      },
+      {
+        "date": "2021-04-12",
+        "side": "buy",
+        "units": 2,
+        "price": 179.88,
+        "fee": 0.0,
+        "target_weight": 0.160448379924273
+      },
+      {
+        "date": "2021-04-13",
+        "side": "sell",
+        "units": 3,
+        "price": 174.88,
+        "fee": 0.0,
+        "target_weight": 0.1521322866811809
+      },
+      {
+        "date": "2021-04-15",
+        "side": "buy",
+        "units": 4,
+        "price": 174.88,
+        "fee": 0.0,
+        "target_weight": 0.15813784064688502
+      },
+      {
+        "date": "2021-04-20",
+        "side": "sell",
+        "units": 1,
+        "price": 132.0,
+        "fee": 0.0,
+        "target_weight": 0.15614125242389407
+      },
+      {
+        "date": "2021-04-22",
+        "side": "buy",
+        "units": 1,
+        "price": 169.83,
+        "fee": 0.0,
+        "target_weight": 0.15621824975099444
+      },
+      {
+        "date": "2021-04-26",
+        "side": "buy",
+        "units": 1,
+        "price": 158.4,
+        "fee": 0.0,
+        "target_weight": 0.15878897652131999
+      },
+      {
+        "date": "2021-04-29",
+        "side": "sell",
+        "units": 1,
+        "price": 161.14,
+        "fee": 0.0,
+        "target_weight": 0.1616049419225301
+      },
+      {
+        "date": "2021-04-30",
+        "side": "sell",
+        "units": 1,
+        "price": 157.94,
+        "fee": 0.0,
+        "target_weight": 0.16100305325102396
+      },
+      {
+        "date": "2021-05-03",
+        "side": "buy",
+        "units": 1,
+        "price": 156.49,
+        "fee": 0.0,
+        "target_weight": 0.1600252419005611
+      },
+      {
+        "date": "2021-05-04",
+        "side": "buy",
+        "units": 3,
+        "price": 164.0,
+        "fee": 0.0,
+        "target_weight": 0.16489395931267226
+      },
+      {
+        "date": "2021-05-05",
+        "side": "sell",
+        "units": 14,
+        "price": 158.9,
+        "fee": 0.0,
+        "target_weight": 0.14280001179074595
+      },
+      {
+        "date": "2021-05-06",
+        "side": "buy",
+        "units": 1,
+        "price": 163.5,
+        "fee": 0.0,
+        "target_weight": 0.14475501991665451
+      },
+      {
+        "date": "2021-05-07",
+        "side": "buy",
+        "units": 1,
+        "price": 159.4,
+        "fee": 0.0,
+        "target_weight": 0.14740939814888068
+      },
+      {
+        "date": "2021-05-17",
+        "side": "sell",
+        "units": 3,
+        "price": 155.6,
+        "fee": 0.0,
+        "target_weight": 0.14251369597478142
+      },
+      {
+        "date": "2021-05-18",
+        "side": "buy",
+        "units": 3,
+        "price": 161.9,
+        "fee": 0.0,
+        "target_weight": 0.1491244790456504
+      },
+      {
+        "date": "2021-05-19",
+        "side": "buy",
+        "units": 2,
+        "price": 161.37,
+        "fee": 0.0,
+        "target_weight": 0.1524544733843089
+      },
+      {
+        "date": "2021-05-20",
+        "side": "buy",
+        "units": 1,
+        "price": 169.0,
+        "fee": 0.0,
+        "target_weight": 0.15344603327487474
+      },
+      {
+        "date": "2021-05-24",
+        "side": "buy",
+        "units": 1,
+        "price": 170.0,
+        "fee": 0.0,
+        "target_weight": 0.15677308561278833
+      },
+      {
+        "date": "2021-05-25",
+        "side": "buy",
+        "units": 2,
+        "price": 178.88,
+        "fee": 0.0,
+        "target_weight": 0.15959701400951215
+      },
+      {
+        "date": "2021-05-26",
+        "side": "sell",
+        "units": 1,
+        "price": 170.0,
+        "fee": 0.0,
+        "target_weight": 0.1582915410932718
+      },
+      {
+        "date": "2021-05-27",
+        "side": "sell",
+        "units": 1,
+        "price": 170.0,
+        "fee": 0.0,
+        "target_weight": 0.15831909875637215
+      },
+      {
+        "date": "2021-05-31",
+        "side": "sell",
+        "units": 1,
+        "price": 179.0,
+        "fee": 0.0,
+        "target_weight": 0.15777718317152886
+      },
+      {
+        "date": "2021-06-01",
+        "side": "buy",
+        "units": 1,
+        "price": 179.0,
+        "fee": 0.0,
+        "target_weight": 0.16039793166003016
+      },
+      {
+        "date": "2021-06-02",
+        "side": "buy",
+        "units": 2,
+        "price": 166.75,
+        "fee": 0.0,
+        "target_weight": 0.1635365011267927
+      },
+      {
+        "date": "2021-06-03",
+        "side": "sell",
+        "units": 25,
+        "price": 167.3,
+        "fee": 0.0,
+        "target_weight": 0.12419240808163828
+      },
+      {
+        "date": "2021-06-04",
+        "side": "buy",
+        "units": 8,
+        "price": 174.9,
+        "fee": 0.0,
+        "target_weight": 0.13745470319002998
+      },
+      {
+        "date": "2021-06-07",
+        "side": "buy",
+        "units": 2,
+        "price": 174.4,
+        "fee": 0.0,
+        "target_weight": 0.14018069670982897
+      },
+      {
+        "date": "2021-06-09",
+        "side": "buy",
+        "units": 1,
+        "price": 174.4,
+        "fee": 0.0,
+        "target_weight": 0.14236469117566597
+      },
+      {
+        "date": "2021-06-10",
+        "side": "sell",
+        "units": 1,
+        "price": 174.39,
+        "fee": 0.0,
+        "target_weight": 0.14067161091578861
+      },
+      {
+        "date": "2021-06-11",
+        "side": "buy",
+        "units": 1,
+        "price": 173.9,
+        "fee": 0.0,
+        "target_weight": 0.1434615246543614
+      },
+      {
+        "date": "2021-06-14",
+        "side": "buy",
+        "units": 2,
+        "price": 174.88,
+        "fee": 0.0,
+        "target_weight": 0.14659626466445766
+      },
+      {
+        "date": "2021-06-15",
+        "side": "buy",
+        "units": 1,
+        "price": 173.98,
+        "fee": 0.0,
+        "target_weight": 0.1480397970969886
+      },
+      {
+        "date": "2021-06-16",
+        "side": "sell",
+        "units": 2,
+        "price": 173.94,
+        "fee": 0.0,
+        "target_weight": 0.145802460869235
+      },
+      {
+        "date": "2021-06-17",
+        "side": "sell",
+        "units": 2,
+        "price": 179.0,
+        "fee": 0.0,
+        "target_weight": 0.14236891072117197
+      },
+      {
+        "date": "2021-06-18",
+        "side": "sell",
+        "units": 1,
+        "price": 168.86,
+        "fee": 0.0,
+        "target_weight": 0.14008082685729245
+      },
+      {
+        "date": "2021-06-21",
+        "side": "sell",
+        "units": 2,
+        "price": 168.0,
+        "fee": 0.0,
+        "target_weight": 0.1370354576609393
+      },
+      {
+        "date": "2021-06-22",
+        "side": "buy",
+        "units": 2,
+        "price": 183.48,
+        "fee": 0.0,
+        "target_weight": 0.13991381114741622
+      },
+      {
+        "date": "2021-06-23",
+        "side": "buy",
+        "units": 1,
+        "price": 173.8,
+        "fee": 0.0,
+        "target_weight": 0.14151341264356063
+      },
+      {
+        "date": "2021-06-24",
+        "side": "sell",
+        "units": 2,
+        "price": 184.88,
+        "fee": 0.0,
+        "target_weight": 0.13890455245604452
+      },
+      {
+        "date": "2021-06-28",
+        "side": "sell",
+        "units": 1,
+        "price": 170.4,
+        "fee": 0.0,
+        "target_weight": 0.13790183725669886
+      },
+      {
+        "date": "2021-07-01",
+        "side": "sell",
+        "units": 1,
+        "price": 173.45,
+        "fee": 0.0,
+        "target_weight": 0.13568528505075994
+      },
+      {
+        "date": "2021-07-02",
+        "side": "sell",
+        "units": 1,
+        "price": 171.85,
+        "fee": 0.0,
+        "target_weight": 0.13400286104849704
+      },
+      {
+        "date": "2021-07-05",
+        "side": "sell",
+        "units": 13,
+        "price": 172.4,
+        "fee": 0.0,
+        "target_weight": 0.1130364027433713
+      },
+      {
+        "date": "2021-07-15",
+        "side": "sell",
+        "units": 1,
+        "price": 184.9,
+        "fee": 0.0,
+        "target_weight": 0.11214196120094995
+      },
+      {
+        "date": "2021-07-16",
+        "side": "buy",
+        "units": 1,
+        "price": 173.2,
+        "fee": 0.0,
+        "target_weight": 0.11304483229031946
+      },
+      {
+        "date": "2021-07-23",
+        "side": "sell",
+        "units": 1,
+        "price": 172.78,
+        "fee": 0.0,
+        "target_weight": 0.11198225081505825
+      },
+      {
+        "date": "2021-07-30",
+        "side": "buy",
+        "units": 2,
+        "price": 179.9,
+        "fee": 0.0,
+        "target_weight": 0.11408605260273576
+      },
+      {
+        "date": "2021-08-04",
+        "side": "buy",
+        "units": 6,
+        "price": 174.75,
+        "fee": 0.0,
+        "target_weight": 0.12695618316639712
+      },
+      {
+        "date": "2021-08-05",
+        "side": "sell",
+        "units": 2,
+        "price": 177.4,
+        "fee": 0.0,
+        "target_weight": 0.1244565100587633
+      },
+      {
+        "date": "2021-08-06",
+        "side": "buy",
+        "units": 1,
+        "price": 188.75,
+        "fee": 0.0,
+        "target_weight": 0.12610810253015098
+      },
+      {
+        "date": "2021-08-10",
+        "side": "sell",
+        "units": 1,
+        "price": 175.9,
+        "fee": 0.0,
+        "target_weight": 0.1250906808871479
+      },
+      {
+        "date": "2021-08-11",
+        "side": "sell",
+        "units": 2,
+        "price": 188.95,
+        "fee": 0.0,
+        "target_weight": 0.12192455228315002
+      },
+      {
+        "date": "2021-08-13",
+        "side": "buy",
+        "units": 2,
+        "price": 189.8,
+        "fee": 0.0,
+        "target_weight": 0.12476183433190471
+      },
+      {
+        "date": "2021-08-16",
+        "side": "sell",
+        "units": 1,
+        "price": 179.9,
+        "fee": 0.0,
+        "target_weight": 0.12407524888810328
+      },
+      {
+        "date": "2021-08-17",
+        "side": "sell",
+        "units": 1,
+        "price": 182.44,
+        "fee": 0.0,
+        "target_weight": 0.12350432218700012
+      },
+      {
+        "date": "2021-08-23",
+        "side": "sell",
+        "units": 3,
+        "price": 193.43,
+        "fee": 0.0,
+        "target_weight": 0.11799070665477633
+      },
+      {
+        "date": "2021-08-24",
+        "side": "sell",
+        "units": 1,
+        "price": 188.43,
+        "fee": 0.0,
+        "target_weight": 0.11546765919565387
+      },
+      {
+        "date": "2021-08-25",
+        "side": "sell",
+        "units": 8,
+        "price": 193.95,
+        "fee": 0.0,
+        "target_weight": 0.10297967733143397
+      },
+      {
+        "date": "2021-08-30",
+        "side": "buy",
+        "units": 1,
+        "price": 187.95,
+        "fee": 0.0,
+        "target_weight": 0.10500633094896787
+      },
+      {
+        "date": "2021-08-31",
+        "side": "sell",
+        "units": 1,
+        "price": 193.43,
+        "fee": 0.0,
+        "target_weight": 0.10538408742833595
+      },
+      {
+        "date": "2021-09-03",
+        "side": "sell",
+        "units": 9,
+        "price": 172.31,
+        "fee": 0.0,
+        "target_weight": 0.090852723236216
+      },
+      {
+        "date": "2021-09-14",
+        "side": "buy",
+        "units": 1,
+        "price": 214.83,
+        "fee": 0.0,
+        "target_weight": 0.09220087865033189
+      },
+      {
+        "date": "2021-09-16",
+        "side": "sell",
+        "units": 1,
+        "price": 191.95,
+        "fee": 0.0,
+        "target_weight": 0.092508314031531
+      },
+      {
+        "date": "2021-09-17",
+        "side": "sell",
+        "units": 1,
+        "price": 173.1,
+        "fee": 0.0,
+        "target_weight": 0.09053380695708789
+      },
+      {
+        "date": "2021-09-20",
+        "side": "sell",
+        "units": 1,
+        "price": 187.45,
+        "fee": 0.0,
+        "target_weight": 0.08892131100754701
+      },
+      {
+        "date": "2021-09-21",
+        "side": "sell",
+        "units": 1,
+        "price": 199.65,
+        "fee": 0.0,
+        "target_weight": 0.08563303857002322
+      },
+      {
+        "date": "2021-09-24",
+        "side": "buy",
+        "units": 1,
+        "price": 197.4,
+        "fee": 0.0,
+        "target_weight": 0.08955744527184033
+      },
+      {
+        "date": "2021-09-27",
+        "side": "sell",
+        "units": 1,
+        "price": 204.74,
+        "fee": 0.0,
+        "target_weight": 0.08892546891631097
+      },
+      {
+        "date": "2021-09-30",
+        "side": "buy",
+        "units": 1,
+        "price": 197.44,
+        "fee": 0.0,
+        "target_weight": 0.08902981999664754
+      },
+      {
+        "date": "2021-10-01",
+        "side": "sell",
+        "units": 1,
+        "price": 193.5,
+        "fee": 0.0,
+        "target_weight": 0.08790481220048194
+      },
+      {
+        "date": "2021-10-04",
+        "side": "buy",
+        "units": 1,
+        "price": 187.05,
+        "fee": 0.0,
+        "target_weight": 0.08787355704705076
+      },
+      {
+        "date": "2021-10-05",
+        "side": "sell",
+        "units": 24,
+        "price": 191.65,
+        "fee": 0.0,
+        "target_weight": 0.04630025559657366
+      },
+      {
+        "date": "2021-10-13",
+        "side": "buy",
+        "units": 1,
+        "price": 204.85,
+        "fee": 0.0,
+        "target_weight": 0.047789671537707606
+      },
+      {
+        "date": "2021-10-25",
+        "side": "sell",
+        "units": 1,
+        "price": 198.65,
+        "fee": 0.0,
+        "target_weight": 0.04734268356488708
+      },
+      {
+        "date": "2021-10-27",
+        "side": "sell",
+        "units": 3,
+        "price": 203.39,
+        "fee": 0.0,
+        "target_weight": 0.04233869054061064
+      },
+      {
+        "date": "2021-10-28",
+        "side": "buy",
+        "units": 1,
+        "price": 209.0,
+        "fee": 0.0,
+        "target_weight": 0.042837330287410005
+      },
+      {
+        "date": "2021-10-29",
+        "side": "sell",
+        "units": 2,
+        "price": 209.0,
+        "fee": 0.0,
+        "target_weight": 0.03966459133736453
+      },
+      {
+        "date": "2021-11-01",
+        "side": "buy",
+        "units": 1,
+        "price": 208.88,
+        "fee": 0.0,
+        "target_weight": 0.039923315713728695
+      },
+      {
+        "date": "2021-11-03",
+        "side": "sell",
+        "units": 8,
+        "price": 200.0,
+        "fee": 0.0,
+        "target_weight": 0.025620947469653085
+      },
+      {
+        "date": "2021-11-25",
+        "side": "buy",
+        "units": 1,
+        "price": 188.7,
+        "fee": 0.0,
+        "target_weight": 0.02693796716308587
+      },
+      {
+        "date": "2021-11-29",
+        "side": "sell",
+        "units": 1,
+        "price": 187.66,
+        "fee": 0.0,
+        "target_weight": 0.02557973315604157
+      },
+      {
+        "date": "2021-12-03",
+        "side": "sell",
+        "units": 6,
+        "price": 192.5,
+        "fee": 0.0,
+        "target_weight": 0.015926078444710504
+      },
+      {
+        "date": "2021-12-27",
+        "side": "buy",
+        "units": 1,
+        "price": 187.49,
+        "fee": 0.0,
+        "target_weight": 0.015617916435233583
+      },
+      {
+        "date": "2021-12-30",
+        "side": "sell",
+        "units": 1,
+        "price": 186.72,
+        "fee": 0.0,
+        "target_weight": 0.01579758793557836
+      },
+      {
+        "date": "2022-01-12",
+        "side": "buy",
+        "units": 1,
+        "price": 197.5,
+        "fee": 0.0,
+        "target_weight": 0.01693518995109344
+      },
+      {
+        "date": "2022-01-28",
+        "side": "sell",
+        "units": 1,
+        "price": 187.75,
+        "fee": 0.0,
+        "target_weight": 0.015507456058455138
+      },
+      {
+        "date": "2022-02-03",
+        "side": "buy",
+        "units": 1,
+        "price": 195.0,
+        "fee": 0.0,
+        "target_weight": 0.016352028705272102
+      },
+      {
+        "date": "2022-02-04",
+        "side": "sell",
+        "units": 1,
+        "price": 193.0,
+        "fee": 0.0,
+        "target_weight": 0.016103376438789365
+      },
+      {
+        "date": "2022-02-07",
+        "side": "buy",
+        "units": 1,
+        "price": 193.0,
+        "fee": 0.0,
+        "target_weight": 0.016152664784700906
+      },
+      {
+        "date": "2022-02-09",
+        "side": "sell",
+        "units": 1,
+        "price": 199.85,
+        "fee": 0.0,
+        "target_weight": 0.015779035477656928
+      },
+      {
+        "date": "2022-02-10",
+        "side": "buy",
+        "units": 1,
+        "price": 191.5,
+        "fee": 0.0,
+        "target_weight": 0.016386378044687185
+      },
+      {
+        "date": "2022-02-15",
+        "side": "sell",
+        "units": 1,
+        "price": 185.0,
+        "fee": 0.0,
+        "target_weight": 0.015307749603365575
+      },
+      {
+        "date": "2022-02-16",
+        "side": "buy",
+        "units": 1,
+        "price": 190.0,
+        "fee": 0.0,
+        "target_weight": 0.016034635820909977
+      },
+      {
+        "date": "2022-02-22",
+        "side": "sell",
+        "units": 1,
+        "price": 186.0,
+        "fee": 0.0,
+        "target_weight": 0.01550021188896347
+      },
+      {
+        "date": "2022-03-04",
+        "side": "sell",
+        "units": 8,
+        "price": 178.48,
+        "fee": 0.0,
+        "target_weight": 0.0
+      }
+    ],
+    "open_units": 0,
+    "cash": 105938.03999999998,
+    "audit": {
+      "fills": 228,
+      "final": 105938.04
+    }
+  }
+}

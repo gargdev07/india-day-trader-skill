@@ -5,12 +5,10 @@
 **Today:** research and paper trading only. No order reaches a broker or an exchange, no client money is handled, and no advice is
 given to anyone. The system is for its owner's own use.
 
-**Before any live trading (none is planned or enabled), verify against SEBI's and NSE's current texts:**
-- SEBI's framework for retail algorithmic trading, published in 2025 and phased in by the exchanges. It covers orders through a broker's
-  API, broker-registered algorithms with exchange identifiers, an order-rate threshold above which registration is needed, and
-  static-IP and API-key controls. Check which parts apply to one person running their own strategy through Zerodha's Kite Connect,
-  and the current implementation dates.
-- Zerodha's own terms for Kite Connect (paid plan) and any algo registration it requires.
+**Release checks reviewed on 8 December 2026**
+
+- SEBI's retail-algo framework and exchange implementation standards apply to stock brokers from 1 April 2026. The chosen broker must confirm account onboarding, API permissions, order tagging and any exchange registration required for the strategy. [SEBI implementation circular](https://www.sebi.gov.in/legal/circulars/sep-2025/extension-of-timeline-for-implementation-of-sebi-circular-dated-february-04-2025-on-safer-participation-of-retail-investors-in-algorithmic-trading-_96979.html) · [NSE implementation standards](https://nsearchives.nseindia.com/content/circulars/INVG67858.pdf)
+- Kotak Neo requires order requests and session creation from the whitelisted static IP. Zerodha requires a static IP for API order placement as well. The project has no verified ordering route or account-level reconciliation evidence. [Kotak Neo static IP requirements](https://www.kotakneo.com/platform/kotak-neo-trade-api/static-ip-details/) · [Zerodha static IP requirements](https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip)
 - STT, stamp duty and the exchange fees in `config/costs/nse_statutory.json`, shared by the Zerodha and Kotak Neo
   schedules (several are graded `secondary`). Kotak Neo's brokerage by channel (API / app) and DP charge are in
   `config/costs/kotak_neo.json`, secondary until a real contract note reconciles (`python -m india_quant.research.cost_check note FILE`).

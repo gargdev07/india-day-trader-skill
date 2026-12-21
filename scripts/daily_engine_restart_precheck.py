@@ -29,7 +29,7 @@ TASK = "INDIA QUANT daily forward run"
 
 
 def backup(src, dst):
-    a = sqlite3.connect("file:%s?mode=ro" % src.as_posix(), uri=True, timeout=30)
+    a = sqlite3.connect(src.resolve().as_uri() + "?mode=ro", uri=True, timeout=30)
     b = sqlite3.connect(str(dst))
     try:
         a.backup(b)
@@ -87,7 +87,7 @@ def main():
         led.close()
     live_n = {}
     for rel in sums:
-        con = sqlite3.connect("file:%s?mode=ro" % (HOME / rel).as_posix(), uri=True)
+        con = sqlite3.connect((HOME / rel).resolve().as_uri() + "?mode=ro", uri=True)
         live_n[rel] = con.execute("select count(*) from events").fetchone()[0]
         con.close()
     check("3 backups complete, chains intact", all(not c["problems"] and c["events"] == live_n[r] for r, c in chains.items()),

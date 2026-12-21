@@ -227,7 +227,7 @@ class ForwardRuntime:
                  len(report["signals"]), len(report["orders"]), len(report["fills"]), problems or "clean")
         return report
 
-    def run_pending(self, through=None):
+    def run_pending(self, through=None, on_report=None):
         """Every pending session in order. A session that raises is recorded (engine_session_failed), not marked done, and
         retried on the next poll; after forward.max_session_failures it is held back (health degraded) until an operator
         looks. A later session never runs before an earlier one."""
@@ -248,7 +248,8 @@ class ForwardRuntime:
                 log.exception("forward session %s failed", d)
                 notes.append("session %s failed: %s" % (d, err))
                 break
-            if out[-1].get("skipped"):
+            keep_running = on_report(out[-1]) if on_report is not None else True
+            if out[-1].get("skipped") or keep_running is False:
                 break
         return out, notes
 

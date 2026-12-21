@@ -3,12 +3,42 @@
 `india_quant/data/`: NSE end-of-day data, downloaded once, kept exactly as
 received, validated, and turned into research datasets.
 
+## When to fetch data
+
+The existing research store already contains the multi-year NSE history. Do
+not repeat the original date-range ingest as part of starting a paper session.
+The ingest command skips dates already present in its raw store and fetches
+only missing dates inside the range you request. The nightly daily pipeline
+processes the most recently published session and refreshes derived datasets.
+
+For a live intraday paper session, Kotak provides current quotes through its
+stream. Start `python -m india_quant.intraday live --top 50 --data-root
+../qdata`. The saved NSE data is read locally to choose and classify
+instruments. Kotak's current scrip master is fetched to map those symbols to
+stream tokens. Quotes then arrive from the live feed and the engine simulates
+orders. This path does not ingest historical bhavcopies. It records today's
+quotes for replay and audit.
+
+Historical NSE files are used for backtests, forward validation, corporate
+action adjustments and checking the local universe. They are not a substitute
+for the live quote feed. Use the separate `kotak record` command when you
+intend to record market data without starting the paper runtime.
+
 ```
 python -m india_quant.data ingest  --root ../qdata --start 2021-11-01 --end 2026-10-30
 python -m india_quant.data build   --root ../qdata --start 2021-11-01 --end 2026-10-30
 python -m india_quant.data process --root ../qdata
 python -m india_quant.data report  --root ../qdata --start 2021-11-01 --end 2026-10-30
 ```
+
+When the archive host is unavailable to the fetcher, download the official UDiFF ZIP through NSE's reports page and import it using its original filename.
+
+```powershell
+python -m india_quant.data import-udiff --root ../qdata --files PATH_TO_BHAVCOPY.zip
+python -m india_quant.live daily --root ../qdata --refresh-from-cache
+```
+
+Import checks the NSE filename against the trading date inside the CSV, preserves the original ZIP and builds its daily Parquet. The offline daily run checks both report segments against the exchange calendar, refreshes the derived datasets and advances the watermark. It requires stored reference answers for unresolved split candidates.
 
 The data folder (default `data/`, git-ignored) can live anywhere; keep it
 outside the repository. Requires `pyarrow` for the validated and processed
@@ -144,4 +174,15 @@ skipped and retried next run instead of stopping the whole download (a DNS
 failure stopped the first attempt at 2026-01-09); today and future dates are
 never requested; a "not published" answer within 3 days of its date is
 re-checked; quality-rule changes are part of the validated cache key.
+
+# Incremental refresh failure handling
+
+The daily run fetches only unsettled NSE sessions. A DNS failure stops the
+current ingestion run immediately, and a failed fetch skips processing. The
+next run retries the missing data. A missing exchange calendar cannot be
+resolved by treating absent reports as a holiday.
+
+Run `python -m india_quant.live daily --root ../qdata` after NSE publishes
+the required reports. Use `--no-fetch` for an existing processed-data check.
+Neither command enables live trading.
 

@@ -171,6 +171,8 @@ def main():
            "availability_lag_days": G.AVAILABLE_LAG_DAYS, "protocol_sha256": psha, "strategies": {}}
     ds = None
     keys = [k for k in strategies() if not a.only or k.split("@")[0] in a.only.split(",")]
+    if not keys:
+        ap.error("no matching strategies")
     variants = [("A_baseline", None), ("B_material_news", MATERIAL)] + [("C_" + g, (g,)) for g in GROUPS]
     for key in keys:
         sid, v = key.split("@")
@@ -190,8 +192,13 @@ def main():
             print("%s %s: trades %s, expectancy %s, refused %d" % (key, name, m.get("trades"), m.get("expectancy_r"),
                                                                    refused), flush=True)
         out["strategies"][key] = row
-        Path(a.out).mkdir(parents=True, exist_ok=True)
-        (Path(a.out) / "news_aware_results.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
+    directory = Path(a.out)
+    directory.mkdir(parents=True, exist_ok=True)
+    suffix = "_only_" + hashlib.sha256(",".join(keys).encode()).hexdigest()[:12] if a.only else ""
+    destination = directory / ("news_aware_results" + suffix + ".json")
+    temporary = destination.with_suffix(".tmp")
+    temporary.write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
+    temporary.replace(destination)
     return 0
 
 

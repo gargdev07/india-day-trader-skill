@@ -191,6 +191,13 @@ def state(day=None, h=None):
                  warmup_bars=e["warmup_bars"], gate=e["gate"], entry=e["entry"], exit=e["exit"], stop=e["stop"])
     ops_events = _tail_jsonl(h["ops"] / "events.jsonl", 200)
     daily = _json(h["daily"] / "engine_status.json") or {}
+    session = cal.session(day)
+    schedule = None
+    if session and session.open and session.close:
+        auction = cal.cash_auction_start(session)
+        schedule = {"open": session.open.isoformat(), "close": session.close.isoformat(),
+                    "auction_start": auction.isoformat() if auction else None,
+                    "final_close": cal.cash_final_close(session).isoformat()}
     return {
         "now": now.isoformat(), "today": str(today), "day": str(day), "mode": "PAPER ONLY (simulated orders; no broker order endpoint exists)",
         "assessment": a if day == today else None,
@@ -205,7 +212,7 @@ def state(day=None, h=None):
         "audit": audit, "performance": performance(h), "events": ops_events[::-1],
         "history_download": download_progress(h),
         "session_report": _json(h["ops"] / "reports" / ("session-%s.json" % day)) is not None,
-        "session": (lambda ss: {"open": ss.open.isoformat(), "close": ss.close.isoformat()} if ss else None)(cal.session(day)),
+        "session": schedule,
         "server": {"pid": os.getpid(), "started": STARTED},
     }
 
@@ -237,7 +244,7 @@ def control(cmd, reason, h=None):
     return out
 
 
-def start_session(h=None, spawn=None, now=None):
+def start_session(h=None, spawn=None, now=None, reason=None):
     """Start the supervisor unless one runs, the day has no session or it is over. Starting is NOT readiness: the reply
     says only that the process was launched; READY comes from the supervisor's measured checks."""
     h = h or homes()
@@ -246,14 +253,18 @@ def start_session(h=None, spawn=None, now=None):
     lock = _json(h["ops"] / "supervisor.lock") or {}
     if SV._alive(lock.get("pid")):
         return {"started": False, "message": "the supervisor is already running (pid %s)" % lock.get("pid")}
-    if cal.session(now.date()) is None:
+    session = cal.session(now.date())
+    if session is None:
         return {"started": False, "message": "NSE has no session on %s" % now.date()}
-    if now.time() >= _dt.time(15, 40):
-        return {"started": False, "message": "it is past 15:40: today's session is over"}
+    if session.open is None or session.close is None:
+        return {"started": False, "message": "No verified NSE session hours for %s" % now.date()}
+    cutoff = cal.recorder_cutoff(now.date())
+    if now.time() >= _dt.time.fromisoformat(cutoff):
+        return {"started": False, "message": "The session is over. The recorder cutoff was %s IST." % cutoff}
     flags = subprocess.CREATE_NEW_CONSOLE if os.name == "nt" else 0
     (spawn or subprocess.Popen)([sys.executable, "-m", "india_quant.ops", "session"], cwd=str(REPO), creationflags=flags)
     with open(h["ops"] / "events.jsonl", "a", encoding="utf-8") as fh:
-        fh.write(json.dumps({"at": now.isoformat(), "level": "info", "what": "dashboard START SESSION: supervisor launched"}) + "\n")
+        fh.write(json.dumps({"at": now.isoformat(), "level": "info", "what": "dashboard START SESSION: supervisor launched", "reason": (reason or "direct operator launch")[:200]}) + "\n")
     return {"started": True, "ready": False, "message": "supervisor started in its own window. A second window asks for the Kotak login: "
                                         "type the credentials THERE (never in the browser). This is not readiness: the Engine cell turns READY only "
                                         "when the feed, both books and the news service are measured healthy."}
@@ -315,6 +326,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, _cached(("strategy", day, key), lambda: A.strategy(key, day or today), 5.0))
                 if name == "history":
                     return self._send(200, _cached(("history",), A.history, 15.0))
+                if name == "release":
+                    from . import release_view
+                    return self._send(200, _cached(("release",), release_view.build, 60.0))
                 if name == "research":
                     return self._send(200, _cached(("research",), A.research, 30.0))
                 if name == "settings":
@@ -341,7 +355,18 @@ class Handler(BaseHTTPRequestHandler):
             body = {}
         u = urlparse(self.path)
         if u.path == "/api/start":
-            return self._send(200, json.dumps(start_session()))
+            if not isinstance(body, dict) or body.get("confirm") is not True or not isinstance(body.get("reason"), str) or not body["reason"].strip():
+                return self._send(400, json.dumps({"error": "Explicit paper-session confirmation and reason required"}))
+            return self._send(200, json.dumps(start_session(reason=body["reason"].strip())))
+        if u.path in ("/api/monthly-pause", "/api/monthly-resume"):
+            from ..live import target_control
+            try:
+                record = target_control.set_pause(homes()["data"], u.path.endswith("pause"), body.get("reason"))
+                with _CACHE_LOCK:
+                    _CACHE.clear()
+                return self._send(200, json.dumps(record))
+            except (ValueError, OSError) as exc:
+                return self._send(400, json.dumps({"error":str(exc)}))
         if u.path in ("/api/kill", "/api/resume"):
             return self._send(200, json.dumps(control(u.path.rsplit("/", 1)[1], body.get("reason"))))
         return self._send(404, '{"error": "not found"}')

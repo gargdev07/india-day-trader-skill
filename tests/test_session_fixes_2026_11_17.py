@@ -172,6 +172,19 @@ class ClosingAuction(unittest.TestCase):
         hh, mm = map(int, cfg["squareoff"].split(":"))
         self.assertLess(dt.time(hh, mm), SV.CONTINUOUS_END)
 
+    def test_december_seventh_auction_confirms_through_1545(self):
+        from india_quant import calendar as cal
+        day = dt.date(2026, 12, 7)
+        sess = cal.session(day)
+        at = lambda m: dt.datetime.combine(day, dt.time(15, m), cal.ist())
+        self.assertEqual(SV.phase(at(29), sess), "market_hours")
+        self.assertEqual(SV.phase(at(30), sess), "closing_auction")
+        self.assertEqual(SV.phase(at(44), sess), "closing_auction")
+        self.assertEqual(SV.phase(at(45), sess), "after_close")
+        self.assertEqual(cal.cash_final_close(sess), at(45))
+        self.assertEqual(cal.recorder_cutoff(day), "15:50")
+        self.assertEqual(cal.recorder_cutoff(day, derivatives_only=True), "15:45")
+
     def test_intraday_orb_carries_an_intraday_time_exit(self):
         from india_quant.intraday import strategies as ST
         start = dt.datetime(2026, 11, 17, 9, 35)

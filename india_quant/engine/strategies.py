@@ -154,7 +154,6 @@ def load(cfg, status_fn=None, histories=None, disabled=None):
     """-> {strategy id: strategy}. Test strategies only when the configuration allows them; registry strategies only with
     an allowed status (so a rejected strategy can never trade here)."""
     out = {}
-    status_fn = status_fn or registry.status
     for s in cfg["strategies"]:
         if not s.get("enabled", True):
             continue
@@ -165,8 +164,7 @@ def load(cfg, status_fn=None, histories=None, disabled=None):
             out[s["id"]] = ThresholdTestStrategy(s)
     from . import activation
     table = activation.evaluate(cfg, disabled, status_fn)
-    for key in registry.keys():
-        impl = registry.REGISTRY[key]()
+    for impl in registry.latest():
         d = impl.definition
         if not table.get(d.id, {}).get("active"):            # the activation gate: approved AND paper-enabled AND tradable
             continue
@@ -176,7 +174,7 @@ def load(cfg, status_fn=None, histories=None, disabled=None):
 
 def status_of(strategies, registry_status=None):
     """The broker's strategy_status function: the engine's test strategies report ENGINE_TEST, everything else its registry status."""
-    registry_status = registry_status or registry.status
+    registry_status = registry_status or registry.execution_status
 
     def fn(sid):
         s = strategies.get(sid)

@@ -46,6 +46,27 @@ class Ledger(unittest.TestCase):
         self.assertAlmostEqual(sim["costs"], round(exp, 2), places=2)
 
 
+    def test_data_end_is_a_mark_without_a_sale(self):
+        t = dict(trade(0, "AAA", 0, 2, 100.0, 90.0, 110.0), exit_why="data ended")
+        sim = P.simulate([t], {"AAA": (D[:3], [100.0, 105.0, 110.0])}, D, OPEN)
+        self.assertEqual(sim["open_at_end"], 1)
+        self.assertEqual(sim["fills"], [])
+        buy_cost = C.order_costs("cash_delivery", D[0], "buy", 10000.0).total
+        self.assertAlmostEqual(sim["equity"][-1][1], 101000.0 - buy_cost)
+        self.assertAlmostEqual(sim["cash_end"], 90000.0 - buy_cost)
+
+
+    def test_explicit_window_keeps_idle_sessions(self):
+        window = D[0], D[-1]
+        t = trade(0, "AAA", 2, 5, 100.0, 90.0, 110.0)
+        sim = P.simulate([t], flat("AAA", 100.0), D, OPEN, window=window)
+        self.assertEqual([row[0] for row in sim["equity"]], D)
+        self.assertEqual(sim["equity"][0], (D[0], 100000.0, 0))
+        self.assertEqual(sim["equity"][-1][1], sim["equity"][5][1])
+        cash = P.simulate([], {}, D, OPEN, window=window)
+        self.assertEqual(cash["equity"], [(d, 100000.0, 0) for d in D])
+
+
 class Limits(unittest.TestCase):
     def test_position_count(self):
         lim = dict(OPEN, max_positions=1)
@@ -109,6 +130,27 @@ class NoLookAhead(unittest.TestCase):
         sa, sb = P.simulate(trades, a, D, OPEN), P.simulate(trades, b, D, OPEN)
         self.assertEqual([f["shares"] for f in sa["fills"]], [f["shares"] for f in sb["fills"]])
         self.assertEqual([v for _, v, _ in sa["equity"][:4]], [v for _, v, _ in sb["equity"][:4]])
+
+
+    def test_same_session_close_cannot_change_morning_entry(self):
+        limits = dict(OPEN, max_gross_exposure_pct=15.0)
+        trades = [trade(0, "AAA", 0, 3, 100, 90, 100), trade(1, "BBB", 1, 3, 100, 90, 100)]
+        a = {**flat("AAA", 100), **flat("BBB", 100)}
+        b = {**a, "AAA": (list(D), [100, 900] + [100] * (len(D) - 2))}
+        first = P.simulate(trades, a, D, limits)
+        second = P.simulate(trades, b, D, limits)
+        self.assertEqual(first["fills"], second["fills"])
+        self.assertEqual(first["refused"], second["refused"])
+        self.assertEqual([f["shares"] for f in second["fills"]], [100, 49])
+        self.assertNotEqual(first["equity"][1], second["equity"][1])
+
+    def test_weighted_positions_honor_value_and_quantity_limits(self):
+        limits = dict(P.live_limits(strategy="momentum_12_1"), max_order_value=6000)
+        order = {"entry": 100, "stop": None, "weight": 0.5}
+        self.assertEqual(P._engine_size(order, 10, limits, 70000, 70000, 0, 0),
+                         (60, "largest order", None))
+        self.assertEqual(P._engine_size(order, 10, dict(limits, max_order_qty=40), 70000, 70000, 0, 0),
+                         (40, "quantity", None))
 
 
 class Inputs(unittest.TestCase):

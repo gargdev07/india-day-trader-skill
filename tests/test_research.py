@@ -277,11 +277,27 @@ class TestStageGuards(unittest.TestCase):
             R.holdout("trend_pullback", self.tmp, exp_path=self.exp, status_path=self.status, git=("abc", True))
         self.assertEqual(X.read(self.exp), [])
 
+    def _record_validation(self, engine_version):
+        s = registry.get("trend_pullback")
+        _, psha = R.load_protocol()
+        X.append("validation", s.definition.key(), {
+            "verdict": "PASS", "engine_version": engine_version, "protocol_sha256": psha,
+            "fingerprint": s.definition.fingerprint(),
+        }, path=self.exp, git=("abc", False))
+
+    def test_holdout_rejects_superseded_validation(self):
+        self._status("RESEARCH", "BACKTESTED", "VALIDATION")
+        self._record_validation(R.sim.ENGINE_VERSION - 1)
+        with self.assertRaisesRegex(R.ResearchError, "current engine"):
+            R.holdout("trend_pullback", self.tmp, exp_path=self.exp, status_path=self.status, git=("abc", False))
+        self.assertEqual([r["kind"] for r in X.read(self.exp)], ["validation"])
+
     def test_holdout_is_opened_once_even_if_the_run_fails(self):
         self._status("RESEARCH", "BACKTESTED", "VALIDATION")
+        self._record_validation(R.sim.ENGINE_VERSION)
         with self.assertRaises(Exception):                # no data in the temp root: the run itself fails
             R.holdout("trend_pullback", self.tmp, exp_path=self.exp, status_path=self.status, git=("abc", False))
-        self.assertEqual([r["kind"] for r in X.read(self.exp)], ["holdout_opened"])
+        self.assertEqual([r["kind"] for r in X.read(self.exp)], ["validation", "holdout_opened"])
         with self.assertRaises(R.ResearchError) as e:
             R.holdout("trend_pullback", self.tmp, exp_path=self.exp, status_path=self.status, git=("abc", False))
         self.assertIn("already used its holdout", str(e.exception))

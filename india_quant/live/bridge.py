@@ -4,11 +4,10 @@ Only a strategy whose status is PAPER_APPROVED or PAPER_ACTIVE trades here: the 
 Long cash strategies only (the daily per-stock and monthly cross-sectional kinds). For each new session d, with that
 session's bar now known:
 
-  09:10  sell orders for positions due out at the open (time, rebalance or exit signal decided last evening); market buys
-         for last evening's signals; every protective STOP re-armed (orders are DAY orders)
-  09:20  the open as a quote; a filled entry gets its STOP at the fill price minus the strategy's stop distance
-  11:00  the session low as a quote, then 13:00 the high (the conservative order for a long book: a stop is tested first)
-  15:05  sells for positions due out at the close (a timed exit), then 15:10 the close as a quote; 15:45 close of day
+  At the open the opening print sets the reference for orders planned on prior bars. A modelled follow-up
+  observation tests fills. Session volume is estimated from completed sessions.
+  At 11:00 and 13:00 the daily low and high form a synthetic path for stop and target sensitivity.
+  At the close the official closing price marks equity. Any timed or unfilled exit is queued for the next open.
 
 then decides, from the bars up to d, the next session's exits and entries. Plans live in a JSON file beside the ledger.
 Fills, costs, risk checks and the ledger are all the paper broker's: this module only decides and replays.
@@ -20,6 +19,7 @@ from pathlib import Path
 
 from .. import calendar as cal
 from .. import liquidity as L
+from ..data.atomic import publish_text
 from ..paper.broker import WORKING
 from ..paper.models import Instrument, OrderRequest, Quote
 from ..risk import engine as RE
@@ -64,7 +64,7 @@ class Bridge:
             "positions": {}, "entries": [], "exits_open": [], "exits_close": [], "last_session": None, "log": []}
 
     def save(self):
-        self.path.write_text(json.dumps(self.plans, indent=1, sort_keys=True, default=str), encoding="utf-8")
+        publish_text(self.path, json.dumps(self.plans, indent=1, sort_keys=True, default=str))
 
     def _instrument(self, sym, ds):
         return Instrument(sym, "cash", sector=(ds.context.get("industry") or {}).get(sym) or "UNKNOWN")
@@ -78,25 +78,34 @@ class Bridge:
             self._log(now.date(), "rejected", order=coid, reasons=res.reasons)
         return res
 
-    def _quotes(self, bars, d, h, m, s, field, share):
-        now = _dt.datetime(d.year, d.month, d.day, h, m, s, tzinfo=cal.ist())
+    def _quotes(self, bars, volumes, now, field, share):
         for sym, b in bars.items():
-            self.b.on_quote(Quote(sym, now, round(b[field], 2), volume=int(b["v"] * share)), now)
+            self.b.on_quote(Quote(sym, now, round(b[field], 2), volume=int(volumes[sym] * share)), now)
         return now          # orders placed now go live after the broker's 500 ms latency, so the next quote (1 s later) tests them
 
     def session(self, ds, d):
-        """Replay session d for every symbol with a bar on d, then plan the next session. Every order goes in just after a
-        quote (the risk engine needs fresh data) and the same price is quoted again, so a market order fills at that price."""
-        bars = {s: bl[[b["d"] for b in bl].index(d)] for s, bl in ds.bars.items() if any(b["d"] == d for b in bl)}
+        """Replay a regular NSE session from daily bars, then plan the next session."""
+        session = cal.session(d)
+        if session is None or session.special:
+            return
+        bars, volumes = {}, {}
+        lookback = L.policy()["lookback_sessions"]
+        for sym, full in ds.bars.items():
+            history = _upto(full, d)
+            if history and history[-1]["d"] == d:
+                bars[sym] = history[-1]
+                volumes[sym] = L.trailing(history, len(history) - 2, lookback)[0]
         P = self.plans
         pos = P["positions"]
-        now = self._quotes(bars, d, 9, 20, 0, "o", 0.05)
-        for sym in list(P["exits_open"]):
+        pending_exits = list(P["exits_open"])
+        deferred = list(P["exits_close"])  # legacy plans may still contain a planned closing fill
+        now = self._quotes(bars, volumes, session.open, "o", 0.05)
+        for sym in pending_exits:
             if sym in pos and sym in bars and self._held(sym):
                 self._cancel_sells(sym, now)
                 self._submit("%s-%s-XO" % (d, sym), ds, sym, "SELL", self._held(sym), now, strategy=pos[sym]["strategy"], reason="planned exit at the open")
         for sym, p in pos.items():
-            if sym in bars and sym not in P["exits_open"] and self._held(sym):
+            if sym in bars and sym not in pending_exits and self._held(sym):
                 self._arm(ds, d, sym, p, now, "")
         entries = []
         for e in P["entries"]:
@@ -110,9 +119,10 @@ class Bridge:
                     res = self._submit(coid, ds, e["symbol"], "BUY", qty, now, stop_loss=round(est_stop, 2), strategy=e["strategy"], reason=e["reason"])
                     if res.status != "REJECTED":
                         entries.append((coid, e))
-        now = self._quotes(bars, d, 9, 20, 1, "o", 0.10)
+        now = self._quotes(bars, volumes, session.open + _dt.timedelta(seconds=1), "o", 0.10)
         for coid, e in entries:
             o = self.b.state.orders.get(coid)
+            self.b.cancel(coid, now, "opening entry window ended")
             if o and o["filled"]:
                 o0 = bars[e["symbol"]]["o"]
                 stop = _tick_down(o0 - e["stop_distance"], o0)
@@ -120,32 +130,34 @@ class Bridge:
                                         "stop": stop, "target": round(o0 + e["target_r"] * (o0 - stop), 2) if e.get("target_r") else None,
                                         "max_bars": e.get("max_bars"), "bars_held": 0, "hard_exit": e.get("hard_exit")}
                 self._arm(ds, d, e["symbol"], p, now, "0")
-        self._quotes(bars, d, 9, 20, 2, "o", 0.12)
-        self._cancel_orphans(d, _at(d, 9, 21))
-        now = self._quotes(bars, d, 11, 0, 0, "l", 0.4)
+        now = self._quotes(bars, volumes, session.open + _dt.timedelta(seconds=2), "o", 0.12)
+        for sym in pending_exits:
+            if sym in pos and sym in bars and self._held(sym):
+                self.b.cancel("%s-%s-XO" % (d, sym), now, "opening exit window ended")
+                self._arm(ds, d, sym, dict(pos[sym], qty=self._held(sym)), now, "X")
+        self._cancel_orphans(d, now)
+        now = self._quotes(bars, volumes, _at(d, 11, 0), "l", 0.4)
         self._cancel_orphans(d, now)
         with_target = [sym for sym, p in pos.items() if sym in bars and p.get("target") and self._held(sym)]
         for sym in with_target:                     # the stop was tested at the low; now the target, at the high
             self._cancel_sells(sym, now)
             self._submit("%s-%s-TGT" % (d, sym), ds, sym, "SELL", self._held(sym), now, order_type="LIMIT", price=pos[sym]["target"],
                          strategy=pos[sym]["strategy"], reason="target")
-        self._quotes(bars, d, 11, 0, 1, "l", 0.41)
-        now = self._quotes(bars, d, 13, 0, 0, "h", 0.7)
-        self._quotes(bars, d, 13, 0, 1, "h", 0.71)
-        now = _dt.datetime(d.year, d.month, d.day, 13, 0, 1, tzinfo=cal.ist())
+        self._quotes(bars, volumes, now + _dt.timedelta(seconds=1), "l", 0.41)
+        now = self._quotes(bars, volumes, _at(d, 13, 0), "h", 0.7)
+        now = self._quotes(bars, volumes, now + _dt.timedelta(seconds=1), "h", 0.71)
         self._cancel_orphans(d, now)
         for sym in with_target:
             if self._held(sym):
                 self._cancel_sells(sym, now)
                 self._arm(ds, d, sym, dict(pos[sym], qty=self._held(sym), target=None), now, "2")
-        now = self._quotes(bars, d, 15, 10, 0, "c", 0.95)
-        for sym in list(P["exits_close"]):
-            if sym in pos and sym in bars and self._held(sym):
-                self._cancel_sells(sym, now)
-                self._submit("%s-%s-XC" % (d, sym), ds, sym, "SELL", self._held(sym), now, strategy=pos[sym]["strategy"], reason="timed exit at the close")
-        self._quotes(bars, d, 15, 10, 1, "c", 1.0)
-        self._cancel_orphans(d, _at(d, 15, 11))
-        self.b.close_day(_at(d, 15, 45))
+        marks_complete = True
+        final_close = cal.cash_final_close(session)
+        for sym in self.b.state.open_positions():
+            bar = bars.get(sym)
+            marked = bar is not None and self.b.restore_quote(Quote(sym, final_close, round(bar["c"], 2)))
+            marks_complete = marks_complete and marked
+        self.b.close_day(final_close, marks_complete=marks_complete)
         for sym in list(pos):                       # whatever the broker no longer holds is closed
             if not self._held(sym):
                 self._log(d, "closed", symbol=sym, strategy=pos[sym]["strategy"])
@@ -154,6 +166,7 @@ class Bridge:
                 pos[sym]["qty"] = self._held(sym)
                 pos[sym]["bars_held"] += 1
         self._plan_next(ds, d)
+        P["exits_open"] = list(dict.fromkeys(P["exits_open"] + [sym for sym in pending_exits + deferred if self._held(sym)]))
         P["last_session"] = str(d)
         self.save()
 
@@ -195,8 +208,8 @@ class Bridge:
             plan = s.exit_plan(i, bl, s.prepare(bl, ds.context), ds.context)
             if plan.exit_fn is not None and plan.exit_fn(i):
                 P["exits_open"].append(sym)
-            elif p.get("max_bars") and p["bars_held"] + 1 >= p["max_bars"]:
-                P["exits_close"].append(sym)
+            elif p.get("max_bars") and p["bars_held"] >= p["max_bars"]:
+                P["exits_open"].append(sym)
         for sid, s in self.strategies.items():
             if self.status_fn(sid) not in APPROVED:
                 continue

@@ -48,6 +48,20 @@ class TrialCount(unittest.TestCase):
     def test_committed_files_are_current(self):
         self.assertEqual(self.m.main(["--check"]), 0)
 
+    def test_partial_news_reruns_preserve_historical_trial_count(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            batch = root / "batch3"
+            batch.mkdir()
+            for name, strategies in (
+                ("news_aware_results_legacy_git_head.json", {"a@1": {"B_material_news": {}, "C_earnings": {}}}),
+                ("news_aware_results_only_test.json", {"a@1": {"B_material_news": {}}, "b@1": {"C_deals": {}}}),
+            ):
+                (batch / name).write_text(json.dumps({"strategies": strategies}), encoding="utf-8")
+            news = self.m.off_chain(root)[0]
+            self.assertEqual(news["trials"], 3)
+
 
 if __name__ == "__main__":
     unittest.main()

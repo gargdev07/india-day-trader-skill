@@ -33,10 +33,19 @@ FIELDS = (("access_token", "access token (the Neo app's Trade API page)"),
           ("totp_secret", "TOTP SECRET KEY (the base32 key shown when you set up the authenticator; not a 6-digit code)"))
 CRED_TYPE_GENERIC = 1
 CRED_PERSIST_LOCAL_MACHINE = 2
+ERROR_ACCESS_DENIED = 5
+ERROR_NOT_FOUND = 1168
+ERROR_NO_SUCH_LOGON_SESSION = 1312
 
 
 class VaultError(RuntimeError):
     pass
+
+
+class CredentialManagerError(VaultError):
+    def __init__(self, operation, winerror):
+        self.winerror = winerror
+        super().__init__(f"Credential Manager refused the {operation} (Windows error {winerror})")
 
 
 # ---------------------------------------------------------------- TOTP (RFC 6238: HMAC-SHA1, 30 s, 6 digits)
@@ -100,20 +109,26 @@ def save(items, target=CRED_TARGET):
               CredentialBlobSize=len(blob), CredentialBlob=ctypes.cast(buf, ctypes.c_void_p),
               Persist=CRED_PERSIST_LOCAL_MACHINE, UserName="kotak")
     if not _api().CredWriteW(ctypes.byref(c), 0):
-        raise VaultError("Credential Manager refused the write (error %d)" % ctypes.get_last_error())
+        raise CredentialManagerError("write", ctypes.get_last_error())
 
 
-def load(target=CRED_TARGET):
-    """{field: value} or None when nothing is stored. INDIA_QUANT_NO_VAULT=1 (set for every test) reads nothing."""
+def load(target=CRED_TARGET, *, strict=False):
+    """Load a login, optionally reporting an unreadable vault separately from a missing item."""
     import os
     if os.environ.get("INDIA_QUANT_NO_VAULT") == "1" and target == CRED_TARGET:
         return None
     try:
         a = _api()
     except VaultError:
+        if strict:
+            raise
         return None
     p = ctypes.POINTER(_CRED)()
     if not a.CredReadW(target, CRED_TYPE_GENERIC, 0, ctypes.byref(p)):
+        if strict:
+            error = ctypes.get_last_error()
+            if error != ERROR_NOT_FOUND:
+                raise CredentialManagerError("read", error)
         return None
     try:
         raw = ctypes.string_at(p.contents.CredentialBlob, p.contents.CredentialBlobSize)
@@ -124,12 +139,17 @@ def load(target=CRED_TARGET):
 
 
 def remove(target=CRED_TARGET):
-    return bool(_api().CredDeleteW(target, CRED_TYPE_GENERIC, 0))
+    if _api().CredDeleteW(target, CRED_TYPE_GENERIC, 0):
+        return True
+    error = ctypes.get_last_error()
+    if error != ERROR_NOT_FOUND:
+        raise CredentialManagerError("delete", error)
+    return False
 
 
-def login_items(stored=None, clock=time.time, sleep=time.sleep):
+def login_items(stored=None, clock=time.time, sleep=time.sleep, *, strict=False):
     """The five values KotakSession.login takes, with a TOTP generated now, or None when nothing is stored."""
-    v = stored if stored is not None else load()
+    v = stored if stored is not None else load(strict=strict)
     if not v:
         return None
     return {"access_token": v["access_token"], "mobile": v["mobile"], "ucc": v["ucc"], "mpin": v["mpin"],
@@ -148,10 +168,13 @@ def setup(ask=None):
         return 1
     try:
         totp(items["totp_secret"])                   # a bad key is refused here, before anything is stored
+        save(items)
+    except CredentialManagerError as e:
+        print(f"refused: {e}. Use a Windows session with access to Credential Manager.")
+        return 1
     except VaultError as e:
         print("refused: %s. NOTHING was stored; run it again." % e)
         return 1
-    save(items)
     del items
     print("stored. Check it once with: python -m india_quant.broker.kotak autologin-test")
     return 0

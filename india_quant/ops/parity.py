@@ -57,7 +57,7 @@ def ledger(book_home, day):
     doc = {"signals": [], "orders": {}, "fills": [], "rejected": {}}
     if not p.exists():
         return doc
-    con = sqlite3.connect("file:%s?mode=ro" % p.as_posix(), uri=True, timeout=10)
+    con = sqlite3.connect(p.resolve().as_uri() + "?mode=ro", uri=True, timeout=10)
     try:
         rows = con.execute("select at, kind, payload from events where at like ? and kind in "
                            "('engine_signal', 'engine_order_created', 'fill', 'order_rejected') order by seq",

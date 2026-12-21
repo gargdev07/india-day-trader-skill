@@ -427,6 +427,31 @@ def judge_development(s, ds, protocol, look_ahead=True):
     return trades, st, checks, "PASS" if all(c["pass"] for c in checks) else "FAIL"
 
 
+def _walk_forward(variants, base, first_signal, years):
+    """Choose each year's variant using outcomes known before the year began."""
+    oos, folds, chosen, eligible_counts = [], {}, {}, {}
+    for year in years:
+        cutoff = _dt.date(year, 1, 1)
+        best, best_mean = "base", None
+        eligible_counts[year] = {}
+        for name, trades in variants.items():
+            train = [t["r_net"] for t in trades
+                     if first_signal <= t["signal_date"] < cutoff
+                     and t["exit_date"] < cutoff and t.get("r_net") is not None
+                     and t.get("exit_why") != "data ended"]
+            eligible_counts[year][name] = len(train)
+            if len(train) < 30:
+                continue
+            mean = S.mean(train)
+            if best_mean is None or mean > best_mean + 1e-12:
+                best, best_mean = name, mean
+        chosen[year] = best  # The frozen base is the fallback when no variant qualifies.
+        oos.extend(t for t in variants[best] if t["signal_date"].year == year)
+        outcomes = [t["r_net"] for t in base if t["signal_date"].year == year]
+        folds[year] = round(S.mean(outcomes), 4) if outcomes else None
+    return oos, folds, chosen, eligible_counts
+
+
 def judge_validation(s, ds, protocol, grid):
     """The validation gate on a strategy, its grid and a dataset, with no side effects.
     -> (base trades, numbers, checks, verdict, number of variants)."""
@@ -447,21 +472,8 @@ def judge_validation(s, ds, protocol, grid):
     s_cost = S.summary(S.recost(base, stress["cost_multiplier"]))
     s_slip = S.summary(run(s, ds, protocol, slip_bps=stress["slippage_bps"]))
     s_slip20 = S.summary(run(s, ds, protocol, slip_bps=stress["info_slippage_bps"]))
-    # walk-forward: anchored selection over the grid, and the frozen base rule per year
-    wf_oos, folds, chosen = [], {}, {}
-    for y in map(int, protocol["walk_forward"]["folds"]):
-        best, best_v = "base", None
-        for name, tr in vs.items():
-            train = [t for t in tr if lo.year <= t["signal_date"].year < y]
-            if len(train) < 30:
-                continue
-            m = S.mean([t["r_net"] for t in train])
-            if best_v is None or m > best_v + 1e-12:
-                best, best_v = name, m
-        chosen[y] = best
-        wf_oos += [t for t in vs[best] if t["signal_date"].year == y]
-        yb = [t["r_net"] for t in base if t["signal_date"].year == y]
-        folds[y] = round(S.mean(yb), 4) if yb else None
+    wf_oos, folds, chosen, eligible_counts = _walk_forward(
+        vs, base, lo, map(int, protocol["walk_forward"]["folds"]))
     pos_folds = sum(1 for v in folds.values() if v is not None and v > 0)
     wf = S.summary(wf_oos)
     sens = {name: S.summary(tr).get("avg_r_net") for name, tr in vs.items()}
@@ -509,7 +521,8 @@ def judge_validation(s, ds, protocol, grid):
     ]
     verdict = "PASS" if all(c["pass"] for c in checks if c.get("gate", True)) else "FAIL"
     numbers = {"base": st, "bootstrap": bs, "stress_costs": s_cost, "stress_slippage": s_slip,
-               "info_slippage_20bps": s_slip20, "walk_forward": {"chosen": chosen, "oos": wf, "base_by_year": folds},
+               "info_slippage_20bps": s_slip20, "walk_forward": {"chosen": chosen, "oos": wf, "base_by_year": folds,
+                                                             "eligible_training_trades": eligible_counts},
                "sensitivity": sens, "pbo": pbo, "halves": halves, "top5_symbols": top5,
                "suspect_windows": suspect_info}
     ds.manifest.pop("unfilled_attempts", None)
@@ -592,7 +605,14 @@ def holdout(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, git
     commit, dirty = git if git is not None else X.git_state()
     if dirty or not commit:
         raise ResearchError("commit every change before a holdout run, so the exact code is on record")
-    X.append("holdout_opened", key, {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha},
+    validations = [rec for rec in X.read(exp_path)
+                   if rec["strategy"] == key and rec["kind"] in ("validation", "revision_validation")]
+    if not validations or any(validations[-1].get(k) != value for k, value in {
+            "verdict": "PASS", "engine_version": sim.ENGINE_VERSION, "protocol_sha256": psha,
+            "fingerprint": s.definition.fingerprint()}.items()):
+        raise ResearchError("%s needs a passing validation with the current engine and protocol before its holdout" % key)
+    X.append("holdout_opened", key, {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha,
+                                     "engine_version": sim.ENGINE_VERSION, "validation_id": validations[-1]["id"]},
              path=exp_path, git=(commit, dirty))
     ds = dataset(s.definition.kind, root, protocol, "holdout")
     trades = run(s, ds, protocol)
@@ -613,6 +633,7 @@ def holdout(strategy_id, root, exp_path=X.PATH, status_path=registry.STATUS, git
     path, sha = save_trades(root, "%s_holdout" % _fname(key), trades)
     rec = X.append("holdout", key, {"fingerprint": s.definition.fingerprint(), "protocol_sha256": psha,
                                      "data": ds.manifest, "period": "holdout", "variants": 1, "verdict": verdict,
+                                     "engine_version": sim.ENGINE_VERSION,
                                      "checks": checks, "metrics": {"base": st, "stressed": stressed},
                                      "trades_file": path, "trades_sha256": sha}, path=exp_path, git=(commit, dirty))
     rep = write_report(key, "holdout", verdict, checks, {"base": st, "stressed": stressed},
@@ -630,6 +651,7 @@ def revise(root, log=print, exp_path=X.PATH, status_path=registry.STATUS):
     skipped. Statuses do not move. -> [{strategy, was, now, performance_now, was_validation, now_validation, ...}]"""
     recs = X.read(exp_path)
     out = []
+    data_hashes_by_kind = {}
     for key in sorted({r["strategy"] for r in recs if r["kind"] in ("development", "reference")}):
         sid = key.split("@")[0]
         kinds = {r["kind"]: r for r in recs if r["strategy"] == key}
@@ -637,8 +659,11 @@ def revise(root, log=print, exp_path=X.PATH, status_path=registry.STATUS):
         reference = "development" not in kinds
         protocol, _ = load_protocol()
         ver = key.split("@")[1]
-        ds = dataset(registry.get(sid, ver).definition.kind, root, protocol, "development")
-        sha = {k: v for k, v in ds.manifest.items() if k.endswith("sha256")}
+        kind = registry.get(sid, ver).definition.kind
+        if kind not in data_hashes_by_kind:
+            ds = dataset(kind, root, protocol, "development")
+            data_hashes_by_kind[kind] = {k: v for k, v in ds.manifest.items() if k.endswith("sha256")}
+        sha = data_hashes_by_kind[kind]
         done = [r for r in recs if r["strategy"] == key and r["kind"] in ("revision_development", "development", "reference") and
                 {k: (r.get("data") or {}).get(k) for k in sha} == sha and r.get("engine_version", 1) == sim.ENGINE_VERSION]
         if done:
@@ -702,5 +727,12 @@ def leaderboard(exp_path=X.PATH, status_path=registry.STATUS, out=ROOT / "resear
                       runs))
     for row in sorted(table):
         lines.append("| %s |" % " | ".join(str(x) for x in row[2:]))
+    lines.extend(["", "## Intraday research", "",
+                  "A `not testable` stage in this daily leaderboard means the daily OHLC runner cannot test that "
+                  "definition. The seven intraday candidates were evaluated separately on Kotak 5-minute history; "
+                  "see [intraday_revision_B3.md](reports/intraday_revision_B3.md). The registered `vwap_reclaim`, "
+                  "`intraday_mean_reversion`, `gap_and_go`, and `orb_15m` versions are all REJECTED. The "
+                  "preregistered `gap_and_go` confirmatory result is in [gap_and_go_confirmatory.json]"
+                  "(gap_and_go_confirmatory.json)."])
     Path(out).write_text("\n".join(lines) + "\n", encoding="utf-8")
     return str(out)

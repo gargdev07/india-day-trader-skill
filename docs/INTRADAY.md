@@ -2,6 +2,12 @@
 
 The runtime takes live (or recorded) Kotak Neo ticks and paper-trades them: simulated orders, simulated fills. Nothing is ever sent to a broker. The daily engine (`../paper_engine`), its ledger, `qdata` and the 21:30 run are untouched; this runtime keeps its own home, `../paper_intraday`.
 
+Live sessions use Kotak's online quote stream. The existing `../qdata`
+history is read locally to select and classify symbols. The recorder fetches
+the current Kotak instrument master to resolve stream tokens. Starting the
+live paper runtime does not download old NSE bhavcopies. See
+`docs/DATA.md` for the role of historical data.
+
 ## Pipeline
 
 | Stage | File | What it does |
@@ -110,6 +116,79 @@ Neither candidate is profitable after costs on this sample. They stay unapproved
 4. An independent review of the code and the evidence, then a registry status change by a person. No code path approves a strategy.
 
 ## Before trusting live results
+
+### Execution evidence revision (21 December 2026)
+
+The current intraday simulator explicitly records an unresolved trade when a bar is absent after entry, including at
+the scheduled square-off. It no longer substitutes the last observed close or assumes that stops and targets were not
+hit during a data gap. The summary cannot offer positive evidence when such trades remain; the registry simulation
+raises unless the caller explicitly collects unresolved records. The protected entry price is capped at the marketable
+limit, consistent with the paper broker. The previously preregistered E00335 execution is retained only for historical
+reproduction. Existing reports are not rewritten or represented as results from this revision.
+
+The saved B3 historical results show that six of seven legacy rules lost money even before fees; the exploratory
+gap-and-go result did not establish independent evidence. The saved as-traded afternoon report (19 December) also
+shows a conditional gross loss of Rs 1,913.26, net loss of Rs 4,370.31, and 88 unresolved outcomes across 446 resolved
+trades. Relaxing the approval threshold cannot turn these into an evidenced edge. A separate fixed relative-strength
+hypothesis is registered for development-only evaluation; it is not approved or represented as a completed test.
+
+### Cost-aware retest: new development candidate (21 December 2026)
+
+The original opening-range breakout takes the first break, often pays fees for a trade that never reaches its target,
+and offers no demonstrated net expectancy. The B3 archive shows the mean-reversion rule losing 0.233R before fees
+and another 0.316R from charges; its 1 ATR stop leaves little room for execution costs. Do not cure these observations by
+reducing fees artificially or relaxing the approval threshold.
+
+`india_quant/research/intraday_retest.py` implements a separate fixed 30-minute range breakout followed by its first
+bullish retest by 11:00, with a midpoint stop, 2R reference target and an estimated 20% cost-to-risk budget. It uses the
+shared next-open simulator. Three preregistered exploratory batches read all 41 existing Yahoo cache files, covering
+18 August–13 November 2026 (60 distinct sessions); no new data download or network call was needed. Aggregate results
+are trade-weighted across the separate reports (approximate because individual reports round their means):
+
+| Execution | Rule | Resolved trades | Unresolved | Gross R/trade | Fee R/trade | Net R/trade |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 3 bps | ORB15 control | 1,258 | 19 | -0.0269 | 0.1325 | -0.1593 |
+| 3 bps | Cost-aware retest | 65 | 2 | +0.1332 | 0.0523 | +0.0808 |
+| 10 bps | ORB15 control | 1,258 | 19 | -0.2103 | 0.1173 | -0.3277 |
+| 10 bps | Cost-aware retest | 65 | 2 | +0.0630 | 0.0505 | +0.0124 |
+
+The remaining 21-name batch was negative under stress (-0.0243R), despite the positive pooled mean. These are
+independent instrument simulations, not a portfolio, on an already-studied, short, unaudited Yahoo sample; correlated
+signals and two unresolved outcomes prevent an approval inference. Both fixed rule regression tests pass. The candidate
+is not in the active registry. The original rejected strategies and their evidence remain intact. Full audited-parquet
+relative-strength evaluation was attempted with isolated startup and a Python networking audit guard, but external IDE
+telemetry was blocked by the execution environment; no complete relative-strength report was produced.
+
+### Follow-up: redesign and bounded historical replay (21 December 2026)
+
+The fixed retest was replayed on two-stock batches using the existing Kotak data from January–June 2025, covering
+all eight preregistered stocks. 984 stock-sessions had a daily reference; 973 were usable and 11 were unavailable.
+The retest generated only two resolved trades (+0.1734R base, +0.1049R stressed). It materially undertrades this
+earlier sample: this is insufficient evidence, not chronological validation. No thresholds were changed.
+
+The cash-cache redesigns used all 41 cached files and both cost scenarios. VWAP trend pullback produced 2 trades,
+-1.0699R base / -1.1019R stress. Failed breakdown produced 2 trades, +0.4364R base / +0.3473R stress, including one
+losing trade. The latter is interesting but too sparse to establish an edge. A bounded relative-strength run on
+January–June 2025 completed 52 trades (-Rs 427.45 base, -Rs 1,098.97 stress), beating both controls on total net
+but losing money itself. The full previously preregistered run is still incomplete. These are development results,
+not independent qualification. The Strategy Centre and Release readiness expose the candidate rules and evidence
+through a separate read-only research shelf; none is registered for orders or promoted.
+
+### Independent qualification freeze (21 December 2026)
+
+The retest, VWAP pullback and failed-breakdown rules are source/config fingerprinted for a prospective 22 December
+2026 to 30 June 2027 assessment. The existing 200-trade, two-regime and 20 complete forward-paper-session rules are
+retained; evaluation additionally uses day-cluster bootstrap, stress execution and leave-one-symbol/month checks.
+The initial 16–20 November diagnostic had zero full 75-bar usable stock-sessions; the previously documented Kotak
+history truncates after 15:10. A separate amendment was frozen before the prospective start to require the 72 execution
+slots through the scheduled exit, retaining the original report. The amended diagnostic recovered 28 of 40 stock-sessions
+and all five index regime dates, but produced zero qualifying trades in any candidate. Neither diagnostic qualifies a strategy.
+
+`python -I -S research/intraday_qualification_execution_window.py prospective` evaluates all completed dates available
+locally, checks the frozen hashes and writes a dated read-only report (no overwrite, downloads, orders or activation).
+The current report is awaiting prospective data. No actual forward paper evidence or independent human review has been
+verified. A negative or insufficient completed assessment is not an approval and must not cause parameter tuning on the
+frozen prospective window. The dashboard's candidate dossier displays the qualification checks separately from development.
 
 - **Exchange-time unit:** `config/intraday/intraday.json` `exchange_time` is **assumed** (Unix seconds) until a recorded session's report measures it.
 - **Strategies:** only the TEST breakout (TEST* instruments) can place paper orders. Every research candidate's orders are rejected by the activation gate, so a Monday session on real names records signals and rejections, and no paper fills.

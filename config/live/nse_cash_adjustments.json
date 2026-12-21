@@ -1,0 +1,40 @@
+{
+  "actions": [
+    {
+      "symbol": "OLIL",
+      "ex_date": "2026-10-15",
+      "price_factor": 0.6666666666666666,
+      "source_url": "https://nsearchives.nseindia.com/content/circulars/CML76869.pdf"
+    },
+    {
+      "symbol": "VGL",
+      "ex_date": "2026-11-27",
+      "price_factor": 0.4,
+      "source_url": "https://nsearchives.nseindia.com/content/circulars/CML77485.pdf"
+    },
+    {
+      "symbol": "INTERARCH",
+      "ex_date": "2026-11-30",
+      "price_factor": 0.2,
+      "source_url": "https://nsearchives.nseindia.com/content/circulars/CML77506.pdf"
+    },
+    {
+      "symbol": "TECHM",
+      "ex_date": "2026-11-30",
+      "price_factor": 0.5,
+      "source_url": "https://nsearchives.nseindia.com/content/circulars/FAOP77656.pdf"
+    },
+    {
+      "symbol": "KAPSTON",
+      "ex_date": "2026-12-10",
+      "price_factor": 0.2,
+      "source_url": "https://nsearchives.nseindia.com/content/circulars/CML77816.pdf"
+    },
+    {
+      "symbol": "SPAL",
+      "ex_date": "2026-12-10",
+      "price_factor": 0.2,
+      "source_url": "https://nsearchives.nseindia.com/content/circulars/CML77708.pdf"
+    }
+  ]
+}

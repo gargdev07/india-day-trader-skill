@@ -24,7 +24,7 @@ or IOC only, and says bracket and cover orders were discontinued on Trade APIs f
 order statuses, rate limits, freeze quantities, session expiry or the tag. The older Kotak-Neo/Kotak-neo-api-v2
 repository is disabled on GitHub; it is no longer a source.
 
-NOT verified, so NOT implemented: a funds / limits endpoint path, the full list of ordSt values (only examples are
+NOT verified, so NOT implemented: the full list of ordSt values (only examples are
 documented), whether a 5xx on place can still mean "placed" (treated as UNKNOWN here), GTT or any multi-day stop, the
 tag's uniqueness and preservation (so an unknown outcome is resolved conservatively: orders.lookup_unknown), freeze
 quantities (checked only when the caller supplies one).
@@ -46,7 +46,7 @@ from .. import orders as O
 
 PATHS = {"place": "/quick/order/rule/ms/place", "modify": "/quick/order/vr/modify", "cancel": "/quick/order/cancel",
          "orders": "/quick/user/orders", "history": "/quick/order/history", "trades": "/quick/user/trades",
-         "positions": "/quick/user/positions", "holdings": "/portfolio/v1/holdings"}
+         "positions": "/quick/user/positions", "holdings": "/portfolio/v1/holdings", "limits": "/quick/user/limits"}
 ORDER_TYPES = {"LIMIT": "L", "MARKET": "MKT", "STOP": "SL-M", "STOP_LIMIT": "SL"}
 PRODUCTS = ("CNC", "MIS", "NRML", "MTF")
 # exchange segments the place endpoint documents (trading-apis.md; the SDK also accepts nse_com)
@@ -220,10 +220,7 @@ class DryRunRouter(O.OrderRouter):
         return ack
 
     def release(self, req, order_book, tag_verified=False):
-        """After an UNKNOWN outcome: the request may be submitted again (same tag) only when an order book fetched after
-        it proves the order is not at the broker (orders.lookup_unknown). Kotak's tag handling is not documented, so by
-        default a same-symbol, same-side, same-quantity order with another tag (or none) also blocks the resend.
-        -> True when released; False when the broker has it or it cannot be told (no resend; a person decides)."""
+        """Keep the tag reserved after an uncertain outcome. A book snapshot alone cannot establish absence."""
         outcome, _ = O.lookup_unknown(req, order_book, tag_verified)
         if outcome != O.ABSENT:
             return False

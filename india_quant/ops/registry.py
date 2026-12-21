@@ -30,14 +30,15 @@ FO_POLICY = ("RESEARCH ONLY (F&O policy, fix plan B21; docs/FUTURES.md, docs/OPT
              "Kotak's backtesting tool agrees within 10 % of premium (B16). None holds today.")
 RETIRED = "retired"
 RESEARCH_ONLY = "research_only"          # fix plan B9: momentum v2 trades forward only once a family passes
+MONTHLY_SHADOW = "monthly_shadow"
 NOT_LIVE = (RETIRED, RESEARCH_ONLY)
-CADENCE = {"daily_shadow": "once per session, after NSE end-of-day data is published (about 21:30 IST)",
+CADENCE = {MONTHLY_SHADOW: "monthly targets at first verified cash close; prospective observations on later sessions","daily_shadow": "once per session, after NSE end-of-day data is published (about 21:30 IST)",
            "forward_tracker": "once per session, in the 21:30 IST daily run",
            "intraday_shadow": "every completed 5-minute candle, 09:15-15:10 IST",
            RETIRED: "not evaluated: retired from the books (fix plan B12)",
            RESEARCH_ONLY: "not evaluated live: the research runner only, until a family passes (fix plan B9)"}
 INTRADAY_CANDIDATES = ("intraday_orb", "intraday_orb_volume", "intraday_vwap_reclaim")
-DATA = {"daily_shadow": "NSE cash end-of-day (qdata/processed/cash_eq_adjusted.parquet), NSE index closes",
+DATA = {MONTHLY_SHADOW: "validated NSE cash archives and recorded opening Kotak quotes","daily_shadow": "NSE cash end-of-day (qdata/processed/cash_eq_adjusted.parquet), NSE index closes",
         "forward_tracker": "NSE F&O end-of-day (qdata/processed/futidx.parquet, optidx.parquet)",
         "intraday_shadow": "live Kotak Neo ticks -> 5-minute candles (market_feed/kotak)",
         RETIRED: "none: not evaluated",
@@ -68,9 +69,13 @@ def catalog():
         venue = RETIRED if d.id in gone else (RESEARCH_ONLY if getattr(impl, "HOLD_WHILE_SELECTED", False)
                                               else VENUE[d.kind])
         try:
-            status = SR.status(d.id)
+            status = SR.status_for(d) or "UNREVIEWED_VERSION"
         except Exception:
             status = None
+        if venue == RESEARCH_ONLY and status in ("PAPER_APPROVED", "PAPER_ACTIVE"):
+            from ..live.target_daily import CANDIDATES
+            if d.id in CANDIDATES:
+                venue = MONTHLY_SHADOW
         out.append({"key": key, "id": d.id, "version": d.version, "name": d.name, "kind": d.kind,
                     "timeframe": "5m" if d.kind == "intraday" else "daily", "universe": d.universe,
                     "required_data": list(d.required_data), "data_source": DATA[venue],
@@ -79,7 +84,7 @@ def catalog():
                     "registry_status": status, "venue": venue, "cadence": CADENCE[venue],
                     "ledger_key": shadow_key(d) if venue == "daily_shadow" else (d.id if venue == "intraday_shadow" else key),
                     "retired": gone.get(d.id),
-                    "gate": FO_POLICY if venue == "forward_tracker" else
+                    "gate": "isolated monthly paper book only; no verified live route" if venue == MONTHLY_SHADOW else FO_POLICY if venue == "forward_tracker" else
                             ("shadow only: activation gate refuses every paper order (status %s)" % status
                              if status not in ("PAPER_APPROVED", "PAPER_ACTIVE") else "approved for paper")})
     try:
@@ -98,6 +103,17 @@ def catalog():
                             "gate": "shadow only: not a registered strategy; the main book's gate refuses every order"})
     except Exception:
         pass
+    # Preserve immutable registry status; separately mark older versions for presentation.
+    latest = {}
+    for e in out:
+        if str(e['version']).isdigit():
+            if e['id'] not in latest or int(e['version']) > int(latest[e['id']]['version']):
+                latest[e['id']] = e
+    for e in out:
+        new = latest.get(e['id'])
+        older = new is not None and str(e['version']).isdigit() and int(e['version']) < int(new['version'])
+        e['superseded_by'] = new['key'] if older else None
+        e['display_status'] = 'SUPERSEDED_VERSION' if older and e['registry_status'] == 'UNREVIEWED_VERSION' else e['registry_status']
     return out
 
 
@@ -111,7 +127,7 @@ def _first_5m_candle(path, day):
     path = Path(path)
     if not path.exists():
         return None
-    con = sqlite3.connect("file:%s?mode=ro" % path.as_posix(), uri=True, timeout=10)
+    con = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=10)
     try:
         r = con.execute("select payload from events where kind='engine_market_event' and at like ? and payload like ? "
                         "order by seq limit 1", ("%s%%" % day, '%"C|5m|%')).fetchone()
@@ -127,7 +143,7 @@ def _events(path, day=None, kinds=None, exclude=None):
     path = Path(path)
     if not path.exists():
         return []
-    con = sqlite3.connect("file:%s?mode=ro" % path.as_posix(), uri=True, timeout=10)
+    con = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=10)
     try:
         q, args = "select at, kind, payload from events", []
         cond = []
@@ -159,6 +175,7 @@ def _json(path):
 def _blank(entry, day):
     return {"key": entry["key"], "id": entry["id"], "version": entry["version"], "kind": entry["kind"],
             "timeframe": entry["timeframe"], "venue": entry["venue"], "registry_status": entry["registry_status"],
+            "display_status": entry.get("display_status", entry["registry_status"]), "superseded_by": entry.get("superseded_by"),
             "session": str(day), "evaluated": False, "data_available": False, "evaluation_cycles": 0, "signals": 0,
             "entries": 0, "exits": 0, "gate_rejections": 0, "rejections": {}, "net_pnl": None, "costs": None,
             "open_positions": None, "reason": None, "errors": [], "warnings": []}
@@ -393,6 +410,38 @@ def _intraday(entries, day, h):
     return out
 
 
+def _monthly_shadow(entry, day, h):
+    """Report actual persisted monthly activity, not a claim of qualifying release evidence."""
+    from ..paper.ledger import Ledger
+    from ..live.target_book import TARGET, OPEN_DONE
+    from ..live.target_shadow import SOURCE, WINDOW
+    record = _blank(entry, day)
+    path = h['data']/'live'/'target_shadow'/entry['key']/'shadow.sqlite'
+    if not path.is_file():
+        record['reason'] = 'NOT EVALUATED: no monthly paper ledger'
+        return record
+    try:
+        ledger = Ledger(path, read_only=True)
+        try:
+            own = [e for e in ledger.events() if e['payload'].get('date') == str(day)]
+        finally:
+            ledger.close()
+        kinds = {e['kind'] for e in own}
+        captured = TARGET in kinds
+        observed = {SOURCE, OPEN_DONE, WINDOW, 'eod_snapshot'} <= kinds
+        record['evaluated'] = captured or observed
+        record['data_available'] = record['evaluated']
+        record['evaluation_cycles'] = int(captured)+int(observed)
+        if captured:
+            record['signals'] = sum(len(e['payload'].get('targets', [])) for e in own if e['kind']==TARGET)
+        record['reason'] = ('Monthly capture / observation recorded; see Release readiness for qualification.' if record['evaluated']
+                            else 'NOT EVALUATED: waiting for verified monthly capture or complete observation')
+    except Exception as exc:
+        record['reason'] = 'NOT EVALUATED: monthly paper ledger unavailable or damaged'
+        record['errors'].append(type(exc).__name__)
+    return record
+
+
 def collect(day=None, h=None):
     """-> {"session", "generated_at", "strategies": [audit record per catalog entry], "totals"} from persisted records."""
     from .. import calendar as cal
@@ -404,6 +453,8 @@ def collect(day=None, h=None):
     recs.update(_forward([e for e in cat if e["venue"] == "forward_tracker"], day, h))
     recs.update(_intraday([e for e in cat if e["venue"] == "intraday_shadow"], day, h))
     for e in cat:
+        if e["venue"] == MONTHLY_SHADOW:
+            recs[e["key"]] = _monthly_shadow(e, day, h)
         if e["venue"] == RESEARCH_ONLY:
             recs[e["key"]] = dict(_blank(e, day), reason="NOT EVALUATED, research only: momentum v2 trades forward only "
                                                          "after a family passes (research/PREREGISTRATION_MOMENTUM_V2.md)")
@@ -421,7 +472,7 @@ def collect(day=None, h=None):
            "net_pnl": round(sum(r["net_pnl"] or 0 for r in rows), 2),
            "by_venue": {v: {"strategies": sum(1 for r in rows if r["venue"] == v),
                             "evaluated": sum(1 for r in rows if r["venue"] == v and r["evaluated"])}
-                        for v in ("daily_shadow", "forward_tracker", "intraday_shadow")}}
+                        for v in ("daily_shadow", "forward_tracker", "intraday_shadow", MONTHLY_SHADOW)}}
     return {"session": str(day), "is_session": cal.session(day) is not None,
             "generated_at": _dt.datetime.now(cal.ist()).isoformat(), "strategies": rows, "totals": tot}
 

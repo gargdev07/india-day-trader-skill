@@ -11,6 +11,10 @@
                        closed-market check (preflight.py): login, scrip master, classified universe, socket auth,
                        subscriptions and acknowledgements, a deliberate disconnect and resubscription, and a scan of
                        everything written for the session's secrets; 12 checks, PASS / FAIL / NOT OBSERVED
+  verify-account --ledger PATH --expected-positions PATH
+                       reconcile current-session orders and positions and check pending DAY stop quantities
+  verify-holdings --expected-holdings PATH
+                       read-only comparison of cash holdings and sellable quantities
 
 Credentials (access token, mobile number, UCC, TOTP, MPIN) are typed at hidden prompts for each run: nothing is echoed,
 nothing comes from the command line or the environment (so nothing reaches shell history or a process listing), and
@@ -99,11 +103,73 @@ def _ask(label):
     return getpass.getpass("%s (hidden): " % label)
 
 
+def _verify_account(ledger_path, positions_path):
+    import sqlite3
+    from ...paper.ledger import Ledger, LedgerError
+    from . import account, vault
+    from .session import KotakLoginError, KotakReportError, KotakSession
+
+    ledger = None
+    try:
+        expected = json.loads(positions_path.read_text(encoding="utf-8"))
+        if not isinstance(expected, dict) or any(type(qty) is not int or key.count("|") != 2
+                                                 for key, qty in expected.items()):
+            raise KotakReportError("expected positions need segment|symbol|product keys and integer quantities")
+        ledger = Ledger(ledger_path, read_only=True)
+        creds = vault.login_items(strict=sys.platform == "win32" and not sys.stdin.isatty())
+        if creds is None:
+            if not sys.stdin.isatty():
+                raise KotakReportError("Kotak login needs stored credentials or an interactive terminal")
+            creds = {name: _ask(label) for name, label in CREDENTIALS}
+        session = KotakSession().login(**creds)
+        del creds
+        result = account.verify(session, ledger, expected)
+    except (KotakReportError, LedgerError, vault.VaultError) as exc:
+        print(json.dumps({"verified": False, "reason": str(exc)}))
+        return 1
+    except (KotakLoginError, OSError, ValueError, sqlite3.Error) as exc:
+        print(json.dumps({"verified": False, "reason": f"account check failed ({type(exc).__name__})"}))
+        return 1
+    finally:
+        if ledger is not None:
+            ledger.close()
+    result["verified"] = result["reconciled"] and result["stop_quantity_verified"]
+    print(json.dumps(result, indent=2))
+    return 0 if result["verified"] else 1
+
+
+def _verify_snapshot(path, kind):
+    from . import account, vault
+    from .session import KotakLoginError, KotakReportError, KotakSession
+    try:
+        expected = json.loads(path.read_text(encoding="utf-8"))
+        if kind == "holdings":
+            account.expected_holdings(expected)
+        else:
+            account.expected_limits(expected)
+        creds = vault.login_items(strict=sys.platform == "win32" and not sys.stdin.isatty())
+        if creds is None:
+            if not sys.stdin.isatty():
+                raise KotakReportError("Kotak login needs stored credentials or an interactive terminal")
+            creds = {name: _ask(label) for name, label in CREDENTIALS}
+        session = KotakSession().login(**creds)
+        del creds
+        result = (account.verify_holdings if kind == "holdings" else account.verify_limits)(session, expected)
+    except (KotakReportError, vault.VaultError) as exc:
+        print(json.dumps({"verified": False, "reason": str(exc)}))
+        return 1
+    except (KotakLoginError, OSError, ValueError) as exc:
+        print(json.dumps({"verified": False, "reason": f"{kind} check failed ({type(exc).__name__})"}))
+        return 1
+    print(json.dumps(result, indent=2))
+    return 0 if result["verified"] else 1
+
+
 def _parser():
     ap = argparse.ArgumentParser(prog="python -m india_quant.broker.kotak")
     ap.add_argument("cmd", choices=["record", "report", "resolve", "preflight", "history", "history-probe",
                                            "nightly", "quality", "chain", "chain-report",
-                                           "autologin-setup", "autologin-test", "autologin-remove"])
+                                           "autologin-setup", "autologin-test", "autologin-remove", "verify-account", "verify-holdings", "verify-limits"])
     ap.add_argument("--hold", type=float, default=20.0, help="preflight: seconds to keep receiving after the reconnect")
     ap.add_argument("--symbols")
     ap.add_argument("--symbols-file")
@@ -112,7 +178,7 @@ def _parser():
     ap.add_argument("--tokens")
     ap.add_argument("--index", default="Nifty 50,Nifty Bank")
     ap.add_argument("--mode", default="scrips", choices=["scrips", "lite", "depth"])
-    ap.add_argument("--until", default="15:40")
+    ap.add_argument("--until", help="override the date-effective recorder cutoff (IST HH:MM)")
     ap.add_argument("--home")
     ap.add_argument("--date")
     ap.add_argument("--scrip-file")
@@ -123,12 +189,28 @@ def _parser():
     ap.add_argument("--years", type=float, default=2.0, help="history: how far back when --from is not given")
     ap.add_argument("--history-home", help="history: the store (default ../market_history/kotak)")
     ap.add_argument("--refetch", action="store_true", help="history: fetch even symbols already stored (fills gaps)")
+    ap.add_argument("--ledger", type=Path, help="verify-account: dedicated broker submission ledger")
+    ap.add_argument("--expected-positions", type=Path, help="verify-account: JSON mapping segment|symbol|product to net units")
+    ap.add_argument("--expected-holdings", type=Path, help="verify-holdings: JSON with total and sellable units")
+    ap.add_argument("--expected-limits", type=Path, help="verify-limits: JSON with exact INR string fields")
     return ap
 
 
 def main(argv=None):
     ap = _parser()
     a = ap.parse_args(argv)
+    if a.cmd == "verify-holdings":
+        if a.expected_holdings is None:
+            ap.error("verify-holdings needs --expected-holdings")
+        return _verify_snapshot(a.expected_holdings, "holdings")
+    if a.cmd == "verify-limits":
+        if a.expected_limits is None:
+            ap.error("verify-limits needs --expected-limits")
+        return _verify_snapshot(a.expected_limits, "limits")
+    if a.cmd == "verify-account":
+        if a.ledger is None or a.expected_positions is None:
+            ap.error("verify-account needs --ledger and --expected-positions")
+        return _verify_account(a.ledger, a.expected_positions)
     home = Path(a.home) if a.home else default_home()
     from . import instruments as I
 
@@ -169,10 +251,14 @@ def main(argv=None):
         from .session import KotakLoginError, KotakSession
         if a.cmd == "autologin-setup":
             return V.setup()
-        if a.cmd == "autologin-remove":
-            print("removed" if V.remove() else "nothing was stored")
-            return 0
-        creds = V.login_items()
+        try:
+            if a.cmd == "autologin-remove":
+                print("removed" if V.remove() else "nothing was stored")
+                return 0
+            creds = V.login_items(strict=True)
+        except V.VaultError as e:
+            print("refused: %s" % e)
+            return 1
         if creds is None:
             print("nothing stored: run python -m india_quant.broker.kotak autologin-setup")
             return 1
@@ -343,7 +429,7 @@ def _chain(a, ap, home):
         r = C.gaps(store, day)
         print(json.dumps(r, indent=1))
         return 0 if all(v["ok"] for v in r.values()) else 1
-    until = _dt.time.fromisoformat(a.until if a.until != "15:40" else "15:30")
+    until = _dt.time.fromisoformat(a.until or cal.recorder_cutoff(_today(), derivatives_only=True))
     print("Kotak Neo option chains (market data only), NIFTY and BANKNIFTY, nearest two expiries, ATM +- 20 strikes, every "
           "5 minutes until %s. Only the ACCESS TOKEN is needed; nothing you type is saved or shown." % until)
     token = _access_token()
@@ -365,7 +451,7 @@ def _preflight(a, ap, home):
     from ...live.runtime import LockHeld, RunLock
     from . import preflight as PF
     a.force = True                        # a preflight is for a day without a session (it never claims market data)
-    if a.until == "15:40":
+    if a.until is None:
         a.until = "23:59"
     keep = {}
     prepared = _prepare(a, ap, home, keep=keep)
@@ -428,6 +514,7 @@ def _prepare(a, ap, home, keep=None):
     if cal.session(today) is None and not a.force:
         print("NSE has no session on %s (india_quant.calendar). Nothing recorded; --force records anyway." % today)
         return 1
+    a.until = a.until or cal.recorder_cutoff(today)
     hh, mm = map(int, a.until.split(":"))
     until = _dt.datetime.combine(today, _dt.time(hh, mm), cal.ist())
     if _dt.datetime.now(cal.ist()) >= until:

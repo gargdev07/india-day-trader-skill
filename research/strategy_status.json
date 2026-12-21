@@ -312,6 +312,14 @@
    "reason": "Phase 2: defined from the directive's cash strategy list; not yet tested",
    "status": "RESEARCH",
    "version": "1"
+  },
+  {
+   "date": "2026-12-14",
+   "evidence": "research/reports/intraday_revision_B3.md",
+   "fingerprint": "cb99b4b72b963e457b75a3b21e4c6a29a97fa901e7f783b33ba4bcbad643229e",
+   "reason": "Dedicated 1,229-session intraday revision: 8,754 trades, avg net R -0.549, 90% range [-0.566,-0.532]; no edge after costs. Kept out of paper shadow.",
+   "status": "REJECTED",
+   "version": "1"
   }
  ],
  "low_volatility": [
@@ -388,6 +396,14 @@
    "reason": "holdout PASS (E00349) is SECONDARY evidence under the frozen pre-registration (E00336; the holdout year was seen by momentum_12_1@1): paper trading needs the forward paper test and the user's decision",
    "status": "SUSPENDED",
    "version": "1"
+  },
+  {
+   "date": "2026-12-12",
+   "evidence": "research/STRATEGY_DIAGNOSIS_2026-12-12.md",
+   "fingerprint": "c0195e3c56c213b0bfb482d96f3bdc05aef4e9cd9b07376cf1779f5493817a7b",
+   "reason": "User authorized isolated prospective paper comparison; shadow account initialized with 100000 INR virtual capital and zero orders. Live trading remains disabled.",
+   "status": "PAPER_ACTIVE",
+   "version": "1"
   }
  ],
  "mom2_lowvol": [
@@ -425,6 +441,14 @@
    "reason": "holdout PASS (E00351) is SECONDARY evidence under the frozen pre-registration (E00336; the holdout year was seen by momentum_12_1@1): paper trading needs the forward paper test and the user's decision",
    "status": "SUSPENDED",
    "version": "1"
+  },
+  {
+   "date": "2026-12-12",
+   "evidence": "research/STRATEGY_DIAGNOSIS_2026-12-12.md",
+   "fingerprint": "ad91f8dc82f770df5bbe504f479034e6301db4ff4ca92dbdd0bb44a972c68c51",
+   "reason": "User authorized isolated prospective paper comparison; shadow account initialized with 100000 INR virtual capital and zero orders. Live trading remains disabled.",
+   "status": "PAPER_ACTIVE",
+   "version": "1"
   }
  ],
  "mom2_plain": [
@@ -461,6 +485,14 @@
    "evidence": "research/PREREGISTRATION_MOMENTUM_V2.md",
    "reason": "holdout PASS (E00347) is SECONDARY evidence under the frozen pre-registration (E00336; the holdout year was seen by momentum_12_1@1): paper trading needs the forward paper test and the user's decision",
    "status": "SUSPENDED",
+   "version": "1"
+  },
+  {
+   "date": "2026-12-12",
+   "evidence": "research/STRATEGY_DIAGNOSIS_2026-12-12.md",
+   "fingerprint": "77432ecbda5d8134ad79cd00efb2b0355c36af73c67ec05ba0fdcf1f2819f0c9",
+   "reason": "User authorized isolated prospective paper comparison; shadow account initialized with 100000 INR virtual capital and zero orders. Live trading remains disabled.",
+   "status": "PAPER_ACTIVE",
    "version": "1"
   }
  ],
@@ -1025,6 +1057,14 @@
    "evidence": null,
    "reason": "Phase 2: defined from the directive's cash strategy list; not yet tested",
    "status": "RESEARCH",
+   "version": "1"
+  },
+  {
+   "date": "2026-12-14",
+   "evidence": "research/reports/intraday_revision_B3.md",
+   "fingerprint": "c313806e4d382e6a59ecf4e955a4f2ac1c0e39de9caa8e741351af73945ba4a7",
+   "reason": "Dedicated 1,229-session intraday revision: 24,966 trades, avg net R -0.172, 90% range [-0.182,-0.162]; no edge after costs. Kept out of paper shadow.",
+   "status": "REJECTED",
    "version": "1"
   }
  ]

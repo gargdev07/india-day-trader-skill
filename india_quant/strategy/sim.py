@@ -26,7 +26,8 @@ from .. import liquidity as L
 #    sessions when bars carry "k", and one that fell due while nothing traded fills at the next real open
 # 5: the execution-liquidity policy (config/execution/liquidity.json): entries capped by trailing volume and traded value,
 #    exits filled up to trailing capacity with the rest carried to later opens; options thin legs fill late (india_quant.options.sim)
-ENGINE_VERSION = 5
+# 6: conditional portfolio exits use a later open, and validation uses only completed training outcomes.
+ENGINE_VERSION = 6
 OVERDUE = "time (first trade after a halt)"
 TICK_BANDS = [(250, "0.01"), (1000, "0.05"), (5000, "0.10"), (10000, "0.50"), (20000, "1.00")]
 DEFAULT_SIZING = {"budget": 100000.0, "max_loss_per_trade_inr": 1000.0, "max_position_pct": 75.0}
@@ -281,8 +282,8 @@ def run_cross_sectional(strategy, charts, calendar, context=None, sizing=None, s
 
 def _run_holding(strategy, charts, dates, idx, days, feats, context, sizing, slip_bps, force_end, skipped):
     """Momentum v2 (fix plan B9): a name selected at rebalance k and still selected at k+1, k+2 ... is ONE trade, bought
-    at the open after rebalance k and sold at the open of the first rebalance that no longer selects it (or run to the
-    end of the data after the last rebalance)."""
+    at the open after rebalance k and sold at the first tradable open strictly after the decision to remove it (or
+    marked when the data ends)."""
     picks = []
     for d in dates:
         snapshot = {s: (idx[s][d], charts[s], feats[s]) for s in charts if d in idx[s]}
@@ -297,7 +298,7 @@ def _run_holding(strategy, charts, dates, idx, days, feats, context, sizing, sli
             i = idx[s][d]
             hard = None
             if end is not None:
-                hard = bisect.bisect_left(days[s], dates[end])
+                hard = bisect.bisect_right(days[s], dates[end])
                 if hard <= i + 1:
                     continue                          # no bar before it is sold: the order lapses
                 if hard >= len(days[s]):
@@ -319,7 +320,8 @@ def _run_holding(strategy, charts, dates, idx, days, feats, context, sizing, sli
     return trades, signals
 
 
-def run_intraday_strategy(strategy, sessions_by_symbol, context=None, sizing=None, slip_bps=3.0, protection=True):
+def run_intraday_strategy(strategy, sessions_by_symbol, context=None, sizing=None, slip_bps=3.0, protection=True,
+                          unresolved=None):
     """sessions_by_symbol = {symbol: {date: [bar or None] * bars_per_session}}. One trade per symbol per day.
 
     Fix plan B3: ONE intraday simulator. The registry strategy's own session_signal is run exactly as the live shadow
@@ -343,6 +345,10 @@ def run_intraday_strategy(strategy, sessions_by_symbol, context=None, sizing=Non
         for d in sorted(sessions_by_symbol[sym]):
             day = IR.candles(d, sessions_by_symbol[sym][d])
             p = IR.trade_path(rule, params, day, slip_bps, protection=protection)
+            if p is not None and p.get("unresolved"):
+                if unresolved is None:
+                    raise ValueError(f"Unresolved intraday trade: {sym} {d}: {p['skipped']}")
+                unresolved.append(dict(p, symbol=sym, date=d))
             if p is None or "skipped" in p:
                 continue
             t = {"entry_index": p["entry_index"], "exit_index": p["exit_index"], "entry": round(p["entry"], 2),

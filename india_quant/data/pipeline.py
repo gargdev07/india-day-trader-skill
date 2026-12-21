@@ -22,9 +22,10 @@ import json
 import sys
 from pathlib import Path
 
+from .. import config
 from . import nse, quality, yahoo
 from .atomic import publish_parquet, publish_text
-from .store import RawStore, STATUS_OK
+from .store import RawStore, STATUS_OK, STATUS_NOT_PUBLISHED
 
 PROCESS_VERSION = "process-2"   # 2: split/bonus candidates below 0.78 (was 0.6)
 FO_MASTER_INSTRUMENTS = ("FUTIDX", "FUTSTK", "OPTIDX")   # stock options are added in Phase 5
@@ -68,17 +69,24 @@ def needs_fetch(meta, d):
     return (asked - d).days < RECHECK_DAYS
 
 
-def ingest(store, fetcher, start, end, segments=("cm", "fo"), log=print, today=None, include_today=False):
+def ingest(store, fetcher, start, end, segments=("cm", "fo"), log=print, today=None, include_today=False,
+           scheduled=None):
     """Fetch every day before today (IST) that is not yet settled in the raw store. A file that
     still fails after the fetcher's retries is logged and skipped (nothing is stored, so the next
     run tries it again); the run goes on. -> (files fetched, {segment/date: error})."""
     done, failed, today = 0, {}, today or today_ist()
     for d in all_days(start, min(end, today if include_today else today - _dt.timedelta(days=1))):
+        if scheduled is not None and scheduled(d) is False:
+            continue
         for seg in segments:
             m = store.meta("nse", seg, "%s.csv.zip" % d.isoformat())
             if needs_fetch(m, d):
                 try:
                     nse.fetch(store, fetcher, seg, d, refetch=m is not None)
+                except nse.NSEHostUnavailable as e:
+                    failed["%s/%s" % (seg, d.isoformat())] = str(e)
+                    log("  STOP: NSE host unavailable; remaining dates were not fetched: %s" % e)
+                    return done, failed
                 except nse.NSEDataError as e:
                     failed["%s/%s" % (seg, d.isoformat())] = str(e)
                     log("  FAILED %s %s: %s (will be retried next run)" % (seg, d, e))
@@ -89,18 +97,24 @@ def ingest(store, fetcher, start, end, segments=("cm", "fo"), log=print, today=N
     return done, failed
 
 
-def settled_through(store, start, end, segments=("cm", "fo")):
+def settled_through(store, start, end, segments=("cm", "fo"), scheduled=None):
     """The processed-data watermark: the last day up to which every day is settled. A day is a session when both segments
-    are stored, a closed day when both were answered "not published"; anything else (one segment only, a failed or
+    are stored. Without a calendar, a closed day requires both "not published" responses. With a calendar,
+    an unknown day cannot be settled from absent files alone. Anything else (one segment only, a failed or
     never-tried fetch) stops the watermark before it. A missing day is never assumed to be a holiday.
+    If given, scheduled(d) returns True for an official session, False for a verified closure, or None if unknown.
+    An official session needs every segment and a closure cannot override a partially published day.
     -> (last session settled, [problems])."""
     last, problems = None, []
     for d in all_days(start, end):
         ms = [store.meta("nse", seg, "%s.csv.zip" % d.isoformat()) for seg in segments]
         st = [m["status"] if m else None for m in ms]
+        expected = scheduled(d) if scheduled else None
         if all(x == STATUS_OK for x in st):
             last = d
-        elif all(x is not None and x != STATUS_OK for x in st):
+        elif expected is False and all(x != STATUS_OK for x in st):
+            continue
+        elif scheduled is None and all(x == STATUS_NOT_PUBLISHED for x in st):
             continue
         else:
             problems.append({"date": str(d), "segments": dict(zip(segments, st))})
@@ -294,7 +308,7 @@ def _published_cash_date(root):
     return str(pc.max(pq.read_table(p, columns=["date"])["date"]).as_py())
 
 
-def resolve_splits(store, fetcher, need, lo, hi, index, root, max_consecutive_failures=3):
+def resolve_splits(store, fetcher, need, lo, hi, index, root, max_consecutive_failures=3, quarantine=None):
     """{symbol: [(date, factor)]} for every symbol in need, from stored answers or Yahoo. Raises SplitSourceUnresolved
     when any symbol got no answer, so no dataset is published on an assumed "no splits".
 
@@ -315,6 +329,9 @@ def resolve_splits(store, fetcher, need, lo, hi, index, root, max_consecutive_fa
                     stop = "%s (HTTP %s) for %s" % (e.kind, e.http_status, s)
                 elif streak >= max_consecutive_failures:
                     stop = "%d failures in a row, last %s for %s" % (streak, e.kind, s)
+    if failed and quarantine is not None and fetcher is None and all(f["kind"] == "not_requested" for f in failed):
+        quarantine.extend(f["symbol"] for f in failed)
+        return out
     if failed:
         kinds = {}
         for f in failed:
@@ -329,11 +346,23 @@ def resolve_splits(store, fetcher, need, lo, hi, index, root, max_consecutive_fa
     return out
 
 
-def process_cash(root, series=("EQ",), log=print, store=None, fetcher=None):
+def _exchange_cash_adjustments():
+    """Return the reviewed NSE circulars keyed by symbol and effective date."""
+    actions = {}
+    for row in config.load("live/nse_cash_adjustments.json")["actions"]:
+        key = row["symbol"], _dt.date.fromisoformat(row["ex_date"])
+        factor, url = float(row["price_factor"]), row["source_url"]
+        if key in actions or not 0 < factor < 1 or not url.startswith("https://nsearchives.nseindia.com/content/circulars/"):
+            raise config.ConfigError("invalid NSE cash adjustment for %s on %s" % key)
+        actions[key] = factor, url
+    return actions
+
+
+def process_cash(root, series=("EQ",), log=print, store=None, fetcher=None, cached_splits=False, quarantine_unresolved=False):
     """Valid EQ rows -> split/bonus-adjusted series, corporate actions and the cash instrument master.
-    Candidates come from NSE's prices and ISINs; with a fetcher they are confirmed against Yahoo's split
-    events, and only confirmed ones are adjusted. Without one, nothing is adjusted and every candidate
-    is reported as unconfirmed.
+    Candidates come from NSE's prices and ISINs. Reviewed NSE circulars confirm matching candidates
+    first. With a fetcher, remaining candidates are checked against Yahoo split events. Only confirmed
+    split and bonus events change the adjusted prices.
 
     Columnar: the rows are processed as arrays, in the same order and with the same arithmetic as a row-by-row pass over
     every validated file in date order (tests/test_process_columnar.py keeps that row-by-row pass as the reference)."""
@@ -413,16 +442,26 @@ def process_cash(root, series=("EQ",), log=print, store=None, fetcher=None):
         keep[1:] = (code[ia][1:] != code[ia][:-1]) | (d32[ia][1:] != d32[ia][:-1])
         ia = ia[keep]
     cands = _split_candidates_columnar(ia, code, names, dates, close, isin)
+    exchange_actions = _exchange_cash_adjustments() if store is not None and cands else {}
+    remaining = [c for c in cands if (c["symbol"], c["date"]) not in exchange_actions]
     confirmed_by = {}
-    if fetcher is not None and store is not None and cands:
+    quarantined = []
+    if (fetcher is not None or cached_splits) and store is not None and remaining:
         span = pc.min_max(dates.take(pa.array(ib))).as_py()
         lo, hi = span["min"], span["max"]
         index = yahoo.stored_index(store)
         need = {}
-        for c in cands:                      # a match may sit one day after the candidate
+        for c in remaining:                 # a Yahoo match may sit one day after the candidate
             need[c["symbol"]] = max(need.get(c["symbol"], lo), min(c["date"] + _dt.timedelta(days=1), hi))
-        confirmed_by = resolve_splits(store, fetcher, need, lo, hi, index, root)
-    events, unconfirmed = quality.confirm(cands, confirmed_by)
+        confirmed_by = resolve_splits(store, fetcher, need, lo, hi, index, root,
+                                      quarantine=quarantined if quarantine_unresolved and fetcher is None else None)
+    if quarantined:
+        # Exclude the entire history of each unresolved symbol, including from
+        # the research universe. No unverified adjustment is applied.
+        excluded = np.isin(code[ib], [i for i, s in enumerate(names) if s in set(quarantined)])
+        ib = ib[~excluded]
+        cands = [c for c in cands if c["symbol"] not in quarantined]
+    events, unconfirmed = quality.confirm(cands, confirmed_by, exchange_actions=exchange_actions)
     ev_by, suspect = {}, {}
     for e in events:
         ev_by.setdefault(e["symbol"], []).append(e)
@@ -447,6 +486,8 @@ def process_cash(root, series=("EQ",), log=print, store=None, fetcher=None):
     out.mkdir(parents=True, exist_ok=True)
     meta = {"process": PROCESS_VERSION, "parser": nse.PARSER_VERSION,
             "built_at": _dt.datetime.now(_dt.timezone.utc).isoformat(), "series": ",".join(series)}
+    if quarantined:
+        meta["quarantined_symbols"] = ",".join(sorted(quarantined))
     if len(ib):
         take = pa.array(ib)
         px = {c: _col(t, c, pa.float64()).take(take).to_numpy(zero_copy_only=False).astype(float) for c in ("open", "high", "low", "close")}
@@ -461,7 +502,7 @@ def process_cash(root, series=("EQ",), log=print, store=None, fetcher=None):
     _write(pa, pq, out / "corporate_actions.parquet", events, meta)
     _write(pa, pq, out / "split_candidates_unconfirmed.parquet", unconfirmed, meta)
     _write(pa, pq, out / "instruments_cash.parquet", master, meta)
-    return {"symbols": len(b_order), "rows": len(ib), "split_candidates": len(cands),
+    result = {"symbols": len(b_order) - len(quarantined), "rows": len(ib), "split_candidates": len(cands),
             "splits_confirmed": sum(1 for e in events if e["kind"] == "split_bonus"),
             "isin_follow_ons": sum(1 for e in events if e["kind"] == "isin_change_after_event"),
             "isin_changes_no_price_effect": sum(1 for e in events if e["kind"] == "isin_change_no_price_effect"),
@@ -469,6 +510,9 @@ def process_cash(root, series=("EQ",), log=print, store=None, fetcher=None):
             "renamed_symbols_stitched": len(renamed),
             "isin_change_unconfirmed": sum(1 for c in unconfirmed if c["isin_changed"]),
             "instruments": len(master)}
+    if quarantined:
+        result["quarantined_symbols"] = sorted(quarantined)
+    return result
 
 
 EXIT_SERIES = ("BE", "BZ")
@@ -663,14 +707,32 @@ def write_reports(root, comp, build_summary, process_summary=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m india_quant.data", description="NSE EOD data pipeline")
-    ap.add_argument("cmd", choices=["ingest", "build", "process", "report", "all"])
+    ap.add_argument("cmd", choices=["ingest", "import-udiff", "build", "process", "report", "all"])
     ap.add_argument("--root", default="data")
     ap.add_argument("--start", type=_dt.date.fromisoformat, default=_dt.date(2021, 11, 1))
     ap.add_argument("--end", type=_dt.date.fromisoformat, default=_dt.date(2026, 10, 30))
     ap.add_argument("--segments", default="cm,fo")
     ap.add_argument("--pause", type=float, default=0.6)
+    ap.add_argument("--files", nargs="+", type=Path, help="official NSE ZIPs for import-udiff")
+    ap.add_argument("--cached-splits", action="store_true",
+                    help="process using only reviewed NSE actions and cached split answers")
     a = ap.parse_args(argv)
     store = RawStore(a.root)
+    if a.cmd == "import-udiff":
+        if not a.files:
+            ap.error("import-udiff requires --files")
+        for path in a.files:
+            try:
+                segment, d, rows, meta = nse.import_udiff(store, path)
+                status, flags = build_day(store, a.root, segment, d)
+            except (OSError, nse.NSEDataError) as exc:
+                print("import-udiff: %s: %s" % (path, exc), file=sys.stderr)
+                return 1
+            print("import-udiff: %s %s %s (%d rows, sha256 %s, flags %s)" %
+                  (segment, d, status, rows, meta["sha256"], json.dumps(flags, sort_keys=True)))
+        return 0
+    if a.files:
+        ap.error("--files is only supported by import-udiff")
     segs = tuple(s.strip() for s in a.segments.split(","))
     bs = ps = None
     if a.cmd in ("ingest", "all"):
@@ -680,13 +742,14 @@ def main(argv=None):
         except nse.NSEDataError as e:
             failed["reference/symbolchange"] = str(e)
         print("ingest: %d new files, %d failed%s" % (n, len(failed), (": " + ", ".join(sorted(failed))) if failed else ""))
-        if failed and a.cmd == "ingest":
+        if failed:
             return 1
     if a.cmd in ("build", "all", "report"):
         bs = build(store, a.root, a.start, a.end, segs)
         print("build:", json.dumps(bs))
     if a.cmd in ("process", "all"):
-        ps = process_cash(a.root, store=store, fetcher=nse.Fetcher(pause=a.pause))
+        fetcher = None if a.cached_splits else nse.Fetcher(pause=a.pause)
+        ps = process_cash(a.root, store=store, fetcher=fetcher, cached_splits=a.cached_splits)
         ps.update(process_exit_series(a.root, store=store))
         if "fo" in segs:
             ps.update(process_fo_master(a.root))

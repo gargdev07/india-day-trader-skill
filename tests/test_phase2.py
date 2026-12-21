@@ -70,6 +70,32 @@ class OneIntradaySimulator(unittest.TestCase):
         self.assertEqual(t["exit_reason"], "time")
         self.assertEqual((t["exit_at"].hour, t["exit_at"].minute), (hh, mm))
 
+    def test_missing_bar_while_exposed_is_not_a_fictitious_exit(self):
+        bars = orb_day()
+        bars[5] = None
+        t = IR.simulate_day(IS.registry_rule("orb_15m"), {}, IR.candles(DAY, bars))
+        self.assertTrue(t["unresolved"])
+        self.assertNotIn("exit", t)
+        s = IR.summary([], [t], 1, 1)
+        self.assertEqual(s["unresolved_trades"], 1)
+        self.assertIn("incomplete evidence", s["verdict"])
+        with self.assertRaisesRegex(ValueError, "Unresolved intraday trade"):
+            sim.run_intraday_strategy(L.ORB15(), {"X": {DAY: bars}})
+        unresolved = []
+        trades, _ = sim.run_intraday_strategy(L.ORB15(), {"X": {DAY: bars}}, unresolved=unresolved)
+        self.assertEqual(trades, [])
+        self.assertEqual(len(unresolved), 1)
+
+    def test_missing_square_off_and_truncated_signal_are_safe(self):
+        bars = orb_day(n=20)
+        t = IR.simulate_day(IS.registry_rule("orb_15m"), {}, IR.candles(DAY, bars))
+        self.assertTrue(t["unresolved"])
+        # The old confirmatory model remains explicitly reproducible.
+        old = IR.simulate_day(IS.registry_rule("orb_15m"), {}, IR.candles(DAY, bars), **IR.PREREG_E00335)
+        self.assertEqual(old["exit_reason"], "time (last bar)")
+        short = IR.simulate_day(IS.registry_rule("orb_15m"), {}, IR.candles(DAY, bars[:4]))
+        self.assertEqual(short["skipped"], "no bar after the signal")
+
     def test_the_previous_close_is_given_never_the_last_bar(self):
         gap = registry.get("gap_and_go")
         bars = [{"o": 103.0, "h": 104.0, "l": 102.5, "c": 103.5, "v": 1000}] * 3 + \
@@ -103,6 +129,12 @@ class ProtectionBand(unittest.TestCase):
         s = IR.summary([], [t], 1, 1)
         self.assertEqual((s["missed_beyond_protection_band"], s["missed_rate"]), (1, 1.0))
         self.assertIn("entry", IR.simulate_day(IS.registry_rule("orb_15m"), {}, IR.candles(DAY, orb_day(102.4))))
+
+    def test_a_marketable_protected_fill_never_exceeds_limit_after_slippage(self):
+        limit = PR.limit("cash", "BUY", 101.5)
+        bars = IR.candles(DAY, orb_day(limit - 0.01))
+        t = IR.trade_path(IS.registry_rule("orb_15m"), {}, bars, slip_bps=10)
+        self.assertAlmostEqual(t["entry"], limit)
 
     def test_a_protected_market_entry_rests_when_the_market_ran_past_it(self):
         cfg = config.load("paper/execution.json")

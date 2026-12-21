@@ -1,0 +1,53 @@
+{
+  "evidence": "Candidate-specific chronology pilot, previously researched dates; not a formal holdout or portfolio",
+  "symbols": [
+    "AXISBANK",
+    "LT"
+  ],
+  "period": [
+    "2025-01-01",
+    "2025-06-30"
+  ],
+  "coverage": {
+    "AXISBANK": {
+      "daily_reference_sessions": 123,
+      "available": 122,
+      "unavailable": 1
+    },
+    "LT": {
+      "daily_reference_sessions": 123,
+      "available": 121,
+      "unavailable": 2
+    }
+  },
+  "scenarios": {
+    "base": {
+      "orb15_control": {
+        "trades": 145,
+        "unresolved": 1,
+        "avg_gross_r": -0.08538991634143082,
+        "avg_net_r": -0.24181080824057974
+      },
+      "cost_aware_retest": {
+        "trades": 0,
+        "unresolved": 0,
+        "avg_gross_r": null,
+        "avg_net_r": null
+      }
+    },
+    "stress": {
+      "orb15_control": {
+        "trades": 145,
+        "unresolved": 1,
+        "avg_gross_r": -0.3089784244429231,
+        "avg_net_r": -0.4460593419096356
+      },
+      "cost_aware_retest": {
+        "trades": 0,
+        "unresolved": 0,
+        "avg_gross_r": null,
+        "avg_net_r": null
+      }
+    }
+  }
+}

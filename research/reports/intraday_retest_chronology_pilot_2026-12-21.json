@@ -1,0 +1,53 @@
+{
+  "evidence": "Candidate-specific chronology pilot, previously researched dates; not a formal holdout or portfolio",
+  "symbols": [
+    "RELIANCE",
+    "HDFCBANK"
+  ],
+  "period": [
+    "2025-01-01",
+    "2025-06-30"
+  ],
+  "coverage": {
+    "RELIANCE": {
+      "daily_reference_sessions": 123,
+      "available": 122,
+      "unavailable": 1
+    },
+    "HDFCBANK": {
+      "daily_reference_sessions": 123,
+      "available": 120,
+      "unavailable": 3
+    }
+  },
+  "scenarios": {
+    "base": {
+      "orb15_control": {
+        "trades": 150,
+        "unresolved": 1,
+        "avg_gross_r": -0.15132375881604232,
+        "avg_net_r": -0.3424873162198644
+      },
+      "cost_aware_retest": {
+        "trades": 0,
+        "unresolved": 0,
+        "avg_gross_r": null,
+        "avg_net_r": null
+      }
+    },
+    "stress": {
+      "orb15_control": {
+        "trades": 150,
+        "unresolved": 1,
+        "avg_gross_r": -0.3999003099723547,
+        "avg_net_r": -0.562340185443671
+      },
+      "cost_aware_retest": {
+        "trades": 0,
+        "unresolved": 0,
+        "avg_gross_r": null,
+        "avg_net_r": null
+      }
+    }
+  }
+}

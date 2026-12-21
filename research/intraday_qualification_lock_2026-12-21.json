@@ -1,0 +1,23 @@
+{
+  "freeze_date": "2026-12-21",
+  "prospective_from": "2026-12-22",
+  "prospective_to": "2027-06-30",
+  "files": {
+    "india_quant/research/intraday_retest.py": "63cc95263f7ad2dd251364dafd097f43c6ac0a6d7276bc6a57a54beab1b25182",
+    "india_quant/research/intraday_redesigns.py": "569163194115933784abb78e2b26721c843478a586c191afeb3faaf0a5390dd1",
+    "india_quant/research/afternoon_direction.py": "0c1e0646b29b97f0ab33ef0849bcba58805ecef75cd0d0070ff9f761abf19620",
+    "india_quant/intraday/research.py": "98682d8ec598f0796818813e07ae56b6029dbc385d40ca8347d709d883e63b36",
+    "india_quant/intraday/strategies.py": "ac5fff42c128b56695934944fc8271a8d3f5b8463b16169291f1280de1b3babe",
+    "india_quant/protection.py": "8879ea191000f5ffb053a531618298fe3a6aeb111d9637ea437efd44685d3a68",
+    "india_quant/costs.py": "e9f8d69a03404441cbb39936f5122653afa40f80225c85875f176bf1434a0913",
+    "india_quant/data/candle_quality.py": "fb55129b25f4fb286f877acda20328c2293667a3aa90d437b9c085d229925668",
+    "india_quant/calendar.py": "6ad4b0c62b1ccd617bbd9df552201a87a294b6a3d612f1e69ff689d06711421d",
+    "config/intraday/intraday.json": "add8761e57f83670efdc41bdc195200871af7f3f6f3bb3aaebf5829f3c0835d6",
+    "config/paper/execution.json": "027e9a92460a39143bed73f073944555cdf56e6ac876c0961bdc036f091d5bbf",
+    "config/costs/zerodha_nse.json": "83eddb3d6e4109bd940428f5a9587e9dfe27008b64041c79a9c0573292415b47",
+    "config/costs/nse_statutory.json": "91bc89bd18e1cfb617c675446b1508488e4754ca28a4bd90bf1becb08249f706",
+    "india_quant/research/intraday_qualification.py": "8db57f1b794948fde6f79b6b91bde0e095b0afd3bece0517d75b0ff68b4adb42",
+    "research/intraday_qualification_run.py": "f80b719d0340adbad5a3f9c7fbf05d6d36312fd4a0bf9be459374e2eb46d7f4f",
+    "research/PREREG_INTRADAY_QUALIFICATION_2026-12-21.md": "83115aab296e8bdf8e4bef86369d572354e00fd46f9cc55d00c573d3243b8c87"
+  }
+}

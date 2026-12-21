@@ -1,0 +1,320 @@
+[
+  {
+    "strategy": "mom2_plain@1",
+    "ready": false,
+    "checks": {
+      "live_lock": {
+        "passed": false,
+        "detail": "Live execution is disabled in this build."
+      },
+      "broker_route": {
+        "passed": false,
+        "detail": "The Kotak adapter only generates dry-run requests. No verified live order route exists."
+      },
+      "strategy_review": {
+        "passed": true,
+        "detail": "PAPER_ACTIVE"
+      },
+      "research_holdout": {
+        "passed": false,
+        "detail": "No current-engine passing holdout linked to a passing validation for this version."
+      },
+      "overnight_protection": {
+        "passed": false,
+        "detail": "No verified durable broker-side overnight protection; CNC routing remains prohibited."
+      },
+      "funds_reconciliation": {
+        "passed": false,
+        "detail": "No independently reconciled real-account funding snapshot or cash-only buying power proof."
+      },
+      "holdings_reconciliation": {
+        "passed": false,
+        "detail": "No fresh independent real-account holdings reconciliation linked to this release."
+      },
+      "portfolio_edge": {
+        "passed": false,
+        "detail": "No approved held-out portfolio result for this execution path and its benchmark."
+      },
+      "cash_data": {
+        "passed": false,
+        "detail": {
+          "validated_through": "2026-12-17",
+          "required_through": "2026-12-18"
+        }
+      },
+      "adjusted_cash_data": {
+        "passed": false,
+        "detail": {
+          "adjusted_through": "2026-12-17",
+          "required_through": "2026-12-18"
+        }
+      },
+      "next_month_calendar": {
+        "passed": false,
+        "detail": "Next monthly session is unverified."
+      },
+      "shadow_integrity": {
+        "passed": true,
+        "detail": "Verified hash chain."
+      },
+      "shadow_observations": {
+        "passed": false,
+        "detail": {
+          "observed_sessions": 0,
+          "with_entry_fills": 0,
+          "minimum_sessions": 20
+        }
+      },
+      "sector_provenance": {
+        "passed": false,
+        "detail": {
+          "captures": [],
+          "issues": {}
+        }
+      },
+      "quote_provenance": {
+        "passed": false,
+        "detail": {
+          "journal_integrity_issues": {},
+          "observed_sessions": 0
+        }
+      },
+      "shadow_current": {
+        "passed": false,
+        "detail": "The latest completed session needs a reconciled observation."
+      },
+      "shadow_reconciled": {
+        "passed": true,
+        "detail": {
+          "captures": [],
+          "observed_sessions": [],
+          "accounted_sessions": [],
+          "missing_sessions": [],
+          "filled_sessions": [],
+          "entry_fill_sessions": [],
+          "unreconciled_sessions": [],
+          "unpriced_sessions": [],
+          "incomplete_quote_sessions": [],
+          "incomplete_execution_sessions": [],
+          "journal_integrity_issues": {},
+          "sector_integrity_issues": {},
+          "kill_reason": null,
+          "suspension": null,
+          "working_orders": 0
+        }
+      }
+    }
+  },
+  {
+    "strategy": "mom2_high52@1",
+    "ready": false,
+    "checks": {
+      "live_lock": {
+        "passed": false,
+        "detail": "Live execution is disabled in this build."
+      },
+      "broker_route": {
+        "passed": false,
+        "detail": "The Kotak adapter only generates dry-run requests. No verified live order route exists."
+      },
+      "strategy_review": {
+        "passed": true,
+        "detail": "PAPER_ACTIVE"
+      },
+      "research_holdout": {
+        "passed": false,
+        "detail": "No current-engine passing holdout linked to a passing validation for this version."
+      },
+      "overnight_protection": {
+        "passed": false,
+        "detail": "No verified durable broker-side overnight protection; CNC routing remains prohibited."
+      },
+      "funds_reconciliation": {
+        "passed": false,
+        "detail": "No independently reconciled real-account funding snapshot or cash-only buying power proof."
+      },
+      "holdings_reconciliation": {
+        "passed": false,
+        "detail": "No fresh independent real-account holdings reconciliation linked to this release."
+      },
+      "portfolio_edge": {
+        "passed": false,
+        "detail": "No approved held-out portfolio result for this execution path and its benchmark."
+      },
+      "cash_data": {
+        "passed": false,
+        "detail": {
+          "validated_through": "2026-12-17",
+          "required_through": "2026-12-18"
+        }
+      },
+      "adjusted_cash_data": {
+        "passed": false,
+        "detail": {
+          "adjusted_through": "2026-12-17",
+          "required_through": "2026-12-18"
+        }
+      },
+      "next_month_calendar": {
+        "passed": false,
+        "detail": "Next monthly session is unverified."
+      },
+      "shadow_integrity": {
+        "passed": true,
+        "detail": "Verified hash chain."
+      },
+      "shadow_observations": {
+        "passed": false,
+        "detail": {
+          "observed_sessions": 0,
+          "with_entry_fills": 0,
+          "minimum_sessions": 20
+        }
+      },
+      "sector_provenance": {
+        "passed": false,
+        "detail": {
+          "captures": [],
+          "issues": {}
+        }
+      },
+      "quote_provenance": {
+        "passed": false,
+        "detail": {
+          "journal_integrity_issues": {},
+          "observed_sessions": 0
+        }
+      },
+      "shadow_current": {
+        "passed": false,
+        "detail": "The latest completed session needs a reconciled observation."
+      },
+      "shadow_reconciled": {
+        "passed": true,
+        "detail": {
+          "captures": [],
+          "observed_sessions": [],
+          "accounted_sessions": [],
+          "missing_sessions": [],
+          "filled_sessions": [],
+          "entry_fill_sessions": [],
+          "unreconciled_sessions": [],
+          "unpriced_sessions": [],
+          "incomplete_quote_sessions": [],
+          "incomplete_execution_sessions": [],
+          "journal_integrity_issues": {},
+          "sector_integrity_issues": {},
+          "kill_reason": null,
+          "suspension": null,
+          "working_orders": 0
+        }
+      }
+    }
+  },
+  {
+    "strategy": "mom2_lowvol@1",
+    "ready": false,
+    "checks": {
+      "live_lock": {
+        "passed": false,
+        "detail": "Live execution is disabled in this build."
+      },
+      "broker_route": {
+        "passed": false,
+        "detail": "The Kotak adapter only generates dry-run requests. No verified live order route exists."
+      },
+      "strategy_review": {
+        "passed": true,
+        "detail": "PAPER_ACTIVE"
+      },
+      "research_holdout": {
+        "passed": false,
+        "detail": "No current-engine passing holdout linked to a passing validation for this version."
+      },
+      "overnight_protection": {
+        "passed": false,
+        "detail": "No verified durable broker-side overnight protection; CNC routing remains prohibited."
+      },
+      "funds_reconciliation": {
+        "passed": false,
+        "detail": "No independently reconciled real-account funding snapshot or cash-only buying power proof."
+      },
+      "holdings_reconciliation": {
+        "passed": false,
+        "detail": "No fresh independent real-account holdings reconciliation linked to this release."
+      },
+      "portfolio_edge": {
+        "passed": false,
+        "detail": "No approved held-out portfolio result for this execution path and its benchmark."
+      },
+      "cash_data": {
+        "passed": false,
+        "detail": {
+          "validated_through": "2026-12-17",
+          "required_through": "2026-12-18"
+        }
+      },
+      "adjusted_cash_data": {
+        "passed": false,
+        "detail": {
+          "adjusted_through": "2026-12-17",
+          "required_through": "2026-12-18"
+        }
+      },
+      "next_month_calendar": {
+        "passed": false,
+        "detail": "Next monthly session is unverified."
+      },
+      "shadow_integrity": {
+        "passed": true,
+        "detail": "Verified hash chain."
+      },
+      "shadow_observations": {
+        "passed": false,
+        "detail": {
+          "observed_sessions": 0,
+          "with_entry_fills": 0,
+          "minimum_sessions": 20
+        }
+      },
+      "sector_provenance": {
+        "passed": false,
+        "detail": {
+          "captures": [],
+          "issues": {}
+        }
+      },
+      "quote_provenance": {
+        "passed": false,
+        "detail": {
+          "journal_integrity_issues": {},
+          "observed_sessions": 0
+        }
+      },
+      "shadow_current": {
+        "passed": false,
+        "detail": "The latest completed session needs a reconciled observation."
+      },
+      "shadow_reconciled": {
+        "passed": true,
+        "detail": {
+          "captures": [],
+          "observed_sessions": [],
+          "accounted_sessions": [],
+          "missing_sessions": [],
+          "filled_sessions": [],
+          "entry_fill_sessions": [],
+          "unreconciled_sessions": [],
+          "unpriced_sessions": [],
+          "incomplete_quote_sessions": [],
+          "incomplete_execution_sessions": [],
+          "journal_integrity_issues": {},
+          "sector_integrity_issues": {},
+          "kill_reason": null,
+          "suspension": null,
+          "working_orders": 0
+        }
+      }
+    }
+  }
+]

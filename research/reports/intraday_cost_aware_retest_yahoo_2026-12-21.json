@@ -1,0 +1,68 @@
+{
+  "evidence": "exploratory_only; cached Yahoo data, not a holdout or portfolio result",
+  "sessions": 60,
+  "first": "2026-08-18",
+  "last": "2026-11-13",
+  "scenarios": {
+    "base": {
+      "orb15_control": {
+        "trades": 265,
+        "unresolved": 5,
+        "skipped": 5,
+        "avg_gross_r": -0.1958,
+        "avg_net_r": -0.3636,
+        "avg_fee_r": 0.1678,
+        "win_rate": 0.3358,
+        "exits": {
+          "target": 47,
+          "stop": 135,
+          "time": 83
+        }
+      },
+      "cost_aware_retest": {
+        "trades": 3,
+        "unresolved": 1,
+        "skipped": 1,
+        "avg_gross_r": 0.3054,
+        "avg_net_r": 0.2483,
+        "avg_fee_r": 0.0571,
+        "win_rate": 0.6667,
+        "exits": {
+          "target": 0,
+          "stop": 0,
+          "time": 3
+        }
+      }
+    },
+    "stress": {
+      "orb15_control": {
+        "trades": 265,
+        "unresolved": 5,
+        "skipped": 5,
+        "avg_gross_r": -0.41,
+        "avg_net_r": -0.5545,
+        "avg_fee_r": 0.1445,
+        "win_rate": 0.3094,
+        "exits": {
+          "target": 47,
+          "stop": 135,
+          "time": 83
+        }
+      },
+      "cost_aware_retest": {
+        "trades": 3,
+        "unresolved": 1,
+        "skipped": 1,
+        "avg_gross_r": 0.2213,
+        "avg_net_r": 0.1662,
+        "avg_fee_r": 0.055,
+        "win_rate": 0.6667,
+        "exits": {
+          "target": 0,
+          "stop": 0,
+          "time": 3
+        }
+      }
+    }
+  }
+}

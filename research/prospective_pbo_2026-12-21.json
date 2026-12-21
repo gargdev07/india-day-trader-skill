@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-12-21T01:51:05.293743+05:30",
+  "starts_after": "2026-12-21",
+  "first_eligible_date": "2026-12-22",
+  "anchor_seq": 55546,
+  "anchor_hash": "1c8a27764a24dd0602f4ccfe42639b0ad8281f5f0b9b514dceff0a57e96c8338",
+  "definitions": {
+    "frog_in_pan@1": "065c474584a1c055e763284269319c66d3879b1752ffc51d4175efdc1f6c687f",
+    "lowvol_momentum@1": "91ed388c23c9a5ef470588c65ebddd71ba03855f867440cda0fbad5975ab6b29",
+    "momentum_12_1@3": "d016db6edf97a9f08a83ce0264410c7e7089f604dc5d0dad82589fb7a0569f2a",
+    "residual_momentum@1": "e391c074bf0e445543f75d53750f6a527637dec3ebce7232af91e6ba9a484198",
+    "trend_pullback@1": "d3089c1ba176632ad73f0011dfdddcfeab0b458076e166239a9ac9959f8339a1"
+  },
+  "code_hashes": {
+    "india_quant/strategy/library.py": "85f5bcdddaa7a4df2938146b3bd459bcb3cacba1b9bde11decd94338ba530252",
+    "india_quant/engine/shadow.py": "4e90573011c2c3f021cbb044ef27730927a79b47653acac028ec61904f31e5b2",
+    "india_quant/engine/ohlc.py": "4ea3e64f4cd676428f432c7057d190c3e197a7c78d9fb0f1ddf076959946c36b",
+    "india_quant/engine/warmup.py": "7b1ec118e21d341af7d41828f0c940d7aaf045f828a629257583e88bd284d585",
+    "config/paper/execution.json": "027e9a92460a39143bed73f073944555cdf56e6ac876c0961bdc036f091d5bbf"
+  },
+  "scope": "hypothetical observation only; original rejection unchanged"
+}

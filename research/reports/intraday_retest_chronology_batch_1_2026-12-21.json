@@ -1,0 +1,53 @@
+{
+  "evidence": "Candidate-specific chronology pilot, previously researched dates; not a formal holdout or portfolio",
+  "symbols": [
+    "ICICIBANK",
+    "INFY"
+  ],
+  "period": [
+    "2025-01-01",
+    "2025-06-30"
+  ],
+  "coverage": {
+    "ICICIBANK": {
+      "daily_reference_sessions": 123,
+      "available": 122,
+      "unavailable": 1
+    },
+    "INFY": {
+      "daily_reference_sessions": 123,
+      "available": 122,
+      "unavailable": 1
+    }
+  },
+  "scenarios": {
+    "base": {
+      "orb15_control": {
+        "trades": 133,
+        "unresolved": 1,
+        "avg_gross_r": -0.2801477005848704,
+        "avg_net_r": -0.4500030937334264
+      },
+      "cost_aware_retest": {
+        "trades": 1,
+        "unresolved": 0,
+        "avg_gross_r": 0.43816282077051166,
+        "avg_net_r": 0.3984801246979854
+      }
+    },
+    "stress": {
+      "orb15_control": {
+        "trades": 133,
+        "unresolved": 1,
+        "avg_gross_r": -0.4874844548615469,
+        "avg_net_r": -0.6341581970458916
+      },
+      "cost_aware_retest": {
+        "trades": 1,
+        "unresolved": 0,
+        "avg_gross_r": 0.37619404713761934,
+        "avg_net_r": 0.3375205839634897
+      }
+    }
+  }
+}

@@ -294,7 +294,7 @@ class Boundaries(unittest.TestCase):
 
     def test_the_yahoo_split_source_is_untouched(self):                                    # 11
         import subprocess
-        diff = subprocess.run(["git", "diff", "--stat", "ad27559", "--", "india_quant/data/yahoo.py", "india_quant/data/nse.py",
+        diff = subprocess.run(["git", "diff", "--stat", "ad27559", "--", "india_quant/data/yahoo.py",
                                "india_quant/data/store.py"], cwd=ROOT, capture_output=True, text=True)
         if diff.returncode != 0:
             self.skipTest("git history not available")

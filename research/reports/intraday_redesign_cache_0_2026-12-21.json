@@ -1,0 +1,58 @@
+{
+  "symbols": [
+    "AMBER",
+    "APOLLO",
+    "AXISBANK",
+    "BAJFINANCE",
+    "BHARTIARTL",
+    "BLSPOLY",
+    "BSE",
+    "CUPID"
+  ],
+  "evidence": "exploratory cache only",
+  "scenarios": {
+    "base": {
+      "vwap_trend_pullback": {
+        "trades": 1,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": -1.0168481755083865,
+        "avg_net_r": -1.0769469186822724,
+        "avg_fee_r": 0.06009874317388597,
+        "win_rate": 0.0
+      },
+      "failed_breakdown": {
+        "trades": 0,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": null,
+        "avg_net_r": null,
+        "avg_fee_r": null,
+        "win_rate": null
+      }
+    },
+    "stress": {
+      "vwap_trend_pullback": {
+        "trades": 1,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": -1.0540005412695443,
+        "avg_net_r": -1.111779734266135,
+        "avg_fee_r": 0.057779192996590734,
+        "win_rate": 0.0
+      },
+      "failed_breakdown": {
+        "trades": 0,
+        "unresolved": 0,
+        "skipped": 0,
+        "avg_gross_r": null,
+        "avg_net_r": null,
+        "avg_fee_r": null,
+        "win_rate": null
+      }
+    }
+  },
+  "sessions": 60,
+  "first": "2026-08-18",
+  "last": "2026-11-13"
+}

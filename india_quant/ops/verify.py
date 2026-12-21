@@ -17,7 +17,7 @@ def _rows(path, where="1=1", args=()):
     path = Path(path)
     if not path.exists():
         return []
-    con = sqlite3.connect("file:%s?mode=ro" % path.as_posix(), uri=True, timeout=10)
+    con = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=10)
     try:
         return [(a, k, json.loads(p)) for a, k, p in con.execute("select at, kind, payload from events where %s order by seq" % where, args)]
     finally:

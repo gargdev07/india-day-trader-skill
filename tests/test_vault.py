@@ -4,10 +4,13 @@ and that the stored login is never read in tests. No network, no real credential
 import os
 import sys
 import unittest
+from unittest.mock import Mock, patch
+from uuid import uuid4
 
 from india_quant.broker.kotak import vault as V
 
 RFC_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"          # base32 of "12345678901234567890", RFC 6238 appendix B
+TEST_ITEMS = {"access_token": "t", "mobile": "9999999999", "ucc": "X", "mpin": "0000", "totp_secret": RFC_SECRET}
 
 
 class Totp(unittest.TestCase):
@@ -39,18 +42,74 @@ class Store(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform.startswith("win"), "Windows Credential Manager")
     def test_credential_manager_round_trip_on_a_test_target(self):
-        target = "INDIA_QUANT/test_only_not_a_login"
-        items = {"access_token": "t", "mobile": "9999999999", "ucc": "X", "mpin": "0000", "totp_secret": RFC_SECRET}
+        target = f"INDIA_QUANT/test_only/{uuid4().hex}"
         try:
-            V.save(items, target)
-            got = V.load(target)
-            self.assertEqual(got, items)
+            V.save(TEST_ITEMS, target)
+        except V.CredentialManagerError as exc:
+            if exc.winerror in (V.ERROR_ACCESS_DENIED, V.ERROR_NO_SUCH_LOGON_SESSION):
+                self.skipTest(f"Native credential store unavailable in this session: {exc}")
+            raise
+        try:
+            got = V.load(target, strict=True)
+            self.assertEqual(got, TEST_ITEMS)
             li = V.login_items(got, clock=lambda: 59.0, sleep=lambda s: None)
             self.assertEqual(li["totp"], "287082")
             self.assertNotIn("totp_secret", li)
         finally:
-            V.remove(target)
-        self.assertIsNone(V.load(target))
+            self.assertTrue(V.remove(target))
+        self.assertIsNone(V.load(target, strict=True))
+
+    def test_windows_errors_distinguish_denied_access_from_a_missing_item(self):
+        api = Mock()
+        api.CredReadW.return_value = api.CredDeleteW.return_value = False
+        with patch.object(V, "_api", return_value=api), patch.object(V.ctypes, "get_last_error", create=True) as error:
+            error.return_value = V.ERROR_ACCESS_DENIED
+            with self.assertRaisesRegex(V.CredentialManagerError, "read.*Windows error 5"):
+                V.load("test-target", strict=True)
+            with self.assertRaisesRegex(V.CredentialManagerError, "delete.*Windows error 5"):
+                V.remove("test-target")
+            self.assertIsNone(V.load("test-target"))
+            error.return_value = V.ERROR_NOT_FOUND
+            self.assertIsNone(V.load("test-target", strict=True))
+            self.assertFalse(V.remove("test-target"))
+
+    def test_credential_blob_round_trip_through_windows_api_boundary(self):
+        api = Mock()
+        ctypes = V.ctypes
+        stored = ctypes.pointer(V._CRED())
+        buffers = []
+
+        def write(address, flags):
+            credential = ctypes.cast(address, ctypes.POINTER(V._CRED)).contents
+            self.assertEqual(credential.TargetName, "test-target")
+            self.assertEqual(credential.Persist, V.CRED_PERSIST_LOCAL_MACHINE)
+            blob = ctypes.string_at(credential.CredentialBlob, credential.CredentialBlobSize)
+            buffers.append(ctypes.create_string_buffer(blob))
+            stored.contents.CredentialBlob = ctypes.addressof(buffers[-1])
+            stored.contents.CredentialBlobSize = len(blob)
+            return True
+
+        def read(target, kind, flags, output):
+            self.assertEqual((target, kind), ("test-target", V.CRED_TYPE_GENERIC))
+            ctypes.cast(output, ctypes.POINTER(ctypes.POINTER(V._CRED)))[0] = stored
+            return True
+
+        api.CredWriteW.side_effect = write
+        api.CredReadW.side_effect = read
+        with patch.object(V, "_api", return_value=api):
+            V.save(TEST_ITEMS, "test-target")
+            self.assertEqual(V.load("test-target", strict=True), TEST_ITEMS)
+        api.CredFree.assert_called_once()
+
+    def test_setup_reports_denied_write_without_echoing_credentials(self):
+        api = Mock()
+        api.CredWriteW.return_value = False
+        answers = iter(TEST_ITEMS[name] for name, _ in V.FIELDS)
+        with patch.object(V, "_api", return_value=api), patch.object(
+                V.ctypes, "get_last_error", return_value=V.ERROR_ACCESS_DENIED, create=True), patch("builtins.print") as log:
+            self.assertEqual(V.setup(ask=lambda _: next(answers)), 1)
+        self.assertIn("Windows error 5", log.call_args.args[0])
+        self.assertNotIn(RFC_SECRET, log.call_args.args[0])
 
     def test_setup_refuses_a_missing_item_or_a_six_digit_code_and_stores_nothing(self):
         answers = iter(["tok", "", "ucc", "mpin", RFC_SECRET])

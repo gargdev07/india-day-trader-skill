@@ -1,0 +1,82 @@
+{
+  "evidence": "exploratory_only; cached Yahoo data, not a holdout or portfolio result",
+  "symbols": [
+    "AMBER",
+    "APOLLO",
+    "BAJFINANCE",
+    "BHARTIARTL",
+    "BLSPOLY",
+    "BSE",
+    "CUPID",
+    "DIVISLAB",
+    "ENRIN",
+    "GODREJIND",
+    "GROWW",
+    "GVT_D"
+  ],
+  "sessions": 60,
+  "first": "2026-08-18",
+  "last": "2026-11-13",
+  "scenarios": {
+    "base": {
+      "orb15_control": {
+        "trades": 349,
+        "unresolved": 7,
+        "skipped": 7,
+        "avg_gross_r": 0.055,
+        "avg_net_r": -0.0645,
+        "avg_fee_r": 0.1194,
+        "win_rate": 0.3897,
+        "exits": {
+          "target": 78,
+          "stop": 147,
+          "time": 124
+        }
+      },
+      "cost_aware_retest": {
+        "trades": 22,
+        "unresolved": 1,
+        "skipped": 1,
+        "avg_gross_r": 0.1885,
+        "avg_net_r": 0.1322,
+        "avg_fee_r": 0.0563,
+        "win_rate": 0.5909,
+        "exits": {
+          "target": 2,
+          "stop": 5,
+          "time": 15
+        }
+      }
+    },
+    "stress": {
+      "orb15_control": {
+        "trades": 349,
+        "unresolved": 7,
+        "skipped": 7,
+        "avg_gross_r": -0.1213,
+        "avg_net_r": -0.2286,
+        "avg_fee_r": 0.1073,
+        "win_rate": 0.3754,
+        "exits": {
+          "target": 78,
+          "stop": 147,
+          "time": 124
+        }
+      },
+      "cost_aware_retest": {
+        "trades": 22,
+        "unresolved": 1,
+        "skipped": 1,
+        "avg_gross_r": 0.1125,
+        "avg_net_r": 0.0583,
+        "avg_fee_r": 0.0542,
+        "win_rate": 0.5,
+        "exits": {
+          "target": 2,
+          "stop": 5,
+          "time": 15
+        }
+      }
+    }
+  }
+}

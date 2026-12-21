@@ -10,6 +10,7 @@ import datetime as _dt
 import json
 from pathlib import Path
 
+from ..data.atomic import publish_text
 from .base import STATUSES
 from .futures_library import FUTURES
 from .library import ALL
@@ -56,13 +57,17 @@ def get(strategy_id, version=None):
     return REGISTRY[sorted(cands, key=lambda k: int(k.split("@")[1]))[-1]]()
 
 
+def latest():
+    return [get(sid) for sid in sorted({key.split("@", 1)[0] for key in REGISTRY})]
+
+
 def _read(path):
     path = Path(path)
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 def _write(path, doc):
-    Path(path).write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    publish_text(path, json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
 
 def check(lock_path=LOCK):
@@ -106,27 +111,47 @@ def status(strategy_id, status_path=STATUS):
     return h[-1]["status"] if h else None
 
 
+def status_for(definition, status_path=STATUS):
+    """Use a lifecycle record only for the strategy version it reviews."""
+    records = history(definition.id, status_path)
+    if not records or str(records[-1].get("version")) != str(definition.version):
+        return None
+    current = records[-1]
+    if current["status"] in ("PAPER_APPROVED", "PAPER_ACTIVE") and current.get("fingerprint") != definition.fingerprint():
+        return None
+    return current["status"]
+
+
+def execution_status(strategy_id):
+    try:
+        definition = get(strategy_id).definition
+    except RegistryError:
+        return None
+    return status_for(definition)
+
+
 def set_status(strategy_id, new, reason, evidence=None, date=None, version=None, status_path=STATUS):
     """Append a status change after checking the transition. -> the new entry."""
     if new not in STATUSES:
         raise RegistryError("unknown status %r" % new)
     if not any(k.split("@")[0] == strategy_id for k in REGISTRY):
         raise RegistryError("no strategy %s" % strategy_id)
+    definition = get(strategy_id, version).definition
     doc = _read(status_path)
     h = doc.setdefault(strategy_id, [])
-    cur = h[-1]["status"] if h else None
+    previous = next((row for row in reversed(h) if str(row.get("version")) == definition.version), None)
+    cur = previous["status"] if previous else None
     if new not in TRANSITIONS[cur]:
         raise RegistryError("%s: %s -> %s is not an allowed transition" % (strategy_id, cur, new))
     if new in NEEDS_EVIDENCE and not evidence:
         raise RegistryError("%s: %s needs evidence (a report path)" % (strategy_id, new))
     if cur == "REJECTED" and new == "RESEARCH":
-        last_v = h[-1].get("version")
-        if not version or version == last_v:
-            raise RegistryError("%s: a rejected strategy returns to RESEARCH only as a new version" % strategy_id)
+        raise RegistryError("%s: a rejected strategy returns to RESEARCH only as a new version" % strategy_id)
     if not reason:
         raise RegistryError("a status change needs a reason")
     entry = {"date": (date or _dt.date.today()).isoformat() if not isinstance(date, str) else date, "status": new,
-             "reason": reason, "evidence": evidence, "version": version or get(strategy_id).definition.version}
+             "reason": reason, "evidence": evidence, "version": definition.version,
+             "fingerprint": definition.fingerprint()}
     h.append(entry)
     _write(status_path, doc)
     return entry

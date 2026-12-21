@@ -15,7 +15,7 @@ def main(argv=None):
     ap.add_argument("cmd", choices=["registry", "session", "dashboard", "report", "simulate", "status", "verify", "freeze",
                                            "parity", "alert-drill"])
     ap.add_argument("--date")
-    ap.add_argument("--until", default="15:40")
+    ap.add_argument("--until", help="override the date-effective recorder cutoff (IST HH:MM)")
     ap.add_argument("--symbols")
     ap.add_argument("--top", type=int)
     ap.add_argument("--port", type=int, default=8765)

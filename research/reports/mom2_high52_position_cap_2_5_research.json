@@ -1,0 +1,94 @@
+{
+  "evidence": "historical_modelled_open",
+  "strategy": "mom2_high52@1",
+  "diagnostic_sector_cap_pct": null,
+  "diagnostic_position_cap_pct": 2.5,
+  "benchmark_max_equity_weight_pct": 17.5,
+  "production_equivalent": false,
+  "fingerprint": "c0195e3c56c213b0bfb482d96f3bdc05aef4e9cd9b07376cf1779f5493817a7b",
+  "data": {
+    "cash_eq_adjusted_sha256": "abc960bca58ed5c8e90216b700f0093f6cf97aa9e4576acd831c9e5deeae6a21",
+    "index": "NSEI_2015-01-01_2026-11-13.json",
+    "industry": "ind_nifty500list_2026-11-23.csv",
+    "bars_to": "2025-10-31",
+    "symbols": 576,
+    "sessions": 2423,
+    "universe_months": 118,
+    "force_end_symbols": 41,
+    "cash_exit_series_sha256": "134fb4d1e20fb3eed567123cfa2c1a86182adf48b25a345fe814f46fbd32996c",
+    "universe_exclusion_sha256": "acc1256c0e754405806e3a8c5940be9d30c09cc8642a5ae931e6e0933024f99a",
+    "fund_units_excluded": 586
+  },
+  "requested": [
+    "2020-07-01",
+    "2025-10-31"
+  ],
+  "covered_through": "2020-10-30",
+  "stopped": {
+    "date": "2020-11-02",
+    "reason": "held position has no valid cash close",
+    "symbols": [
+      "HEXAWARE"
+    ]
+  },
+  "missing_sessions": [],
+  "stale_marks": [],
+  "account": {
+    "start": "2020-06-30",
+    "end": "2020-10-30",
+    "final": 102502.66,
+    "total_return_pct": 2.5,
+    "cagr_pct": 7.68,
+    "max_drawdown_pct": 0.54,
+    "max_drawdown_trough": "2020-09-23",
+    "longest_underwater_days": 32,
+    "sharpe": 3.74,
+    "sortino": 6.32,
+    "calmar": 14.17,
+    "volatility_pct": 1.92
+  },
+  "benchmark_price_etf_cash_mix": {
+    "start": "2020-07-01",
+    "end": "2020-10-30",
+    "final": 102132.34,
+    "total_return_pct": 2.13,
+    "cagr_pct": 6.58,
+    "max_drawdown_pct": 1.28,
+    "max_drawdown_trough": "2020-09-24",
+    "longest_underwater_days": 37,
+    "sharpe": 2.24,
+    "sortino": 3.14,
+    "calmar": 5.14,
+    "volatility_pct": 2.77
+  },
+  "targets": 4,
+  "orders_accepted": 33,
+  "orders_rejected": 0,
+  "fills": 33,
+  "first_fill_at": "2020-07-02T09:15:01.500000+05:30",
+  "last_fill_at": "2020-10-05T09:15:01.500000+05:30",
+  "risk_events": [],
+  "corporate_action_assumptions": [],
+  "kill_reason": null,
+  "share_adjustments": [],
+  "sector_sources": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "rejections": {},
+  "target_skips": {
+    "entry needs a fresh, buyable quote": 129,
+    "one share cannot fit cash, liquidity and allocation": 279,
+    "no position slot": 2
+  },
+  "positions": {
+    "ADANIGREEN": 3,
+    "BERGEPAINT": 2,
+    "HEXAWARE": 3,
+    "INFY": 1,
+    "SALASAR": 8
+  },
+  "costs": 270.31
+}

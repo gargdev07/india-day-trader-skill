@@ -1,0 +1,1110 @@
+{
+  "evidence": "exploratory_development_only",
+  "scenarios": {
+    "base": {
+      "full": {
+        "risk_balance": {
+          "metrics": {
+            "start": "2020-06-30",
+            "end": "2025-10-31",
+            "final": 116992.92,
+            "total_return_pct": 16.99,
+            "cagr_pct": 2.98,
+            "max_drawdown_pct": 1.5,
+            "max_drawdown_trough": "2020-09-24",
+            "longest_underwater_days": 207,
+            "sharpe": 1.88,
+            "sortino": 2.84,
+            "calmar": 1.99,
+            "volatility_pct": 1.59
+          },
+          "fees": 1114.92,
+          "turnover": 105387.26,
+          "audit": {
+            "fills": 119,
+            "final": 116992.92
+          }
+        },
+        "equal": {
+          "metrics": {
+            "start": "2020-06-30",
+            "end": "2025-10-31",
+            "final": 117058.2,
+            "total_return_pct": 17.06,
+            "cagr_pct": 3.0,
+            "max_drawdown_pct": 1.43,
+            "max_drawdown_trough": "2022-06-16",
+            "longest_underwater_days": 137,
+            "sharpe": 1.86,
+            "sortino": 2.8,
+            "calmar": 2.09,
+            "volatility_pct": 1.62
+          },
+          "fees": 1041.97,
+          "turnover": 53752.59,
+          "audit": {
+            "fills": 109,
+            "final": 117058.2
+          }
+        },
+        "equity": {
+          "metrics": {
+            "start": "2020-06-30",
+            "end": "2025-10-31",
+            "final": 118940.53,
+            "total_return_pct": 18.94,
+            "cagr_pct": 3.3,
+            "max_drawdown_pct": 2.99,
+            "max_drawdown_trough": "2022-06-17",
+            "longest_underwater_days": 385,
+            "sharpe": 1.45,
+            "sortino": 2.12,
+            "calmar": 1.11,
+            "volatility_pct": 2.28
+          },
+          "fees": 609.25,
+          "turnover": 50943.13,
+          "audit": {
+            "fills": 56,
+            "final": 118940.53
+          }
+        },
+        "gold": {
+          "metrics": {
+            "start": "2020-06-30",
+            "end": "2025-10-31",
+            "final": 116034.57,
+            "total_return_pct": 16.03,
+            "cagr_pct": 2.83,
+            "max_drawdown_pct": 4.34,
+            "max_drawdown_trough": "2021-03-31",
+            "longest_underwater_days": 905,
+            "sharpe": 1.2,
+            "sortino": 1.8,
+            "calmar": 0.65,
+            "volatility_pct": 2.37
+          },
+          "fees": 606.44,
+          "turnover": 48283.97,
+          "audit": {
+            "fills": 62,
+            "final": 116034.57
+          }
+        }
+      },
+      "folds": {
+        "2021": {
+          "risk_balance": {
+            "metrics": {
+              "start": "2020-12-31",
+              "end": "2021-12-31",
+              "final": 99932.82,
+              "total_return_pct": -0.07,
+              "cagr_pct": -0.07,
+              "max_drawdown_pct": 2.26,
+              "max_drawdown_trough": "2021-03-31",
+              "longest_underwater_days": 283,
+              "sharpe": -0.02,
+              "sortino": -0.03,
+              "calmar": -0.03,
+              "volatility_pct": 2.12
+            },
+            "fees": 224.7,
+            "turnover": 35202.84,
+            "audit": {
+              "fills": 22,
+              "final": 99932.82
+            }
+          },
+          "equal": {
+            "metrics": {
+              "start": "2020-12-31",
+              "end": "2021-12-31",
+              "final": 99992.14,
+              "total_return_pct": -0.01,
+              "cagr_pct": -0.01,
+              "max_drawdown_pct": 2.22,
+              "max_drawdown_trough": "2021-03-25",
+              "longest_underwater_days": 280,
+              "sharpe": 0.01,
+              "sortino": 0.01,
+              "calmar": -0.0,
+              "volatility_pct": 2.13
+            },
+            "fees": 197.91,
+            "turnover": 24949.96,
+            "audit": {
+              "fills": 20,
+              "final": 99992.14
+            }
+          },
+          "equity": {
+            "metrics": {
+              "start": "2020-12-31",
+              "end": "2021-12-31",
+              "final": 102968.75,
+              "total_return_pct": 2.97,
+              "cagr_pct": 2.97,
+              "max_drawdown_pct": 1.74,
+              "max_drawdown_trough": "2021-12-20",
+              "longest_underwater_days": 101,
+              "sharpe": 1.06,
+              "sortino": 1.42,
+              "calmar": 1.71,
+              "volatility_pct": 2.84
+            },
+            "fees": 103.93,
+            "turnover": 23366.42,
+            "audit": {
+              "fills": 7,
+              "final": 102968.75
+            }
+          },
+          "gold": {
+            "metrics": {
+              "start": "2020-12-31",
+              "end": "2021-12-31",
+              "final": 97338.27,
+              "total_return_pct": -2.66,
+              "cagr_pct": -2.66,
+              "max_drawdown_pct": 4.04,
+              "max_drawdown_trough": "2021-03-31",
+              "longest_underwater_days": 364,
+              "sharpe": -1.05,
+              "sortino": -1.22,
+              "calmar": -0.66,
+              "volatility_pct": 2.58
+            },
+            "fees": 90.61,
+            "turnover": 24869.91,
+            "audit": {
+              "fills": 11,
+              "final": 97338.27
+            }
+          }
+        },
+        "2022": {
+          "risk_balance": {
+            "metrics": {
+              "start": "2022-01-02",
+              "end": "2022-12-30",
+              "final": 101174.51,
+              "total_return_pct": 1.17,
+              "cagr_pct": 1.19,
+              "max_drawdown_pct": 1.34,
+              "max_drawdown_trough": "2022-06-16",
+              "longest_underwater_days": 207,
+              "sharpe": 0.75,
+              "sortino": 1.1,
+              "calmar": 0.88,
+              "volatility_pct": 1.6
+            },
+            "fees": 200.28,
+            "turnover": 27152.27,
+            "audit": {
+              "fills": 22,
+              "final": 101174.51
+            }
+          },
+          "equal": {
+            "metrics": {
+              "start": "2022-01-02",
+              "end": "2022-12-30",
+              "final": 101244.99,
+              "total_return_pct": 1.24,
+              "cagr_pct": 1.26,
+              "max_drawdown_pct": 1.44,
+              "max_drawdown_trough": "2022-06-16",
+              "longest_underwater_days": 116,
+              "sharpe": 0.77,
+              "sortino": 1.13,
+              "calmar": 0.87,
+              "volatility_pct": 1.64
+            },
+            "fees": 164.06,
+            "turnover": 22186.13,
+            "audit": {
+              "fills": 22,
+              "final": 101244.99
+            }
+          },
+          "equity": {
+            "metrics": {
+              "start": "2022-01-02",
+              "end": "2022-12-30",
+              "final": 100785.15,
+              "total_return_pct": 0.79,
+              "cagr_pct": 0.79,
+              "max_drawdown_pct": 2.91,
+              "max_drawdown_trough": "2022-06-17",
+              "longest_underwater_days": 287,
+              "sharpe": 0.3,
+              "sortino": 0.42,
+              "calmar": 0.27,
+              "volatility_pct": 2.74
+            },
+            "fees": 104.58,
+            "turnover": 23878.57,
+            "audit": {
+              "fills": 11,
+              "final": 100785.15
+            }
+          },
+          "gold": {
+            "metrics": {
+              "start": "2022-01-02",
+              "end": "2022-12-30",
+              "final": 101811.25,
+              "total_return_pct": 1.81,
+              "cagr_pct": 1.83,
+              "max_drawdown_pct": 1.57,
+              "max_drawdown_trough": "2022-09-16",
+              "longest_underwater_days": 239,
+              "sharpe": 0.88,
+              "sortino": 1.36,
+              "calmar": 1.16,
+              "volatility_pct": 2.1
+            },
+            "fees": 116.08,
+            "turnover": 20420.86,
+            "audit": {
+              "fills": 12,
+              "final": 101811.25
+            }
+          }
+        },
+        "2023": {
+          "risk_balance": {
+            "metrics": {
+              "start": "2023-01-01",
+              "end": "2023-12-29",
+              "final": 102873.6,
+              "total_return_pct": 2.87,
+              "cagr_pct": 2.9,
+              "max_drawdown_pct": 0.73,
+              "max_drawdown_trough": "2023-02-28",
+              "longest_underwater_days": 91,
+              "sharpe": 2.34,
+              "sortino": 3.9,
+              "calmar": 3.99,
+              "volatility_pct": 1.25
+            },
+            "fees": 206.51,
+            "turnover": 32791.25,
+            "audit": {
+              "fills": 21,
+              "final": 102873.6
+            }
+          },
+          "equal": {
+            "metrics": {
+              "start": "2023-01-01",
+              "end": "2023-12-29",
+              "final": 102555.54,
+              "total_return_pct": 2.56,
+              "cagr_pct": 2.58,
+              "max_drawdown_pct": 0.71,
+              "max_drawdown_trough": "2023-10-04",
+              "longest_underwater_days": 119,
+              "sharpe": 2.08,
+              "sortino": 3.42,
+              "calmar": 3.65,
+              "volatility_pct": 1.25
+            },
+            "fees": 195.45,
+            "turnover": 22862.37,
+            "audit": {
+              "fills": 22,
+              "final": 102555.54
+            }
+          },
+          "equity": {
+            "metrics": {
+              "start": "2023-01-01",
+              "end": "2023-12-29",
+              "final": 103114.22,
+              "total_return_pct": 3.11,
+              "cagr_pct": 3.14,
+              "max_drawdown_pct": 1.4,
+              "max_drawdown_trough": "2023-03-24",
+              "longest_underwater_days": 144,
+              "sharpe": 1.95,
+              "sortino": 3.0,
+              "calmar": 2.24,
+              "volatility_pct": 1.62
+            },
+            "fees": 118.18,
+            "turnover": 22338.59,
+            "audit": {
+              "fills": 11,
+              "final": 103114.22
+            }
+          },
+          "gold": {
+            "metrics": {
+              "start": "2023-01-01",
+              "end": "2023-12-29",
+              "final": 102162.35,
+              "total_return_pct": 2.16,
+              "cagr_pct": 2.18,
+              "max_drawdown_pct": 1.46,
+              "max_drawdown_trough": "2023-10-05",
+              "longest_underwater_days": 208,
+              "sharpe": 1.19,
+              "sortino": 1.96,
+              "calmar": 1.49,
+              "volatility_pct": 1.86
+            },
+            "fees": 118.29,
+            "turnover": 22452.16,
+            "audit": {
+              "fills": 11,
+              "final": 102162.35
+            }
+          }
+        },
+        "2024": {
+          "risk_balance": {
+            "metrics": {
+              "start": "2023-12-31",
+              "end": "2024-12-31",
+              "final": 102407.59,
+              "total_return_pct": 2.41,
+              "cagr_pct": 2.4,
+              "max_drawdown_pct": 1.21,
+              "max_drawdown_trough": "2024-11-14",
+              "longest_underwater_days": 95,
+              "sharpe": 1.47,
+              "sortino": 2.1,
+              "calmar": 1.98,
+              "volatility_pct": 1.64
+            },
+            "fees": 211.93,
+            "turnover": 37728.24,
+            "audit": {
+              "fills": 24,
+              "final": 102407.59
+            }
+          },
+          "equal": {
+            "metrics": {
+              "start": "2023-12-31",
+              "end": "2024-12-31",
+              "final": 102309.51,
+              "total_return_pct": 2.31,
+              "cagr_pct": 2.3,
+              "max_drawdown_pct": 1.12,
+              "max_drawdown_trough": "2024-11-14",
+              "longest_underwater_days": 95,
+              "sharpe": 1.44,
+              "sortino": 2.04,
+              "calmar": 2.07,
+              "volatility_pct": 1.62
+            },
+            "fees": 179.8,
+            "turnover": 22648.52,
+            "audit": {
+              "fills": 17,
+              "final": 102309.51
+            }
+          },
+          "equity": {
+            "metrics": {
+              "start": "2023-12-31",
+              "end": "2024-12-31",
+              "final": 101565.4,
+              "total_return_pct": 1.57,
+              "cagr_pct": 1.56,
+              "max_drawdown_pct": 1.89,
+              "max_drawdown_trough": "2024-11-21",
+              "longest_underwater_days": 92,
+              "sharpe": 0.78,
+              "sortino": 1.11,
+              "calmar": 0.83,
+              "volatility_pct": 2.03
+            },
+            "fees": 132.68,
+            "turnover": 21622.2,
+            "audit": {
+              "fills": 10,
+              "final": 101565.4
+            }
+          },
+          "gold": {
+            "metrics": {
+              "start": "2023-12-31",
+              "end": "2024-12-31",
+              "final": 103182.74,
+              "total_return_pct": 3.18,
+              "cagr_pct": 3.18,
+              "max_drawdown_pct": 1.39,
+              "max_drawdown_trough": "2024-08-08",
+              "longest_underwater_days": 126,
+              "sharpe": 1.39,
+              "sortino": 2.0,
+              "calmar": 2.28,
+              "volatility_pct": 2.3
+            },
+            "fees": 119.08,
+            "turnover": 23256.57,
+            "audit": {
+              "fills": 12,
+              "final": 103182.74
+            }
+          }
+        },
+        "2025": {
+          "risk_balance": {
+            "metrics": {
+              "start": "2024-12-31",
+              "end": "2025-10-31",
+              "final": 104348.29,
+              "total_return_pct": 4.35,
+              "cagr_pct": 5.25,
+              "max_drawdown_pct": 0.69,
+              "max_drawdown_trough": "2025-04-07",
+              "longest_underwater_days": 43,
+              "sharpe": 3.0,
+              "sortino": 5.03,
+              "calmar": 7.6,
+              "volatility_pct": 1.72
+            },
+            "fees": 183.57,
+            "turnover": 26159.51,
+            "audit": {
+              "fills": 17,
+              "final": 104348.29
+            }
+          },
+          "equal": {
+            "metrics": {
+              "start": "2024-12-31",
+              "end": "2025-10-31",
+              "final": 104684.47,
+              "total_return_pct": 4.68,
+              "cagr_pct": 5.65,
+              "max_drawdown_pct": 0.92,
+              "max_drawdown_trough": "2025-10-28",
+              "longest_underwater_days": 43,
+              "sharpe": 3.04,
+              "sortino": 5.04,
+              "calmar": 6.17,
+              "volatility_pct": 1.83
+            },
+            "fees": 179.93,
+            "turnover": 22911.41,
+            "audit": {
+              "fills": 14,
+              "final": 104684.47
+            }
+          },
+          "equity": {
+            "metrics": {
+              "start": "2024-12-31",
+              "end": "2025-10-31",
+              "final": 101643.81,
+              "total_return_pct": 1.64,
+              "cagr_pct": 1.98,
+              "max_drawdown_pct": 1.5,
+              "max_drawdown_trough": "2025-03-04",
+              "longest_underwater_days": 109,
+              "sharpe": 0.97,
+              "sortino": 1.52,
+              "calmar": 1.32,
+              "volatility_pct": 2.05
+            },
+            "fees": 85.94,
+            "turnover": 20979.9,
+            "audit": {
+              "fills": 7,
+              "final": 101643.81
+            }
+          },
+          "gold": {
+            "metrics": {
+              "start": "2024-12-31",
+              "end": "2025-10-31",
+              "final": 107941.73,
+              "total_return_pct": 7.94,
+              "cagr_pct": 9.62,
+              "max_drawdown_pct": 2.01,
+              "max_drawdown_trough": "2025-10-28",
+              "longest_underwater_days": 91,
+              "sharpe": 2.89,
+              "sortino": 4.63,
+              "calmar": 4.79,
+              "volatility_pct": 3.22
+            },
+            "fees": 165.79,
+            "turnover": 24160.53,
+            "audit": {
+              "fills": 10,
+              "final": 107941.73
+            }
+          }
+        }
+      },
+      "fold_wins": 2,
+      "screen_checks": {
+        "return": false,
+        "sharpe": true,
+        "drawdown": false,
+        "folds": false
+      },
+      "screen_pass": false
+    },
+    "stress": {
+      "full": {
+        "risk_balance": {
+          "metrics": {
+            "start": "2020-06-30",
+            "end": "2025-10-31",
+            "final": 115523.51,
+            "total_return_pct": 15.52,
+            "cagr_pct": 2.74,
+            "max_drawdown_pct": 1.52,
+            "max_drawdown_trough": "2020-09-24",
+            "longest_underwater_days": 211,
+            "sharpe": 1.73,
+            "sortino": 2.6,
+            "calmar": 1.81,
+            "volatility_pct": 1.59
+          },
+          "fees": 2263.1,
+          "turnover": 106556.72,
+          "audit": {
+            "fills": 119,
+            "final": 115523.51
+          }
+        },
+        "equal": {
+          "metrics": {
+            "start": "2020-06-30",
+            "end": "2025-10-31",
+            "final": 115889.09,
+            "total_return_pct": 15.89,
+            "cagr_pct": 2.8,
+            "max_drawdown_pct": 1.45,
+            "max_drawdown_trough": "2022-06-16",
+            "longest_underwater_days": 139,
+            "sharpe": 1.74,
+            "sortino": 2.61,
+            "calmar": 1.93,
+            "volatility_pct": 1.61
+          },
+          "fees": 2021.46,
+          "turnover": 53257.55,
+          "audit": {
+            "fills": 107,
+            "final": 115889.09
+          }
+        },
+        "equity": {
+          "metrics": {
+            "start": "2020-06-30",
+            "end": "2025-10-31",
+            "final": 118226.74,
+            "total_return_pct": 18.23,
+            "cagr_pct": 3.19,
+            "max_drawdown_pct": 3.03,
+            "max_drawdown_trough": "2022-06-17",
+            "longest_underwater_days": 394,
+            "sharpe": 1.4,
+            "sortino": 2.04,
+            "calmar": 1.05,
+            "volatility_pct": 2.28
+          },
+          "fees": 1220.34,
+          "turnover": 51781.05,
+          "audit": {
+            "fills": 55,
+            "final": 118226.74
+          }
+        },
+        "gold": {
+          "metrics": {
+            "start": "2020-06-30",
+            "end": "2025-10-31",
+            "final": 115235.39,
+            "total_return_pct": 15.24,
+            "cagr_pct": 2.69,
+            "max_drawdown_pct": 4.38,
+            "max_drawdown_trough": "2021-03-31",
+            "longest_underwater_days": 906,
+            "sharpe": 1.15,
+            "sortino": 1.71,
+            "calmar": 0.61,
+            "volatility_pct": 2.37
+          },
+          "fees": 1243.62,
+          "turnover": 48307.93,
+          "audit": {
+            "fills": 62,
+            "final": 115235.39
+          }
+        }
+      },
+      "folds": {
+        "2021": {
+          "risk_balance": {
+            "metrics": {
+              "start": "2020-12-31",
+              "end": "2021-12-31",
+              "final": 99673.48,
+              "total_return_pct": -0.33,
+              "cagr_pct": -0.33,
+              "max_drawdown_pct": 2.34,
+              "max_drawdown_trough": "2021-03-31",
+              "longest_underwater_days": 286,
+              "sharpe": -0.14,
+              "sortino": -0.17,
+              "calmar": -0.14,
+              "volatility_pct": 2.15
+            },
+            "fees": 449.23,
+            "turnover": 35127.25,
+            "audit": {
+              "fills": 22,
+              "final": 99673.48
+            }
+          },
+          "equal": {
+            "metrics": {
+              "start": "2020-12-31",
+              "end": "2021-12-31",
+              "final": 99754.17,
+              "total_return_pct": -0.25,
+              "cagr_pct": -0.25,
+              "max_drawdown_pct": 2.29,
+              "max_drawdown_trough": "2021-03-25",
+              "longest_underwater_days": 285,
+              "sharpe": -0.1,
+              "sortino": -0.12,
+              "calmar": -0.11,
+              "volatility_pct": 2.16
+            },
+            "fees": 396.16,
+            "turnover": 25103.77,
+            "audit": {
+              "fills": 20,
+              "final": 99754.17
+            }
+          },
+          "equity": {
+            "metrics": {
+              "start": "2020-12-31",
+              "end": "2021-12-31",
+              "final": 102757.26,
+              "total_return_pct": 2.76,
+              "cagr_pct": 2.76,
+              "max_drawdown_pct": 1.74,
+              "max_drawdown_trough": "2021-12-20",
+              "longest_underwater_days": 101,
+              "sharpe": 0.98,
+              "sortino": 1.3,
+              "calmar": 1.58,
+              "volatility_pct": 2.85
+            },
+            "fees": 238.52,
+            "turnover": 23347.25,
+            "audit": {
+              "fills": 8,
+              "final": 102757.26
+            }
+          },
+          "gold": {
+            "metrics": {
+              "start": "2020-12-31",
+              "end": "2021-12-31",
+              "final": 97182.82,
+              "total_return_pct": -2.82,
+              "cagr_pct": -2.82,
+              "max_drawdown_pct": 4.09,
+              "max_drawdown_trough": "2021-03-31",
+              "longest_underwater_days": 364,
+              "sharpe": -1.1,
+              "sortino": -1.26,
+              "calmar": -0.69,
+              "volatility_pct": 2.62
+            },
+            "fees": 212.41,
+            "turnover": 25103.78,
+            "audit": {
+              "fills": 12,
+              "final": 97182.82
+            }
+          }
+        },
+        "2022": {
+          "risk_balance": {
+            "metrics": {
+              "start": "2022-01-02",
+              "end": "2022-12-30",
+              "final": 100930.5,
+              "total_return_pct": 0.93,
+              "cagr_pct": 0.94,
+              "max_drawdown_pct": 1.36,
+              "max_drawdown_trough": "2022-06-16",
+              "longest_underwater_days": 211,
+              "sharpe": 0.6,
+              "sortino": 0.86,
+              "calmar": 0.69,
+              "volatility_pct": 1.6
+            },
+            "fees": 400.42,
+            "turnover": 27086.26,
+            "audit": {
+              "fills": 21,
+              "final": 100930.5
+            }
+          },
+          "equal": {
+            "metrics": {
+              "start": "2022-01-02",
+              "end": "2022-12-30",
+              "final": 101040.02,
+              "total_return_pct": 1.04,
+              "cagr_pct": 1.05,
+              "max_drawdown_pct": 1.45,
+              "max_drawdown_trough": "2022-06-16",
+              "longest_underwater_days": 121,
+              "sharpe": 0.65,
+              "sortino": 0.94,
+              "calmar": 0.72,
+              "volatility_pct": 1.64
+            },
+            "fees": 328.16,
+            "turnover": 22201.21,
+            "audit": {
+              "fills": 21,
+              "final": 101040.02
+            }
+          },
+          "equity": {
+            "metrics": {
+              "start": "2022-01-02",
+              "end": "2022-12-30",
+              "final": 100618.24,
+              "total_return_pct": 0.62,
+              "cagr_pct": 0.62,
+              "max_drawdown_pct": 2.96,
+              "max_drawdown_trough": "2022-06-17",
+              "longest_underwater_days": 293,
+              "sharpe": 0.24,
+              "sortino": 0.34,
+              "calmar": 0.21,
+              "volatility_pct": 2.73
+            },
+            "fees": 240.74,
+            "turnover": 24278.56,
+            "audit": {
+              "fills": 12,
+              "final": 100618.24
+            }
+          },
+          "gold": {
+            "metrics": {
+              "start": "2022-01-02",
+              "end": "2022-12-30",
+              "final": 101696.13,
+              "total_return_pct": 1.7,
+              "cagr_pct": 1.71,
+              "max_drawdown_pct": 1.6,
+              "max_drawdown_trough": "2022-09-16",
+              "longest_underwater_days": 239,
+              "sharpe": 0.82,
+              "sortino": 1.27,
+              "calmar": 1.07,
+              "volatility_pct": 2.11
+            },
+            "fees": 201.54,
+            "turnover": 20446.41,
+            "audit": {
+              "fills": 11,
+              "final": 101696.13
+            }
+          }
+        },
+        "2023": {
+          "risk_balance": {
+            "metrics": {
+              "start": "2023-01-01",
+              "end": "2023-12-29",
+              "final": 102625.31,
+              "total_return_pct": 2.63,
+              "cagr_pct": 2.65,
+              "max_drawdown_pct": 0.73,
+              "max_drawdown_trough": "2023-10-04",
+              "longest_underwater_days": 118,
+              "sharpe": 2.12,
+              "sortino": 3.46,
+              "calmar": 3.63,
+              "volatility_pct": 1.26
+            },
+            "fees": 414.05,
+            "turnover": 33251.6,
+            "audit": {
+              "fills": 21,
+              "final": 102625.31
+            }
+          },
+          "equal": {
+            "metrics": {
+              "start": "2023-01-01",
+              "end": "2023-12-29",
+              "final": 102319.23,
+              "total_return_pct": 2.32,
+              "cagr_pct": 2.34,
+              "max_drawdown_pct": 0.76,
+              "max_drawdown_trough": "2023-10-04",
+              "longest_underwater_days": 124,
+              "sharpe": 1.87,
+              "sortino": 3.02,
+              "calmar": 3.1,
+              "volatility_pct": 1.26
+            },
+            "fees": 390.74,
+            "turnover": 22783.51,
+            "audit": {
+              "fills": 22,
+              "final": 102319.23
+            }
+          },
+          "equity": {
+            "metrics": {
+              "start": "2023-01-01",
+              "end": "2023-12-29",
+              "final": 102957.97,
+              "total_return_pct": 2.96,
+              "cagr_pct": 2.98,
+              "max_drawdown_pct": 1.45,
+              "max_drawdown_trough": "2023-03-24",
+              "longest_underwater_days": 144,
+              "sharpe": 1.84,
+              "sortino": 2.82,
+              "calmar": 2.06,
+              "volatility_pct": 1.63
+            },
+            "fees": 235.44,
+            "turnover": 21922.38,
+            "audit": {
+              "fills": 11,
+              "final": 102957.97
+            }
+          },
+          "gold": {
+            "metrics": {
+              "start": "2023-01-01",
+              "end": "2023-12-29",
+              "final": 102006.77,
+              "total_return_pct": 2.01,
+              "cagr_pct": 2.02,
+              "max_drawdown_pct": 1.48,
+              "max_drawdown_trough": "2023-10-05",
+              "longest_underwater_days": 208,
+              "sharpe": 1.1,
+              "sortino": 1.81,
+              "calmar": 1.37,
+              "volatility_pct": 1.87
+            },
+            "fees": 236.63,
+            "turnover": 22473.41,
+            "audit": {
+              "fills": 12,
+              "final": 102006.77
+            }
+          }
+        },
+        "2024": {
+          "risk_balance": {
+            "metrics": {
+              "start": "2023-12-31",
+              "end": "2024-12-31",
+              "final": 102137.35,
+              "total_return_pct": 2.14,
+              "cagr_pct": 2.13,
+              "max_drawdown_pct": 1.25,
+              "max_drawdown_trough": "2024-11-14",
+              "longest_underwater_days": 95,
+              "sharpe": 1.31,
+              "sortino": 1.85,
+              "calmar": 1.7,
+              "volatility_pct": 1.64
+            },
+            "fees": 423.92,
+            "turnover": 37752.23,
+            "audit": {
+              "fills": 24,
+              "final": 102137.35
+            }
+          },
+          "equal": {
+            "metrics": {
+              "start": "2023-12-31",
+              "end": "2024-12-31",
+              "final": 102097.53,
+              "total_return_pct": 2.1,
+              "cagr_pct": 2.09,
+              "max_drawdown_pct": 1.15,
+              "max_drawdown_trough": "2024-11-14",
+              "longest_underwater_days": 95,
+              "sharpe": 1.31,
+              "sortino": 1.84,
+              "calmar": 1.82,
+              "volatility_pct": 1.62
+            },
+            "fees": 359.38,
+            "turnover": 22548.94,
+            "audit": {
+              "fills": 17,
+              "final": 102097.53
+            }
+          },
+          "equity": {
+            "metrics": {
+              "start": "2023-12-31",
+              "end": "2024-12-31",
+              "final": 101399.22,
+              "total_return_pct": 1.4,
+              "cagr_pct": 1.4,
+              "max_drawdown_pct": 1.91,
+              "max_drawdown_trough": "2024-11-21",
+              "longest_underwater_days": 92,
+              "sharpe": 0.7,
+              "sortino": 0.99,
+              "calmar": 0.73,
+              "volatility_pct": 2.03
+            },
+            "fees": 264.75,
+            "turnover": 21363.54,
+            "audit": {
+              "fills": 9,
+              "final": 101399.22
+            }
+          },
+          "gold": {
+            "metrics": {
+              "start": "2023-12-31",
+              "end": "2024-12-31",
+              "final": 103029.0,
+              "total_return_pct": 3.03,
+              "cagr_pct": 3.02,
+              "max_drawdown_pct": 1.41,
+              "max_drawdown_trough": "2024-08-08",
+              "longest_underwater_days": 127,
+              "sharpe": 1.32,
+              "sortino": 1.9,
+              "calmar": 2.14,
+              "volatility_pct": 2.31
+            },
+            "fees": 238.07,
+            "turnover": 23214.4,
+            "audit": {
+              "fills": 12,
+              "final": 103029.0
+            }
+          }
+        },
+        "2025": {
+          "risk_balance": {
+            "metrics": {
+              "start": "2024-12-31",
+              "end": "2025-10-31",
+              "final": 104122.62,
+              "total_return_pct": 4.12,
+              "cagr_pct": 4.97,
+              "max_drawdown_pct": 0.69,
+              "max_drawdown_trough": "2025-04-07",
+              "longest_underwater_days": 44,
+              "sharpe": 2.85,
+              "sortino": 4.72,
+              "calmar": 7.19,
+              "volatility_pct": 1.72
+            },
+            "fees": 367.4,
+            "turnover": 26278.35,
+            "audit": {
+              "fills": 17,
+              "final": 104122.62
+            }
+          },
+          "equal": {
+            "metrics": {
+              "start": "2024-12-31",
+              "end": "2025-10-31",
+              "final": 104433.67,
+              "total_return_pct": 4.43,
+              "cagr_pct": 5.35,
+              "max_drawdown_pct": 0.92,
+              "max_drawdown_trough": "2025-10-28",
+              "longest_underwater_days": 43,
+              "sharpe": 2.87,
+              "sortino": 4.72,
+              "calmar": 5.83,
+              "volatility_pct": 1.83
+            },
+            "fees": 390.57,
+            "turnover": 22926.37,
+            "audit": {
+              "fills": 15,
+              "final": 104433.67
+            }
+          },
+          "equity": {
+            "metrics": {
+              "start": "2024-12-31",
+              "end": "2025-10-31",
+              "final": 101526.35,
+              "total_return_pct": 1.53,
+              "cagr_pct": 1.84,
+              "max_drawdown_pct": 1.5,
+              "max_drawdown_trough": "2025-03-04",
+              "longest_underwater_days": 110,
+              "sharpe": 0.9,
+              "sortino": 1.41,
+              "calmar": 1.22,
+              "volatility_pct": 2.06
+            },
+            "fees": 171.95,
+            "turnover": 21004.8,
+            "audit": {
+              "fills": 7,
+              "final": 101526.35
+            }
+          },
+          "gold": {
+            "metrics": {
+              "start": "2024-12-31",
+              "end": "2025-10-31",
+              "final": 107720.81,
+              "total_return_pct": 7.72,
+              "cagr_pct": 9.35,
+              "max_drawdown_pct": 2.01,
+              "max_drawdown_trough": "2025-10-28",
+              "longest_underwater_days": 91,
+              "sharpe": 2.82,
+              "sortino": 4.49,
+              "calmar": 4.65,
+              "volatility_pct": 3.22
+            },
+            "fees": 331.59,
+            "turnover": 24158.72,
+            "audit": {
+              "fills": 10,
+              "final": 107720.81
+            }
+          }
+        }
+      },
+      "fold_wins": 2,
+      "screen_checks": {
+        "return": false,
+        "sharpe": false,
+        "drawdown": false,
+        "folds": false
+      },
+      "screen_pass": false
+    }
+  },
+  "exploratory_pass": false
+}

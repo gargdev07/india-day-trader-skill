@@ -74,6 +74,8 @@ class State:
         self.closed = []
         self.squared = set()
         self.closed_days = set()
+        self.closing_equity = {}
+        self.cash_share_actions = set()
 
     def apply(self, e):
         k, p = e["kind"], e["payload"]
@@ -170,6 +172,15 @@ class State:
         self._book(o["instrument"], signed, p["price"], o["strategy"], o.get("stop_loss"), p["costs"], at[:10])
         self.positions[o["instrument"].id]["product"] = o["product"]
 
+    def _on_cash_share_adjustment(self, p, at):
+        pos = self.positions[p["symbol"]]
+        old_qty = pos["qty"]
+        pos["qty"] += p["additional_qty"]
+        pos["avg"] *= old_qty / pos["qty"]
+        pos["bonus_pending"] = p["additional_qty"] if p["action"].get("kind") == "bonus" else 0
+        pos["bonus_tradable_from"] = p["action"]["tradable_from"]
+        self.cash_share_actions.add((p["symbol"], p["action"]["ex_date"]))
+
     def _on_settlement(self, p, at):
         pos = self.positions[p["instrument_id"]]
         self._book(pos["instrument"], -pos["qty"], p["price"], pos["strategy"], None, 0.0, at[:10])
@@ -195,6 +206,7 @@ class State:
 
     def _on_eod_snapshot(self, p, at):
         self.closed_days.add(p["date"])
+        self.closing_equity[p["date"]] = p.get("equity")
         if p.get("equity") is not None:
             self.peak = max(self.peak or p["equity"], p["equity"])
 
@@ -206,7 +218,7 @@ class State:
 
 
 class PaperBroker:
-    def __init__(self, db_path, limits=None, execution=None, strategy_status=None):
+    def __init__(self, db_path, limits=None, execution=None, strategy_status=None, session_provider=cal.session):
         """strategy_status(id) -> lifecycle status; defaults to the strategy registry."""
         safety.assert_paper(True)
         if safety.LIVE_TRADING_ENABLED:
@@ -214,6 +226,7 @@ class PaperBroker:
         self.limits = limits or RE.load_limits()
         self.exec = execution or config.load("paper/execution.json")
         self.status_fn = strategy_status or self._registry_status
+        self.session_provider = session_provider
         self.ledger = Ledger(db_path)
         self.state = State()
         for e in self.ledger.events():
@@ -227,7 +240,7 @@ class PaperBroker:
     @staticmethod
     def _registry_status(sid):
         from ..strategy import registry
-        return registry.status(sid)
+        return registry.execution_status(sid)
 
     # ---------------------------------------------------------------- ledger
 
@@ -287,7 +300,13 @@ class PaperBroker:
         return out
 
     def _loss_since(self, day, now):
-        """Realized net since `day`, plus any unrealized loss (an unrealized gain is not counted)."""
+        """Loss since the cutoff. Portfolio books measure it from the preceding closing NAV."""
+        if self.limits.get("session_equity_loss"):
+            equity = self.equity(now)
+            closes = self.state.closing_equity
+            preceding = max((d for d in closes if d < day.isoformat()), default=None)
+            baseline = closes[preceding] if preceding else self.state.capital
+            return None if equity is None or baseline is None else max(0.0, baseline - equity)
         u = self.unrealized()
         if u is None:
             return None
@@ -504,6 +523,11 @@ class PaperBroker:
             v.order_risk = (req.qty * cover + 2 * cost) if cover is not None else None
             if cover is None:
                 v.extras["order_risk"] = "a naked short option has no limit to its loss"
+        elif (req.stop_loss is None and inst.kind == "cash" and req.product == "CNC"
+              and req.side == "BUY" and sleeve is not None
+              and self.limits["limits"]["sleeves"][sleeve]["sizing"] == "equal_weight"):
+            # Fully funded portfolio positions can lose their entire value.
+            v.order_risk = v.notional + 2 * cost
         elif req.stop_loss is None:
             v.extras["order_risk"] = "an entry needs a stop_loss so its risk can be measured"
         elif (req.side == "BUY") != (req.stop_loss < price):
@@ -574,6 +598,27 @@ class PaperBroker:
 
     # ---------------------------------------------------------------- orders
 
+    def sellable_cash(self, symbol, day):
+        pos = self.state.positions.get(symbol)
+        if not pos:
+            return 0
+        pending = pos.get("bonus_pending", 0) if day.isoformat() < pos.get("bonus_tradable_from", "") else 0
+        return max(0, pos["qty"] - pending)
+
+    def record_cash_share_adjustment(self, symbol, additional_qty, action, now):
+        key = symbol, action["ex_date"]
+        if key in self.state.cash_share_actions:
+            return
+        position = self.state.open_positions().get(symbol)
+        if (cal.to_ist(now).date().isoformat() != action["ex_date"] or not position
+                or position["product"] != "CNC" or position["stop"] is not None
+                or position["qty"] <= 0 or additional_qty <= 0
+                or self.sellable_cash(symbol, cal.to_ist(now).date()) != position["qty"]
+                or any(o["instrument"].id == symbol and o["status"] in WORKING for o in self.state.orders.values())):
+            raise ValueError("share adjustment requires a reconciled long, no protective stop and no working orders")
+        self._emit(now, "cash_share_adjustment", symbol=symbol, additional_qty=additional_qty, action=action)
+        self.quotes.pop(symbol, None)
+
     def _static_problems(self, req, now):
         out = []
         inst = req.instrument
@@ -613,8 +658,10 @@ class PaperBroker:
                 out.append("CNC cannot sell what is not held")
             elif pos["qty"] < req.qty + working:        # with the sells already working this would sell more than is held
                 out.append("CNC: %d already working to sell, %d more would exceed the %d held" % (working, req.qty, pos["qty"]))
+            elif req.qty + working > self.sellable_cash(inst.id, d):
+                out.append("CNC: bonus shares are not yet available to sell")
         try:
-            sess = cal.session(d, "cash" if inst.kind == "cash" else "fo")
+            sess = self.session_provider(d, "cash" if inst.kind == "cash" else "fo")
         except cal.CalendarError as err:
             # No holiday list for this date. It is never assumed to be a session, so new risk is refused; an order that
             # only gets out of a held position is not made impossible by an incomplete static calendar.
@@ -878,7 +925,7 @@ class PaperBroker:
 
     def _in_session(self, inst, now):
         try:
-            sess = cal.session(cal.to_ist(now).date(), "cash" if inst.kind == "cash" else "fo")
+            sess = self.session_provider(cal.to_ist(now).date(), "cash" if inst.kind == "cash" else "fo")
         except cal.CalendarError:
             return False
         return bool(sess) and sess.open is not None and sess.open <= cal.to_ist(now) < sess.close
@@ -962,7 +1009,7 @@ class PaperBroker:
                            active_from=M.eligible_from(now, self.exec).isoformat())
         self._emit(now, "squared_off", date=d)
 
-    def close_day(self, now):
+    def close_day(self, now, *, marks_complete=True):
         """After the close: working DAY orders expire and the day's numbers go on record. Safe to repeat."""
         d = cal.to_ist(now).date().isoformat()
         for coid, o in list(self.state.orders.items()):
@@ -976,7 +1023,8 @@ class PaperBroker:
             self._emit(now, "system_error", error="intraday positions still open at the close: no fresh quote to "
                                                   "square them off", instruments=stuck)
         marks = {i: self.mark(i) for i in s.open_positions()}
-        return self._emit(now, "eod_snapshot", date=d, equity=self.equity(), cash=round(s.cash, 2), marks=marks,
+        return self._emit(now, "eod_snapshot", date=d, equity=self.equity() if marks_complete else None,
+                          cash=round(s.cash, 2), marks=marks,
                           realized_net_today=round(s.day_net.get(d, 0.0), 2), positions=len(marks),
                           total_costs=round(s.total_costs, 2))
 
@@ -1016,6 +1064,8 @@ class PaperBroker:
             pending = sum(o["qty"] - o["filled"] for o in self.state.orders.values()
                           if o["status"] in WORKING and o["instrument"].id == iid and o.get("reducing"))
             qty = abs(pos["qty"]) - pending
+            if pos["product"] == "CNC":
+                qty = self.sellable_cash(iid, cal.to_ist(now).date()) - pending
             if qty <= 0:
                 continue
             coid = "FLAT-%s-%s-%d" % (cal.to_ist(now).isoformat(), iid, self.ledger.seq)

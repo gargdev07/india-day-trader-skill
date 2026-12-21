@@ -3,12 +3,15 @@ pipeline. Fixtures in tests/fx/nse are real NSE bhavcopies for 2024-07-05 (the o
 published in both formats), trimmed to a few symbols. Tests marked SYNTHETIC use made-up rows."""
 
 import datetime as dt
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
 import urllib.error
+import zipfile
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -156,20 +159,42 @@ class Fetching(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             store = RawStore(tmp)
             f, calls = self._fetcher([500, 500, 500, 500, fx("fo_u_20240705.zip")])     # cm fails 4 times, fo works
-            n, failed = pipeline.ingest(store, f, D(2026, 10, 30), D(2026, 10, 30), today=D(2026, 11, 2))
-            self.assertEqual((n, list(failed)), (1, ["cm/2026-10-30"]))
-            self.assertIsNone(store.meta("nse", "cm", "2026-10-30.csv.zip"))   # nothing stored: retried next run
-            self.assertEqual(store.read("nse", "fo", "2026-10-30.csv.zip"), fx("fo_u_20240705.zip"))
+            n, failed = pipeline.ingest(store, f, D(2024, 7, 5), D(2024, 7, 5), today=D(2026, 11, 2))
+            self.assertEqual((n, list(failed)), (1, ["cm/2024-07-05"]))
+            self.assertIsNone(store.meta("nse", "cm", "2024-07-05.csv.zip"))
+            self.assertEqual(store.read("nse", "fo", "2024-07-05.csv.zip"), fx("fo_u_20240705.zip"))
+
+    def test_wrong_session_is_never_persisted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = RawStore(tmp)
+            data = fx("cm_u_20240705.zip")
+            f, _ = self._fetcher([data])
+            with self.assertRaisesRegex(nse.NSEDataError, "expected cm 2024-07-08"):
+                nse.fetch(store, f, "cm", D(2024, 7, 8))
+            wrong = Path(tmp) / "BhavCopy_NSE_CM_0_0_0_20240708_F_0000.csv.zip"
+            wrong.write_bytes(data)
+            with self.assertRaisesRegex(nse.NSEDataError, "expected cm 2024-07-08"):
+                nse.import_udiff(store, wrong)
+            self.assertIsNone(store.meta("nse", "cm", "2024-07-08.csv.zip"))
+            correct = wrong.with_name("BhavCopy_NSE_CM_0_0_0_20240705_F_0000.csv (1).zip")
+            correct.write_bytes(data)
+            self.assertEqual(nse.import_udiff(store, correct)[:2], ("cm", D(2024, 7, 5)))
+            self.assertEqual(store.read("nse", "cm", "2024-07-05.csv.zip"), data)
 
     def test_weekends_are_asked_about_and_nse_decides(self):
         # 2025-02-01 was a Saturday and the Budget session: NSE published it. 2025-02-02 it did not.
         with tempfile.TemporaryDirectory() as tmp:
             store = RawStore(tmp)
-            f, calls = self._fetcher([fx("cm_u_20240705.zip"), 404])
+            rewritten = io.BytesIO()
+            with zipfile.ZipFile(io.BytesIO(fx("cm_u_20240705.zip"))) as original, zipfile.ZipFile(rewritten, "w") as updated:
+                name = original.namelist()[0]
+                updated.writestr(name, original.read(name).replace(b"2024-07-05", b"2025-02-01"))
+            weekend = rewritten.getvalue()
+            f, calls = self._fetcher([weekend, 404])
             n, failed = pipeline.ingest(store, f, D(2025, 2, 1), D(2025, 2, 2), segments=("cm",), today=D(2026, 11, 2))
             self.assertEqual((n, failed), (2, {}))
             self.assertEqual(len(calls), 2)
-            self.assertEqual(store.read("nse", "cm", "2025-02-01.csv.zip"), fx("cm_u_20240705.zip"))
+            self.assertEqual(store.read("nse", "cm", "2025-02-01.csv.zip"), weekend)
             self.assertEqual(store.meta("nse", "cm", "2025-02-02.csv.zip")["status"], "not_published")
 
     def test_never_fetches_today_or_later_and_rechecks_recent_absences(self):

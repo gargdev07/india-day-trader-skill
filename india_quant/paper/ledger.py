@@ -51,21 +51,32 @@ class Ledger:
     # ledger (the books, the shadow books) stays synchronous=FULL: each event on disk before the call returns.
     _durable = True
 
-    def __init__(self, path):
+    def __init__(self, path, *, read_only=False):
         self.path = str(path)
-        if self.path != ":memory:":
-            Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(self.path, timeout=5.0, isolation_level=None)
-        self.db.execute("PRAGMA journal_mode=WAL" if self.path != ":memory:" else "PRAGMA journal_mode=MEMORY")
         self.durable = Ledger._durable
-        self.db.execute("PRAGMA synchronous=%s" % ("FULL" if self.durable else "OFF"))
-        self._migrate()
-        problems = self.verify()
-        if problems:
+        if read_only:
+            uri = Path(self.path).resolve().as_uri() + "?mode=ro"
+            self.db = sqlite3.connect(uri, uri=True, timeout=5.0, isolation_level=None)
+        else:
+            if self.path != ":memory:":
+                Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+            self.db = sqlite3.connect(self.path, timeout=5.0, isolation_level=None)
+        try:
+            if read_only:
+                # One snapshot for verification and event reads, even while the owner appends.
+                self.db.execute("BEGIN")
+            else:
+                self.db.execute("PRAGMA journal_mode=WAL" if self.path != ":memory:" else "PRAGMA journal_mode=MEMORY")
+                self.db.execute("PRAGMA synchronous=%s" % ("FULL" if self.durable else "OFF"))
+                self._migrate()
+            problems = self.verify()
+            if problems:
+                raise LedgerDamaged("; ".join(problems[:3]))
+            row = self.db.execute("SELECT seq, hash FROM events ORDER BY seq DESC LIMIT 1").fetchone()
+            self.seq, self.last = row if row else (0, GENESIS)
+        except (sqlite3.Error, LedgerDamaged):
             self.db.close()
-            raise LedgerDamaged("; ".join(problems[:3]))
-        row = self.db.execute("SELECT seq, hash FROM events ORDER BY seq DESC LIMIT 1").fetchone()
-        self.seq, self.last = row if row else (0, GENESIS)
+            raise
 
     def _migrate(self):
         self.db.execute("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER PRIMARY KEY, applied_at TEXT "

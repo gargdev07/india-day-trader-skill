@@ -1,0 +1,74 @@
+{
+  "mom2_plain": {
+    "metrics": {
+      "start": "2020-07-01",
+      "end": "2025-10-31",
+      "final": 115234.06,
+      "total_return_pct": 15.23,
+      "cagr_pct": 2.69,
+      "max_drawdown_pct": 3.28,
+      "max_drawdown_trough": "2025-03-04",
+      "longest_underwater_days": 388,
+      "sharpe": 1.32,
+      "sortino": 1.92,
+      "calmar": 0.82,
+      "volatility_pct": 2.06
+    },
+    "fees": 52.25,
+    "allocation": 0.09501953124999998,
+    "slippage_bps_each_side": 5.0,
+    "schedule": "zerodha_nse",
+    "evidence": "development_diagnostic",
+    "limitations": "In-sample volatility match uses future outcomes; diagnostic only. Price-only, no dividends.",
+    "matched": true,
+    "target_volatility_pct": 2.06
+  },
+  "mom2_high52": {
+    "metrics": {
+      "start": "2020-07-01",
+      "end": "2025-10-31",
+      "final": 111825.37,
+      "total_return_pct": 11.83,
+      "cagr_pct": 2.12,
+      "max_drawdown_pct": 2.62,
+      "max_drawdown_trough": "2025-03-04",
+      "longest_underwater_days": 388,
+      "sharpe": 1.31,
+      "sortino": 1.91,
+      "calmar": 0.81,
+      "volatility_pct": 1.63
+    },
+    "fees": 44.0,
+    "allocation": 0.073828125,
+    "slippage_bps_each_side": 5.0,
+    "schedule": "zerodha_nse",
+    "evidence": "development_diagnostic",
+    "limitations": "In-sample volatility match uses future outcomes; diagnostic only. Price-only, no dividends.",
+    "matched": true,
+    "target_volatility_pct": 1.63
+  },
+  "mom2_lowvol": {
+    "metrics": {
+      "start": "2020-07-01",
+      "end": "2025-10-31",
+      "final": 113081.2,
+      "total_return_pct": 13.08,
+      "cagr_pct": 2.33,
+      "max_drawdown_pct": 2.87,
+      "max_drawdown_trough": "2025-03-04",
+      "longest_underwater_days": 388,
+      "sharpe": 1.31,
+      "sortino": 1.91,
+      "calmar": 0.81,
+      "volatility_pct": 1.79
+    },
+    "fees": 47.04,
+    "allocation": 0.08203125,
+    "slippage_bps_each_side": 5.0,
+    "schedule": "zerodha_nse",
+    "evidence": "development_diagnostic",
+    "limitations": "In-sample volatility match uses future outcomes; diagnostic only. Price-only, no dividends.",
+    "matched": true,
+    "target_volatility_pct": 1.78
+  }
+}

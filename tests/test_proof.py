@@ -105,7 +105,7 @@ class Regressions(unittest.TestCase):
         self.assertGreaterEqual(float(sell["pr"]), 1003.37 * 0.995)
         self.assertEqual(D.jdata_place(O.OrderRequest("O", "X-EQ", "nse_cm", "BUY", 1, "MARKET", "MIS", ltp=1000.0))["pr"], "1005.00")
 
-    def test_R7_a_tag_is_submitted_once_and_released_only_when_the_book_lacks_it(self):
+    def test_R7_a_tag_is_submitted_once_even_when_the_book_lacks_it(self):
         r = D.DryRunRouter()
         q = O.OrderRequest("ORD-3", "RELIANCE-EQ", "nse_cm", "BUY", 1, "LIMIT", "MIS", price=2500.0)
         self.assertEqual(r.submit(q).status, "dry_run")
@@ -118,11 +118,11 @@ class Regressions(unittest.TestCase):
         self.assertFalse(r.release(q, None))                                          # no order book: cannot tell
         lookalike = [O.BrokerOrderEvent("8", "working", 0, qty=1, tag=None, symbol="RELIANCE-EQ", side="BUY")]
         self.assertFalse(r.release(q, lookalike))                                     # tag not verified: ambiguous
-        self.assertTrue(r.release(q, lookalike, tag_verified=True))                   # a verified tag would settle it
-        self.assertEqual(r.submit(q).status, "dry_run")
-        self.assertTrue(r.release(q, []))                                             # not at the broker: may resend
-        self.assertEqual(r.submit(q).status, "dry_run")
-        self.assertEqual(len(r.log), 3)
+        self.assertFalse(r.release(q, lookalike, tag_verified=True))
+        self.assertFalse(r.release(q, []))
+        self.assertFalse(r.release(q, [], tag_verified=True))
+        self.assertEqual(r.submit(q).status, "rejected")
+        self.assertEqual(len(r.log), 1)
 
     def test_order_validation_lots_freeze_segment_and_instrument_tick(self):
         mk = lambda **k: O.OrderRequest(**dict(dict(order_id="O", symbol="X-EQ", segment="nse_cm", side="BUY", qty=10,
@@ -141,7 +141,7 @@ class Regressions(unittest.TestCase):
         found = [O.BrokerOrderEvent("77", "filled", 5, qty=5, tag=q.tag, symbol="RELIANCE-EQ", side="BUY")]
         self.assertEqual(O.lookup_unknown(q, found)[0], O.FOUND)
         other = [O.BrokerOrderEvent("70", "working", 0, qty=9, tag="IQother", symbol="RELIANCE-EQ", side="BUY")]
-        self.assertEqual(O.lookup_unknown(q, other)[0], O.ABSENT)                    # a different order: not a candidate
+        self.assertEqual(O.lookup_unknown(q, other), (O.AMBIGUOUS, []))
         self.assertEqual(O.lookup_unknown(q, None)[0], O.AMBIGUOUS)
 
     def test_R8_a_restart_rebuilds_the_brokers_quotes_and_never_duplicates_a_candle(self):

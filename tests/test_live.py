@@ -1,4 +1,4 @@
-"""The live module: the paper bridge reproduces the backtest engine, and the forward tracker stays evidence-only."""
+"""Paper execution chronology, ledger recovery, and forward tracking without broker access."""
 
 import datetime as dt
 import json
@@ -15,7 +15,7 @@ from india_quant import config  # noqa: E402
 from india_quant.live.bridge import Bridge, _upto  # noqa: E402
 from india_quant.paper.broker import PaperBroker  # noqa: E402
 from india_quant.research import synthetic as Y  # noqa: E402
-from india_quant.strategy import registry, sim  # noqa: E402
+from india_quant.strategy import registry  # noqa: E402
 
 START, END = dt.date(2025, 6, 2), dt.date(2025, 9, 30)
 
@@ -53,17 +53,21 @@ class BridgeMatchesEngine(unittest.TestCase):
     def setUpClass(cls):
         cls.ds, cls.b, cls.br, cls.tmp = run_bridge()
 
-    def test_round_trips_match_engine_dates(self):
+    def test_round_trips_have_session_ordering_and_no_closing_price_fills(self):
         trips = round_trips(self.b)
         self.assertGreater(len(trips), 10)
-        s = Y.SynEventStrategy()
-        for sym, entry, exit_ in trips:
-            bl = self.ds.bars[sym]
-            i = [b["d"] for b in bl].index(dt.date.fromisoformat(entry)) - 1
-            f = s.prepare(bl, self.ds.context)
-            t = sim.run_daily(bl, i, s.exit_plan(i, bl, f, self.ds.context), 3.0)
-            self.assertIsNotNone(t, (sym, entry))
-            self.assertEqual(str(t["exit_date"]), exit_, (sym, entry))
+        self.assertTrue(all(entry <= exit_ for _, entry, exit_ in trips))
+        open_exits = 0
+        for fill in self.b.ledger.events("fill"):
+            timestamp = cal.to_ist(dt.datetime.fromisoformat(fill["at"]))
+            session = cal.session(timestamp.date())
+            self.assertLess(timestamp, session.close)
+            order = fill["payload"]["client_order_id"]
+            if order.endswith(("-XO", "-B")):
+                self.assertGreater(timestamp, session.open)
+                self.assertLessEqual(timestamp, session.open + dt.timedelta(seconds=2))
+                open_exits += order.endswith("-XO")
+        self.assertGreater(open_exits, 0)
 
     def test_no_rejections_and_ledger_verifies(self):
         # the synthetic calendar trades on NSE holidays, where the risk engine rightly refuses; nothing else is refused
