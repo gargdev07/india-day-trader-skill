@@ -1,0 +1,28 @@
+[Unit]
+Description=India Day Trader offline development replay
+AssertPathExists=/inputs/manifest.json
+AssertPathIsDirectory=/output
+AssertPathExists=!/output/pbo_replay_exit_series_20261222.json
+
+[Service]
+Type=oneshot
+User=quant-replay
+Group=quant-replay
+UMask=0077
+WorkingDirectory=/inputs
+Environment=INDIA_QUANT_NO_VAULT=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/inputs
+ReadWritePaths=/output
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictNamespaces=yes
+SystemCallFilter=~socket socketpair connect
+SystemCallErrorNumber=EPERM
+TimeoutStartSec=1h
+ExecStart=/opt/quant-replay/bin/python -I -B /inputs/india-day-trader-skill/scripts/isolated_replay.py

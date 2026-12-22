@@ -113,7 +113,7 @@ class F1CalendarAndExitSafety(Base):
 
     def test_an_entry_accepted_earlier_does_not_fill_on_an_unverified_session(self):
         for d_sig, d_bad, d_next, why in ((D(2026, 11, 6), D(2026, 11, 8), D(2026, 11, 9), "hours are not verified"),
-                                          (D(2026, 12, 31), D(2027, 1, 4), None, "no NSE holiday list for 2027")):
+                                          (D(2027, 12, 31), D(2028, 1, 4), None, "no NSE holiday list for 2028")):
             home = tempfile.mkdtemp(prefix="redteam_")
             self.addCleanup(shutil.rmtree, home, True)
             e = Engine(home, self.cfg, SimClock())
@@ -151,43 +151,43 @@ class F1CalendarAndExitSafety(Base):
 
     def test_an_unknown_calendar_year_refuses_new_risk(self):
         with self.assertRaises(cal.CalendarError):
-            cal.session(D(2027, 1, 4))                                              # never guessed to be a session
-        e = self.engine(init_at=at(D(2026, 12, 30), 9, 0))
-        e.process(bar(1, D(2027, 1, 4), 100.0, 102.0, 99.5, 101.5))
+            cal.session(D(2028, 1, 4))                                              # never guessed to be a session
+        e = self.engine(init_at=at(D(2027, 12, 30), 9, 0))
+        e.process(bar(1, D(2028, 1, 4), 100.0, 102.0, 99.5, 101.5))
         (o,) = self.orders(e, role="entry")
         self.assertEqual(o.state, "REJECTED")
-        self.assertIn("no NSE holiday list for 2027", " ".join(o.reasons))
+        self.assertIn("no NSE holiday list for 2028", " ".join(o.reasons))
 
     def test_a_position_held_across_the_year_end_can_still_get_out(self):
-        e = self.engine(init_at=at(D(2026, 12, 29), 9, 0), max_hold_sessions=2)
-        self.enter(e, D(2026, 12, 29), D(2026, 12, 30))
-        e.process(bar(3, D(2026, 12, 31), 102.5, 103.0, 102.0, 102.8))
+        e = self.engine(init_at=at(D(2027, 12, 29), 9, 0), max_hold_sessions=2)
+        self.enter(e, D(2027, 12, 29), D(2027, 12, 30))
+        e.process(bar(3, D(2027, 12, 31), 102.5, 103.0, 102.0, 102.8))
         (stop,) = self.orders(e, condition="stop")
         self.assertEqual(stop.state, "SUBMITTED")
-        e.process(bar(4, D(2027, 1, 4), 102.5, 103.0, 102.0, 102.8))               # the time exit is due, in a year with no calendar
+        e.process(bar(4, D(2028, 1, 4), 102.5, 103.0, 102.0, 102.8))               # the time exit is due, in a year with no calendar
         (t,) = self.orders(e, condition="time")
         self.assertEqual(t.state, "SUBMITTED", t.reasons)                           # was: REJECTED, with the stop already cancelled
         (v,) = e.exits.view().values()
         self.assertTrue(v["protected"])
         self.assertFalse(v["unresolved_exit"])
-        e.process(bar(5, D(2027, 1, 5), 102.6, 103.0, 102.0, 102.8))
+        e.process(bar(5, D(2028, 1, 5), 102.6, 103.0, 102.0, 102.8))
         self.assertEqual(self.held(e), 0)
         self.assertIsNone(e.broker.state.kill_reason)
         self.assertEqual(e.reconcile(), [])
-        # and a position opened in 2026 keeps a protective stop it can re-place in 2027
+        # and a position opened in 2027 keeps a protective stop it can re-place in 2028
         self.assertEqual([o.state for o in self.orders(e, condition="stop")], ["CANCELLED"])
 
     def test_a_protective_stop_can_be_placed_in_a_year_with_no_calendar(self):
-        e = self.engine(init_at=at(D(2026, 12, 29), 9, 0))
-        self.enter(e, D(2026, 12, 29), D(2026, 12, 30))
+        e = self.engine(init_at=at(D(2027, 12, 29), 9, 0))
+        self.enter(e, D(2027, 12, 29), D(2027, 12, 30))
         (stop,) = self.orders(e, condition="stop")
-        e.oms.cancel(at(D(2026, 12, 30)), stop, "test: the stop is gone at the year end")
-        e.process(bar(3, D(2027, 1, 4), 102.5, 103.0, 102.0, 102.8))               # a fresh STOP, sent in 2027
+        e.oms.cancel(at(D(2027, 12, 30)), stop, "test: the stop is gone at the year end")
+        e.process(bar(3, D(2028, 1, 4), 102.5, 103.0, 102.0, 102.8))               # a fresh STOP, sent in 2028
         new = [o for o in self.orders(e, condition="stop") if o.state == "SUBMITTED"]
         self.assertEqual(len(new), 1, [o.reasons for o in self.orders(e, condition="stop")])
-        self.assertEqual((new[0].qty, new[0].created_at[:4]), (50, "2027"))
+        self.assertEqual((new[0].qty, new[0].created_at[:4]), (50, "2028"))
         self.assertTrue(list(e.exits.view().values())[0]["protected"])
-        e.process(bar(4, D(2027, 1, 5), 95.0, 96.0, 94.0, 95.5))                   # and it works
+        e.process(bar(4, D(2028, 1, 5), 95.0, 96.0, 94.0, 95.5))                   # and it works
         self.assertEqual(self.held(e), 0)
 
     def test_a_refused_exit_leaves_the_protective_stop_resting(self):

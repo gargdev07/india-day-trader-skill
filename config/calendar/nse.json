@@ -3,7 +3,7 @@
  "timezone": "Asia/Kolkata",
  "utc_offset_minutes": 330,
  "note": "India has no daylight saving: IST is UTC+05:30 all year.",
- "last_verified": "2026-11-01",
+ "last_verified": "2026-12-22",
  "market_phases": [
   {"from": "2026-08-03", "cash_auction_start": "15:15", "cash_final_close": "15:35", "fo_record_until": "15:30",
    "record_until": "15:40", "source": "https://www.nseindia.in/market-data/closing-auction-session"},
@@ -84,6 +84,28 @@
    "special_sessions": {
     "2026-11-08": "Muhurat trading, found in NSE's published files (timings by separate NSE circular, not recorded here: reducing orders only)",
     "2026-02-01": "Budget day session, found in NSE's published files; hours not verified here (reducing orders only)"
+   }
+  },
+  "2027": {
+   "source": "NSE capital market circular 173/2026 (NSE/CMTR/78111), issued 2026-12-22",
+   "source_urls": ["https://nsearchives.nseindia.in/content/circulars/CMTR78111.pdf"],
+   "verified": "primary",
+   "verified_segments": ["cash"],
+   "segment_notes": "Capital Market calendar verified. The separate F&O holiday circular has not been verified; this is not segment-specific F&O confirmation. Subsequent special sessions and changes must be checked against NSE notices.",
+   "holidays": {
+    "2027-01-26": "Republic Day",
+    "2027-03-10": "Id-Ul-Fitr",
+    "2027-03-22": "Holi",
+    "2027-03-26": "Good Friday",
+    "2027-04-14": "Ambedkar Jayanti",
+    "2027-04-15": "Ram Navami",
+    "2027-04-19": "Mahavir Jayanti",
+    "2027-05-17": "Bakri Id",
+    "2027-06-16": "Muharram",
+    "2027-10-29": "Diwali Laxmi Pujan"
+   },
+   "special_sessions": {
+    "2027-10-29": "Muhurat trading announced by NSE/CMTR/78111; hours to be published separately (reducing orders only)"
    }
   }
  }

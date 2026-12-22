@@ -271,6 +271,19 @@ class Runs(unittest.TestCase):
         for k in ("cash", "futures", "options", "index_nifty50", "nse_watermark"):
             self.assertIn("| %s |" % k, md)
 
+    def test_invalid_inbox_stops_daily_before_watermark_update(self):
+        from unittest.mock import patch
+        root = make_root()
+        self.assertEqual(self.run_daily(root)[0], DL.OK)
+        before = manifest(root)["complete_through"]
+        with patch('india_quant.ops.reference_repair.import_inbox_locked',
+                   side_effect=ValueError("Reference inbox rejected")) as intake:
+            code, doc = self.run_daily(root)
+        intake.assert_called_once()
+        self.assertEqual(code, DL.FAILED)
+        self.assertIn('Reference inbox rejected', str(doc['errors']))
+        self.assertEqual(manifest(root)["complete_through"], before)
+
     def test_all_fresh_is_ok_and_reproducible(self):
         root = make_root()
         c1, d1 = self.run_daily(root)

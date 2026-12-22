@@ -49,6 +49,15 @@ def _today_ist():
     return (_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=5, minutes=30)).date()
 
 
+def joint_reference_session(day):
+    """A cash holiday alone must not settle absent F&O reports on a weekday."""
+    expected=cal.primary_session(day)
+    year=cal._cal()['years'].get(str(day.year),{})
+    if expected is False and day.weekday()<5 and 'fo' not in year.get('verified_segments',['cash','fo']):
+        return None
+    return expected
+
+
 def _max_date(path, column="date"):
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
@@ -114,7 +123,7 @@ def step_nse(root, today, warnings, *, from_cache=False, quarantine_unresolved=F
     start = (_dt.date.fromisoformat(prev) + _dt.timedelta(days=1)) if prev else _dt.date(2019, 7, 1)
     n, failed = 0, {}
     if fetcher is not None:
-        n, failed = P.ingest(store, fetcher, start, today, include_today=True, scheduled=cal.primary_session)
+        n, failed = P.ingest(store, fetcher, start, today, include_today=True, scheduled=joint_reference_session)
         if failed:
             raise nse.NSEDataError("NSE fetch failed; processing skipped: %s" %
                                    "; ".join("%s: %s" % item for item in sorted(failed.items())))
@@ -122,7 +131,7 @@ def step_nse(root, today, warnings, *, from_cache=False, quarantine_unresolved=F
             P.fetch_symbol_changes(store, fetcher)
         except Exception as e:
             warnings.append("optional: NSE symbol-change list not refreshed (%s); the stored one is used" % e)
-    last, problems = P.settled_through(store, start, today, scheduled=cal.primary_session)
+    last, problems = P.settled_through(store, start, today, scheduled=joint_reference_session)
     if problems and problems[0]["date"] == today.isoformat():
         statuses = problems[0]["segments"].values()
         if STATUS_OK not in statuses:
@@ -292,7 +301,7 @@ def _md(doc):
 
 # ---------------------------------------------------------------- the run
 
-def daily(root, do_fetch=True, steps=None, today=None, argv=None, *, refresh_from_cache=False, quarantine_unresolved=False):
+def daily(root, do_fetch=True, steps=None, today=None, argv=None, *, refresh_from_cache=False, quarantine_unresolved=False, phase=None):
     """-> (exit code, report document or None)."""
     root = Path(root)
     live = root / "live"
@@ -332,6 +341,13 @@ def daily(root, do_fetch=True, steps=None, today=None, argv=None, *, refresh_fro
                         continue
                     ts = time.time()
                     try:
+                        if phase:
+                            phase(name)
+                        if name == "nse":
+                            from ..ops.reference_repair import import_inbox_locked
+                            intake = import_inbox_locked(root, today)
+                            if intake is not None:
+                                steps_out["reference_inbox"] = intake
                         steps_out[name] = S[name](root, today, warnings)
                         timings[name] = round(time.time() - ts, 1)
                         print("step %s ok (%.0f s)" % (name, timings[name]))
@@ -430,6 +446,7 @@ def main(argv=None):
     ap.add_argument("cmd", choices=["daily", "status"])
     ap.add_argument("--root", default="data")
     ap.add_argument("--no-target-shadow", action="store_true", help="skip prospective paper target coordination")
+    ap.add_argument("--no-qualification", action="store_true", help="skip offline intraday qualification monitor")
     offline = ap.add_mutually_exclusive_group()
     offline.add_argument("--no-fetch", action="store_true")
     offline.add_argument("--refresh-from-cache", action="store_true")
@@ -439,21 +456,46 @@ def main(argv=None):
     if a.quarantine_unresolved and not a.refresh_from_cache:
         ap.error("--quarantine-unresolved requires --refresh-from-cache")
     if a.cmd == "daily":
-        code, doc = daily(a.root, not (a.no_fetch or a.refresh_from_cache),
-                          argv=["python", "-m", "india_quant.live"] + list(argv or sys.argv[1:]),
-                          refresh_from_cache=a.refresh_from_cache, quarantine_unresolved=a.quarantine_unresolved)
+        fetch = not (a.no_fetch or a.refresh_from_cache)
+        def execute():
+            return daily(a.root, fetch, argv=["python", "-m", "india_quant.live"] + list(argv or sys.argv[1:]),
+                         refresh_from_cache=a.refresh_from_cache, quarantine_unresolved=a.quarantine_unresolved,
+                         phase=job.phase if fetch else None)
+        if fetch:
+            from ..ops.collection_job import CollectionJob
+            job = CollectionJob(Path(a.root) / "live", "nse")
+            code, doc = job.run(execute)
+        else:
+            code, doc = execute()
         if doc:
             print(_md(doc))
         # The scheduled CLI run coordinates the existing paper-only target
         # books after publishing today's data. Other roots and direct library
         # calls remain isolated. No quote download or live order route.
-        from ..ops import homes
-        if code != FAILED and not a.no_target_shadow and Path(a.root).resolve() == homes()["data"].resolve():
+        from ..ops import homes, REPO
+        h = homes()
+        registered_root = Path(a.root).resolve() == h["data"].resolve()
+        if code in (OK, DEGRADED) and not a.no_target_shadow and registered_root:
             from . import target_daily
             try:
-                target_daily.main(["--root", a.root, "--execute"])
+                if target_daily.main(["--root", a.root, "--execute"]) != 0:
+                    print("target shadow coordinator reported incomplete work; see its daily status")
+                    code = DEGRADED
             except (Exception, SystemExit) as exc:
                 print("target shadow coordinator failed: %s" % exc)
+                code = DEGRADED
+        # Existing daily task is a fallback for machines where the separate 00:45 task cannot be registered.
+        # Only the registered workspace is eligible, and a locked/failed run never triggers extra work.
+        if code in (OK, DEGRADED) and not a.no_qualification and registered_root:
+            from ..ops import qualification
+            try:
+                result = qualification.refresh(REPO, h, _today_ist())
+                print("qualification monitor: %s" % result['state'])
+                if result['state'] in ('AUDIT ERROR', 'WAITING FOR VERIFIED CALENDAR'):
+                    code = DEGRADED
+            except Exception as exc:
+                print("qualification monitor failed: %s" % exc)
+                code = DEGRADED
         return code
     p = Path(a.root) / "live" / "reports" / "latest.md"
     print(p.read_text(encoding="utf-8") if p.exists() else "no report yet: run daily first")

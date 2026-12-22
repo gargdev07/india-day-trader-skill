@@ -439,7 +439,7 @@ class Risk(Base):
         self.b.on_quote(q(REL, 0))
         self.reject(self.buy("a"), dt.datetime(2026, 11, 2, 8, 0, tzinfo=IST), "outside the session")
         self.reject(self.buy("b"), dt.datetime(2026, 11, 1, 11, 0, tzinfo=IST), "closed")     # a Sunday
-        self.reject(self.buy("c"), dt.datetime(2027, 1, 4, 11, 0, tzinfo=IST), "no NSE holiday list")
+        self.reject(self.buy("c"), dt.datetime(2028, 1, 4, 11, 0, tzinfo=IST), "no NSE holiday list")
 
     def test_no_new_intraday_entry_after_square_off_time(self):
         late = dt.datetime(2026, 11, 2, 15, 20, tzinfo=IST)

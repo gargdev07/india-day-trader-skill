@@ -13,9 +13,22 @@ SYMBOLS = dual_momentum.SYMBOLS
 START, END = variance_managed.START, variance_managed.END
 LOOKBACK, ALLOCATION = 63, 0.175
 MODES = ('risk_balance', 'equal', 'equity', 'gold')
+SHORT_MODE = 'relative_strength_21'
+SHORT_CLOSES = 22
 
 
 def target_weights(prior, mode):
+    if mode == SHORT_MODE:
+        if len(prior) != SHORT_CLOSES:
+            raise ValueError('22 completed closes required')
+        scores = []
+        for symbol in SYMBOLS:
+            px = [r['prices'][symbol]['close'] for r in prior]
+            if any(not math.isfinite(p) or p <= 0 for p in px):
+                raise ValueError('invalid close')
+            scores.append(px[-1]/px[0])
+        share = .5 if scores[0]==scores[1] else (2/3 if scores[0]>scores[1] else 1/3)
+        return {SYMBOLS[0]:ALLOCATION*share,SYMBOLS[1]:ALLOCATION*(1-share)}
     if mode not in MODES:
         raise ValueError('unknown allocation rule')
     if mode != 'risk_balance':
@@ -42,7 +55,7 @@ def simulate(bars, mode, *, start=START, end=END, capital=100000.0, slippage_bps
             and math.isfinite(slippage_bps) and 0 <= slippage_bps < 10000
             and math.isfinite(fee_multiplier) and fee_multiplier > 0):
         raise ValueError('invalid development window or execution assumptions')
-    if mode not in MODES:
+    if mode not in MODES+(SHORT_MODE,):
         raise ValueError('unknown allocation rule')
     if any(a['date'] >= b['date'] for a, b in zip(bars, bars[1:])):
         raise ValueError('bars must be strictly ordered')
@@ -50,8 +63,9 @@ def simulate(bars, mode, *, start=START, end=END, capital=100000.0, slippage_bps
            for r in bars for s in SYMBOLS for k in ('open', 'close')):
         raise ValueError('invalid ETF price')
     indices = [i for i, r in enumerate(bars) if start <= r['date'] <= end]
-    if not indices or indices[0] < LOOKBACK + 1:
-        raise ValueError('evaluation needs 64 prior completed closes')
+    prior_count = SHORT_CLOSES if mode==SHORT_MODE else LOOKBACK+1
+    if not indices or indices[0] < prior_count:
+        raise ValueError(f'evaluation needs {prior_count} prior completed closes')
     cash, qty = capital, dict.fromkeys(SYMBOLS, 0)
     peak, paused, daily_pause, month = capital, False, False, None
     equity = [(bars[indices[0]]['date'] - dt.timedelta(days=1), capital)]
@@ -59,7 +73,7 @@ def simulate(bars, mode, *, start=START, end=END, capital=100000.0, slippage_bps
     for i in indices:
         r = bars[i]; day = r['date']; current = (day.year, day.month)
         if current != month:
-            w = target_weights(bars[i-LOOKBACK-1:i], mode)
+            w = target_weights(bars[i-prior_count:i], mode)
             target = {s: int(equity[-1][1]*w[s]/bars[i-1]['prices'][s]['close']) for s in SYMBOLS}
             if paused or daily_pause:
                 target = {s: min(qty[s], target[s]) for s in SYMBOLS}
@@ -121,7 +135,10 @@ def reconcile(bars, result, *, capital=100000.0, slippage_bps=5, fee_multiplier=
             continue
         current = (d.year, d.month)
         if current != month:
-            w = target_weights(bars[i-LOOKBACK-1:i], result['mode'])
+            prior_count = SHORT_CLOSES if result['mode']==SHORT_MODE else LOOKBACK+1
+            if i < prior_count:
+                raise ValueError('insufficient decision history')
+            w = target_weights(bars[i-prior_count:i], result['mode'])
             desired = {s: int(equity[-1][1]*w[s]/bars[i-1]['prices'][s]['close']) for s in SYMBOLS}
             if paused or daily_pause:
                 desired = {s: min(qty[s], desired[s]) for s in SYMBOLS}
@@ -180,20 +197,23 @@ def load_bars(root):
     return bars
 
 
-def evaluate(bars):
+def evaluate(bars, *, candidate='risk_balance'):
+    if candidate not in ('risk_balance',SHORT_MODE):
+        raise ValueError('unknown candidate')
+    modes = MODES if candidate=='risk_balance' else (candidate,'equal')
     result = {'evidence': 'exploratory_development_only', 'scenarios': {}}
     for label,bps,mult in [('base',5,1),('stress',20,2)]:
         def compare(start,end):
             out = {}
-            for mode in MODES:
+            for mode in modes:
                 r = simulate(bars,mode,start=start,end=end,slippage_bps=bps,fee_multiplier=mult)
                 out[mode] = {'metrics':r['metrics'],'fees':r['fees'],'turnover':r['turnover'],
                              'audit':reconcile(bars,r,slippage_bps=bps,fee_multiplier=mult)}
             return out
         full = compare(START,END)
         folds = {str(y):compare(dt.date(y,1,1),min(END,dt.date(y,12,31))) for y in range(2021,2026)}
-        a,b = (full[m]['metrics'] for m in ('risk_balance','equal'))
-        wins = sum(x['risk_balance']['metrics']['total_return_pct']>x['equal']['metrics']['total_return_pct'] for x in folds.values())
+        a,b = (full[m]['metrics'] for m in (candidate,'equal'))
+        wins = sum(x[candidate]['metrics']['total_return_pct']>x['equal']['metrics']['total_return_pct'] for x in folds.values())
         checks = {'return':a['total_return_pct']>b['total_return_pct'],
                   'sharpe':a['sharpe'] is not None and b['sharpe'] is not None and a['sharpe']>b['sharpe'],
                   'drawdown':a['max_drawdown_pct']<=b['max_drawdown_pct'],'folds':wins>=4}

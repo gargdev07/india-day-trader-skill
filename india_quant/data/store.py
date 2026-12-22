@@ -77,7 +77,11 @@ class RawStore:
         prev = self.meta(provider, dataset, key)
         sha = hashlib.sha256(data).hexdigest() if status == STATUS_OK else None
         if prev is not None and status == STATUS_OK and prev["status"] == STATUS_OK and prev["sha256"] == sha:
-            return prev                                      # the same content again: nothing to do
+            try:
+                if self.read(provider, dataset, key, prev) == data:
+                    return prev                              # only a verified intact copy is reusable
+            except (OSError, StoreError):
+                pass                                         # preserve the damaged/missing version; publish a new one
         # a repeated "not published" is recorded again, so the newer check time is known
         version = 1 if prev is None else prev.get("version", 1) + 1
         fname = key if version == 1 else "%s.v%d" % (key, version)

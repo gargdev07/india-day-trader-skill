@@ -55,6 +55,22 @@ def nightly_day(data_root, today, *, now=None):
     return cap
 
 
+def qualification_day(now):
+    """Latest independently completed regular session, regardless of reference publication."""
+    from ... import calendar as cal
+    from ...ops.qualification import START, END
+    now=cal.to_ist(now)
+    day=min(now.date(),END)
+    if day==now.date() and now.time()<_dt.time.fromisoformat(cal.recorder_cutoff(day)):
+        day-=_dt.timedelta(days=1)
+    while day>=START:
+        primary=cal.primary_session(day)
+        if primary is None:raise cal.CalendarError('Unverified qualification calendar: '+str(day))
+        if primary and cal.is_trading_day(day):return day
+        day-=_dt.timedelta(days=1)
+    return None
+
+
 def _today():
     from ... import calendar as cal
     return _dt.datetime.now(cal.ist()).date()
@@ -89,14 +105,14 @@ CREDENTIALS = (("access_token", "access token"), ("mobile", "registered mobile (
                ("totp", "TOTP (the 6 digits in the authenticator NOW; the login is sent as soon as you press Enter)"))
 
 
-def _access_token():
+def _access_token(*, unattended=False):
     """The access token: from the stored unattended login when there is one (vault.py), else asked, hidden."""
     from . import vault as V
-    v = V.load()
+    v = V.load(strict=True) if unattended else V.load()
     if v:
         print("using the access token stored in Windows Credential Manager")
         return v["access_token"]
-    if not sys.stdin.isatty():
+    if unattended or sys.stdin is None or not sys.stdin.isatty():
         raise V.VaultError("No stored access token; unattended market-data run cannot prompt for credentials")
     return _ask("access token")
 
@@ -193,6 +209,7 @@ def _parser():
     ap.add_argument("--history-home", help="history: the store (default ../market_history/kotak)")
     ap.add_argument("--refetch", action="store_true", help="history: fetch even symbols already stored (fills gaps)")
     ap.add_argument("--qualification-only", action="store_true", help="nightly: frozen prospective symbols and index, 5-minute candles only")
+    ap.add_argument("--unattended", action="store_true", help="nightly: never prompt for an access token")
     ap.add_argument("--ledger", type=Path, help="verify-account: dedicated broker submission ledger")
     ap.add_argument("--expected-positions", type=Path, help="verify-account: JSON mapping segment|symbol|product to net units")
     ap.add_argument("--expected-holdings", type=Path, help="verify-holdings: JSON with total and sellable units")
@@ -203,6 +220,8 @@ def _parser():
 def main(argv=None):
     ap = _parser()
     a = ap.parse_args(argv)
+    if a.unattended and a.cmd != "nightly":
+        ap.error("--unattended is for nightly only")
     if a.qualification_only and a.cmd != "nightly":
         ap.error("--qualification-only is for nightly only")
     if a.cmd == "verify-holdings":
@@ -248,6 +267,11 @@ def main(argv=None):
         handler = _history if a.cmd in ("history", "history-probe") else (
             _nightly if a.cmd in ("nightly", "quality") else _chain)
         try:
+            if a.cmd == "nightly":
+                from ...ops.collection_job import CollectionJob
+                from .history import DEFAULT_HOME
+                job = CollectionJob(a.history_home or DEFAULT_HOME, "kotak")
+                return job.run(lambda: handler(a, ap, home, phase=job.phase))
             return handler(a, ap, home)
         except V.VaultError as e:
             print("refused: %s" % e)
@@ -375,20 +399,28 @@ def _history(a, ap, home):
     return 0 if total or skipped else 1
 
 
-def _nightly(a, ap, home):
+def _nightly(a, ap, home, *, phase=lambda name: None):
     """nightly: fetch the month's liquid100 members and the two indices up to --date, then check them (nightly.py).
     quality: only the bhavcopy check, on what is stored (--symbols or every stored stock, --from .. --date)."""
     from . import history as H
     from . import instruments as I
     from . import nightly as N
     from . import quality as Q
+    phase("session selection")
     store = Path(a.history_home) if a.history_home else H.DEFAULT_HOME
     data_root = Path(a.data_root) if a.data_root else default_data_root()
     if data_root is None:
         ap.error("needs a readable --data-root (qdata)")
     from ... import calendar as cal
     now = _dt.datetime.now(cal.ist())
-    day = _dt.date.fromisoformat(a.date) if a.date else nightly_day(data_root, now.date(), now=now.time())
+    if a.qualification_only:
+        completed=qualification_day(now)
+        day=_dt.date.fromisoformat(a.date) if a.date else completed
+        if day is None:
+            print('No completed prospective qualification session yet')
+            return 0
+    else:
+        day = _dt.date.fromisoformat(a.date) if a.date else nightly_day(data_root, now.date(), now=now.time())
     if a.cmd == "quality":
         syms = [x.strip().upper() for x in (a.symbols or "").split(",") if x.strip()] or             sorted(p.stem for p in (store / "5min").glob("*.parquet") if not p.stem.startswith("NIFTY"))
         start = _dt.date.fromisoformat(a.date_from) if a.date_from else day - _dt.timedelta(days=30)
@@ -403,27 +435,33 @@ def _nightly(a, ap, home):
         if not required_symbols(day):
             print("No prospective qualification session in scope for %s" % day)
             return 0
-        from ...ops.alerts import last_nightly_session
-        published = last_nightly_session(data_root)
-        if published is None or day > published or day > nightly_day(data_root, now.date(), now=now.time()) or cal.session(day) is None:
-            print("Qualification collection requires a completed session and published NSE reference")
+        if completed is None or day > completed or cal.primary_session(day) is not True or not cal.is_trading_day(day):
+            print("Qualification collection requires a completed verified regular cash session")
             return 1
         if a.refetch and not a.date_from:
             ap.error("qualification gap repair requires --refetch --from YYYY-MM-DD")
         repair_from = _dt.date.fromisoformat(a.date_from) if a.refetch else None
         if repair_from is not None and not START <= repair_from <= day:
             ap.error("qualification repair date must be within the prospective window")
+        if repair_from is None:
+            phase("local candle check")
+            cached = N.run(None, store, data_root, day, None, qualification_only=True)
+            if cached is not None:
+                print("All qualification candles already stored. Rechecked locally without broker login.")
+                return _collection_exit(cached, True)
     else:
         repair_from = None
     print("Kotak Neo nightly data run for %s (market data only). Only the ACCESS TOKEN is needed; nothing you type is "
           "saved or shown." % day)
-    token = _access_token()
+    phase("access token")
+    token = _access_token(unattended=a.unattended)
     try:
         client = H.Client(token)
     except H.HistoryError as e:
         print("refused: %s" % e)
         return 1
     del token
+    phase("instrument lookup")
     scrip = Path(a.scrip_file) if a.scrip_file else _latest_scrip_file(home)
     if scrip is None:
         try:
@@ -436,12 +474,26 @@ def _nightly(a, ap, home):
         refs, problems = I.resolve(scrip, symbols)
         return [(r.symbol, r.key) for r in refs], problems
 
+    phase("candle collection")
     r = N.run(client, store, data_root, day, resolve, qualification_only=a.qualification_only, repair_from=repair_from)
+    phase("quality check")
     t = r["totals"]
     print("nightly %s: %d members, %d requests; %d stock-days checked, %d quarantined, %d truncated; daily candles %d of "
           "%d match; %d fetch errors" % (day, r["members"], r["requests"], t["days"], t["quarantined"], t["truncated"],
                                          r["daily_candles"]["ok"], r["daily_candles"]["days"], len(r["fetch_errors"])))
-    return 0 if not r["fetch_errors"] and not (a.qualification_only and r["skipped"]) else 1
+    return _collection_exit(r, a.qualification_only)
+
+
+def _collection_exit(r, qualification_only):
+    if qualification_only:
+        if r.get('quality_error') or r['totals']['quarantined'] or r['totals'].get('no_bhavcopy'):
+            print("Qualification quality check failed. Inspect the dated quality report.")
+            return 1
+        if r.get('quality_pending_dates'):
+            print("Candle quality pending NSE references for", len(r['quality_pending_dates']), "session(s)")
+        if r["skipped"] or not r.get('collection_complete', False):
+            return 1
+    return int(bool(r["fetch_errors"]))
 
 
 def _chain(a, ap, home):

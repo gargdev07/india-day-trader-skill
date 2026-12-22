@@ -30,14 +30,17 @@ def _process_started(pid):
         k32 = ctypes.windll.kernel32
         h = k32.OpenProcess(0x1000, False, pid)            # PROCESS_QUERY_LIMITED_INFORMATION
         if not h:
-            return None
+            # Access denied is not evidence that another process is dead.
+            return None if k32.GetLastError() == 87 else -1  # ERROR_INVALID_PARAMETER: absent PID
         try:
             code = wintypes.DWORD()
-            if not k32.GetExitCodeProcess(h, ctypes.byref(code)) or code.value != 259:     # STILL_ACTIVE
+            if not k32.GetExitCodeProcess(h, ctypes.byref(code)):
+                return -1
+            if code.value != 259:     # STILL_ACTIVE
                 return None
             c, e, kt, ut = (wintypes.FILETIME() for _ in range(4))
             if not k32.GetProcessTimes(h, ctypes.byref(c), ctypes.byref(e), ctypes.byref(kt), ctypes.byref(ut)):
-                return None
+                return -1
             return (c.dwHighDateTime << 32) | c.dwLowDateTime
         finally:
             k32.CloseHandle(h)
@@ -76,9 +79,12 @@ class RunLock:
             pass
         try:
             info = json.loads(self.path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            info = {}
-        pid = info.get("pid")
+        except (OSError, ValueError) as exc:
+            # An exclusive creator may still be writing its JSON. Fail closed rather than stealing its lock.
+            raise LockHeld("cannot verify the existing lock owner: %s" % exc) from exc
+        pid = info.get("pid") if isinstance(info, dict) else None
+        if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
+            raise LockHeld("cannot verify the existing lock owner: invalid PID")
         if pid is not None and info.get("host", platform.node()) == platform.node():
             alive = _process_started(pid)
             if alive is not None and (info.get("started") in (None, alive) or alive == -1):

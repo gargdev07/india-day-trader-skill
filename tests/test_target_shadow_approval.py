@@ -32,4 +32,4 @@ def test_missing_accounted_sessions_distinguishes_weekend_and_unverified_calenda
     assert missing('2026-12-03', dt.date(2026,12,6), ['2026-12-04']) == []
     assert missing('2026-11-05', dt.date(2026,11,8), []) == ['2026-11-06', '2026-11-08']
     with pytest.raises(ValueError, match='unverified cash calendar'):
-        missing('2027-01-01', dt.date(2027,1,2), [])
+        missing('2028-01-01', dt.date(2028,1,2), [])

@@ -49,7 +49,7 @@ class Calendar(unittest.TestCase):
 
     def test_an_unknown_year_raises_instead_of_guessing(self):
         with self.assertRaises(calendar.CalendarError):
-            calendar.is_trading_day(D(2027, 1, 4))
+            calendar.is_trading_day(D(2028, 1, 4))
 
     def test_trading_days_in_november_2026(self):
         days = calendar.trading_days(D(2026, 11, 1), D(2026, 11, 30))

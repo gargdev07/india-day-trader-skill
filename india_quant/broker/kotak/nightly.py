@@ -55,6 +55,29 @@ def window(home, symbol, interval, day):
     return None if start > day else (start, day)
 
 
+def qualification_windows(home, symbol, day, repair_from=None):
+    """Fetch only missing session ranges, including gaps before the latest stored timestamp."""
+    from ... import calendar as cal
+    from ...ops.qualification import START, candle_gaps
+    if repair_from is not None:
+        return [(repair_from, day)]
+    sessions = cal.trading_days(START, day)
+    path = H._path(home, '5min', symbol)
+    missing = candle_gaps(path, sessions)
+    windows = []
+    start = end = None
+    for session in sessions:
+        if str(session) in missing:
+            start = start or session
+            end = session
+        elif start is not None:
+            windows.append((start, end))
+            start = end = None
+    if start is not None:
+        windows.append((start, end))
+    return windows
+
+
 def check_daily(home, data_root, symbols, start, end):
     """Kotak's daily candles against the bhavcopy. -> {"days", "ok", "mismatches": {symbol: [date]}}."""
     nse = Q.bhavcopy(data_root, symbols, start, end)
@@ -77,7 +100,7 @@ def run(client, home, data_root, day, resolve, log=print, *, qualification_only=
     """One nightly run for `day`. resolve(symbols) -> ([(symbol, neosymbol)], {symbol: why skipped}).
     -> the report dict (also written to <store>/quality/<day>.json and <store>/nightly.jsonl)."""
     from ...data.atomic import publish_text
-    from ...ops.qualification import START, required_symbols
+    from ...ops.qualification import START, required_symbols, candle_gaps
     home = Path(home)
     required = set(required_symbols(day))
     if qualification_only and not required:
@@ -85,28 +108,79 @@ def run(client, home, data_root, day, resolve, log=print, *, qualification_only=
     if repair_from is not None and (not qualification_only or not START <= repair_from <= day):
         raise ValueError("Repair dates must be within the prospective qualification window")
     members = sorted(required if qualification_only else set(liquid_members(data_root, day)) | required)
-    targets, skipped = resolve(members)
+    local_only = client is None
+    if local_only:
+        if not qualification_only or repair_from is not None or resolve is not None:
+            raise ValueError("Local recheck requires a qualification run without refetch")
+        targets, skipped = [], {}
+    else:
+        targets, skipped = resolve(members.copy())
+    targets = list(targets)
     indices = INDICES[:1] if qualification_only else INDICES
-    targets = list(targets) + [(x, "nse_cm|%s" % x) for x in indices]
+    if qualification_only and not local_only:
+        skipped = dict(skipped)
+        seen, instruments = set(), {"nse_cm|%s" % x for x in indices}
+        for sym, neo in targets:
+            if (sym not in required or sym in seen or sym in skipped
+                    or not isinstance(neo, str) or not neo.strip()
+                    or neo != neo.strip() or neo in instruments):
+                raise ValueError("Invalid or ambiguous qualification instrument mapping")
+            seen.add(sym)
+            instruments.add(neo)
+        for sym in sorted(required - seen):
+            skipped.setdefault(sym, "Missing from resolver response")
+    if not local_only:
+        targets += [(x, "nse_cm|%s" % x) for x in indices]
     fetched, errors, first = {}, {}, day
     for sym, neo in targets:
         for interval in (("5min",) if qualification_only else ("5min", "D")):
-            w = (repair_from, day) if repair_from is not None else window(home, sym, interval, day)
-            if w is None:
-                continue
             if qualification_only:
-                w = max(w[0], START), w[1]
-            r = H.fetch(client, home, sym, neo, interval, w[0], w[1], log=log, resume=False)
-            fetched.setdefault(sym, {})[interval] = {"from": w[0].isoformat(), "candles": r["candles"]}
-            if r["errors"]:
-                errors.setdefault(sym, []).extend(r["errors"])
-            if interval == "5min":
-                first = min(first, w[0])
-    stocks = [s for s, _ in targets if s not in INDICES]
-    rep = Q.run(home, data_root, stocks, first, day)
+                windows = qualification_windows(home, sym, day, repair_from)
+            else:
+                w = window(home, sym, interval, day)
+                windows = [w] if w else []
+            for w in windows:
+                r = H.fetch(client, home, sym, neo, interval, w[0], w[1], log=log, resume=False)
+                summary = fetched.setdefault(sym, {}).setdefault(interval, {"from": w[0].isoformat(), "candles": 0, "windows": []})
+                summary["candles"] += r["candles"]
+                summary["windows"].append([str(w[0]), str(w[1])])
+                if r["errors"]:
+                    errors.setdefault(sym, []).extend(r["errors"])
+                if interval == "5min":
+                    first = min(first, w[0])
+    stocks = members if qualification_only else [s for s, _ in targets if s not in INDICES]
+    if qualification_only:
+        from ... import calendar as cal
+        from ...ops.alerts import last_nightly_session
+        sessions=cal.trading_days(START,day)
+        gaps={sym:candle_gaps(H._path(home,'5min',sym),sessions) for sym in [*members, *indices]}
+        gaps={sym:missing for sym,missing in gaps.items() if missing}
+        if local_only and gaps:
+            # Leave the prior report intact until a real collection has finished.
+            return None
+        published=last_nightly_session(data_root)
+        checked_through=min(day,published) if published else None
+        # Do not quarantine unverified dates. Recheck all already collected prospective
+        # dates once their references arrive, even when there is nothing new to fetch.
+        rep={'at':_dt.datetime.now(cal.ist()).isoformat(),'totals':{'days':0,'ok':0,'quarantined':0,'no_bhavcopy':0,'truncated':0},'failed_checks':{}}
+        if checked_through and checked_through>=START:
+            try:
+                rep=Q.run(home,data_root,stocks,START,checked_through)
+            except Exception as exc:
+                # Preserve the collection outcome without claiming a completed quality check.
+                rep['quality_error']=type(exc).__name__
+                checked_through=None
+        rep.update(collection_complete=not gaps and not skipped and not errors,
+                   local_recheck=local_only,
+                   planned_symbols=[*members, *indices],
+                   slot_gaps=gaps,reference_through=str(published) if published else None,
+                   quality_pending_dates=[str(d) for d in sessions if not checked_through or d>checked_through],
+                   qualification_evidence=False)
+    else:
+        rep = Q.run(home, data_root, stocks, first, day)
     rep.update({"kind": "qualification-nightly" if qualification_only else "nightly", "day": day.isoformat(), "members": len(members), "skipped": skipped,
                 "fetched": fetched, "fetch_errors": errors,
-                "daily_candles": {"days": 0, "ok": 0, "mismatches": {}} if qualification_only else check_daily(home, data_root, stocks, first, day), "requests": client.requests})
+                "daily_candles": {"days": 0, "ok": 0, "mismatches": {}} if qualification_only else check_daily(home, data_root, stocks, first, day), "requests": 0 if local_only else client.requests})
     p = home / "quality" / (("qualification-" if qualification_only else "") + day.isoformat() + ".json")
     p.parent.mkdir(parents=True, exist_ok=True)
     publish_text(p, json.dumps(rep, indent=1, default=str) + "\n")

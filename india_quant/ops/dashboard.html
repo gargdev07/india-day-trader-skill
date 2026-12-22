@@ -189,15 +189,63 @@ main{padding:14px 16px 24px;min-width:0;background:radial-gradient(ellipse at to
 @media(max-width:820px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:54px 46px minmax(0,1fr)}nav{flex-direction:row;padding:4px;position:static;border-right:0;border-bottom:1px solid var(--line);width:auto;transform:none;overflow:auto}nav a{padding:7px;white-space:nowrap;flex-direction:row;gap:3px;font-size:11px}nav a .nav-icon{display:none}.brand{min-width:auto;font-size:13px;border:0}.terminal-grid,.terminal-dock,.rule-layout,.rule-flow{grid-template-columns:minmax(0,1fr)}.terminal-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.strat-grid{grid-template-columns:1fr}.chart-workspace{min-height:280px}.drawer.strategy-workbench{width:100vw;top:0;bottom:0;right:0;border-radius:0}.drawer.strategy-workbench .body{padding:12px}.top{padding:0 8px;gap:5px}main{padding:10px}}
 @media(max-width:480px){.brand span{display:block}.brand small{display:none}.brand i{display:none}.terminal-stat b{font-size:16px}.chart-meta strong{font-size:23px}.terminal-toolbar .spacer{display:none}}
 
+/* Workspace layout and shared component sizing */
+:root{--bg:#090f17;--bg1:#0d1520;--panel:#111c28;--panel2:#162331;--raise:#192938;--line:#233343;--line2:#324657;--ink:#edf4fa;--ink2:#c6d6e3;--mute:#9eb0c0;--dim:#8da3b6;--pos:#57e5bc;--acc:#67dfc1;--acc-bg:#123630;--neg:#ff8992;--warn:#f5bf68;--r:12px;--rail:196px;color-scheme:dark}
+body{font-variant-numeric:tabular-nums;background:var(--bg)}
+.app{grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:66px minmax(0,1fr)}
+.top{background:var(--bg1);border-color:var(--line);padding:0 22px 0 0;gap:10px}
+.brand{width:var(--rail);min-width:0;padding:0 0 0 21px;font-size:15px;letter-spacing:.055em}
+.cell{border:none;padding:0 12px;gap:2px}.cell .k{font-size:10px;letter-spacing:.08em}.cell .v{font:550 12px var(--sans)}
+.mode{border-radius:20px;color:#87f4d4;background:#13372f;border-color:#225146;padding:5px 11px;margin:0}
+#date{padding:7px;border-radius:7px;font:12px var(--sans);min-width:0}
+nav{background:var(--bg1);padding:3px 12px 16px;gap:3px;border-color:var(--line);scrollbar-width:thin}
+.nav-group{display:block;margin:20px 12px 6px;font-size:10px;text-transform:uppercase;color:var(--dim);font-weight:650;letter-spacing:.13em}
+nav a,nav a.on{flex-direction:row;justify-content:flex-start;gap:11px;padding:0 12px;height:39px;font-size:13px;font-weight:500;text-align:left;color:var(--mute);border:0;border-radius:8px;white-space:nowrap}
+nav a.on{background:#163933;color:#88f5d5;font-weight:650}
+nav a:hover,.watch-row:hover,.watch-row.selected,.desk-line.click:hover{background:#1b303d;color:var(--ink)}
+nav a .b{position:static;margin-left:auto;background:#ffffff0c;border-radius:5px;padding:3px 5px;font-size:10px}
+main{background:var(--bg);padding:22px clamp(16px,2vw,38px) 52px;overflow:auto;scrollbar-gutter:stable}
+main>*{max-width:1720px;margin-inline:auto;min-width:0}
+.ph{margin:0 auto 16px;gap:10px 16px;align-items:center;flex-wrap:wrap}.ph h1{font-size:26px;font-weight:650;letter-spacing:-.04em}.ph .sub{font-size:12px}
+.panel,.kpi,.release-card,.terminal-stat,.lock-meter,.strat-card,.strategy-workspace{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);min-width:0}
+.panel>h2{background:transparent;font-size:14px;font-weight:620;letter-spacing:-.01em;padding:14px 16px;border-color:var(--line);flex-wrap:wrap;gap:8px}
+.panel>h2:before{display:none}.panel>h2 .r,.strategy-actions,.research-legend,.tools,.drawer header{flex-wrap:wrap;gap:7px;min-width:0}
+.panel>h2 .r{display:flex;align-items:center;font-size:12px}.panel>h2 select,.tools select{max-width:100%}
+.terminal-toolbar{gap:8px;padding:0;margin-bottom:16px}.chip{letter-spacing:.025em;border-radius:6px;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.terminal-stats{border:0;background:transparent;gap:12px;margin:0 auto 16px;border-radius:0}
+.terminal-stat,.terminal-stat:last-child{padding:15px 16px;border:1px solid var(--line)}
+.terminal-stat small,.kpi .k{font:550 12px var(--sans);color:var(--mute);letter-spacing:0;text-transform:none}
+.terminal-stat b,.kpi .v{font:620 clamp(19px,1.7vw,28px) var(--sans);letter-spacing:-.035em;margin:5px 0}
+.terminal-stat em,.kpi .s{font-size:11px;white-space:normal;line-height:1.45}
+.terminal-grid{grid-template-columns:minmax(0,1.9fr) minmax(305px,1fr)}.terminal-grid,.terminal-dock,.grid,.watchrail,.strat-grid{gap:14px}
+.terminal-dock{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.chart-workspace{min-height:350px;padding:16px 18px;gap:8px}.chart-workspace .chart-body{min-width:0;grid-template-columns:minmax(0,1fr);min-height:225px}
+.chart-meta strong{font:630 30px var(--sans);letter-spacing:-.04em}.chart-body text{fill:var(--mute);font-size:12px}
+.research-legend{border:0;padding:8px 0 0;font-size:12px}.legend{flex-wrap:wrap}
+.watch-scroll{max-height:245px}.watch-row{border-color:var(--line);padding:10px 14px;grid-template-columns:minmax(0,1fr) 82px 66px}.watch-row span{font:550 12px var(--sans)}.watch-row small{font:10px var(--sans)}
+.lock-meter{padding:15px 16px;background:linear-gradient(120deg,#162735,#101c29);flex:1}.lock-meter p{font-size:12px;margin:5px 0 12px}
+.meter-track{height:6px;background:#293c4d;border-radius:5px;overflow:hidden;margin:10px 0}.meter-track i{display:block;background:var(--pos);height:100%}
+.btn,.btn.sm,.tools input,.tools select,.seg button{min-height:32px;border-radius:7px;letter-spacing:0}.btn:disabled{cursor:not-allowed}
+.btn.kill{border-color:#713748;background:#361e2b;color:#ffadb5}
+th,td{padding:10px 12px}table th{background:#162331}.tw,.watch-scroll{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.drawer,.drawer.strategy-workbench{background:var(--bg1)}.drawer header{background:var(--panel)}.drawer h3,.release-card,.desk-line .lab,.strat-card,.banner,.minor,.drawer .body{overflow-wrap:anywhere}
+.strat-card:hover{border-color:var(--acc)}.strat-card.qualified{border-top:2px solid var(--pos)}
+.tools input[type=search]{flex:1 1 190px;max-width:100%;min-width:0}
+@media(max-width:1400px){.cell.opt{display:none}.terminal-stat{padding:13px}.terminal-stat em{font-size:11px}}
+@media(max-width:1160px){:root{--rail:166px}.brand{padding-left:13px;font-size:13px}nav{padding-inline:7px}.cell.opt2{display:none}.terminal-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.terminal-dock,.strat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.terminal-grid{grid-template-columns:minmax(0,1fr) 290px}.c6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:960px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:56px 48px minmax(0,1fr)}.top{padding:0 12px}.brand{width:auto;padding:0 10px 0 0}nav{position:static;transform:none;flex-direction:row;overflow:auto;width:auto;padding:5px 10px;border-right:none;border-bottom:1px solid var(--line);scrollbar-width:none}nav a,nav a.on{padding:0 11px;gap:7px;height:36px}.nav-group{display:none}main{padding:16px;scrollbar-gutter:auto}.terminal-grid,.rule-layout,.terminal-dock{grid-template-columns:minmax(0,1fr)}.watchrail{display:grid;grid-template-columns:1.3fr 1fr}.c4,.c6,.c3{grid-template-columns:repeat(2,minmax(0,1fr))}.terminal-stats{gap:9px}}
+@media(max-width:680px){.top{gap:7px}.strip{display:none}.brand{margin-right:auto;border:none;padding:0;gap:6px}.brand span{display:block}.brand svg{width:24px}.mode{font-size:9px;letter-spacing:0;padding:4px 7px}#date{font-size:11px;width:114px}.ph{align-items:start;flex-direction:column;gap:3px}.ph h1{font-size:23px}.terminal-toolbar .spacer{display:none}.terminal-stats,.c4,.c6{grid-template-columns:repeat(2,minmax(0,1fr))}.terminal-stat:last-child:nth-child(odd){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:7px}.terminal-stat:last-child em{max-width:38%}.terminal-stat small{margin:0}.terminal-stat b{font-size:19px;overflow-wrap:anywhere}.terminal-stat{padding:12px}.watchrail,.strat-grid,.c2,.c3,.c23,.evidence-cards,.rule-flow{grid-template-columns:minmax(0,1fr)}main{padding:12px}.panel>h2{padding:12px}.chart-workspace{padding:12px;min-height:0}.chart-workspace .chart-body{min-height:0}.chart-meta{gap:6px}.chart-body text{font-size:18px}.tools select{flex:1 1 120px;min-width:0}.drawer.strategy-workbench{width:100%;right:0}.drawer header,.drawer .body{padding:12px}.btn,.btn.sm,.tools select,.tools input,.seg button{min-height:38px}}
+@media(max-width:370px){.brand svg{display:none}.brand{font-size:11px}.top{padding-inline:6px}.terminal-stat:last-child em{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="top">
     <button class="menu" id="menu" aria-label="Open navigation">☰</button>
-    <div class="brand"><i></i><span>INDIA QUANT<br><small>TRADING TERMINAL</small></span></div>
+    <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#57e5bc"/><path d="M8 22V13m6 9V7m6 15V11m0 8 5 6" fill="none" stroke="#082820" stroke-width="3.4"/></svg><span>INDIA QUANT</span></div>
     <div class="strip" id="strip"></div>
-    <span class="mode" title="Simulated orders only. No broker order endpoint exists in the code.">PAPER ONLY</span>
+    <span class="mode" title="This dashboard operates in paper mode">PAPER ONLY</span>
     <input id="date" type="date" aria-label="Session date" title="Session date (IST)">
   </div>
   <nav id="nav" aria-label="Pages"></nav>
@@ -209,6 +257,26 @@ main{padding:14px 16px 24px;min-width:0;background:radial-gradient(ellipse at to
 <div class="tip" id="tip"></div><div id="toast" role="status"></div>
 <script>
 "use strict";
+function collectionJobs(jobs){
+  if(!jobs)return "";
+  return Object.entries(jobs).map(([name,j])=>{
+    const label=name==="nse"?"NSE daily":"Kotak nightly";
+    const details=[j.state,j.phase,j.error_type,j.started].filter(Boolean).map(esc).join(" · ");
+    return label+" · "+details+(j.overdue?" · No launch since scheduled time":"")+"<br>";
+  }).join("");
+}
+function referenceCoverage(q){
+  if(!q.reference_gaps)return "NSE file coverage unavailable";
+  const entries=Object.entries(q.reference_gaps);
+  if(!entries.length)return q.reference_stale?"NSE reference audit required":"No outstanding NSE sessions";
+  let missing=0;
+  const details=entries.map(([day,segments])=>{
+    const absent=["cm","fo"].filter(key=>segments?.[key]!=="ok");
+    missing+=absent.length;
+    return esc(day)+" · "+(absent.length?absent.map(k=>k==="cm"?"Cash":"F&amp;O").join(" + ")+" missing or invalid":"Both cached, awaiting processing");
+  });
+  return (q.reference_gap_plan_truncated?"Recent sessions only · ":"")+"NSE files missing or invalid: "+missing+" of "+(entries.length*2)+"<br>"+details.join("<br>")+(missing?"<br>Local import folder · qdata/live/reference-inbox":"");
+}
 const TOKEN="__TOKEN__";
 const PAGES=[["overview","Command desk"],["release","Release readiness"],["markets","Live Markets"],["strategies","Strategy Centre"],["paper","Paper Trading"],["risk","Portfolio and Risk"],["news","News Intelligence"],["research","Research and Backtesting"],["history","Session History"],["health","System Health"],["controls","Settings and Controls"]];
 const $=id=>document.getElementById(id);
@@ -245,10 +313,11 @@ function tbody(id){const st=ST[id],{cols,o}=st;let rows=st.rows||[];
 function redraw(id){const e=$("tb-"+id);if(e)e.innerHTML=tbody(id)}
 document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.tq;if(id){ST[id].q=e.target.value;ST[id].page=0;redraw(id)}});
 function act(e){const t=e.target.closest("[data-sort],[data-pg],[data-row],[data-go],[data-act]");if(!t)return;
+  if(t.tagName==="A"&&t.dataset.act)e.preventDefault();
   if(t.dataset.sort){const [id,i]=t.dataset.sort.split(":");const st=ST[id];if(st.sort===+i)st.dir=-st.dir;else{st.sort=+i;st.dir=1}redraw(id)}
   else if(t.dataset.pg){const [id,d]=t.dataset.pg.split(":");ST[id].page+=+d;redraw(id)}
   else if(t.dataset.row){const [id,i]=t.dataset.row.split(":");const st=ST[id];st.o.onRow(st.view[+i])}
-  else if(t.dataset.go){go(t.dataset.go)}
+  else if(t.dataset.go){e.preventDefault();go(t.dataset.go)}
   else if(t.dataset.act){ACT[t.dataset.act](t)}}
 document.addEventListener("click",act);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDrawer();closeModal()}if((e.key==="Enter"||e.key===" ")&&e.target.matches("th.s,tr.click,.alert,.desk-line.click,.strat-card")){e.preventDefault();act(e)}});
@@ -317,8 +386,11 @@ function shell(){const r=ready(),k=S.kotak,src=Object.values(S.news.sources||{})
   $("strip").innerHTML=cells.map(c=>`<div class="cell ${c[2]}"><span class="k">${c[0]}</span><span class="v">${c[1]}</span></div>`).join("");
   const al=alerts().filter(a=>a.level==="critical").length,ne=S.audit.totals.not_evaluated;
   const badge={health:al?`<span class="b neg">${al}</span>`:"",strategies:`<span class="b">${S.audit.totals.strategies}</span>`};
-  const navLabels={overview:"Desk",release:"Readiness",markets:"Markets",strategies:"Strategies",paper:"Paper book",risk:"Risk",news:"News",research:"Research",history:"History",health:"System",controls:"Controls"};const navIcons={overview:"▦",release:"✓",markets:"↗",strategies:"ƒ",paper:"▤",risk:"◈",news:"≡",research:"∑",history:"◷",health:"◉",controls:"⚙"};
-  $("nav").innerHTML=PAGES.map(([id,n])=>`<a href="#${id}" data-go="${id}" class="${id===page?"on":""}" ${id===page?'aria-current="page"':""} title="${esc(n)}"><span class="nav-icon" aria-hidden="true">${navIcons[id]}</span><span>${navLabels[id]||n}</span>${badge[id]||""}</a>`).join("");
+  const groups=[["Workspace",["overview","markets","paper","risk","news"]],["Analysis",["strategies","research","release","history"]],["Operations",["health","controls"]]];
+  const labels={overview:"Overview",release:"Readiness",markets:"Markets",strategies:"Strategies",paper:"Paper book",risk:"Portfolio risk",news:"News",research:"Research",history:"History",health:"System health",controls:"Controls"};
+  const icons={overview:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",markets:"M5 3v4m0 9v4M3 7h4v9H3z M12 4v8m0 6v4m-2-10h4v6h-4z M19 2v3m0 8v5m-2-13h4v8h-4z",paper:"M4 3h16v18l-4-2-4 2-4-2-4 2z M8 8h8m-8 5h6",risk:"M12 2 3 6v5q1 7 9 11 8-4 9-11V6z M8 12l3 3 5-6",news:"M3 5h15v15H5q-2 0-2-2z M18 9h3v9q0 2-3 2M7 9h7m-7 4h7m-7 4h4",strategies:"m12 3 10 5-10 5L2 8z M2 12l10 5 10-5M2 16l10 5 10-5",research:"M8 3h8m-6 0v7L4 20h16l-6-10V3M8 14h8",release:"M4 5h16v15H4z M8 12l3 3 6-6",history:"M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2",health:"M2 12h5l3-8 4 16 3-8h5",controls:"M3 7h5m4 0h9M3 17h10m4 0h4M8 4h4v6H8z M13 14h4v6h-4z"};
+  const links=groups.map(([group,ids])=>`<span class="nav-group">${group}</span>`+ids.map(id=>`<a href="#${id}" data-go="${id}" class="${id===page?"on":""}" ${id===page?'aria-current="page"':""}><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[id]}"/></svg><span>${labels[id]}</span>${badge[id]||""}</a>`).join("")).join("");
+  if($("nav")._links!==links){$("nav").innerHTML=links;$("nav")._links=links;$("nav").querySelector(".on")?.scrollIntoView({block:"nearest",inline:"nearest"})}
   document.title="INDIA QUANT | "+PAGES.find(p=>p[0]===page)[1]}
 function banners(){const kills=[["intraday main",S.main_book.kill_switch],["intraday shadow",S.shadow_book.kill_switch],["daily engine",(S.daily_engine.status||{}).kill_switch]].filter(x=>x[1]);
   let h=offline?`<div class="banner" style="display:block">DASHBOARD BACKEND NOT ANSWERING · showing the last data received at ${esc(lastOk||"–")} · retrying every 5 s</div>`:"";
@@ -333,6 +405,19 @@ const panel=(t,body,r)=>`<section class="panel"><h2>${esc(t)}${r?`<span class="r
 function deskLine(label,sub,value,attr=""){return `<div class="desk-line ${attr?"click":""}" ${attr}><span class="lab"><strong>${esc(label)}</strong><small>${esc(sub||"")}</small></span><span>${value}</span></div>`}
 
 function terminalStat(label,value,note,color=""){return `<div class="terminal-stat"><small>${esc(label)}</small><b class="${color}">${value}</b><em>${esc(note)}</em></div>`}
+function lossReview(rows){
+ const available=(rows||[]).filter(x=>x.loss_history?.losses?.length);
+ if(!available.length)return panel("Losing weeks and recovery",'<div class="empty">No historical loss records available.</div>');
+ const chosen=available.find(r=>r.strategy===UI.lossStrategy)||available[0],h=chosen.loss_history;
+ const i=Math.max(0,Math.min(UI.lossIndex||0,h.losses.length-1)),w=h.losses[i];
+ const controls=available.map(r=>`<button class="btn sm" aria-pressed="${r===chosen}" data-act="loss-strategy" data-key="${esc(r.strategy)}">${esc(r.strategy)}</button>`).join(" ");
+ const nav=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px">${controls}<span class="spacer"></span><button class="btn sm" data-act="loss-week" data-index="${i-1}" ${i===0?"disabled":""}>Previous</button><span>Loss ${i+1} of ${h.losing_weeks}</span><button class="btn sm" data-act="loss-week" data-index="${i+1}" ${i+1===h.losing_weeks?"disabled":""}>Next</button></div>`;
+ return panel("Losing weeks and recovery",nav+
+ deskLine(chosen.strategy+" · "+w.start+" to "+w.end,"Previous close "+w.anchor+" · "+inr(w.start_nav,2)+" to "+inr(w.end_nav,2),chip(pct(w.return_pct)+" / "+inr(w.loss_inr,2),"neg"))+
+ deskLine("Lowest close relative to the starting balance",w.low+" · through recovery or sample end",chip(pct(w.low_pct),"neg"))+
+ deskLine(w.recovered?"Recovered on "+w.recovered:"Still below starting balance on "+h.last,w.sessions_after_week+" observed sessions after week-end · "+w.suspended_sessions+" suspended sessions from week start",chip(w.recovered?"RECOVERED":"UNRECOVERED",w.recovered?"pos":"warn"))+
+ `<div class="release-note">${h.losing_weeks} losing weeks among ${h.weeks} observed weekly changes. ${h.unrecovered} remained unrecovered at sample end. Sorted by largest loss first. Recovery means the first later close at or above the prior week’s ending balance. Simulated history ${h.first} to ${h.last}.</div>`,chip("HISTORICAL SIMULATION","dim"));
+}
 function pOverview(){
  const r=ready(),a=S.audit.totals,m=S.main_book,p=m.ran?(m.pnl||{}):{},de=S.daily_engine,di=D.release,market=D.markets||{},ins=market.instruments||[],indices=ins.filter(x=>x.is_index),al=alerts(),monthly=di?.monthly||[];
  const mc=monthly.filter(x=>x.ready).length,sym=UI.sym&&ins.find(x=>x.symbol===UI.sym)||indices[0]||ins[0],c=D.candles&&sym&&D.candles.symbol===sym.symbol&&D.candles.timeframe===(UI.tf||"5m")?D.candles.candles:null;
@@ -340,14 +425,16 @@ function pOverview(){
  const select=ins.length?`<select id="desk-symbol" aria-label="Chart instrument">${ins.map(x=>`<option value="${esc(x.symbol)}" ${sym&&x.symbol===sym.symbol?"selected":""}>${esc(x.symbol)}</option>`).join("")}</select>`:"";
  const timeframes=`<span class="seg">${["1m","5m","15m"].map(t=>`<button data-act="tf" data-tf="${t}" class="${(UI.tf||"5m")===t?"on":""}">${t}</button>`).join("")}</span>`;
  const adv=di?.diagnostics?.affordable_revision,watch=[...indices,...ins.filter(x=>!x.is_index)].slice(0,30),stat=di?.status_counts||{};
- const chart=c?.length?candleChart(c):adv?benchmarkChart(adv):'<div class="empty">No recorded market feed for this session. Select a recorded date or connect the feed.</div>';
- return head("Command desk",`Session ${esc(S.day)} · ${esc(S.assessment?.phase?.replaceAll("_"," ")||"recorded history")}`)+
- `<div class="terminal-toolbar">${chip(r.t,r.c)}${chip(S.kotak.connected?"KOTAK CONNECTED":"KOTAK DISCONNECTED",S.kotak.connected?"pos":"warn")}${chip(di?.live_enabled===true?"LIVE FLAG ENABLED - CHECK SAFETY":"REAL ORDERS LOCKED","warn")}<span class="spacer"></span><button class="btn" data-go="controls">Session controls</button><button class="btn kill" data-act="kill">Kill switch</button></div>
- <div class="terminal-stats">${terminalStat("Realized paper P&L",m.ran?inr(p.realized,2):"-",m.ran?"Before costs":"No recorded paper book",sgn(p.realized))}${terminalStat("Unrealized paper P&L",m.ran?inr(p.unrealized,2):"-","Fresh marks only",sgn(p.unrealized))}${terminalStat("Evaluated",ni(a.evaluated)+" / "+ni(a.strategies),ni(a.signals)+" signals")}${terminalStat("Paper-active versions",ni(stat.PAPER_ACTIVE),"Independent of live approval","acc")}${terminalStat("Release-ready",di?mc+" / "+monthly.length:"-","Monthly candidates",mc?"pos":"warn")}</div>
+ const historyChart=!c?.length&&!D.candles_error&&adv&&benchmarkChart(adv);
+ const chart=D.candles_error?`<div class="empty">Candle request failed. ${esc(D.candles_error)}</div>`:c?.length?candleChart(c):historyChart||'<div class="empty">No recorded market feed for this session. Select a recorded date or connect the feed.</div>';
+ return head("Overview",`Session ${esc(S.day)} · ${esc(S.assessment?.phase?.replaceAll("_"," ")||"recorded history")}`)+
+ `<div class="terminal-toolbar">${chip(r.t,r.c)}${chip(S.kotak.connected?"Kotak connected":"Kotak offline",S.kotak.connected?"pos":"warn")}${chip(di?.live_enabled===true?"Check live flag":di?.live_enabled===false?"Real orders locked":"Checking order lock",di?.live_enabled===true?"neg":"")}<span class="spacer"></span><button class="btn" data-go="controls">Session controls</button><button class="btn kill" data-act="kill">Kill switch</button></div>
+ <div class="terminal-stats">${terminalStat("Realized paper P&L",m.ran?inr(p.realized,2):"-",m.ran?"Before costs":"No recorded paper book",sgn(p.realized))}${terminalStat("Unrealized paper P&L",m.ran?inr(p.unrealized,2):"-","Fresh marks only",sgn(p.unrealized))}${terminalStat("Evaluated",ni(a.evaluated)+" / "+ni(a.strategies),ni(a.signals)+" signals")}${terminalStat("Paper-active versions",ni(stat.PAPER_ACTIVE),"Simulation only","acc")}${terminalStat("Release-ready",di?mc+" / "+monthly.length:"-","Monthly candidates",mc?"pos":"warn")}</div>
  <div class="terminal-grid">
- <section class="panel"><h2>${c?.length?esc(sym.symbol)+" · completed candles":adv?"Research account vs ETF":"Market chart"}<span class="r">${select} ${timeframes}</span></h2><div class="chart-workspace"><div class="chart-meta">${c?.length&&sym?`<strong>${nf(sym.last)}</strong><span class="${sgn(sym.change_pct)}">${pct(sym.change_pct)}</span><span class="dim">Last recorded ${hms(sym.last_tick)}</span>`:adv?`<strong>${pct(adv.account?.total_return_pct)}</strong><span class="dim">Historical affordability variant</span>${chip("DEVELOPMENT ONLY","warn")}`:chip("NO RECORDED QUOTES","warn")}</div><div class="chart-body">${chart}</div><div class="research-legend">${c?.length?"Recorded exchange candles":"No recorded market candles for the selected session. Historical research is not live P&L."}<button class="btn sm" data-go="${c?.length?"markets":"research"}">${c?.length?"Market detail":"Research detail"}</button></div></div></section>
+ <section class="panel"><h2>${c?.length?esc(sym.symbol)+" · completed candles":historyChart?"Research performance":"Market chart"}<span class="r">${historyChart?chip("Historical simulation","acc"):select+timeframes}</span></h2><div class="chart-workspace"><div class="chart-meta">${c?.length&&sym?`<strong>${nf(sym.last)}</strong><span class="${sgn(sym.change_pct)}">${pct(sym.change_pct)}</span><span class="dim">Last recorded ${hms(sym.last_tick)}</span>`:historyChart?`<strong class="${sgn(adv.account?.total_return_pct)}">${pct(adv.account?.total_return_pct)}</strong><span class="dim">Cumulative return · development sample</span>`:chip("NO RECORDED QUOTES","warn")}</div><div class="chart-body">${chart}</div><div class="research-legend">${c?.length?"Recorded exchange candles":"No candles recorded for this session."}<button class="btn sm" data-go="${c?.length?"markets":"research"}">${c?.length?"Market detail":"Research detail"}</button></div></div></section>
  <div class="watchrail">${panel("Market watch",watch.length?`<div class="watch-scroll">${watch.map(x=>`<button class="watch-row ${x.symbol===sym?.symbol?"selected":""}" data-act="watch-symbol" data-symbol="${esc(x.symbol)}"><b>${esc(x.symbol)}<small>${esc(x.price_source==="previous_close"?"CLOSE · "+(x.price_date||"unknown"):x.price_source==="recorded_tick"?"RECORDED TICK":x.price_source==="recorded_candle"?"RECORDED CANDLE":x.is_index?"INDEX":"EQUITY")}</small></b><span>${nf(x.last)}</span><span class="${sgn(x.change_pct)}">${pct(x.change_pct)}</span></button>`).join("")}</div>`:'<div class="empty">No recorded market feed for this session. Select an earlier session.</div>','<a data-go="markets" href="#markets" class="acc">All instruments</a>')}
- <div class="lock-meter"><span class="chip warn">RELEASE GATE</span><h3>${di?mc+" / "+monthly.length+" ready":"Audit unavailable"}</h3><p>Independent performance, observed execution and broker safeguards required.</p><button class="btn sm" data-go="release">Inspect gates</button> <button class="btn sm" data-act="monthly-pause">${di?.monthly_entry_control?.paused?"Resume monthly entries":"Pause monthly entries"}</button><p>${esc(di?.monthly_entry_control?.reason||"Monthly entry control status unknown")}</p></div></div></div>
+ <div class="lock-meter"><span class="chip warn">RELEASE GATE</span><h3>${di?mc+" / "+monthly.length+" ready":"Audit unavailable"}</h3>${di&&monthly.length?`<div class="meter-track" role="meter" aria-label="Monthly candidates ready" aria-valuenow="${mc}" aria-valuemin="0" aria-valuemax="${monthly.length}"><i style="width:${mc/monthly.length*100}%"></i></div>`:""}<p>${di?.diagnostics?.qualification_collection?.reference_stale?"Daily references are stale. Review collection and qualification checks.":"Review independent results, paper execution and broker safeguards."}</p><button class="btn sm" data-go="release">Inspect gates</button> <button class="btn sm" data-act="monthly-pause">${di?.monthly_entry_control?.paused?"Resume monthly entries":"Pause monthly entries"}</button><p>${esc(di?.monthly_entry_control?.reason||"Monthly entry control status unknown")}</p></div></div></div>
+ ${lossReview(di?.diagnostics?.portfolio)}
  <div class="terminal-dock">${panel("Strategy monitor",candidates||'<div class="empty">No current candidate audit.</div>','<a data-go="strategies" href="#strategies" class="acc">Strategy library</a>')}
  ${panel("Execution & session",deskLine("Orders / fills","Main paper book",m.ran?ni(m.orders_total)+" / "+ni(m.fills):"-")+deskLine("Daily engine","Heartbeat "+hms((de.status||{}).heartbeat_at),chip(de.alive?"RUNNING":"NOT RUNNING",de.alive?"pos":"warn"))+`<div class="pb">${timeline()}</div>`,'<a data-go="paper" href="#paper" class="acc">Execution log</a>')}
  ${panel("System alerts",al.length?al.slice(0,5).map((x,i)=>deskLine(x.what,hms(x.at),chip(x.level.toUpperCase(),x.level==="critical"?"neg":"warn"),`tabindex="0" role="button" data-act="alert" data-i="${i}"`)).join(""):'<div class="empty">No recorded alerts.</div>','<a data-go="health" href="#health" class="acc">Diagnostics</a>')}</div>`;
@@ -422,7 +509,7 @@ function benchmarkChart(a){
  const W=780,H=240,L=48,R=12,T=14,B=26,values=points.flatMap(p=>[p.stock,p.etf]),lo=Math.min(0,...values),hi=Math.max(0,...values),span=hi-lo||1,x=i=>L+(W-L-R)*i/(points.length-1),y=v=>T+(H-T-B)*(1-(v-lo)/span);
  const path=k=>points.map((p,i)=>x(i)+","+y(p[k])).join(" ");
  let grid="";for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;grid+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff12"/><text x="${L-6}" y="${y(v)+3}" text-anchor="end">${nf(v,1)}%</text>`}
- return `<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Historical development return of affordability revision and ETF control">${grid}<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${path("stock")}"/><polyline fill="none" stroke="#a78bfa" stroke-width="2.5" points="${path("etf")}"/><text x="${L}" y="${H-6}">${esc(rows[0].month)}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${esc(rows.at(-1).month)}</text></svg><div class="legend"><span><i style="background:#38bdf8"></i>Affordability revision ${pct(points.at(-1).stock)}</span><span><i style="background:#a78bfa"></i>Fixed ETF control ${pct(points.at(-1).etf)}</span><span>Historical development, not live P&L</span></div>`
+ return `<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Historical development return of affordability revision and ETF control"><defs><linearGradient id="return-fill" x2="0" y2="1"><stop stop-color="#57e5bc" stop-opacity=".24"/><stop offset="1" stop-color="#57e5bc" stop-opacity="0"/></linearGradient></defs>${grid}<polygon points="${L},${H-B} ${path("stock")} ${W-R},${H-B}" fill="url(#return-fill)"/><polyline fill="none" stroke="#57e5bc" stroke-linejoin="round" stroke-width="2.5" points="${path("stock")}"/><polyline fill="none" stroke="#a78bfa" stroke-width="2.5" points="${path("etf")}"/><text x="${L}" y="${H-6}">${esc(rows[0].month)}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${esc(rows.at(-1).month)}</text></svg><div class="legend"><span><i style="background:#57e5bc"></i>Strategy ${pct(points.at(-1).stock)}</span><span><i style="background:#a78bfa"></i>Fixed ETF control ${pct(points.at(-1).etf)}</span><span>Development data only</span></div>`
 }
 function affordableDiagnostic(a){
  if(!a)return "";
@@ -559,9 +646,11 @@ const skel=()=>`<div class="skel" style="width:35%"></div><div class="skel"></di
 
 /* ---------- actions ---------- */
 const ACT={
+  "loss-strategy"(t){UI.lossStrategy=t.dataset.key;UI.lossIndex=0;render()},
+  "loss-week"(t){UI.lossIndex=Number(t.dataset.index);render()},
   "monthly-pause"(){const paused=D.release?.monthly_entry_control?.paused;if(paused==null){toast("Current monthly control status unavailable");return}openModal(paused?"Resume monthly paper entries":"Pause monthly paper entries","Manual monthly control affects future simulated buy intents only. Sells and accounting continue. It does not cancel already accepted simulated orders or reset risk suspensions. Give a reason.",paused?"Resume":"Pause",paused?"":"kill","",async reason=>{const x=await post(paused?"/api/monthly-resume":"/api/monthly-pause",{reason});toast(x.error||("Monthly entry pause: "+x.paused));delete D.release;loadPage()})},
 
-  "watch-symbol"(t){UI.sym=t.dataset.symbol;saveUI();D.candles=null;render();loadPage()},
+  "watch-symbol"(t){UI.sym=t.dataset.symbol;saveUI();D.candles=null;go("markets")},
   "strategy-view"(t){UI.strategyView=t.dataset.view;saveUI();render()},
   "dossier-jump"(t){$(t.dataset.target)?.scrollIntoView({block:"start",behavior:"smooth"})},
   today(){$("date").value="";D={};load()},
@@ -573,7 +662,7 @@ const ACT={
   kill(){openModal("Engage the kill switch","Blocks new risk in the intraday main, intraday shadow and daily engine books. Working entries are cancelled; exits and protective stops keep working. The isolated monthly shadow coordinator has a separate entry pause on the command desk. Give a reason; it is recorded on each ledger.","■ Engage","kill","manual kill",async r=>{const x=await post("/api/kill",{reason:r});toast("Kill switch\n"+Object.entries(x).map(([k,v])=>k+": "+v).join("\n"));load()})},
   resume(){openModal("Release the kill switch","Each of the three controlled engines applies its own resume rules (loss limits) and may refuse. Give a reason.","Release","","manual release",async r=>{const x=await post("/api/resume",{reason:r});toast("Release\n"+Object.entries(x).map(([k,v])=>k+": "+v).join("\n"));load()})}};
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.act==="sf"){UI.sf[t.dataset.k]=t.value;saveUI();if(ST.st)ST.st.page=0;render()}});
-$("date").onchange=()=>{pageLoadEpoch++;D={};S=null;$("main").innerHTML=skel();load()};
+$("date").onchange=()=>{pageLoadEpoch++;D={};S=null;$("main")._html=null;$("main").innerHTML=skel();load()};
 $("menu").onclick=()=>$("nav").classList.toggle("open");
 
 
@@ -597,10 +686,81 @@ function pRelease(){const d=D.release;if(!d)return head("Release readiness","Cur
  ${panel("Research failure triage",`<div class="pb">${deskLine("Non-positive development returns","No threshold relaxation can create positive net expectancy",ni(tri.nonpositive_development?.length))}${deskLine("Positive but failed development","Inspect profit factor and causality separately",ni(tri.positive_development_but_failed?.length))}${deskLine("Legacy PBO-only validation failures","New preregistered versions only; no retroactive promotion",ni(tri.pbo_only_validation?.length))}${deskLine("Other validation failures","Rework economic hypothesis or robustness",ni(tri.other_validation_failures?.length))}${deskLine("Unreviewed versions","Historical registry entries; see version status in library",ni(tri.unreviewed_versions?.length))}</div>`,"Latest current-engine exact-version evidence") }
  ${panel("Release gate matrix",tbl("release-gates",[{h:"Workstream",v:x=>d.gate_work?.[x.key]||"Other"},{h:"Check",v:x=>gateLabel(x.key)},...m.map(x=>({h:x.strategy,v:y=>y[x.strategy]?.passed==null?null:+y[x.strategy].passed,f:y=>y[x.strategy]?chip(y[x.strategy].passed?"PASS":"BLOCKED",y[x.strategy].passed?"pos":"neg"):chip("UNKNOWN","")}))],matrix,{per:30,search:false}),"Click View checks above for evidence details")}
  <h2 class="release-section">Historical strategy performance</h2><div class="grid c2">${panel("Monthly net return vs fixed ETF control",`<div class="pb">${comparison.map(x=>`<div class="release-compare"><span>${esc(x.name)}</span><div class="release-track ${x.benchmark?"benchmark":""}"><span style="width:${100*Math.abs(x.value)/max}%"${x.value<0?' class="neg"':''}></span></div><b class="mono ${sgn(x.value)}">${pct(x.value)}</b></div>`).join("")}<p class="release-note">${esc(di.portfolio_period||"")} | Historical development simulation; not a forecast.</p></div>`)}${panel("Monthly robustness",tbl("release-port",[{h:"Strategy",v:x=>x.strategy},{h:"Sharpe",v:x=>x.sharpe,n:1,f:x=>nf(x.sharpe)},{h:"Max DD %",v:x=>x.drawdown_pct,n:1,f:x=>nf(x.drawdown_pct)},{h:"Relative %",v:x=>x.relative_pct,n:1,f:x=>pct(x.relative_pct),c:x=>sgn(x.relative_pct)},{h:"Better months",v:x=>x.winning_months,f:x=>ni(x.winning_months)+" / "+ni(x.months)}],di.portfolio||[],{search:false,per:10}),"Previously inspected development history")}</div>
- ${panel("Shortlisted portfolio replay",(di.pbo_portfolio||[]).length?tbl("release-pbo-portfolio",[{h:"Strategy",v:x=>x.strategy},{h:"Account return",v:x=>x.account?.total_return_pct,n:1,f:x=>pct(x.account?.total_return_pct)},{h:"Matched ETF return",v:x=>x.control?.total_return_pct,n:1,f:x=>pct(x.control?.total_return_pct)},{h:"Excess",v:x=>x.excess_return_pct,n:1,f:x=>pct(x.excess_return_pct)},{h:"Closed",v:x=>x.closed,n:1},{h:"Status",v:x=>x.withheld?"WITHHELD":"DIAGNOSTIC"}],di.pbo_portfolio,{search:false}):'<div class="empty">Awaiting completed development replay. No results recorded.</div>',"Full development window; no promotion")}
+ ${(()=>{const m=di.momentum_comparison;if(!m?.rows?.length)return "";const p=m.paired;
+ return panel("Momentum stress tests",tbl("momentum-stress",[
+ {h:"Strategy",v:x=>x.strategy},
+ {h:"Fixed rules",v:x=>x.fixed,n:1,f:x=>nf(x.fixed,4)},
+ {h:"Walk-forward",v:x=>x.selected,n:1,f:x=>nf(x.selected,4)},
+ {h:"Positive years",v:x=>x.positive_years+"/"+x.years.length},
+ {h:"Without top 5 stocks",v:x=>x.minus_five,n:1,f:x=>nf(x.minus_five,4)},
+ {h:"Without top 5, double fees",v:x=>x.minus_five_double_cost,n:1,f:x=>nf(x.minus_five_double_cost,4)},
+ {h:"20 bps slippage",v:x=>x.slippage_20,n:1,f:x=>nf(x.slippage_20,4)},
+ {h:"Lowest after dropping a year",v:x=>x.minimum,n:1,f:x=>nf(x.minimum,4)+" ("+esc(x.weakest_year_removed)+" omitted)"}
+ ],m.rows,{search:false})+`<div class="release-note">Fixed and walk-forward averages use the same signal years (${esc(m.rows[0].years.join(", "))}). Positive years counts walk-forward results. Stress tests use the full development window and fixed rules. R measures profit or loss per unit of initial risk, before portfolio limits.</div>
+ <div class="release-note">Low Volatility Momentum beat Frog in Pan in ${ni(p.wins)} of ${ni(p.months)} active months. Average monthly difference in net R per signal was ${nf(p.spread,4)}. The 95% block bootstrap interval was ${nf(p.interval[0],4)} to ${nf(p.interval[1],4)}. ${p.interval[0]<=0&&p.interval[1]>=0?"The comparison does not establish a clear winner.":""}</div>`,"Development only / Average net R per signal")})()}
+ ${(()=>{const items=di.momentum_comparison?.overlap;if(!items?.length)return "";
+ const cell=v=>v.count?nf(v.mean,4)+" ("+ni(v.count)+")":"-";
+ return panel("Shared and distinct momentum trades",tbl("momentum-overlap",[
+ {h:"Signal year",v:x=>x.year},
+ {h:"Shared / Low Volatility",v:x=>cell(x.shared_left)},
+ {h:"Shared / Frog in Pan",v:x=>cell(x.shared_right)},
+ {h:"Low Volatility only",v:x=>cell(x.left_only)},
+ {h:"Frog in Pan only",v:x=>cell(x.right_only)}
+ ],items,{search:false,per:10})+'<div class="release-note">Shared trades match on stock and signal date. The two shared columns describe the same picks. Counts appear in parentheses. These are historical trade averages before portfolio limits. No entry rules changed.</div>',"Mean net R per trade / Development only")})()}
+ ${(()=>{const m=d.prospective_pbo?.monthly_progress;if(!m)return "";
+ return panel("Monthly momentum observation",tbl("momentum-observation",[
+ {h:"Strategy",v:x=>x.strategy},
+ {h:"Latest scheduled check",v:x=>m.last_due||"None since freeze"},
+ {h:"Evaluation",v:x=>x.status},
+ {h:"Forward sessions reported",v:x=>ni(m.forward_sessions)},
+ {h:"History target",v:x=>ni(x.minimum)},
+ {h:"Minimum remaining",v:x=>ni(x.remaining)}
+ ],m.rows,{search:false})+`<div class="release-note">Report date ${esc(m.report_date||"unverified")}. Next scheduled check ${esc(m.next_scheduled||"unknown")}. Missing monthly sessions ${esc(m.missing_rebalances.join(", ")||"none recorded")}. Individual stocks can need more history. A scheduled check does not guarantee a signal or approval.</div>`,"Observation only / First cash session each month")})()}
+ ${(()=>{const f=d.prospective_pbo?.forward_history,h=di.momentum_history;
+ if(!f&&!h)return "";
+ const coverage=!f?"Forward data unavailable.":f.error?esc(f.error):`Through ${esc(f.through)}, Nifty had ${ni(f.index_bars)} of ${ni(f.sessions)} closes. ${ni(f.complete_equities)} of ${ni(f.active_equities)} active EQ symbols had every close. ${ni(f.meets_stock_window)} reached ${ni(f.minimum)} bars. At least ${ni(f.remaining)} more sessions needed for the shorter research window. Earliest monthly check assuming complete data: ${esc(f.earliest||"outside verified calendar")}.`;
+ const table=h?tbl("momentum-history",[
+ {h:"Strategy",v:x=>x.key},{h:"Months",v:x=>x.months},{h:"Stock windows",v:x=>x.stock_windows},
+ {h:"Bars compared",v:x=>x.minimum+" vs "+x.reference_bars},
+ {h:"Changed months",v:x=>x.mismatch_dates.length},{h:"Skipped",v:x=>x.skipped.length},
+ {h:"Changes with one fewer bar",v:x=>x.one_bar_short_changes}
+ ],Object.entries(h.strategies).map(([key,x])=>({key,...x})),{search:false}):"";
+ return panel("Forward history and window check",'<div class="release-note">'+coverage+'</div>'+table+'<div class="release-note">The historical check compares rankings and stops within pooled recorded stock picks with the index filter held on. It does not test the full universe or portfolio returns. The frozen observation rules remain unchanged.</div>',"Research only")})()}
+ ${(()=>{const q=di.short_etf;if(!q)return "";
+ if(q.error)return panel("Short-history ETF research",esc(q.error),"Unavailable");
+ return panel("Short-history ETF research",'<div class="release-note">At the first open each month, allocate 17.5% of the account across NIFTYBEES and GOLDBEES. The ETF with the stronger previous 21-session return gets two thirds, the other gets one third. Ties and the benchmark use equal weights.</div>'+tbl("short-etf",[
+ {h:"Scenario",v:x=>x.label==="base"?"Base":"Stress"},
+ {h:"Account",v:x=>pct(x.account)},
+ {h:"Equal weight",v:x=>pct(x.control)},
+ {h:"Excess",v:x=>nf(x.excess,2)+" pp"},
+ {h:"Drawdown vs control",v:x=>nf(x.drawdown,2)+"% / "+nf(x.control_drawdown,2)+"%"},
+ {h:"Sharpe vs control",v:x=>nf(x.sharpe,2)+" / "+nf(x.control_sharpe,2)},
+ {h:"Yearly wins",v:x=>x.wins+"/5"},
+ {h:"Failed checks",v:x=>x.failed.join(", ")||"None"}
+ ],q.rows,{search:false})+`<div class="release-note">July 2020 through October 2025. Base assumes 5 bps per side and delivery fees as a proxy. Stress uses 20 bps and double fees. Annual tests restart each January from 2021. ${q.stale?"Forward coverage needs refreshing.":ni(q.aligned)+" aligned closes through "+esc(q.through)+" against "+ni(q.required)+" required."} No trading approval.</div>`,"Development only")})()}
+ ${panel("Shortlisted portfolio replay",(di.pbo_portfolio||[]).length?tbl("release-pbo-portfolio",[
+ {h:"Strategy",v:x=>x.strategy},
+ {h:"Account",v:x=>x.account?.total_return_pct,n:1,f:x=>pct(x.account?.total_return_pct)},
+ {h:"Matched ETF",v:x=>x.control?.total_return_pct,n:1,f:x=>pct(x.control?.total_return_pct)},
+ {h:"Excess",v:x=>x.excess_return_pct,n:1,f:x=>x.excess_return_pct==null?"-":(x.excess_return_pct>0?"+":"")+nf(x.excess_return_pct)+" pp"},
+ {h:"CAGR",v:x=>x.account?.cagr_pct,n:1,f:x=>pct(x.account?.cagr_pct)},
+ {h:"Max drawdown",v:x=>x.account?.max_drawdown_pct,n:1,f:x=>x.account?nf(x.account.max_drawdown_pct)+"%":"-"},
+ {h:"Days below peak",v:x=>x.account?.longest_underwater_days,n:1,f:x=>ni(x.account?.longest_underwater_days)},
+ {h:"Validation",v:x=>x.validation||"Unverified"},
+ {h:"Positive variants",v:x=>x.grid_total?x.grid_positive+"/"+x.grid_total:"-"},
+ {h:"PBO",v:x=>x.validation_pbo,n:1,f:x=>x.validation_pbo==null?"-":nf(100*x.validation_pbo)+"%"},
+ {h:"Costs",v:x=>x.costs,n:1,f:x=>inr(x.costs,2)},
+ {h:"Before fees",v:x=>x.account?x.account.final-100000+x.costs:null,n:1,f:x=>x.account?inr(x.account.final-100000+x.costs,2):"-"},
+ {h:"Net P&L",v:x=>x.account?x.account.final-100000:null,n:1,f:x=>x.account?inr(x.account.final-100000,2):"-"},
+ {h:"Closed",v:x=>x.closed,n:1},{h:"Refused",v:x=>x.refused,n:1},
+ {h:"Evidence",v:x=>!x.withheld?"Development only":x.located==null?"Withheld · "+x.required+" prices to verify":x.located+"/"+x.required+" prices located · "+(x.located===x.required?"replay pending":"withheld")}
+ ],di.pbo_portfolio,{search:false})+'<div class="release-note">Each ₹1 lakh account is compared with NIFTYBEES at matched exposure after costs. Excess is in percentage points. Days below peak shows the longest stretch below a previous high. PBO estimates backtest overfitting across parameter choices.'+(di.pbo_portfolio.every(x=>x.pbo_rule==="<= 0.3")?' The validation limit is 30%.':'')+' Development returns alone cannot qualify a strategy.</div>':'<div class="empty">'+esc(di.replay_issue||"Awaiting replay evidence.")+'</div>',(di.pbo_context?.window||[]).join(" to "))}
  ${(di.relative_strength_intraday||[]).length?panel("New intraday relative-strength exploratory trial",tbl("release-rs",[{h:"Scenario",v:x=>x.scenario},{h:"Trades",v:x=>x.trades,n:1},{h:"Gross INR",v:x=>x.gross,n:1,f:x=>inr(x.gross)},{h:"Net INR",v:x=>x.net,n:1,f:x=>inr(x.net)},{h:"Control net INR",v:x=>x.baseline_net,n:1,f:x=>inr(x.baseline_net)},{h:"Unresolved",v:x=>x.unresolved,n:1},{h:"Result",v:x=>x.pass?"PASS":"FAIL"}],di.relative_strength_intraday,{search:false}),"Development only; no holdout or promotion"):""}
+ ${(()=>{const a=di.market_context;if(!a)return panel("Market-relative validation","<div class='empty'>Run the offline market-audit command to compare development windows.</div>","No gate changes");const market=[...Object.entries(a.market_windows||{}),...Object.entries(a.quarterly_market_windows||{})].flatMap(([index,rows])=>rows.map(r=>({...r,index}))),folds=(a.validation?.strategies||[]).flatMap(r=>Object.entries(r.base_signal_year_net_r||{}).map(([year,net])=>({strategy:r.strategy,year,net,oos:r.selected_oos_signal_year?.[year]?.avg_r_net,current:r.current,verdict:r.verdict}))),portfolio=(a.portfolio_windows||[]).flatMap(r=>(r.windows||[]).map(w=>({...w,strategy:r.strategy})));return `<h2 class="release-section">Market-relative validation ${a.stale?chip("STALE AUDIT","warn"):chip("DEVELOPMENT ONLY","dim")}</h2>${panel("Market conditions by validation window",tbl("market-context-windows",[{h:"Index",v:x=>x.index},{h:"Window",v:x=>x.window},{h:"Price return",v:x=>pct(x.return_pct),c:x=>sgn(x.return_pct)},{h:"Annualized vol",v:x=>pct(x.volatility_pct)},{h:"Drawdown",v:x=>pct(x.drawdown_pct)},{h:"Trend efficiency",v:x=>nf(x.trend_efficiency,3)},{h:"Observations",v:x=>ni(x.observations)}],market,{per:12,search:false}),"Price-only indices, observed sessions; higher trend efficiency = more directional")}${panel("Walk-forward fold context",tbl("market-context-folds",[{h:"Strategy",v:x=>x.strategy},{h:"Year",v:x=>x.year},{h:"Base net R / trade (signal year)",v:x=>nf(x.net,4),c:x=>sgn(x.net)},{h:"Selected OOS R (signal year)",v:x=>nf(x.oos,4),c:x=>sgn(x.oos)},{h:"Evidence",v:x=>x.current?x.verdict:"HISTORICAL"}],folds,{per:12}),"Compare market conditions, not R directly to percentage market return")}${panel("Same-window portfolio attribution",tbl("market-context-portfolios",[{h:"Strategy",v:x=>x.strategy},{h:"Year",v:x=>x.window},{h:"Portfolio",v:x=>pct(x.strategy_return_pct)},{h:"Nifty price",v:x=>pct(x.index_return_pct)},{h:"Excess (pp)",v:x=>nf(x.excess_index_pp,2)},{h:"Lagged exposure proxy (gross)",v:x=>pct(x.lagged_exposure_gross_pct)},{h:"Excess vs proxy (pp)",v:x=>nf(x.excess_exposure_gross_pp,2)},{h:"Missing index sessions",v:x=>ni(x.missing_index_dates?.length)}],portfolio,{per:12}),"Same observed endpoints; no dividends. Gross exposure proxy is attribution, not a deployable benchmark.")}<div class="release-note">${esc((a.limitations||[]).join(' '))}</div>`})()}
+ ${(()=>{const c=d.prospective_pbo?.coverage;if(!c)return "";const dates=x=>(x||[]).join(", ")||"None";return panel("Prospective observation coverage",tbl("pbo-coverage",[{h:"Evidence",v:x=>x.label},{h:"Sessions",v:x=>x.value}],[{label:"Expected completed",value:dates(c.expected_sessions)},{label:"Captured",value:dates(c.observed_sessions)},{label:"Missing shadow evidence",value:dates(c.missing_sessions)},{label:"Missing reference coverage",value:dates(c.missing_reference_sessions)},{label:"Unverified calendar dates",value:dates(c.unverified_calendar_dates)},{label:"Unexpected markers",value:dates(c.unexpected_markers)}],{search:false}),"Coverage: "+pct(c.coverage_pct)+". A marker is not independent trade evidence.")})()}
+ ${(()=>{const a=di.pbo_context;if(!a)return "";const rows=Object.entries(a.candidates||{}).flatMap(([strategy,r])=>[{strategy,year:"All",...r},...Object.entries(r.by_signal_year||{}).map(([year,m])=>({strategy,year,...m}))]);return panel("Frozen shortlist: matched holding-date attribution"+(a.stale?" (STALE)":" (DEVELOPMENT ONLY)"),tbl("pbo-matched-context",[{h:"Strategy",v:x=>x.strategy},{h:"Signal year",v:x=>x.year},{h:"Matched trades",v:x=>ni(x.matched_trades)},{h:"Unmatched",v:x=>x.unmatched_trades==null?"—":ni(x.unmatched_trades)},{h:"Net / trade",v:x=>pct(x.mean_net_trade_return_pct),c:x=>sgn(x.mean_net_trade_return_pct)},{h:"Gross Nifty proxy",v:x=>pct(x.mean_index_gross_return_pct)},{h:"Excess (pp)",v:x=>nf(x.mean_excess_pp,3),c:x=>sgn(x.mean_excess_pp)}],rows,{per:12}),esc(a.limitations))})()}
  ${intradayCandidatePanel("release-candidates")}
- ${(()=>{const q=di.qualification_collection||{};return `<div class="release-card"><h3>Independent qualification data collection</h3>${chip(q.state||"MONITOR NOT RUN",q.state==="REPORT AVAILABLE"?"pos":"dim")}<div class="minor">Checked: ${esc(q.checked_at||"Not run")}<br>Official daily data through: ${esc(q.daily_through||"Unknown")}<br>Latest required session: ${esc(q.latest_expected_session||"None yet")}<br>Missing or stale sources: ${esc((q.missing||[]).join(", ")||"None reported")}<br>${esc(q.error||q.report||"")}</div><div class="release-note">Collection status is not strategy approval. Full coverage, historical performance and independent paper evidence remain separate checks.</div></div>`})()}
+ ${(()=>{const q=di.qualification_collection||{},gaps=Object.entries(q.candle_gaps||{});return `<div class="release-card"><h3>Independent qualification data collection</h3>${chip(q.monitor_stale?"STALE MONITOR":q.state||"MONITOR NOT RUN",q.monitor_stale||q.reference_stale?"warn":q.state==="REPORT AVAILABLE"?"pos":"dim")}<div class="minor">Checked: ${esc(q.checked_at||"Not run")}<br>${collectionJobs(di.collection_jobs)}Official daily data through: ${esc(q.daily_through||"Unknown")} ${q.reference_stale?chip("STALE","warn"):""}<br>Expected daily reference: ${esc(q.latest_completed_reference_session||"Unknown")}<br>${referenceCoverage(q)}<br>Unverified cash calendar years: ${esc((q.unverified_calendar_years||[]).join(", ")||"None reported")}<br>Unverified F&amp;O calendar years: ${esc((q.unverified_fo_calendar_years||[]).join(", ")||"None reported")}<br>Latest completed qualification session: ${esc(q.latest_completed_qualification_session||"None yet")}<br>Frozen audit through: ${esc(q.latest_expected_session||"None yet")} ${q.same_day_pending_audit?chip("NEXT AUDIT","warn"):""}<br>Confirmed missing 5-minute bars: ${q.confirmed_missing_slots==null?"Unknown":ni(q.confirmed_missing_slots)}<br>Raw targeted capture: ${esc(q.raw_collection?.state||"Not checked")}<br>Capture quality pending: ${esc((q.raw_collection?.quality_pending_dates||[]).join(", ")||"None reported")}<br>Quality check: ${esc(q.raw_collection?.quality_error||"No exception reported")}<br>${q.raw_collection?.quality_counts?`Quarantined stock-days: ${ni(q.raw_collection.quality_counts.quarantined)} · Missing stock references: ${ni(q.raw_collection.quality_counts.no_bhavcopy)} · Truncated: ${ni(q.raw_collection.quality_counts.truncated)}<br>`:""}Fetch errors: ${esc((q.raw_collection?.fetch_error_instruments||[]).join(", ")||"None reported")}<br>Skipped instruments: ${esc((q.raw_collection?.skipped_instruments||[]).join(", ")||"None reported")}<br>Capture gaps: ${esc((q.raw_collection?.slot_gap_instruments||[]).join(", ")||"None reported")}<br>Missing or stale sources: ${esc((q.missing||[]).join(", ")||"None reported")}<br>${gaps.map(([symbol,days])=>`${esc(symbol)}: ${Object.keys(days).length} incomplete session(s)`).join("<br>")}<br>${esc(q.error||q.report||"")}</div><div class="release-note">Collection status is not strategy approval. Full coverage, historical performance and independent paper evidence remain separate checks.</div></div>`})()}
  ${panel("Intraday execution revision",tbl("release-intra",[{h:"Strategy",v:x=>x.strategy},{h:"Trades",v:x=>x.trades,n:1,f:x=>ni(x.trades)},{h:"Gross R",v:x=>x.avg_gross_r,n:1,f:x=>nf(x.avg_gross_r,3),c:x=>sgn(x.avg_gross_r)},{h:"Net R",v:x=>x.avg_net_r,n:1,f:x=>nf(x.avg_net_r,3),c:x=>sgn(x.avg_net_r)},{h:"90% range",v:x=>JSON.stringify(x.net_r_90pct_range)},{h:"Reading",v:x=>x.verdict||"No verdict"}],di.intraday||[],{per:10,search:false}),esc(di.intraday_source||"No dated result")+ (di.gap_and_go_confirmatory?` | gap_and_go confirmatory: ${esc(di.gap_and_go_confirmatory.verdict)} (${esc(di.gap_and_go_confirmatory.id)})`:""))}
  ${di.affordable_revision?panel("Affordability-aware momentum revision",affordableDiagnostic(di.affordable_revision),"21 Dec replay"):""}
  <h2 class="release-section">Current research failure diagnosis</h2><div class="grid c3">${Object.entries(d.failure_summary||{}).map(([stage,info])=>panel(gateLabel(stage),`<div class="pb"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${Object.entries(info.counts||{}).map(([k,v])=>chip(k+" "+v,k==="PASS"?"pos":k==="FAIL"?"neg":"warn")).join("")}</div>${(info.failed_checks||[]).map(x=>deskLine(x.check,"Failed registered versions",ni(x.versions))).join("")||'<div class="dim">No current failed check recorded.</div>'}</div>`)).join("")}</div>
@@ -615,8 +775,19 @@ const NEED={release:["release"],overview:["release","markets","candles"],markets
 function go(p){if(!VIEW[p])p="overview";page=p;if(location.hash!=="#"+p)history.replaceState(null,"","#"+p);LS.set("terminal.v3.page",p);$("nav").classList.remove("open");render();loadPage();$("main").scrollTop=0}
 window.addEventListener("hashchange",()=>{const p=location.hash.slice(1);if(p&&p!==page)go(p)});
 function render(){if(!S){return}shell();const typing=document.activeElement&&document.activeElement.matches("input[type=search],select");
-  if(typing&&$("main").dataset.page===page)return;                       /* never steal focus while the user types */
-  try{$("main").innerHTML=VIEW[page]();$("main").dataset.page=page}catch(e){$("main").innerHTML=head(PAGES.find(p=>p[0]===page)[1],"")+`<div class="empty"><b>This page could not be drawn.</b> ${esc(e.message)}</div>`;console.error(e)}}
+  if(typing&&$("main").dataset.page===page&&!offline)return;                       /* never steal focus while the user types */
+  try{
+    const root=$("main"),same=root.dataset.page===page;
+    const positions=same?[...root.querySelectorAll(".watch-scroll,.tw,.table-wrap")].map(el=>[el.scrollTop,el.scrollLeft]):[];
+    const opened=same?[...root.querySelectorAll("details[open]")].map(e=>e.querySelector("summary")?.textContent):[];
+    const failures=(NEED[page]||[]).filter(n=>D[n+"_error"]);
+    const html=(failures.length?`<div class="banner warn" style="display:block" role="status">Unavailable data · ${esc(failures.join(", "))}. Retrying automatically.</div>`:"")+VIEW[page]();
+    if(!same||root._html!==html||root.querySelector(".empty b")?.textContent==="This page could not be drawn."){
+      root.innerHTML=html;root.dataset.page=page;root._html=html;
+      root.querySelectorAll(".watch-scroll,.tw,.table-wrap").forEach((el,i)=>{if(positions[i])[el.scrollTop,el.scrollLeft]=positions[i]});
+      if(opened.length)root.querySelectorAll("details").forEach(el=>{if(opened.includes(el.querySelector("summary")?.textContent))el.open=true});
+    }
+  }catch(e){$("main").innerHTML=head(PAGES.find(p=>p[0]===page)[1],"")+`<div class="empty"><b>This page could not be drawn.</b> ${esc(e.message)}</div>`;console.error(e)}}
 
 let pageLoadEpoch=0;
 async function loadPage(){
@@ -627,12 +798,12 @@ async function loadPage(){
   try{
    let payload;
    if(n==="candles"){
-    if(!D.markets?.available||!UI.sym){delete D.candles;continue}
+    if(!D.markets?.available||!UI.sym){delete D.candles;delete D.candles_error;continue}
     const sym=UI.sym,tf=UI.tf||"5m";
     payload=await get(`/api/candles?symbol=${encodeURIComponent(sym)}&tf=${tf}&${dq()}`);
     if(!current()||sym!==UI.sym||tf!==(UI.tf||"5m"))return;
    }else if(n==="research"||n==="settings"||n==="history"){
-    if(D[n]&&n!=="history")continue;
+    if(D[n]&&n!=="history"&&!D[n+"_error"])continue;
     payload=await get("/api/"+n);
    }else if(n==="release"){payload=await get("/api/release")}
    else payload=await get(`/api/${n}?${dq()}`);
@@ -641,7 +812,7 @@ async function loadPage(){
    if(n==="markets"&&["markets","overview"].includes(wantedPage)&&payload.available){
     const i=payload.instruments||[];if(i.length&&!i.some(x=>x.symbol===UI.sym))UI.sym=(i.find(x=>x.is_index)||i[0]).symbol;
    }
-  }catch(e){if(!current())return;D[n+"_error"]=e.message;delete D[n]}
+  }catch(e){if(!current())return;D[n+"_error"]=e.message;delete D[n];if(n==="markets"){delete D.candles;delete D.candles_error}}
  }
  if(current()&&!$("drawer").classList.contains("open"))render();
 }

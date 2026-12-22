@@ -1,5 +1,7 @@
 """Read-only current release and version-specific research evidence for the terminal."""
 import datetime as dt
+import hashlib
+import math
 from collections import Counter
 import json
 from pathlib import Path
@@ -152,8 +154,22 @@ def intraday_candidate_reports(root):
                      'period':'2025-01-01 to 2025-06-30; partial diagnostic' if partial else '2021-11-22 to 2025-10-31 planned',
                      'blockers':(['Full historical runner interrupted; no complete preregistered result'] if not relative else [])+['No independent qualification']})
     # Frozen prospective assessment is separate from all exploratory and historical diagnostics.
-    reports=sorted(root.glob('intraday_qualification_execution_window_prospective_*.json')) or sorted(root.glob('intraday_qualification_prospective_*.json'))
-    qualification=next((r for p in reversed(reports) if (r:=_read(p)) and r.get('mode')=='prospective'),None)
+    from . import qualification as audit
+    reports=sorted(root.glob('intraday_qualification_execution_window_prospective_*.json'))
+    qualification=None
+    invalid=False
+    if reports:
+        try:
+            latest=reports[-1]
+            day=dt.date.fromisoformat(latest.stem.rsplit('_',1)[-1])
+            if day>dt.datetime.now(cal.ist()).date():
+                raise ValueError('Future evidence')
+            lock_bytes=(root.parent.parent/audit.LOCK).read_bytes()
+            doc=_read(latest)
+            audit.validate_evidence(doc,day,lock_bytes)
+            qualification=doc
+        except (OSError,ValueError,TypeError,AttributeError,KeyError,OverflowError):
+            invalid=True
     diagnostic=(_read(root/'intraday_qualification_execution_window_diagnostic_2026-12-21.json') or
                 _read(root/'intraday_qualification_diagnostic_2026-12-21.json') or {})
     for row in rows:
@@ -167,6 +183,8 @@ def intraday_candidate_reports(root):
                 'execution_slots':qualification.get('execution_slots',75),'window':'2026-12-22 to 2027-06-30'}
         elif key=='intraday_relative_strength':
             row['qualification']={'status':'NOT ELIGIBLE: NEGATIVE DEVELOPMENT RESULT','approved':False}
+        elif invalid:
+            row['qualification']={'status':'INVALID PROSPECTIVE REPORT','approved':False,'historical_pass':False}
     return rows
 
 
@@ -174,6 +192,7 @@ def development_reports(repo=REPO):
     """Dated, explicitly historical diagnostics; never imply approval."""
     root = Path(repo)/'research'/'reports'
     rob = _read(root/'portfolio_robustness_2026-12-20.json') or {}
+    from .loss_review import review
     rows = []
     for sid, filename in [('mom2_plain','exposure_benchmark_plain_high52_2026-12-20.json'),
                           ('mom2_high52','exposure_benchmark_plain_high52_2026-12-20.json'),
@@ -181,8 +200,12 @@ def development_reports(repo=REPO):
         result = (_read(root/filename) or {}).get(sid) or {}
         account = result.get('account') or {}
         if not account: continue
+        try:
+            loss_history=review(result['path'])
+        except (KeyError,ValueError,TypeError,OverflowError):
+            loss_history=None
         r = (rob.get('candidates', {}).get(sid) or {}).get('base') or {}
-        rows.append({'strategy':sid, 'return_pct':account.get('total_return_pct'), 'sharpe':account.get('sharpe'),
+        rows.append({'strategy':sid, 'loss_history':loss_history, 'return_pct':account.get('total_return_pct'), 'sharpe':account.get('sharpe'),
                      'drawdown_pct':account.get('max_drawdown_pct'), 'relative_pct':r.get('relative_total_pct'),
                      'winning_months':r.get('outperforming_months'), 'months':r.get('months'), 'source':filename})
     ref = (_read(root/'etf_risk_balance_2026-12-19.json') or {}).get('scenarios', {}).get('base', {}).get('full', {}).get('equity', {}).get('metrics', {})
@@ -207,8 +230,8 @@ def development_reports(repo=REPO):
     for scenario, result in relative.get('scenarios', {}).items():
         a=result.get('candidate') or {}
         relative_rows.append({'scenario':scenario, 'trades':a.get('trades'), 'net':a.get('net'), 'gross':a.get('gross'), 'fees':a.get('fees'), 'unresolved':a.get('unresolved'), 'baseline_net':(result.get('unconditional') or {}).get('net'), 'prior_rule_net':(result.get('index_direction') or {}).get('net'), 'pass':result.get('pass')})
-    pbo_report=_read(root/'pbo_portfolio_2026-12-21.json') or {}
-    pbo_rows=[{'strategy':k, **v} for k,v in pbo_report.get('candidates',{}).items()]
+    # Only populate this table after checking the replay against current records.
+    pbo_rows=[]
     return {'pbo_portfolio':pbo_rows,'relative_strength_intraday':relative_rows,'intraday_candidates':intraday_candidate_reports(root),'portfolio':rows,'benchmark_return_pct':ref.get('total_return_pct'), 'intraday':ir,'affordable_revision':experiment,
             'portfolio_period':'2020-07 to 2025-10', 'portfolio_source':'portfolio_robustness_2026-12-20.json',
             'intraday_source':'intraday_revision_B3.json (2026-11-18)', 'evidence':'Development diagnostics only; no independent approval.'}
@@ -293,6 +316,90 @@ def gate_work(check):
         return 'Prospective paper evidence'
     return 'Operator / other'
 
+def replay_rows(ops, data, context):
+    corrected = ops/'pbo_replay_exit_series_20261222.json'
+    path = corrected if corrected.exists() else ops/'pbo_replay_20261222.json'
+    raw = path.read_bytes()
+    report = json.loads(raw)
+    candidates = report['candidates']
+    if (len(candidates) != 5 or set(candidates) != set(context['candidates'])
+            or report['window'] != context['window'] or report['capital'] != 100000):
+        raise ValueError('Wrong replay scope')
+    audit = _read(ops/'pbo_exit_coverage.json')
+    matches = {}
+    if (path != corrected and isinstance(audit, dict)
+            and audit.get('replay_sha256') == hashlib.sha256(raw).hexdigest()
+            and isinstance(audit.get('matched'), dict)):
+        source = data/'processed/cash_exit_series_adjusted.parquet'
+        try:
+            if audit.get('source_sha256') == hashlib.sha256(source.read_bytes()).hexdigest():
+                matches = audit['matched']
+        except OSError:
+            pass
+    result = []
+    for key, row in candidates.items():
+        if any(not row[field] or row[field] != context['candidates'][key][field]
+               for field in ('record','trades_sha256')):
+            raise ValueError('Replay provenance mismatch')
+        if row.get('withheld'):
+            count = len({(item['symbol'],item['date']) for item in row['missing']})
+            if not count:
+                raise ValueError('Unexplained withheld result')
+            found = matches.get(key)
+            result.append(dict(strategy=key, withheld=True, required=count,
+                               located=found if type(found) is int and 0 <= found <= count else None))
+            continue
+        a, b = row['account'], row['control']
+        if (any(type(row[k]) is not int or row[k] < 0 for k in ('offered','closed','open','refused','trades'))
+                or row['offered'] != row['trades'] or row['open'] != 0
+                or row['closed'] + row['refused'] != row['offered']
+                or a['start'] != b['start'] or a['end'] != b['end'] or a['end'] != report['window'][1]
+                or b['final'] != row['control_audit']['final']
+                or any(not math.isfinite(row[k]) or row[k] < 0 for k in ('costs','control_costs'))
+                or not math.isclose(a['total_return_pct'] - b['total_return_pct'],
+                                    row['excess_return_pct'], abs_tol=1e-7)):
+            raise ValueError('Replay totals disagree')
+        for metrics in (a,b):
+            if (not math.isfinite(metrics['cagr_pct']) or not 0 <= metrics['max_drawdown_pct'] <= 100
+                    or not math.isclose(metrics['final']/1000 - 100, metrics['total_return_pct'], abs_tol=.00501)):
+                raise ValueError('Invalid account metrics')
+        result.append(dict(row,strategy=key))
+    return result
+
+
+def replay_validation(portfolio, rows, records):
+    """Separate validation on the same strategy version and development data."""
+    by_id = {r['id']:r for r in records}
+    stages = {r['key']:r['stages'].get('validation') for r in rows}
+    for account in portfolio:
+        key = account['strategy']
+        stage = stages.get(key) or {}
+        account['validation'] = 'Unverified'
+        account.pop('validation_pbo', None)
+        account.pop('pbo_rule', None)
+        account.pop('grid_positive', None)
+        account.pop('grid_total', None)
+        if not stage.get('current_engine_definition_protocol'):
+            continue
+        validation = by_id.get(stage['id'])
+        development = by_id.get(account.get('record'))
+        if (not validation or not development or not development.get('data')
+                or validation.get('data') != development['data']
+                or validation.get('strategy') != key or development.get('strategy') != key
+                or validation['id'] <= development['id']):
+            continue
+        account['validation'] = validation.get('verdict') or 'Unverified'
+        grid = (validation.get('metrics') or {}).get('sensitivity')
+        if (isinstance(grid,dict) and grid and len(grid)==validation.get('variants')
+                and all(type(v) in (float,int) and math.isfinite(v) for v in grid.values())):
+            account['grid_total'] = len(grid)
+            account['grid_positive'] = sum(v>0 for v in grid.values())
+        for check in validation.get('checks') or []:
+            if check.get('name') == 'PBO (CSCV)' and type(check.get('value')) in (int,float) and 0 <= check['value'] <= 1:
+                account['validation_pbo'] = check['value']
+                account['pbo_rule'] = check.get('rule')
+
+
 def build(h=None, now=None):
     h = h or homes(); now = now or dt.datetime.now(cal.ist())
     _, sha = runner.load_protocol()
@@ -306,8 +413,69 @@ def build(h=None, now=None):
             reports.append({'strategy':registry.get(sid).definition.key(), 'ready':False,
                             'checks':{'audit_error':{'passed':False,'detail':f'{type(exc).__name__}: {exc}'}}})
     diagnostics=development_reports()
+    ops_home=h.get('ops')
+    from .collection_job import inspect_jobs
+    if h.get('history') and h.get('data'):
+        diagnostics['collection_jobs'] = inspect_jobs(h, now)
+    if ops_home:
+        from ..research import short_etf
+        from .alerts import last_nightly_session
+        etf_report=_read(ops_home/short_etf.REPORT)
+        if etf_report is not None:
+            try:
+                diagnostics['short_etf']=short_etf.dashboard(etf_report,last_nightly_session(h['data']))
+            except (KeyError,TypeError,ValueError,AttributeError,OSError,OverflowError):
+                diagnostics['short_etf']={'error':'Short ETF report unavailable or inconsistent.'}
+    pbo_context=_read(ops_home/'pbo_context.json') if ops_home else None
+    if isinstance(pbo_context,dict) and isinstance(pbo_context.get('development_attribution'),dict):
+        context=pbo_context['development_attribution']
+        current={r['key']:r.get('stages',{}).get('development') for r in rows}
+        context['stale']=bool(errors) or any(not current.get(k) or not current[k].get('current_engine_definition_protocol') or current[k].get('id')!=v.get('record') for k,v in context.get('candidates',{}).items())
+        diagnostics['pbo_context']=context
+        if context['stale']:
+            diagnostics['replay_issue']='Development records changed. Replay hidden.'
+        else:
+            try:
+                portfolio=replay_rows(ops_home,h['data'],context)
+                replay_validation(portfolio,rows,records)
+                diagnostics['pbo_portfolio']=portfolio
+                history=_read(ops_home/'momentum_history.json')
+                if isinstance(history,dict) and history.get('protocol_sha256')==sha and history.get('window')==context['window']:
+                    from ..research.momentum_comparison import KEYS
+                    refs={x['strategy']:x.get('record') for x in portfolio if x['strategy'] in KEYS}
+                    if (len(refs)==len(KEYS) and refs==history.get('records')
+                            and isinstance(history.get('strategies'),dict)
+                            and set(history['strategies'])==set(KEYS)
+                            and all(isinstance(v,dict) and isinstance(v.get('mismatch_dates'),list)
+                                    and isinstance(v.get('skipped'),list) for v in history['strategies'].values())):
+                        diagnostics['momentum_history']=history
+            except FileNotFoundError:
+                diagnostics['replay_issue']='No saved development replay.'
+            except (OSError,ValueError,TypeError,KeyError,IndexError,OverflowError,AttributeError):
+                diagnostics['replay_issue']='Replay unreadable or inconsistent with current evidence. Results hidden.'
+    if diagnostics.get('pbo_portfolio') and not errors:
+        from ..research import momentum_comparison
+        try:
+            diagnostics['momentum_comparison'] = momentum_comparison.build(
+                h['data'],records,diagnostics['pbo_portfolio'],context['window'])
+        except (OSError,KeyError,ValueError,TypeError,StopIteration,EOFError,OverflowError):
+            diagnostics['momentum_comparison'] = None
+    market_audit = _read(ops_home / 'market_context.json') if ops_home else None
+    if isinstance(market_audit, dict):
+        market_audit['stale'] = market_audit.get('protocol_sha256') != sha or market_audit.get('experiment_count') != len(records) or bool(errors)
+        from ..research.market_context import validation_diagnosis
+        if not market_audit['stale']:
+            market_audit['validation'] = validation_diagnosis(records,rows)
+        market_audit['limitations'] = [line for line in market_audit.get('limitations',[])
+                                       if not line.startswith('Base fold is signal year;')]
+        diagnostics['market_context'] = market_audit
     try:
-        diagnostics['qualification_collection'] = json.loads((h['ops'] / 'qualification_status.json').read_text(encoding='utf-8'))
+        if ops_home is None:raise ValueError('monitor home not supplied')
+        collection = json.loads((ops_home / 'qualification_status.json').read_text(encoding='utf-8'))
+        if not isinstance(collection, dict):
+            raise ValueError('invalid qualification status')
+        collection['monitor_stale'] = collection.get('as_of') != now.date().isoformat()
+        diagnostics['qualification_collection'] = collection
     except (OSError, ValueError):
         diagnostics['qualification_collection'] = {'state': 'MONITOR NOT RUN'}
     confirm=next((r for r in reversed(records) if r.get('kind')=='confirmatory' and str(r.get('strategy','')).split('@')[0]=='gap_and_go'),None)
@@ -317,7 +485,8 @@ def build(h=None, now=None):
     prospective=None
     if prospective_shadow.PLAN.exists():
         try:
-            prospective=prospective_shadow.audit(prospective_shadow.PLAN,h['daily']/'shadow'/'shadow_ledger.sqlite',now.date())
+            from . import pbo_observation
+            prospective=pbo_observation.inspect(h,now)
         except (KeyError,ValueError,OSError,RuntimeError,__import__('sqlite3').Error) as exc:
             prospective={'error':str(exc),'promotion_allowed':False}
     return {'as_of':now.isoformat(), 'monthly_entry_control':target_control.status(h['data']), 'live_enabled':safety.LIVE_TRADING_ENABLED,
